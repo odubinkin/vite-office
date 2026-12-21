@@ -495,6 +495,15 @@ export class SwPostItMgr {
     if (visible) this.SidebarWinShown(field);
   }
 
+  /** Moves to the adjacent mounted note in document order without wrapping. @param field - Current note. @param forward - Page Down direction. @returns Nothing. */
+  SwitchToPostIt(field: SwFormatField, forward: boolean): void {
+    const fields = [...field.GetField().GetTyp().GatherFields()];
+    const index = fields.indexOf(field);
+    if (index < 0) return;
+    const next = fields[index + (forward ? 1 : -1)];
+    if (next && this.IsVisible(next) && this.windows.has(next)) this.Focus(next);
+  }
+
   /** Returns focus to the original active annotation. @returns Whether a sidebar window took focus. */
   GrabFocusOnActiveSidebarWin(): boolean {
     const field = this.GetActiveField();

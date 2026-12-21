@@ -1,0 +1,117 @@
+/** @fileoverview Writer annotation travel and document-relative placement. */
+import { expect, test } from "@playwright/test";
+
+test("Writer follows comment anchors across pages and stops at the first and last notes", /** Exercises real sidebar and document focus. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const paragraphs = body.locator("[data-writer-paragraph-id]");
+  const add = page.getByRole("button", { name: "Comment", exact: true });
+  const notes = page.locator('[data-writer-editing-host="annotation"]');
+  const first = notes.first(),
+    last = notes.last();
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Review paragraph\n".repeat(105));
+  await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+  await paragraphs.first().click();
+  await add.click();
+  await expect(first).toBeFocused();
+  await page.keyboard.type("Start");
+  await page.keyboard.press("Escape");
+  await paragraphs.last().click();
+  await add.click();
+  await expect(notes).toHaveCount(2);
+  await expect(last).toBeFocused();
+  await page.keyboard.type("End");
+  await page.keyboard.press("Control+Alt+PageDown");
+  await expect(last).toBeFocused({ timeout: 2000 });
+  await expect(first).not.toBeInViewport();
+  await expect(last).toBeInViewport();
+  await page.keyboard.press("Control+Alt+PageUp");
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport();
+  await expect(paragraphs.first()).toBeInViewport();
+  await page.keyboard.press("Control+Alt+PageUp");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("Control+Alt+PageDown");
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport();
+  await expect(paragraphs.last()).toBeInViewport();
+  await canvas.evaluate(
+    /** Scrolls away while the note still owns input. @param element - Canvas. @returns Nothing. */ (
+      element,
+    ) => {
+      element.scrollTop = 0;
+    },
+  );
+  await expect(paragraphs.last()).not.toBeInViewport();
+  await page.keyboard.press("Control+PageUp");
+  await expect(body).toBeFocused();
+  await expect(paragraphs.last()).toBeInViewport({ timeout: 2000 });
+  await page.keyboard.insertText("Here");
+  await expect(paragraphs.last()).toContainText("Here");
+  expect(
+    await canvas.evaluate(
+      /** Reads the actual viewport. @param element - Canvas. @returns Scroll offset. */ (
+        element,
+      ) => element.scrollTop,
+    ),
+  ).toBeGreaterThan(1000);
+});
+
+test("Adjacent comment cards stay separate on the same page as their anchors", /** Verifies lane placement after the second note and after resizing. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Paragraph\n".repeat(15));
+  const add = page.getByRole("button", { name: "Comment", exact: true });
+  for (const label of ["First", "Second"]) {
+    await add.click();
+    await page.keyboard.type(label);
+    await page.keyboard.press("Escape");
+  }
+  const cards = page.getByRole("complementary", { name: "Comments" }).getByRole("article");
+  await expect(cards).toHaveCount(2);
+  for (const width of [1200, 980]) {
+    await page.setViewportSize({ width, height: 760 });
+    const [first, last, paper] = await Promise.all([
+      cards.first().boundingBox(),
+      cards.last().boundingBox(),
+      body.locator("[data-writer-page]").first().boundingBox(),
+    ]);
+    if (!first || !last || !paper) throw Error("Missing comment or page");
+    expect(first.y).toBeGreaterThan(paper.y);
+    expect(last.y).toBeGreaterThanOrEqual(first.y + first.height + 7);
+    expect(last.y + last.height).toBeLessThan(paper.y + paper.height);
+  }
+});
+
+test("A crowded Writer margin keeps the active comment accessible", /** Exercises overflow and reverse travel among adjacent notes. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Review");
+  const add = page.getByRole("button", { name: "Comment", exact: true });
+  const notes = page.locator('[data-writer-editing-host="annotation"]');
+  for (let index = 0; index < 19; index++) {
+    await add.click();
+    await expect(notes.last()).toBeFocused();
+    await page.keyboard.insertText(String(index));
+    if (index !== 18) await page.keyboard.press("Escape");
+  }
+  await expect(notes).toHaveCount(19);
+  await expect(notes.last()).toBeInViewport();
+  await expect(notes.first()).not.toBeInViewport();
+  for (let i = 17; i >= 0; i--) {
+    await page.keyboard.press("Control+Alt+PageUp");
+    await expect(notes.nth(i)).toBeFocused();
+  }
+  await expect(notes.first()).toBeInViewport();
+  await expect(notes.last()).not.toBeInViewport();
+});

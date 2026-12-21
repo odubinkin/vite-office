@@ -45,7 +45,7 @@ import { WriterStylesPanel } from "./WriterStylesPanel";
 import { WriterPageStatus } from "./WriterPageStatus";
 import { useWriterPageViewport } from "./use-writer-page-viewport";
 import { WriterNavigator } from "./WriterNavigator";
-import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
+import { queueWriterCaretReveal, useWriterSearchCursorReveal } from "./writer-cursor-reveal";
 import { WriterSearch, type SearchFocusRequest, type SearchSurfaces } from "./WriterSearch";
 import { initializeWriterSearchDialog } from "./writer-search-format-values";
 import { WriterCommentsSidebar } from "./WriterCommentsSidebar";
@@ -194,6 +194,13 @@ export function WriterWorkbench({
       editingHostRef.current?.focus({ preventScroll: true });
     },
     [],
+  );
+  const returnFromComment = useCallback(
+    /** Reveals the restored field position if the canvas was scrolled away while editing a note. @returns Nothing. */ () => {
+      focusDocument();
+      if (editingHostRef.current) queueWriterCaretReveal(editingHostRef.current);
+    },
+    [focusDocument],
   );
   /** Closes one search surface and restores Writer focus. @param dialog - Whether the dialog closes. @returns Nothing. */
   function closeSearch(dialog: boolean): void {
@@ -567,7 +574,11 @@ export function WriterWorkbench({
       <WriterWorkspaceChrome
         commentsSidebar={
           comments.length > 0 && (
-            <WriterCommentsSidebar comments={comments} view={view} focusDocument={focusDocument} />
+            <WriterCommentsSidebar
+              comments={comments}
+              view={view}
+              focusDocument={returnFromComment}
+            />
           )
         }
         documentTitle={snapshot.documentState.title}

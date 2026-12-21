@@ -188,7 +188,14 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
   /** Focuses and reveals the annotation selected by the native comment manager. @returns Nothing. */
   MakeVisible(): void {
     this.input.focus({ preventScroll: true });
-    this.input.scrollIntoView?.({ block: "nearest" });
+    // A newly mounted thread receives its document position in the parent layout effect.
+    this.input.ownerDocument.defaultView?.requestAnimationFrame?.(
+      /** Reveals only a still active note after layout. @returns Nothing. */ () => {
+        if (this.input.ownerDocument.activeElement === this.input)
+          this.input.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      },
+    );
+
     this.ShowCursor();
   }
 

@@ -655,10 +655,12 @@ it("inserts and refocuses the native comment, then replays the insertion and its
     const [, pointField] = type.GatherFields();
     if (!pointField) throw new Error("Missing point comment.");
     expect(document.GetIDocumentMarkAccess().GetAnnotationMark(pointField)).toBeUndefined();
-    act(
-      /** Focuses the earlier comment before leaving two adjacent point markers. @returns Nothing. */ () =>
-        editors[0]?.focus(),
-    );
+    if (!editors[1]) throw new Error("Missing point editor.");
+    fireEvent.keyDown(editors[1], { key: "PageDown", ctrlKey: true, altKey: true });
+    expect(editors[1]).toHaveFocus();
+    fireEvent.keyDown(editors[1], { key: "PageUp", ctrlKey: true, altKey: true });
+    expect(editors[0]).toHaveFocus();
+    expect(session.view.GetPostItMgr().GetActiveField()).toBe(restored);
     if (!editors[0]) throw new Error("Missing earlier comment editor.");
     fireEvent.keyDown(editors[0], { key: "Escape" });
     expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(9);

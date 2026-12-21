@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Ellipsis } from "lucide-react";
 import type { SwFormatField } from "../../inc/fmtfld";
 import { RES_TXTATR_ANNOTATION } from "../../inc/hintids";
+import { layoutCommentThreads } from "./writer-comment-layout";
 import { SwPosition } from "../../source/core/crsr/pam";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -274,7 +275,7 @@ function WriterCommentCard({
         tabIndex={0}
         onFocus={activate}
         onKeyDown={
-          /** Returns to the body after the last adjacent annotation point. @param event - Sidebar key. @returns Nothing. */ (
+          /** Switches comments or returns after the last adjacent annotation point. @param event - Sidebar key. @returns Nothing. */ (
             event,
           ) => {
             if (
@@ -283,6 +284,12 @@ function WriterCommentCard({
                 !((event.ctrlKey || event.metaKey) && ["PageUp", "PageDown"].includes(event.key)))
             ) {
               editor.current?.HandleKeyDown(event.nativeEvent);
+              return;
+            }
+            if (event.altKey && event.key !== "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              manager.SwitchToPostIt(format, event.key === "PageDown");
               return;
             }
             const hint = format.GetTextField();
@@ -327,8 +334,19 @@ export function WriterCommentsSidebar({
   readonly focusDocument: () => void;
 }): React.JSX.Element {
   const manager = view.GetPostItMgr();
+  const sidebar = useRef<HTMLElement>(null);
+  const threads = manager.GetThreads(comments);
+  useLayoutEffect(
+    /** Repositions threads after Writer pagination and annotation content changes. @returns Observer cleanup. */ () => {
+      const lane = sidebar.current;
+      if (!lane || lane.hidden) return;
+      return layoutCommentThreads(lane, threads);
+    },
+    [threads],
+  );
   return (
     <aside
+      ref={sidebar}
       aria-label="Comments"
       hidden={
         !comments.some(
@@ -336,9 +354,9 @@ export function WriterCommentsSidebar({
           (format) => manager.IsVisible(format),
         )
       }
-      className="sticky top-0 w-64 shrink-0 space-y-2 px-2"
+      className="relative w-64 shrink-0 self-stretch"
     >
-      {manager.GetThreads(comments).map(
+      {threads.map(
         /** Keeps consecutive follow windows in one visual thread. @param thread - Ordered annotation fields. @returns Thread cards. */
         (thread) => {
           const resolved = thread.every(
@@ -346,7 +364,10 @@ export function WriterCommentsSidebar({
             (format) => format.GetField().IsResolved(),
           );
           return (
-            <div key={thread[0]?.GetField().GetPostItId()}>
+            <div
+              className="absolute inset-x-2 overflow-y-auto"
+              key={thread[0]?.GetField().GetPostItId()}
+            >
               {thread.map(
                 /** Mounts the annotation editor for the original anchored field. @param format - Actual field format. @returns Note. */
                 (format) => (
