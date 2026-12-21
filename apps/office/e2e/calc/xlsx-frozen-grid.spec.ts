@@ -1,14 +1,13 @@
 /** @fileoverview Browser regression for frozen pane rendering and file view state. */
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { DocumentArchive } from "../../src/package/source/zippackage/document-archive";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test("Calc keeps the frozen XLSX rows and columns stationary while scrolling", /** Runs the pinned freeze-pane fixture through the actual grid and XLSX download. @param fixtures - Chromium fixtures. @param fixtures.page - Browser page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Loads the pinned two-axis freeze fixture. @param page - Calc browser window. @returns Grid and frozen corner. */
+async function openFrozenGrid(page: Page) {
   const source = fileURLToPath(
     new URL(
       "../../../../vendor/libreoffice-reference/sc/qa/unit/data/xlsx/freezePaneStartCell.xlsx",
@@ -23,6 +22,38 @@ test("Calc keeps the frozen XLSX rows and columns stationary while scrolling", /
 
   const grid = page.getByRole("grid", { name: "Spreadsheet" });
   const corner = grid.locator('[data-calc-column="0"][data-calc-row="0"]');
+  return { grid, corner };
+}
+
+test("Calc selects fixed headers from the frozen corner after scrolling", /** Checks the orthogonal origin independently of moving cells. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, corner } = await openFrozenGrid(page);
+  await grid.evaluate(
+    /** Moves both axes. @param el - Sheet portal. @returns Nothing. */ (el) => {
+      el.scrollLeft += 550;
+      el.scrollTop += 140;
+    },
+  );
+  await expect(grid.locator('[data-calc-column="5"][data-calc-row="10"]')).toHaveCount(0);
+  await corner.click();
+  for (const name of ["Row 1", "Column A"]) {
+    await grid.getByRole("button", { name, exact: true }).click();
+    await expect(grid).toHaveAttribute(
+      "aria-activedescendant",
+      await corner.evaluate(
+        /** Reads the frozen address. @param cell - Corner. @returns Cell id. */ (cell) => cell.id,
+      ),
+      { timeout: 2500 },
+    );
+    await expect(corner).toHaveAttribute("aria-selected", "true");
+  }
+});
+
+test("Calc keeps the frozen XLSX rows and columns stationary while scrolling", /** Runs the pinned freeze-pane fixture through the actual grid and XLSX download. @param fixtures - Chromium fixtures. @param fixtures.page - Browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, corner } = await openFrozenGrid(page);
   const fixedColumn = grid.locator('[data-calc-column="0"][data-calc-row="10"]');
   const fixedRow = grid.locator('[data-calc-column="5"][data-calc-row="0"]');
   await expect(corner).toBeInViewport();

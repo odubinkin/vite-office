@@ -4,6 +4,24 @@ import type { CalcViewController } from "./calc-view-controller";
 import { ScAddress, ScRange } from "../../inc/address";
 /** Actual browser pointer surface identity. */
 export type CalcPointerKind = "cell" | "column" | "row";
+/** Anchors a header to the first visible cell on the active orthogonal pane, as in ScHeaderFunctionSet::SetCursorAtPoint.
+ * @param controller - Current grid.
+ * @param kind - Selected axis.
+ * @param position - Pointer cell.
+ * @returns Active cell for the header.
+ */
+function headerCursor(
+  controller: CalcViewController,
+  kind: "row" | "column",
+  position: ScAddress,
+): [number, number] {
+  const data = controller.viewData;
+  const part = data.GetActivePart();
+  return kind === "row"
+    ? [data.GetPosX(part & 1), position.Row()]
+    : [position.Col(), data.GetPosY((part & 2) >> 1)];
+}
+
 /** Starts source-native selection/reference input from already hit-tested browser coordinates. @param this - Actual controller. @param position - Native cell. @param extend - Actual Shift modifier. @param append - Actual Ctrl/Cmd modifier. @param kind - Pointer surface. @returns Admitted. */
 export function StartPointer(
   this: CalcViewController,
@@ -70,10 +88,7 @@ export function StartPointer(
           if (append && !extend) functions.DestroyAnchor();
           else if (!extend) functions.DeselectAll();
           if (extend) functions.CreateAnchor();
-          functions.SetCursorAtCell(
-            kind === "row" ? this.viewport.firstColumn : position.Col(),
-            kind === "column" ? this.viewport.firstRow : position.Row(),
-          );
+          functions.SetCursorAtCell(...headerCursor(this, kind, position));
         }
       },
     );
@@ -104,13 +119,7 @@ export function MovePointer(this: CalcViewController, position: ScAddress): void
     if (kind === "cell") {
       view.GetFunctionSet().CreateAnchor();
       view.GetFunctionSet().SetCursorAtCell(position.Col(), position.Row(), false);
-    } else
-      view
-        .GetHeaderFunctionSet()
-        .SetCursorAtCell(
-          kind === "row" ? this.viewport.firstColumn : position.Col(),
-          kind === "column" ? this.viewport.firstRow : position.Row(),
-        );
+    } else view.GetHeaderFunctionSet().SetCursorAtCell(...headerCursor(this, kind, position));
     this.SelectionChanged();
   }
 }

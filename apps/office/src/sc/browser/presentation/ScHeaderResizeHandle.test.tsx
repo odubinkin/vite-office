@@ -16,7 +16,10 @@ function mount(width = true, index = 2, disabled = false) {
       SetEntrySize: vi.fn(),
       HideEntries: vi.fn(),
     },
-    owner = {},
+    owner = {
+      GetZoomedPixelsPerTwip: /** Uses unscaled 96 DPI geometry. @returns Pixels per twip. */ () =>
+        1 / 15,
+    },
     click = vi.fn();
   const rendered = render(
       <div role="grid" tabIndex={0}>

@@ -7,6 +7,7 @@ import {
   calcCellEdgeStyle,
   calcMergedBorderStyle,
 } from "./calc-grid-borders";
+import { CanSelectStructuralHeader } from "../../source/ui/view/viewfunc.structural";
 import { ScHeaderResizeHandle } from "./ScHeaderResizeHandle";
 import { ScOutlineWindow } from "./ScOutlineWindow";
 import { ScCellDiagonalBorders } from "./ScCellDiagonalBorders";
@@ -335,6 +336,37 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         props.onSelect(position, event),
     );
   }
+  /** Applies ScHeaderControl selection permissions at the time of the gesture, before selecting or sizing.
+   * @param columnHeader - Whether this is a column.
+   * @param index - Hit header.
+   * @param band - Physical header band.
+   * @returns Capture handlers for the header and its resize boundary.
+   */
+  function headerEvents(columnHeader: boolean, index: number, band: CalcPaintBand) {
+    /** Activates the pressed pane while retaining the orthogonal split and formula editor.
+     * @param event - Header or boundary gesture.
+     * @returns Nothing.
+     */
+    function activate(event: React.MouseEvent<HTMLDivElement>): void {
+      if (event.button !== 0 || (event.type === "click" && event.detail !== 0)) return;
+      if (!CanSelectStructuralHeader(viewData, index, columnHeader)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (event.altKey || props.referenceMode) return;
+      const pane = columnHeader
+        ? (activePart & 2) | (xAxis.bands.length > 1 && !band.leading ? 1 : 0)
+        : (activePart & 1) | (band.leading ? 0 : 2);
+      if (pane !== activePart) props.onActivatePane?.(pane as ScSplitPos);
+      grid.current?.focus({ preventScroll: true });
+    }
+    return {
+      onPointerDownCapture: activate,
+      onDoubleClickCapture: activate,
+      onClickCapture: activate,
+    };
+  }
   /** Tracks whole-axis references and selections through the same pointer lifetime. @param kind - Header axis. @param index - Header entry. @param event - Header press. @returns Nothing. */
   function pointHeader(
     kind: "column" | "row",
@@ -450,6 +482,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                   return (
                     <div
                       key={`${col}:${band.leading}`}
+                      {...headerEvents(true, col, band)}
                       role="columnheader"
                       aria-colindex={col + 1 + Number(headers)}
                       data-highlighted={
@@ -520,6 +553,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
               >
                 {headers && (
                   <div
+                    {...headerEvents(false, r, band)}
                     role="rowheader"
                     aria-colindex={1}
                     aria-label={`Row ${r + 1}`}

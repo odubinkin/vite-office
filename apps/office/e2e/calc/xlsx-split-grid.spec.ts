@@ -1,6 +1,6 @@
 /** @fileoverview Production Chromium coverage of normal split windows loaded from XLSX. */
 import { readFile } from "node:fs/promises";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   DocumentArchive,
   DocumentArchiveWriter,
@@ -44,9 +44,8 @@ function firstCell(grid: Locator, part: number): Locator {
   return grid.locator(`[data-calc-pane="${part}"]`).first();
 }
 
-test("Calc scrolls both pairs of normal XLSX panes independently", /** Verifies pane pairing, activation and storage in the built application. @param browser - Chromium fixtures. @param browser.page - Actual browser page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens the split fixture with the native bottom-right cursor. @param page - Calc window. @returns Worksheet controls. */
+async function openSplitSheet(page: Page) {
   const grid = page.getByRole("grid", { name: "Spreadsheet" });
   const open = page.getByRole("button", { name: "Open", exact: true });
   const name = page.getByRole("textbox", { name: "Name Box" });
@@ -65,6 +64,13 @@ test("Calc scrolls both pairs of normal XLSX panes independently", /** Verifies 
   await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "G12");
   await expect(name).toHaveValue("G12");
 
+  return { grid, open, name };
+}
+
+test("Calc scrolls both pairs of normal XLSX panes independently", /** Verifies pane pairing, activation and storage in the built application. @param browser - Chromium fixtures. @param browser.page - Actual browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, open, name } = await openSplitSheet(page);
   const top = await firstCell(grid, 0).boundingBox();
   if (!top) throw new Error("Top left split pane is missing.");
   await page.mouse.move(top.x + 8, top.y + 8);
@@ -132,4 +138,30 @@ test("Calc scrolls both pairs of normal XLSX panes independently", /** Verifies 
   await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", first);
   await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", second);
   await expect(name).toHaveValue(cursor);
+});
+
+test("Calc activates the pressed header pane and retains the other axis", /** Checks keyboard ownership and header coordinates on both sides of each split. @param fixtures - Browser fixture. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid } = await openSplitSheet(page);
+  for (const [label, cell, pane] of [
+    ["Column C", "C12", 2],
+    ["Row 4", "B4", 0],
+    ["Column H", "H3", 1],
+    ["Row 13", "G13", 3],
+  ] as const) {
+    await grid.getByRole("button", { name: label, exact: true }).last().click();
+    const active = grid.locator(`[data-calc-pane="${pane}"][aria-label="${cell}"]`);
+    await expect(active).toBeVisible({ timeout: 2500 });
+    await expect(grid).toHaveAttribute(
+      "aria-activedescendant",
+      await active.evaluate(
+        /** Reads the rendered pane identifier. @param cell - Active cell. @returns DOM id. */ (
+          cell,
+        ) => cell.id,
+      ),
+      { timeout: 2500 },
+    );
+    await expect(grid).toBeFocused();
+  }
 });

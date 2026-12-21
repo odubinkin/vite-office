@@ -1,4 +1,6 @@
 /** @fileoverview Mounted native header resizing, actual grid geometry, source selection/history and genuine ODS reload. */
+import { ScTableProtection } from "../../source/core/data/tabprotection";
+import { ScTableProtectionOption } from "../../inc/tabprotection";
 import { expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createCalcSession } from "../composition/calc-module";
@@ -109,6 +111,36 @@ it("prohibits sizing while an edit view owns a draft and restores tracking admis
     );
     expect(screen.getByRole("button", { name: "Resize column A" })).toBeEnabled();
   } finally {
+    session.Close();
+  }
+});
+it("rejects both selection and resizing on protected headers", /** Checks admission before the header starts native tracking. @returns Nothing. */ () => {
+  const session = createCalcSession();
+  const c = session.controller;
+  const doc = c.shell.GetDocument();
+  const protection = new ScTableProtection();
+  protection.setProtected(true);
+  protection.setOption(ScTableProtectionOption.SELECT_LOCKED_CELLS, false);
+  doc.SetTabProtection(0, protection);
+  const mounted = render(<CalcWorkbench {...session} />);
+  try {
+    for (const [label, resize] of [
+      ["Column B", "Resize column B"],
+      ["Row 2", "Resize row 2"],
+    ] as const) {
+      const header = screen.getByRole("button", { name: label });
+      fireEvent.pointerDown(header, { button: 0, pointerId: 1 });
+      fireEvent.pointerUp(window, { pointerId: 1 });
+      fireEvent.click(header, { detail: 0 });
+      expect(c.Address()).toBe("A1");
+      expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
+      const handle = screen.getByRole("button", { name: resize });
+      fireEvent.pointerDown(handle, { button: 0, pointerId: 2 });
+      expect(document.querySelector("[data-calc-resize-guide]")).toBeNull();
+      fireEvent.pointerUp(window, { pointerId: 2 });
+    }
+  } finally {
+    mounted.unmount();
     session.Close();
   }
 });
