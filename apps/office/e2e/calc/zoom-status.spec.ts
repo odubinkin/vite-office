@@ -22,10 +22,24 @@ for (const width of [1280, 390]) {
       ).toBeGreaterThan(0);
       await expect(control).toHaveText("");
     }
-    await plus.click();
+    const grid = page.getByRole("grid");
+    await grid.focus();
+    // SvxZoomSliderControl limits the active strip to the image width.
+    await plus.click({ position: { x: 2, y: 10 } });
+    await expect(slider).toHaveAttribute("aria-valuetext", "100%", { timeout: 1500 });
+    await plus.hover();
+    await page.mouse.down();
+    try {
+      await expect(slider).toHaveAttribute("aria-valuetext", "110%", { timeout: 1500 });
+      await expect(grid).toBeFocused();
+      await slider.hover();
+    } finally {
+      await page.mouse.up();
+    }
     await expect(slider).toHaveAttribute("aria-valuetext", "110%");
     await minus.click();
     await expect(slider).toHaveAttribute("aria-valuetext", "100%");
+    await expect(grid).toBeFocused();
     const thumb = await slider.locator("..").locator("img").boundingBox();
     if (!thumb) throw Error("No zoom thumb");
     const snap = thumb.x + thumb.width / 2;
@@ -55,3 +69,30 @@ for (const width of [1280, 390]) {
     await expect(plus).toBeDisabled();
   });
 }
+
+test("Calc zoom presets preserve the grid and keyboard owner", /** Exercises the percentage field. @param fixtures - Fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const field = page.getByRole("button", { name: "Zoom: 100%" });
+  const presets = page.getByRole("menu", { name: "Zoom presets" });
+  await grid.focus();
+  await field.click({ button: "right" });
+  await presets.getByRole("menuitem", { name: "150%", exact: true }).click();
+  await expect(grid).toBeFocused({ timeout: 2000 });
+  const updated = page.getByRole("button", { name: "Zoom: 150%" });
+  await updated.press("Shift+F10");
+  await expect(presets).toBeVisible({ timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(updated).toBeFocused();
+  await updated.hover();
+  await page.mouse.down();
+  try {
+    await expect(page.getByRole("dialog", { name: "Zoom & View Layout" })).toBeVisible({
+      timeout: 2000,
+    });
+  } finally {
+    await page.mouse.up();
+  }
+});

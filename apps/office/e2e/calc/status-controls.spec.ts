@@ -64,6 +64,15 @@ for (const width of [390, 1280]) {
     await expect(menu.getByRole("menuitemcheckbox", { checked: true })).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(summary).toBeFocused();
+    for (const [field, popup] of [
+      [mode, options],
+      [summary, menu],
+    ] as const) {
+      await field.press("Shift+F10");
+      await expect(popup).toBeInViewport({ ratio: 0.99 });
+      await page.keyboard.press("Escape");
+      await expect(field).toBeFocused();
+    }
   });
 }
 
@@ -94,7 +103,36 @@ test("Calc status images follow document edits and manual calculation", /** Chec
   await expect(automatic).toHaveText("");
   await expect(automatic).toHaveAttribute("title", "AutoCalculate: Off\nClick to enable.");
   expect(await summary.boundingBox()).toEqual(before);
-  await automatic.click();
+  await automatic.hover();
+  await page.mouse.down();
+  try {
+    await expect(automatic).toBeHidden({ timeout: 1500 });
+  } finally {
+    await page.mouse.up();
+  }
   await expect(automatic).toBeHidden();
   await expect(grid).toBeFocused();
+});
+
+test("Calc dispatches sheet and style status fields on press", /** Checks activation before mouse release. @param fixtures - Fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const status = page.getByRole("status", { name: "Calc status bar" });
+  for (const [field, target] of [
+    [
+      status.getByRole("button", { name: "Sheet 1 of 1" }),
+      page.getByRole("complementary", { name: "Calc Navigator" }),
+    ],
+    [status.getByTitle("Page style"), page.getByRole("dialog", { name: "Page Style" })],
+  ] as const) {
+    await field.hover();
+    await page.mouse.down();
+    try {
+      await expect(target).toBeVisible({ timeout: 2000 });
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(target).toBeVisible();
+  }
 });

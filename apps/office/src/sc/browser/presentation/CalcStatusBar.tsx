@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc status entry order projected onto the browser worksheet. */
+import { statusPress, statusMenuPosition } from "./calc-status-input";
 import { useEffect, useState, type MouseEvent } from "react";
 import { CalcZoomStatus } from "./CalcZoomStatus";
 import {
@@ -163,16 +164,24 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
       role="status"
       aria-live="off"
       inert={inactive}
+      onMouseDown={
+        /** Retains the active document or keyboard owner on pointer input. @param event - Status press. @returns Nothing. */
+        (event) => event.preventDefault()
+      }
+      onContextMenu={
+        /** Suppresses the browser menu on the status strip. @param event - Context request. @returns Nothing. */
+        (event) => event.preventDefault()
+      }
       className="flex min-h-7 shrink-0 flex-wrap items-center gap-x-1 border-t border-slate-700 bg-slate-950 px-2 text-xs text-slate-300"
     >
       <ModifiedIndicator modified={Boolean(modified.checked)} />
       <button
         type="button"
         className={buttonStyle}
-        onClick={
+        {...statusPress(
           /** Opens Navigator from the sheet-position slot. @returns Dispatch result. */ () =>
-            source.Execute(".uno:StatusDocPos")
-        }
+            source.Execute(".uno:StatusDocPos"),
+        )}
       >
         {typeof sheet.value === "string" ? sheet.value : ""}
       </button>
@@ -184,10 +193,10 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
         className={buttonStyle}
         disabled={!pageStyle.enabled}
         title="Page style"
-        onClick={
+        {...statusPress(
           /** Opens the active page style. @returns Dispatch result. */ () =>
-            source.Execute(".uno:StatusPageStyle")
-        }
+            source.Execute(".uno:StatusPageStyle"),
+        )}
       >
         {typeof pageStyle.value === "string" ? pageStyle.value : ""}
       </button>
@@ -217,6 +226,13 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
             if (!event.detail) openMenu(event, "selection");
           }
         }
+        onKeyDown={
+          /** Opens the field menu at its keyboard owner. @param event - Key press. @returns Nothing. */
+          (event) => {
+            const position = statusMenuPosition(event);
+            if (position) setPopup({ kind: "selection", position });
+          }
+        }
         onContextMenu={
           /** Handles a secondary press. @param event - Context request. @returns Nothing. */ (
             event,
@@ -232,12 +248,12 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
             aria-label="Enable automatic calculation"
             title={"AutoCalculate: Off\nClick to enable."}
             className="rounded hover:bg-slate-800"
-            onClick={
+            {...statusPress(
               /** Re-enables automatic calculation from the inactive indicator. @returns Nothing. */ () => {
                 source.Execute(".uno:AutomaticCalculation", true);
                 focusDocument();
-              }
-            }
+              },
+            )}
           >
             <img src={calculator} alt="" width={16} height={16} />
           </button>
@@ -249,6 +265,13 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
         aria-label={summaryText ? `${summaryText} (Selection summary)` : "Selection summary"}
         aria-haspopup="menu"
         aria-expanded={popup?.kind === "functions"}
+        onKeyDown={
+          /** Opens the field menu at its keyboard owner. @param event - Key press. @returns Nothing. */
+          (event) => {
+            const position = statusMenuPosition(event);
+            if (position) setPopup({ kind: "functions", position });
+          }
+        }
         onContextMenu={
           /** Shows the native function choices. @param event - Context request. @returns Nothing. */ (
             event,

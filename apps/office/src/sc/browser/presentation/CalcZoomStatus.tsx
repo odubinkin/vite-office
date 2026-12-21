@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc zoom slider and percentage status controls. */
+import { statusPress, statusMenuPosition } from "./calc-status-input";
 import increase from "../../../icon-themes/colibre_dark_svg/svx/res/slidezoomin_10.svg";
 import decrease from "../../../icon-themes/colibre_dark_svg/svx/res/slidezoomout_10.svg";
 import thumb from "../../../icon-themes/colibre_dark_svg/svx/res/slidezoombutton_10.svg";
@@ -98,9 +99,10 @@ export function CalcZoomStatus({ source }: { readonly source: BrowserCommandSour
         title="Zoom Out"
         aria-label="Zoom out"
         disabled={!slider.enabled || current <= min}
-        onClick={
-          /** Applies the original step down. @returns Nothing. */ () => apply(zoomOut(current))
-        }
+        {...statusPress(
+          /** Applies the original step down. @returns Nothing. */ () => apply(zoomOut(current)),
+          true,
+        )}
       >
         <img src={decrease} width="10" height="10" alt="" draggable={false} />
       </button>
@@ -194,9 +196,10 @@ export function CalcZoomStatus({ source }: { readonly source: BrowserCommandSour
         title="Zoom In"
         aria-label="Zoom in"
         disabled={!slider.enabled || current >= max}
-        onClick={
-          /** Applies the original step up. @returns Nothing. */ () => apply(zoomIn(current))
-        }
+        {...statusPress(
+          /** Applies the original step up. @returns Nothing. */ () => apply(zoomIn(current)),
+          true,
+        )}
       >
         <img src={increase} width="10" height="10" alt="" draggable={false} />
       </button>
@@ -206,20 +209,28 @@ export function CalcZoomStatus({ source }: { readonly source: BrowserCommandSour
         aria-label={`Zoom: ${zoomItem.GetValue()}%`}
         aria-haspopup="menu"
         disabled={!zoom.enabled}
+        title="Zoom factor. Right-click to change zoom factor or click to open Zoom dialog."
+        onKeyDown={
+          /** Positions keyboard presets over the zoom field. @param event - Key press. @returns Nothing. */
+          (event) => {
+            const position = statusMenuPosition(event);
+            if (position) setPopup(position);
+          }
+        }
         onContextMenu={
           /** Opens the original percentage field's context menu. @param event - Popup request. @returns Nothing. */
           (event) => {
             if (!zoom.enabled) return;
             event.preventDefault();
-            event.currentTarget.focus();
+
             const rect = event.currentTarget.getBoundingClientRect();
             setPopup({ x: event.clientX || rect.left, y: event.clientY || rect.top });
           }
         }
-        onClick={
+        {...statusPress(
           /** Opens the Zoom & View Layout dialog. @returns Dispatch result. */ () =>
-            source.Execute(".uno:Zoom")
-        }
+            source.Execute(".uno:Zoom"),
+        )}
       >
         {zoomItem.GetValue()}%
       </button>
