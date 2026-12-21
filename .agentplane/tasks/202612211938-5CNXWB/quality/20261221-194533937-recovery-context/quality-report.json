@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211938-5CNXWB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:45:33.937Z",
+  "verdict": "pass",
+  "summary": "Writer keeps independent nested cell blocks and honors first-paragraph paste placement.",
+  "evaluated_sha": "3f9c90f46109b96153d03174f4f31cc582e0baa2",
+  "blueprint_digest": "303f9b9ae7c4591298410e2867927f5a5562be1cba3486ee0a4f0421c69b2eea",
+  "findings": [
+    "Both failing cases now pass with history checks. Protected nested cells resist replacement."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211938-5CNXWB/README.md",
+    "apps/office/e2e/writer-native-table-paste.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-paste.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests use synthetic ClipboardEvent payloads. Performance of very large repeated nested fragments has not been measured."
+  ]
+}
