@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212122-JF6GJC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:24:30.268Z",
+  "verdict": "pass",
+  "summary": "Formula marks now follow worksheet zoom and forced colors.",
+  "evaluated_sha": "8d35b05fe773989d20d663261f949d29560fbe14",
+  "blueprint_digest": "cb086a09cd15186cccbe56ea69f3f3926a5637a078d6c623c591567c80fbef49",
+  "findings": [
+    "Fixed-size triangles disagreed with DrawFormulaMarks when zoom changed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212122-JF6GJC/README.md",
+    "apps/office/e2e/calc/view-display.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome controls the native title tooltip timing. Forced colors were emulated."
+  ]
+}
