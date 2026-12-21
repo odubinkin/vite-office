@@ -158,14 +158,11 @@ export function WriterWorkspaceChrome({
             <WriterRulerLaneContext.Provider
               value={{ lane: rulerLane, scrollTop: canvasScrollTop }}
             >
-              {commentsSidebar ? (
-                <div className="flex items-start">
-                  <div className="min-w-0 flex-1">{children}</div>
-                  {commentsSidebar}
-                </div>
-              ) : (
-                children
-              )}
+              {/* Keep the measured page tree mounted when the first or last comment changes. */}
+              <div className="flex items-start">
+                <div className="min-w-0 flex-1">{children}</div>
+                {commentsSidebar}
+              </div>
             </WriterRulerLaneContext.Provider>
           </div>
         </div>

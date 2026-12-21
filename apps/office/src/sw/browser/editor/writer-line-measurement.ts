@@ -2,6 +2,7 @@
 
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureBrowserTextLines } from "../../../vcl/browser/text-line-measurement";
+import type { SwPageFrame } from "../../source/core/layout/newfrm";
 import type { SwTextFrameMeasurement, SwTextLine } from "../../source/core/text/txtfrm";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 
@@ -114,4 +115,38 @@ export function connectWriterCharacterGeometry(
   observer?.observe(element);
   return /** Releases the observed glyph geometry. @returns Nothing. */ () =>
     observer?.disconnect();
+}
+
+/** Measures the mounted table rows in twips for the next pagination pass. @param tables - Measurement projections. @returns Heights by table and source row. */
+export function measureWriterTableRows(
+  tables: ReadonlyMap<string, HTMLTableElement>,
+): ReadonlyMap<string, readonly number[]> {
+  const rows = new Map<string, readonly number[]>();
+  for (const [name, element] of tables) {
+    const heights: number[] = [];
+    for (const row of element.rows)
+      heights[Number(row.dataset.writerTableRow)] = Math.round(
+        row.getBoundingClientRect().height * 15,
+      );
+    rows.set(name, heights);
+  }
+  return rows;
+}
+
+/** Checks whether the painted geometry can be retained. @param next - Latest device readings. @param previous - Geometry used to paginate. @returns Whether all frames match. */
+export function sameWriterMeasurements<T>(
+  next: ReadonlyMap<string, T>,
+  previous: ReadonlyMap<string, T>,
+): boolean {
+  if (next.size !== previous.size) return false;
+  for (const [id, frame] of next)
+    if (JSON.stringify(previous.get(id)) !== JSON.stringify(frame)) return false;
+  return true;
+}
+
+/** Retains the measured sheet stack while edited text is being reshaped. @param pages - Paginated Writer sheets. @returns CSS height including inter-page gaps. */
+export function writerPageExtent(pages: readonly SwPageFrame[]): string {
+  let height = 0;
+  for (const page of pages) height += page.descriptor.height / 15;
+  return `calc(${height}px + ${Math.max(0, pages.length - 1)} * var(--writer-page-gap))`;
 }

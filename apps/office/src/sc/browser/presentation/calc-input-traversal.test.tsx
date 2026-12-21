@@ -241,3 +241,25 @@ it("ports the tdf131455 protected horizontal cursor stops", /** Verifies the exa
   }
   s.Close();
 });
+
+it("keeps a marked block when a relative arrow cannot leave the first column or row", /** Checks MoveCursorRel's early return and subsequent normal navigation. @returns Nothing. */ () => {
+  const session = createCalcSession();
+  try {
+    const controller = session.controller;
+    render(<CalcWorkbench {...session} />);
+    const grid = screen.getByRole("grid");
+    fireEvent.keyDown(grid, { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(grid, { key: "ArrowDown", shiftKey: true });
+    for (const key of ["ArrowLeft", "ArrowUp"]) {
+      fireEvent.keyDown(grid, { key });
+      expect(controller.Address()).toBe("A1");
+      expect(controller.viewData.GetMarkData().IsCellMarked(1, 1)).toBe(true);
+    }
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    expect(controller.Address()).toBe("B1");
+    expect(controller.viewData.GetMarkData().IsCellMarked(1, 1)).toBe(false);
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});

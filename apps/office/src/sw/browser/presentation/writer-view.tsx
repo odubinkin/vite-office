@@ -191,7 +191,7 @@ export function WriterWorkbench({
   );
   const focusDocument = useCallback(
     /** Focuses the active Writer text client. @returns Nothing. */ () => {
-      editingHostRef.current?.focus();
+      editingHostRef.current?.focus({ preventScroll: true });
     },
     [],
   );
@@ -508,7 +508,7 @@ export function WriterWorkbench({
         )
           return;
         event.preventDefault();
-        (editingHostRef.current as HTMLElement).focus();
+        (editingHostRef.current as HTMLElement).focus({ preventScroll: true });
       }
       window.addEventListener("keydown", focusDocumentFromKey);
       return /** Removes the frame's document focus route. @returns Nothing. */ () =>
@@ -620,7 +620,7 @@ export function WriterWorkbench({
                     id,
                   ) => {
                     dialogController.Cancel(id);
-                    (editingHostRef.current as HTMLElement).focus();
+                    (editingHostRef.current as HTMLElement).focus({ preventScroll: true });
                   }
                 }
                 onDialogSubmit={
@@ -629,7 +629,7 @@ export function WriterWorkbench({
                     value,
                   ) => {
                     dialogController.Complete(id, value);
-                    (editingHostRef.current as HTMLElement).focus();
+                    (editingHostRef.current as HTMLElement).focus({ preventScroll: true });
                   }
                 }
               />
@@ -886,7 +886,7 @@ export function WriterWorkbench({
           onCancel={
             /** Discards line-numbering draft and returns original client focus. @returns Nothing. */ () => {
               setLineNumberingDialog(false);
-              (editingHostRef.current as HTMLElement).focus();
+              (editingHostRef.current as HTMLElement).focus({ preventScroll: true });
             }
           }
           onSubmit={
@@ -895,7 +895,7 @@ export function WriterWorkbench({
             ) => {
               activeDocument.SetLineNumberInfo(SwLineNumberInfo.FromValue(value, activeDocument));
               setLineNumberingDialog(false);
-              (editingHostRef.current as HTMLElement).focus();
+              (editingHostRef.current as HTMLElement).focus({ preventScroll: true });
             }
           }
         />

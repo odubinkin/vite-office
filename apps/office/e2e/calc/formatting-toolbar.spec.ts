@@ -82,13 +82,12 @@ for (const viewport of [
       "10 pt",
     );
     const unavailable = new Set(["Merge and Center Cells", "Merge Cells", "Unmerge Cells"]);
-    for (const [index, button] of (await buttons.all()).entries()) {
+    for (const button of await buttons.all()) {
       if (unavailable.has((await button.getAttribute("aria-label")) ?? ""))
         await expect(button).toBeDisabled();
       else await expect(button).toBeEnabled();
-      if (index < 3) await expect(button).toHaveText(["B", "I", "U"][index] as string);
-      else if (index === 3 || index === 4) await expect(button).toHaveText(index === 3 ? "A" : "▨");
-      else await expect(button.locator("svg")).toHaveCount(1);
+      await expect(button.locator("svg")).toHaveCount(1);
+      await expect(button).toHaveText("");
       expect((await button.boundingBox())?.width).toBe(28);
     }
     expect(

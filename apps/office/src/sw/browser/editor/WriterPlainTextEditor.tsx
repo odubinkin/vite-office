@@ -58,7 +58,12 @@ import type {
 } from "../../source/core/text/txtfrm";
 import { findWriterFlyElement } from "../presentation/writer-cursor-reveal";
 import { useWriterFlyLineMeasurement } from "./writer-fly-line-measurement";
-import { createWriterLineMeasurements } from "./writer-line-measurement";
+import {
+  createWriterLineMeasurements,
+  measureWriterTableRows,
+  writerPageExtent,
+  sameWriterMeasurements,
+} from "./writer-line-measurement";
 
 /** Defines immutable render values plus the persistent Writer edit-window owner. */
 export interface WriterPlainTextEditorProps {
@@ -293,6 +298,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     tableMeasurements,
   );
   const pages = layout.pages;
+  const extent = writerPageExtent(pages);
   const placedFlies = new Set<BoundTextFrame["format"]>();
   for (const page of pages)
     for (const frame of page.tableFrames) if (frame.fly) placedFlies.add(frame.fly);
@@ -505,28 +511,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         return /** callback handles this value. @returns The result. */ () => undefined;
       let active = true;
       const next = measure(props.paragraphs, measurementElements, measuredFrames);
-      const nextTableRows = new Map<string, readonly number[]>();
-      for (const [name, element] of tableMeasurementElements) {
-        const heights: number[] = [];
-        for (const row of element.rows)
-          heights[Number(row.dataset.writerTableRow)] = Math.round(
-            row.getBoundingClientRect().height * 15,
-          );
-        nextTableRows.set(name, heights);
-      }
+      const nextTableRows = measureWriterTableRows(tableMeasurementElements);
       if (
-        next.size !== measuredFrames.size ||
-        [...next].some(
-          /** Detects changed line geometry. @param entry - Node ID and lines. @returns Whether changed. */
-          ([id, frame]) => JSON.stringify(measuredFrames.get(id)) !== JSON.stringify(frame),
-        ) ||
-        nextTableRows.size !== measuredTableRows.size ||
-        [...nextTableRows].some(
-          /** some handles this value. @param argument1 - Input 1. @returns The result. */ ([
-            name,
-            heights,
-          ]) => JSON.stringify(measuredTableRows.get(name)) !== JSON.stringify(heights),
-        )
+        !sameWriterMeasurements(next, measuredFrames) ||
+        !sameWriterMeasurements(nextTableRows, measuredTableRows)
       ) {
         globalThis.queueMicrotask(
           /** Applies measured browser geometry after this layout pass. @returns Nothing. */ (): void => {
@@ -541,12 +529,18 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             }
           },
         );
+      } else {
+        // An edited paragraph temporarily falls back to one line. Keep the last
+        // measured page extent until the replacement lines have been paginated.
+        rootElement.current?.style.setProperty("min-height", extent);
       }
       return /** Cancels the pending measurement update. @returns Nothing. */ () => {
         active = false;
       };
     },
     [
+      rootElement,
+      extent,
       measuredFrames,
       measure,
       measuredTableRows,
@@ -606,7 +600,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       controller.RestoreSelection(props.cursorSelection);
       // Selection APIs may focus the contenteditable host. Keep toolbar navigation
       // intact while still projecting commands such as Select All into the DOM.
-      if (outside) focused.focus();
+      if (outside) focused.focus({ preventScroll: true });
     },
     [
       controller,
@@ -760,7 +754,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       <WriterGraphicCropContext.Provider value={cropMode}>
         <article
           aria-label="Writer document body"
-          className="grid w-max min-w-full justify-center gap-6 px-8 text-slate-950 outline-none"
+          className="grid w-max min-w-full content-start justify-center [--writer-page-gap:1.5rem] gap-(--writer-page-gap) px-8 text-slate-950 outline-none"
           contentEditable
           data-writer-editing-host="true"
           onClick={
@@ -770,7 +764,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               controller.HandleClick(event);
               (event.target as HTMLElement)
                 .closest<HTMLElement>("[data-writer-table-cell]")
-                ?.focus();
+                ?.focus({ preventScroll: true });
             }
           }
           onCompositionEnd={controller.HandleCompositionEnd}

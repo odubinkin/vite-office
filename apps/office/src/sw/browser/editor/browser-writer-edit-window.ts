@@ -16,6 +16,7 @@ import { WriterTransferError } from "../../source/uibase/dochdl/swdtflvr";
 import {
   BrowserWriterPointerSelectionController,
   getBrowserWriterCaretFromPoint,
+  tableArrowTarget,
 } from "./writer-geometry";
 import { BrowserWriterSelectionMapper, getWriterDomPosition } from "./writer-selection";
 import type { WriterCursorSelection } from "./writer-selection-types";
@@ -51,6 +52,7 @@ export interface BrowserWriterEditWindowEnvironment {
  * all document operations are forwarded to the DOM-neutral SwEditWin.
  */
 export class BrowserWriterEditWindow {
+  private tableTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
   private suppressNextCommittedInput = false;
@@ -306,6 +308,43 @@ export class BrowserWriterEditWindow {
         } else if (event.key === "Enter") event.preventDefault();
         return;
       }
+      const previous = this.tableTravel;
+      this.tableTravel = undefined;
+      if (
+        event.key.startsWith("Arrow") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !event.nativeEvent.isComposing
+      ) {
+        const selection = this.selectionMapper.Read();
+        const point = selection?.point;
+        const source =
+          point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
+        if (selection && point && source) {
+          const target = tableArrowTarget(
+            source,
+            point,
+            event.key,
+            previous?.paragraphId === point.paragraphId && previous.offset === point.offset
+              ? previous.x
+              : undefined,
+            shell.IsTableMode(),
+          );
+          if (target !== undefined) event.preventDefault();
+          if (
+            target &&
+            this.ApplySelection({
+              point: target.point,
+              ...(event.shiftKey ? { mark: selection.mark ?? point } : {}),
+            })
+          ) {
+            if (target.x !== undefined) this.tableTravel = { ...target.point, x: target.x };
+            target.frame.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+          return;
+        }
+      }
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         this.SynchronizeSelection();
@@ -366,14 +405,18 @@ export class BrowserWriterEditWindow {
             event.preventDefault();
           }
         }
-      } else if (
-        event.key === "Tab" &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey &&
-        !event.nativeEvent.isComposing
-      ) {
-        if (this.SynchronizeSelection() && this.editWindow.HandleTab(event.shiftKey))
+      } else if (event.key === "Tab" && !event.metaKey && !event.nativeEvent.isComposing) {
+        if (event.ctrlKey || event.altKey) {
+          if (event.shiftKey) return;
+          const selection = this.selectionMapper.Read();
+          if (!selection) return;
+          const { paragraphId, offset } = selection.point;
+          const cell = this.resolveParagraph(paragraphId, offset)?.dataset.writerTableCell;
+          if (cell !== undefined && this.ApplySelection(selection) && !shell.HasReadonlySel()) {
+            event.preventDefault();
+            this.editWindow.InsertText("\t");
+          }
+        } else if (this.SynchronizeSelection() && this.editWindow.HandleTab(event.shiftKey))
           event.preventDefault();
       } else if (
         event.key === "Backspace" &&
@@ -580,6 +623,7 @@ export class BrowserWriterEditWindow {
     /** Starts pointer selection stabilization. @param event - React mouse event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
+      this.tableTravel = undefined;
       if (this.frameCreation?.MouseDown(event.nativeEvent)) {
         this.FocusHost(event.currentTarget);
         event.preventDefault();

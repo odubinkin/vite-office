@@ -20,12 +20,16 @@ export function Navigate(
     this["Changed"]();
     return true;
   }
-  const [column, row] = view.GetRelativeCursor(
+  const target = view.GetRelativeCursor(
     this.viewData.GetCurX(),
     this.viewData.GetCurY(),
     columns,
     rows,
   );
+  // ScTabView::MoveCursorRel returns before MoveCursorAbs at the leading edge.
+  // Selecting the unchanged anchor here would incorrectly clear existing marks.
+  if (!target) return true;
+  const [column, row] = target;
   if (!keepSelection && !(locked & KEY_MOD1)) return this.Select(column, row, false, true);
   if (!this.Commit() || !view.CanSelectCell(column, row)) return false;
   view.MoveCursorKeepingSelection(column, row);

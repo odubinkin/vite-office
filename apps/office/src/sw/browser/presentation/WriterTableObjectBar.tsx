@@ -1,5 +1,9 @@
 /** @fileoverview Renders the consumed contextual Writer table toolbar through actual Sfx bindings. */
 import {
+  Trash2,
+  LockKeyhole,
+  LockKeyholeOpen,
+  ListOrdered,
   ArrowUpToLine,
   ArrowDownToLine,
   ArrowLeftToLine,
@@ -45,6 +49,10 @@ const icons = new Map<string, CommandIcon>([
   [".uno:InsertRowsAfter", ArrowDownToLine],
   [".uno:InsertColumnsBefore", ArrowLeftToLine],
   [".uno:InsertColumnsAfter", ArrowRightToLine],
+  [".uno:DeleteTable", Trash2],
+  [".uno:TableNumberFormatDialog", ListOrdered],
+  [".uno:Protect", LockKeyhole],
+  [".uno:UnsetCellsReadOnly", LockKeyholeOpen],
   [".uno:DeleteRows", Rows2],
   [".uno:DeleteColumns", Columns2],
   [".uno:EntireCell", Square],

@@ -15,6 +15,7 @@ export function WriterTableInsertControl({
   onMoreOptions: () => void;
 }>): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<readonly [number, number]>([0, 0]);
   const [open, setOpen] = useState(false);
@@ -32,6 +33,7 @@ export function WriterTableInsertControl({
         });
       }
       updatePosition();
+      gridRef.current?.focus({ preventScroll: true });
       window.addEventListener("resize", updatePosition);
       document.addEventListener("scroll", updatePosition, true);
       return /** Stops tracking the anchor. @returns Nothing. */ () => {
@@ -53,7 +55,10 @@ export function WriterTableInsertControl({
       }
       /** Closes the grid with Escape. @param event - Key event. @returns Nothing. */
       function onKeyDown(event: KeyboardEvent): void {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key === "Escape" && popupRef.current) {
+          setOpen(false);
+          ref.current?.querySelector("button")?.focus({ preventScroll: true });
+        }
       }
       document.addEventListener("pointerdown", dismiss);
       document.addEventListener("keydown", onKeyDown);
@@ -69,9 +74,15 @@ export function WriterTableInsertControl({
       <button
         aria-expanded={open}
         aria-label="Insert Table"
+        data-office-tooltip="Insert Table"
         className="grid size-7 cursor-pointer list-none place-items-center rounded-md hover:bg-indigo-50"
         type="button"
-        onClick={/** Toggles the grid. @returns Nothing. */ () => setOpen(!open)}
+        onClick={
+          /** Starts a fresh table preview on every open. @returns Nothing. */ () => {
+            setHover([0, 0]);
+            setOpen(!open);
+          }
+        }
       >
         <Table2 aria-hidden={true} size={16} />
       </button>
@@ -88,28 +99,50 @@ export function WriterTableInsertControl({
             <div
               className="grid grid-cols-10 gap-0.5"
               aria-label="Table size"
+              ref={gridRef}
+              role="group"
+              tabIndex={0}
               onKeyDown={
                 /** Moves the size preview and confirms it from the keyboard. @param event - Grid key event. @returns Nothing. */
                 (event) => {
+                  if (
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.metaKey ||
+                    event.nativeEvent.isComposing
+                  )
+                    return;
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setOpen(false);
+                    if (hover[0] && hover[1]) onInsert(hover[0], hover[1]);
+                    else ref.current?.querySelector("button")?.focus({ preventScroll: true });
+                    return;
+                  }
+                  if (event.ctrlKey) return;
                   const step = {
                     ArrowRight: [1, 0],
                     ArrowLeft: [-1, 0],
                     ArrowDown: [0, 1],
                     ArrowUp: [0, -1],
                   }[event.key];
-                  if (step !== undefined) {
-                    event.preventDefault();
-                    setHover(
-                      /** Advances the selected size. @param size - Previous dimensions. @returns New dimensions. */
-                      ([columns, rows]) => [
-                        Math.min(COLUMNS, Math.max(1, columns + (step[0] as number))),
-                        Math.min(ROWS, Math.max(1, rows + (step[1] as number))),
-                      ],
-                    );
-                  } else if (event.key === "Enter" && hover[0] > 0) {
-                    event.preventDefault();
+                  if (!step) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const columns = hover[0] + (step[0] as number);
+                  const rows = hover[1] + (step[1] as number);
+                  if (columns > COLUMNS || rows > ROWS) {
                     setOpen(false);
-                    onInsert(hover[0], hover[1]);
+                    onMoreOptions();
+                  } else if (
+                    (event.key === "ArrowLeft" && columns < 1) ||
+                    (event.key === "ArrowUp" && rows < 1)
+                  ) {
+                    setOpen(false);
+                    ref.current?.querySelector("button")?.focus({ preventScroll: true });
+                  } else {
+                    setHover([Math.max(1, columns), Math.max(1, rows)]);
                   }
                 }
               }
@@ -127,6 +160,7 @@ export function WriterTableInsertControl({
                       aria-label={`${columns} columns, ${rows} rows`}
                       className={`size-4 border ${columns <= hover[0] && rows <= hover[1] ? "border-indigo-600 bg-indigo-200" : "border-slate-300 bg-white"}`}
                       key={index}
+                      tabIndex={-1}
                       onClick={
                         /** Inserts the selected size. @returns Nothing. */ () => {
                           setOpen(false);

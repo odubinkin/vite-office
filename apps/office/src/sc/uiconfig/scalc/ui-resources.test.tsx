@@ -261,11 +261,8 @@ it("renders connected formatting placements with the bound shared font-size cont
     else expect(button).toBeEnabled();
     if (color) expect(button).toHaveClass("size-7", "rounded-l", "bg-white");
     else expect(button).toHaveClass("size-7", "rounded-md", "bg-white");
-    if (["Bold", "Italic", "Underline"].includes(button.getAttribute("aria-label") as string))
-      expect(button).toHaveTextContent(/B|I|U/);
-    else if (color && button.getAttribute("aria-label") !== "Border Color")
-      expect(button).toHaveTextContent(/A|▨/);
-    else expect(button.querySelector("svg")).not.toBeNull();
+    expect(button.querySelector("svg")).not.toBeNull();
+    expect(button.textContent).toBe("");
   }
   expect(session.controller.shell.GetUndoManager().GetUndoActionCount()).toBe(0);
   cleanup();

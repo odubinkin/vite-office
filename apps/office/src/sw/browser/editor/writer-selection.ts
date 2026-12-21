@@ -189,7 +189,7 @@ export function restoreWriterDomSelection(
   if (cursor.mark === undefined || markParagraph === undefined) {
     const editingHost = pointParagraph.closest("[data-writer-editing-host]");
     if (editingHost === null || editingHost !== pointParagraph.ownerDocument.activeElement)
-      pointParagraph.focus();
+      pointParagraph.focus({ preventScroll: true });
     selection.setBaseAndExtent(point.node, point.offset, point.node, point.offset);
     return true;
   }

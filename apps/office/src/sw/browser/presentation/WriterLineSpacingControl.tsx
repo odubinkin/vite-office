@@ -1,4 +1,5 @@
 /** @fileoverview Writer frame binding and popup lifecycle for the original eight-mode native line-spacing control. */
+import { ListChevronsUpDown } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ParaLineSpacingControl } from "../../../svx/browser/sidebar/paragraph/ParaLineSpacingControl";
@@ -42,7 +43,10 @@ export function WriterLineSpacingControl({
       }
       /** Closes the quick panel on Escape. @param event - Key event. @returns Nothing. */
       function onKeyDown(event: KeyboardEvent): void {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key === "Escape" && popup.current) {
+          setOpen(false);
+          ref.current?.querySelector("button")?.focus({ preventScroll: true });
+        }
       }
       document.addEventListener("pointerdown", dismiss);
       document.addEventListener("keydown", onKeyDown);
@@ -88,14 +92,14 @@ export function WriterLineSpacingControl({
     <div className="relative" ref={ref}>
       <button
         aria-expanded={open}
-        aria-label="Line Spacing"
+        aria-label={presentation.resource.label}
         disabled={!presentation.enabled}
         className="grid size-7 cursor-pointer list-none place-items-center rounded-md border border-slate-300 bg-white text-sm hover:border-indigo-400"
-        data-office-tooltip="Line Spacing"
+        data-office-tooltip={presentation.resource.label}
         type="button"
         onClick={/** Toggles the control. @returns Nothing. */ () => setOpen(!open)}
       >
-        ↕
+        <ListChevronsUpDown size={16} aria-hidden="true" />
       </button>
       {open &&
         createPortal(

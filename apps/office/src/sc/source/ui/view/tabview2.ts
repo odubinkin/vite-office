@@ -176,21 +176,20 @@ export function MoveCursorByProtection(
   return [column, row];
 }
 
-/** Resolves a normal or extending cursor move on the current sheet. @param this - View. @param oldCol - Source column. @param oldRow - Source row. @param dx - Horizontal motion. @param dy - Vertical motion. @returns Destination coordinates. */
+/** Resolves a normal or extending cursor move on the current sheet. @param this - View. @param oldCol - Source column. @param oldRow - Source row. @param dx - Horizontal motion. @param dy - Vertical motion. @returns Destination coordinates, or no movement before MoveCursorAbs. */
 export function GetRelativeCursor(
   this: ScTabView,
   oldCol: number,
   oldRow: number,
   dx: number,
   dy: number,
-): [number, number] {
+): [number, number] | undefined {
   const data = this.GetViewData(),
     doc = data.GetDocument();
-  const tab = data.GetTabNumber();
+  const tab = data.CurrentTabForData();
   const permissions = selectionPermissions(doc, tab);
-  if (!permissions.locked && !permissions.unlocked) return [oldCol, oldRow];
-  if ((dx < 0 && oldCol === 0 && dy === 0) || (dy < 0 && oldRow === 0 && dx === 0))
-    return [oldCol, oldRow];
+  if (!permissions.locked && !permissions.unlocked) return;
+  if ((dx < 0 && oldCol === 0 && dy === 0) || (dy < 0 && oldRow === 0 && dx === 0)) return;
   let col = dx || data.IsRefMode() ? oldCol + dx : data.GetOldCurX();
   let row = dy || data.IsRefMode() ? oldRow + dy : data.GetOldCurY();
   data.ResetOldCursor();

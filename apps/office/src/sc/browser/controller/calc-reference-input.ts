@@ -93,8 +93,9 @@ export function NavigateReference(
   const active = data.IsRefMode();
   const oldCol = active ? data.GetRefEndX() : data.GetCurX(),
     oldRow = active ? data.GetRefEndY() : data.GetCurY();
-  if ((dx < 0 && oldCol === 0 && dy === 0) || (dy < 0 && oldRow === 0 && dx === 0)) return;
-  const [col, row] = view.GetRelativeCursor(oldCol, oldRow, dx, dy);
+  const target = view.GetRelativeCursor(oldCol, oldRow, dx, dy);
+  if (!target) return;
+  const [col, row] = target;
   if (view.CanSelectCell(col, row))
     this.PointReference(new ScAddress(col, row, data.GetTabNumber()), false, false);
 }
