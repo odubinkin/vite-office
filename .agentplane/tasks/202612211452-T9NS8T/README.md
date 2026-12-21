@@ -1,10 +1,11 @@
 ---
 id: "202612211452-T9NS8T"
 title: "Review mounted toolbar presentation and overflow"
-status: "DOING"
+result_summary: "Aligned Writer and Calc docked toolbars with native clipping and overflow command behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/framework/browser/presentation/ToolbarOverflow.tsx"
   findings:
     - "Whole split controls and native menu focus verified at narrow and desktop widths."
-commit: null
+commit:
+  hash: "380ea6a2d63776e2e7f13790f32076a6da16f618"
+  message: "🐛 T9NS8T code: align docked toolbar clipping and menu travel with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: inspect toolbar display and clipped command access."
+  -
+    author: "CODER"
+    body: "Verified: Whole toolbar controls, overflow commands and menu travel passed 18 focused unit and 39 Chrome checks, lint, build and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 380ea6a2d against VCL ToolBox with 18 targeted unit and 39 Chrome checks plus build, typecheck, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T15:07:27.548Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Whole toolbar controls, overflow commands and menu travel passed 18 focused unit and 39 Chrome checks, lint, build and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T15:06:18.352Z"
+doc_updated_at: "2026-12-21T15:07:27.548Z"
 doc_updated_by: "CODER"
 description: "Check Writer and Calc connected toolbars against upstream ToolBox behavior for clipped controls, command images and popup access. Correct observed mismatches without adding commands or changing dialogues or file workflows."
 sections:
