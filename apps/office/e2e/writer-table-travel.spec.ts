@@ -143,6 +143,61 @@ test("horizontal arrows resume the covered row after character travel and Tab", 
   await expect(selected).toHaveCount(1);
 });
 
+for (const [label, direction, cellsOnly, advance, back, extend] of [
+  ["LTR", SvxFrameDirection.Horizontal_LR_TB, false, "ArrowRight", "ArrowLeft", "ArrowRight"],
+  ["RTL", SvxFrameDirection.Horizontal_RL_TB, false, "ArrowLeft", "ArrowRight", "ArrowLeft"],
+  ["vertical table", SvxFrameDirection.Vertical_RL_TB, false, "ArrowDown", "ArrowUp", "ArrowDown"],
+  ["vertical cells", SvxFrameDirection.Vertical_RL_TB, true, "ArrowDown", "ArrowUp", "ArrowRight"],
+  ["bottom-up cells", SvxFrameDirection.Vertical_LR_BT, true, "ArrowUp", "ArrowDown", "ArrowRight"],
+] as const) {
+  test(`Writer crosses a merged column with ${label} arrows and Shift`, /** Exercises direction changes between text and box selection. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const table = doc.nodes.MakeTableNode("DirectionSpan", { width: 6000 });
+    const item = new SvxFrameDirectionItem(direction, RES_FRAMEDIR);
+    const [start, middle, end] =
+      label === "RTL" ? (["אב", "גד", "הו"] as const) : (["AB", "CD", "EF"] as const);
+    try {
+      if (!cellsOnly) table.GetFrameFormat().SetFormatAttr(item);
+      for (let col = 0; col < 3; col++) table.AddColumnWidth(2000);
+      for (const [row, span] of [2, -1].entries()) {
+        const boxes = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+        for (const [col, box] of boxes.entries()) {
+          if (cellsOnly) box.GetFrameFormat().SetFormatAttr(item);
+          if (col === 1) box.setRowSpan(span);
+          if (col === 1 && row === 1) continue;
+          box
+            .GetParagraphs()[0]
+            ?.SetText(col === 1 ? middle : row === 0 ? "T" + col : col === 0 ? start : end);
+        }
+      }
+    } finally {
+      item.Dispose();
+    }
+    await openTables(page, doc);
+    await page.getByText(start, { exact: true }).click();
+    await page.keyboard.press("End");
+    await travel(page, advance, middle);
+    await travel(page, advance, middle);
+    await travel(page, advance, middle);
+    await travel(page, advance, end);
+    await travel(page, back, middle);
+    await travel(page, "Shift+Tab", start);
+    await page.keyboard.press("End");
+    await travel(page, "Shift+" + advance, middle);
+    await travel(page, "Shift+" + extend, end);
+    const selected = page.locator('[data-writer-editor-selected="true"]');
+    await expect(selected).toContainText([start, end]);
+    await travel(page, extend, end);
+    await expect(selected).toHaveCount(0, { timeout: 2000 });
+    await page.keyboard.type("!");
+    await expect(page.getByText(end.slice(0, 1) + "!" + end.slice(1), { exact: true })).toBeVisible(
+      { timeout: 2000 },
+    );
+  });
+}
+
 test("Tab traverses the covered position through its visible master and preserves the logical row", /** Exercises span offsets, reverse movement and protected editing. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
   page,
 }) => {

@@ -189,3 +189,31 @@ it("uses complete paragraph text across page fragments without entering another 
     writerArrowTarget(source, point, "ArrowDown", undefined, false, { ...movement, extend: true }),
   ).toMatchObject({ point: { paragraphId: "one", offset: 12 } });
 });
+
+it("maps the arrow on the table before releasing a selection and stepping inside rotated text", /** Checks a complete grapheme in both directions. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerTableNode = "1";
+  host.style.writingMode = "horizontal-tb";
+  const source = document.createElement("p");
+  source.style.writingMode = "vertical-rl";
+  source.textContent = "e\u0301😀";
+  source.dataset.writerFragmentStart = "0";
+  source.dataset.writerFragmentEnd = "4";
+  host.append(source);
+  document.body.append(host);
+  try {
+    const point = { paragraphId: "rotated", offset: 2 };
+    expect(writerArrowTarget(source, point, "ArrowLeft", undefined, "release")).toMatchObject({
+      point: { offset: 0 },
+    });
+    expect(writerArrowTarget(source, point, "ArrowRight", undefined, "release")).toMatchObject({
+      point: { offset: 4 },
+    });
+    expect(writerArrowTarget(source, point, "ArrowRight", undefined, "extend")).toBe("next");
+    expect(writerArrowTarget(source, point, "ArrowDown", undefined, false)).toMatchObject({
+      point: { offset: 4 },
+    });
+  } finally {
+    host.remove();
+  }
+});

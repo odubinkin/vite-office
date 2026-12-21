@@ -324,8 +324,8 @@ export function writerLineTarget(
   return position && { point: position, x };
 }
 
-/** Resolves inline motion when a physical arrow is rotated for vertical text. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */
-function stepVerticalText(source: HTMLElement, point: WriterCursorPosition, forward: boolean) {
+/** Moves by one grapheme when vertical text or a box selection prevents browser caret travel. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */
+function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forward: boolean) {
   const start = Number(source.dataset.writerFragmentStart ?? 0);
   const text = Array.from(
     getWriterParagraphTextNodes(source),
@@ -420,18 +420,20 @@ export function writerTextArrow(source: HTMLElement, key: string, selecting: boo
   return key;
 }
 
-/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @param modified - Word and paragraph movement context. @param cursor - Native cursor for covered cells. @returns A destination, null at a consumed edge, or undefined for browser movement. */
+/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param tableTravel - Whether the current box selection will extend or be released. @param modified - Word and paragraph movement context. @param cursor - Native cursor for covered cells. @returns A destination, null at a consumed edge, or undefined for browser movement. */
 export function writerArrowTarget(
   source: HTMLElement,
   point: WriterCursorPosition,
   key: string,
   retainedX: number | undefined,
-  selecting: boolean,
+  tableTravel: false | "extend" | "release",
   modified?: ModifiedTravel,
   cursor?: SwCursor,
 ) {
   const mode = writingMode(source);
-  key = writerTextArrow(source, key, selecting);
+  // SwEditWin maps the key before ShellMoveCursor releases the table cursor.
+  const selecting = tableTravel === "extend";
+  key = writerTextArrow(source, key, !!tableTravel);
   if (modified) return modifiedTarget(source, point, key, modified);
   if (key === "ArrowUp" || key === "ArrowDown") {
     return verticalTarget(source, point, key === "ArrowDown", retainedX, selecting) ?? null;
@@ -442,7 +444,8 @@ export function writerArrowTarget(
   const edge = forward ? source.dataset.writerFragmentEnd : source.dataset.writerFragmentStart;
   if (point.inFrontOfLabel) return;
   if (point.offset !== Number(edge)) {
-    if (mode !== "horizontal-tb") return stepVerticalText(source, point, forward);
+    if (mode !== "horizontal-tb" || tableTravel === "release")
+      return stepInlineText(source, point, forward);
     return;
   }
   const frame = adjacentFrame(source, forward, undefined);

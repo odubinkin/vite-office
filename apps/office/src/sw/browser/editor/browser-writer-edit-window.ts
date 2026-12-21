@@ -467,6 +467,7 @@ export class BrowserWriterEditWindow {
         const source =
           point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
         if (selection && point && source) {
+          const tableTravel = shell.IsTableMode() && (event.shiftKey ? "extend" : "release");
           const target = writerArrowTarget(
             source,
             point,
@@ -474,13 +475,18 @@ export class BrowserWriterEditWindow {
             previous?.paragraphId === point.paragraphId && previous.offset === point.offset
               ? previous.x
               : undefined,
-            event.shiftKey && shell.IsTableMode(),
+            tableTravel,
             event.ctrlKey || event.metaKey || macParagraph
               ? { extend: event.shiftKey, text: this.ParagraphText.bind(this) }
               : undefined,
             shell.getShellCursor(),
           );
-          if (target !== undefined) event.preventDefault();
+          if (target !== undefined || tableTravel === "release") event.preventDefault();
+          if (!target && tableTravel === "release") {
+            // Even at a document edge the unmodified arrow clears the cell ring.
+            if (this.editWindow.CancelSelection()) this.RevealTravel();
+            return;
+          }
           if (typeof target === "string") {
             if (this.editWindow.ExtendTableSelection(target === "next")) this.RevealTravel();
             return;
