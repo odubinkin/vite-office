@@ -1,10 +1,11 @@
 ---
 id: "202612211715-DF5HD1"
 title: "Audit Writer table boundary travel and selection"
-status: "DOING"
+result_summary: "Preserved Writer table selection at repeated Ctrl Shift Home and End boundaries."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-section-navigation.test.ts"
   findings:
     - "Chrome confirmed four boxes remain selected, plain Ctrl End exits and typing after the table preserves both cell texts."
-commit: null
+commit:
+  hash: "246213f348b8bb2f7428fe7b7e67b7b32ece31c3"
+  message: "🐛 DF5HD1 code: retain Writer cell selections on repeated Ctrl Shift Home and End"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Home End travel and selection across table boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Writer table boundary movement, cell retention and release checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 246213f34 with 96 targeted Writer unit cases and 16 navigation browser checks plus build, types, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T17:20:55.406Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table boundary movement, cell retention and release checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:20:01.005Z"
+doc_updated_at: "2026-12-21T17:20:55.407Z"
 doc_updated_by: "CODER"
 description: "Trace connected Home and End modifier sequences across Writer paragraphs, cells and table boundaries against the vendored shell. Correct mismatches and verify cursor and selection behavior without new commands."
 sections:
