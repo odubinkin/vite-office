@@ -90,6 +90,7 @@ test("Calc keeps the moving Shift endpoint visible and reveals the anchor again 
   await anchor.click();
   await page.keyboard.press("Control+Shift+ArrowDown");
   const end = grid.getByRole("gridcell", { name: /^B80(?:\s|$)/ });
+  await expect(name).toHaveValue("B2:B80", { timeout: 2000 });
   await expect(end).toHaveAttribute("aria-selected", "true");
   await expect(end).toBeInViewport({ ratio: 1 });
   const body = await grid.boundingBox(),
@@ -100,6 +101,7 @@ test("Calc keeps the moving Shift endpoint visible and reveals the anchor again 
   );
   await page.keyboard.press("Shift+ArrowDown");
   const next = grid.getByRole("gridcell", { name: /^B81(?:\s|$)/ });
+  await expect(name).toHaveValue("B2:B81");
   await expect(next).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Control+Shift+ArrowDown");
   const last = grid.getByRole("gridcell", { name: /^B1048576(?:\s|$)/ });
@@ -141,8 +143,15 @@ test("Calc restores the incoming axis through a merge and skips hidden neighbors
     ["ArrowUp", "D2"],
     ["ArrowDown", "C3:D4"],
     ["ArrowLeft", "B3"],
+    ["Shift+ArrowRight", "B3:D4"],
+    ["Shift+ArrowRight", "B3:F4"],
+    ["Shift+ArrowLeft", "B3:D4"],
+    ["Shift+ArrowLeft", "B3:B4"],
+    ["Shift+ArrowDown", "B3:B6"],
+    ["Shift+ArrowUp", "B3:B4"],
+    ["Shift+ArrowUp", "B3"],
   ] as const) {
     await page.keyboard.press(key);
-    await expect(name).toHaveValue(address);
+    await expect(name).toHaveValue(address, { timeout: 2000 });
   }
 });

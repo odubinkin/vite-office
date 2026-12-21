@@ -1,6 +1,5 @@
 /** @fileoverview Browser pointer admission over actual native cell/header function sets and reference input;only transient gesture identity lives here. */
 import { KEY_MOD1, KEY_SHIFT } from "../../../vcl/keycodes";
-import { PositionText } from "./calc-name-box";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScAddress, ScRange } from "../../inc/address";
 /** Actual browser pointer surface identity. */
@@ -79,9 +78,8 @@ export function StartPointer(
       },
     );
     if (kind === "cell") marks.SetMarking(true);
-    this.addressText = PositionText.call(this);
     this.error = "";
-    this["Changed"]();
+    this.SelectionChanged();
   }
   this["pointerKind"] = kind;
   return true;
@@ -113,8 +111,7 @@ export function MovePointer(this: CalcViewController, position: ScAddress): void
           kind === "row" ? this.viewport.firstColumn : position.Col(),
           kind === "column" ? this.viewport.firstRow : position.Row(),
         );
-    this.addressText = PositionText.call(this);
-    this["Changed"]();
+    this.SelectionChanged();
   }
 }
 /** Ends browser tracking while preserving source anchors for subsequent Shift selection;negative rectangles are committed through native multi-mark conversion. @param this - Actual controller. @returns Completed pointer surface. */
@@ -125,6 +122,7 @@ export function EndPointer(this: CalcViewController): CalcPointerKind | null {
   if (kind && !this.inputHandler.IsFormulaMode()) mark.MarkToSimple();
   this["pointerKind"] = null;
   this.viewData.SetSelCtrlMouseClick(false);
-  this["Changed"]();
+  if (kind && !this.inputHandler.IsFormulaMode()) this.SelectionChanged();
+  else this.Changed();
   return kind;
 }

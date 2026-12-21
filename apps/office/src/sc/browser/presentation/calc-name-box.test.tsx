@@ -193,3 +193,29 @@ it("uses keyboard access, native position hints, and two-stage Escape", /** Uses
   checkRange(controller, new ScRange(new ScAddress()));
   expect(screen.getByRole("grid")).toHaveFocus();
 });
+
+it("updates the position box on repeated Shift selections and exact named ranges", /** Drives the grid keyboard route without changing the cursor origin. @returns Completion. */ async () => {
+  const controller = await mount();
+  const field = enter("B2:C2");
+  enter("Quarter");
+  const grid = screen.getByRole("grid");
+  enter("B2");
+  for (let pass = 0; pass < 2; pass++) {
+    fireEvent.keyDown(grid, { key: "ArrowRight", shiftKey: true });
+    checkRange(controller, new ScRange(1, 1, 0, 2, 1, 0));
+    expect(field).toHaveValue("Quarter");
+    expect(controller.Address()).toBe("B2");
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    expect(field).toHaveValue("C2");
+    fireEvent.keyDown(grid, { key: "ArrowLeft" });
+    expect(field).toHaveValue("B2");
+  }
+  fireEvent.keyDown(grid, { key: "ArrowLeft", shiftKey: true });
+  expect(field).toHaveValue("A2:B2");
+  fireEvent.keyDown(grid, { key: "ArrowDown", shiftKey: true });
+  expect(field).toHaveValue("A2:B3");
+  fireEvent.keyDown(grid, { key: "Escape" });
+  expect(field).toHaveValue("A2:B3");
+  fireEvent.keyDown(grid, { key: "Backspace", shiftKey: true });
+  expect(field).toHaveValue("B2");
+});

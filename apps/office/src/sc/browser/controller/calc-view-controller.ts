@@ -537,9 +537,8 @@ export class CalcViewController {
         new ScRange(this.anchor.Col(), this.anchor.Row(), pos.Tab(), col, row, pos.Tab()),
       );
     else this.anchor = pos;
-    this.addressText = PositionText.call(this);
     this.error = "";
-    this.Changed();
+    this.SelectionChanged();
     return true;
   }
   Navigate = Navigate;
@@ -552,13 +551,17 @@ export class CalcViewController {
   TakePageScrollPosition(): ReturnType<CalcViewport["TakePageScrollPosition"]> {
     return this.gridViewport.TakePageScrollPosition();
   }
+  /** Projects the current marks without moving the selection anchor or changing a name-box draft on unrelated updates. @returns Nothing. */
+  SelectionChanged(): void {
+    this.ChangeAddress(PositionText.call(this));
+  }
   /** Sends one row/column/all selection to the actual mark owner. @param kind - Header identity. @param index - Coordinate. @returns Nothing. */
   Header(kind: "all" | "column" | "row", index: number): void {
     if (kind === "all") {
       if (!this.Commit()) return;
       this.viewShell.SelectAll();
       this.anchor = new ScAddress(0, 0, this.viewData.GetTabNumber());
-      this.Changed();
+      this.SelectionChanged();
       return;
     }
     this.StartPointer(
@@ -581,7 +584,7 @@ export class CalcViewController {
     new ScCellShell(this.viewShell).Deselect();
     if (marked) {
       this.anchor = this.Position();
-      this.Changed();
+      this.SelectionChanged();
     }
     return true;
   }
@@ -591,7 +594,7 @@ export class CalcViewController {
     const shell = new ScCellShell(this.viewShell);
     if (rows) shell.SelectVisibleRows(this.viewData);
     else shell.SelectVisibleColumns(this.viewData);
-    this.Changed();
+    this.SelectionChanged();
     return true;
   }
   /** Selects text in the edit shell or connected cells in the worksheet shell. @param request - Source SelectAll request; omitted for SelectData. @returns Accepted. */
@@ -605,7 +608,7 @@ export class CalcViewController {
     else this.viewShell.MarkDataArea();
     const start = this.viewData.GetMarkData().GetMarkArea().aStart;
     this.anchor = new ScAddress(start.Col(), start.Row(), start.Tab());
-    this.Changed();
+    this.SelectionChanged();
     return true;
   }
   /** Projects the source array selection and retains the active cell. @returns Whether the command was admitted. */
@@ -613,7 +616,7 @@ export class CalcViewController {
     if (!this.Commit()) return false;
     if (this.viewShell.MarkMatrixFormula()) {
       this.anchor = new ScAddress(this.viewData.GetMarkData().GetMarkArea().aStart);
-      this.Changed();
+      this.SelectionChanged();
     }
     return true;
   }
@@ -623,7 +626,7 @@ export class CalcViewController {
     this.viewShell.MarkRows();
     const start = this.viewData.GetMarkData().GetMarkArea().aStart;
     this.anchor = new ScAddress(start.Col(), start.Row(), start.Tab());
-    this.Changed();
+    this.SelectionChanged();
     return true;
   }
   /** Executes original no-argument column selection after accepting the current input. @returns Whether selection was admitted. */
@@ -632,7 +635,7 @@ export class CalcViewController {
     this.viewShell.MarkColumns();
     const start = this.viewData.GetMarkData().GetMarkArea().aStart;
     this.anchor = new ScAddress(start.Col(), start.Row(), start.Tab());
-    this.Changed();
+    this.SelectionChanged();
     return true;
   }
   GetFontSize = character.GetFontSize;
@@ -877,8 +880,7 @@ export class CalcViewController {
   /** Synchronizes the browser's position and command state after native sheet commands. @returns Nothing. */
   SyncSheetView(): void {
     this.anchor = this.Position();
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SelectionChanged();
   }
   /** Executes native adjacent-sheet navigation after accepting pending input. @param direction - Previous or next. @param extend - Extend the selected sheet group. @returns Nothing. */
   SelectNextTab(direction: number, extend = false): void {

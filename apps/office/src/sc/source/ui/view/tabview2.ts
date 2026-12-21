@@ -343,7 +343,8 @@ export function ExpandBlock(this: ScTabView, dx: number, dy: number): boolean {
     doc = data.GetDocument(),
     mark = data.GetMarkData();
   const tab = data.CurrentTabForData();
-  const previous = new ScRange(mark.GetMarkArea());
+  // ResetMark retains the old rectangle even when there is no longer a selection.
+  const previous = mark.IsMarked() ? new ScRange(mark.GetMarkArea()) : undefined;
   const active = this.IsBlockMode();
   const origin: [number, number] = [data.GetCurX(), data.GetCurY()];
   let end: [number, number] = active ? [this["nBlockEndX"], this["nBlockEndY"]] : [...origin];
@@ -361,7 +362,7 @@ export function ExpandBlock(this: ScTabView, dx: number, dy: number): boolean {
   if (!active && end[0] === origin[0] && end[1] === origin[1]) return false;
   if (!active) this.InitBlockMode(origin[0], origin[1], tab, true);
   this.MarkCursor(end[0], end[1], tab, false, false, true);
-  return !previous.equals(mark.GetMarkArea());
+  return !previous?.equals(mark.GetMarkArea());
 }
 
 /** Native IsMarking compares the retained block anchor. @param this - Actual view. @param col - Column. @param row - Row. @param tab - Sheet. @returns Anchor matches. */

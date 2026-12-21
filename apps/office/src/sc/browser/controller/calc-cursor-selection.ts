@@ -21,7 +21,7 @@ export function Navigate(
   let target: [number, number];
   if (extend || locked & KEY_SHIFT) {
     if (!this.Commit() || !view.ExpandBlock(columns, rows)) return false;
-    this["Changed"]();
+    this.SelectionChanged();
     target = GetBlockEnd.call(view);
 
     const doc = this.viewData.GetDocument(),
