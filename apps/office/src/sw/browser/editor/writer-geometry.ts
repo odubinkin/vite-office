@@ -392,15 +392,8 @@ function modifiedTarget(
   return lastEmpty ? { point: lastEmpty, x: undefined } : null;
 }
 
-/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @param modified - Word and paragraph movement context. @returns A destination, null at a consumed edge, or undefined for browser movement. */
-export function writerArrowTarget(
-  source: HTMLElement,
-  point: WriterCursorPosition,
-  key: string,
-  retainedX: number | undefined,
-  selecting: boolean,
-  modified?: ModifiedTravel,
-) {
+/** Maps physical arrow directions to the active writing mode for travel and resizing. @param source - Text frame. @param key - Physical key. @param selecting - Table selection. @returns Rotated arrow. */
+export function writerTextArrow(source: HTMLElement, key: string, selecting: boolean): string {
   // SwEditWin::KeyInput rotates text arrows, but box selections follow the
   // table's writing mode even if individual cells use a different one.
   const table = source.closest("[data-writer-table-node]");
@@ -422,6 +415,20 @@ export function writerArrowTarget(
         };
     key = rotation[key as keyof typeof rotation] ?? key;
   }
+  return key;
+}
+
+/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @param modified - Word and paragraph movement context. @returns A destination, null at a consumed edge, or undefined for browser movement. */
+export function writerArrowTarget(
+  source: HTMLElement,
+  point: WriterCursorPosition,
+  key: string,
+  retainedX: number | undefined,
+  selecting: boolean,
+  modified?: ModifiedTravel,
+) {
+  const mode = writingMode(source);
+  key = writerTextArrow(source, key, selecting);
   if (modified) return modifiedTarget(source, point, key, modified);
   if (key === "ArrowUp" || key === "ArrowDown") {
     return verticalTarget(source, point, key === "ArrowDown", retainedX, selecting) ?? null;

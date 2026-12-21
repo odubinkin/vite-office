@@ -528,6 +528,25 @@ export class SwEditWin {
     );
   }
 
+  /** Routes the non-customized Alt arrow table sizing cases in SwEditWin::KeyInput. @param key - Logical arrow. @param shift - Use the left edge. @param cell - Limit the movement to this cell. @returns Whether the table owns this key, including limits. */
+  public ResizeTableByKey(key: string, shift: boolean, cell: boolean): boolean {
+    const shell = this.m_rView.GetWrtShell();
+    if (shell.IsTableMode() || !shell.IsCursorInTable()) return false;
+    const row = key === "ArrowUp" || key === "ArrowDown";
+    if (row && shift && !cell) return false;
+    const bigger = row ? key === "ArrowDown" : (key === "ArrowRight") !== shift;
+    // Office.Writer/Table/Shift defaults to 500 hundredths of a millimetre on both axes.
+    const step = Number(toTwips(5n, Length.mm));
+    this.Complete(
+      shell.SetColRowWidthHeight(
+        row ? "bottom" : shift ? "left" : "right",
+        cell,
+        bigger ? step : -step,
+      ),
+    );
+    return true;
+  }
+
   /** Implements SwTableCursor::LeftRight without invoking Tab's append-row path. @param forward - Logical cell direction. @returns Whether the active box endpoint moved. */
   public ExtendTableSelection(forward: boolean): boolean {
     const shell = this.m_rView.GetWrtShell();

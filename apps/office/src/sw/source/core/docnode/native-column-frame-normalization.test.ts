@@ -258,3 +258,33 @@ it.each([SwFrameSize.Minimum, SwFrameSize.Fixed])(
     }
   },
 );
+
+it("borrows proportionally for a full table and limits a cell key to one adjacent box", /** Checks three-column growth, leading edge travel, limits and undo. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession(),
+    doc = session.docShell.GetDoc(),
+    shell = session.view.GetWrtShell();
+  try {
+    const table = doc.nodes.MakeTableNode("Keys", {
+      width: 8640,
+      horiOrient: HoriOrientation.FULL,
+    });
+    for (let c = 0; c < 3; c++) table.AddColumnWidth(2880);
+    const row = doc.nodes.AppendTableRow(table, 3);
+    const other = doc.nodes.AppendTableRow(table, 3);
+    shell.FocusNode(required(row.GetTabBoxes()[0]?.GetParagraphs()[0]));
+    doc.GetUndoManager().Clear();
+    expect(shell.SetColRowWidthHeight("right", false, 284)).toBe(true);
+    expect(table.GetColumnWidths()).toEqual([3164, 2738, 2738]);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.SetColRowWidthHeight("right", true, 2860)).toBe(false);
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    expect(shell.SetColRowWidthHeight("right", true, 283)).toBe(true);
+    expect(table.GetColumnWidths()).toEqual([3163, 2597, 2880]);
+    expect(other.GetTabBoxes()[0]?.GetFrameSize().GetWidth()).toBe(2880);
+    shell.FocusNode(required(row.GetTabBoxes()[1]?.GetParagraphs()[0]));
+    expect(shell.SetColRowWidthHeight("left", true, 283)).toBe(true);
+    expect(table.GetColumnWidths()).toEqual([2880, 2880, 2880]);
+  } finally {
+    session.Close();
+  }
+});

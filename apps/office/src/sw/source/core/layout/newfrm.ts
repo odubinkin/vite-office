@@ -291,6 +291,15 @@ export class SwRootFrame extends SwLayoutFrame {
     return -1;
   }
 
+  /** Reads the natural content height before a row's minimum or fixed height is applied. @param table - Current table. @param row - Line index. @returns Content height in twips. */
+  public GetTableRowContentHeight(table: SwTable, row: number): number {
+    return (
+      this.lastTableMeasurements.find((item) => item.tableName === table.GetName())?.rowHeights[
+        row
+      ] ?? 240
+    );
+  }
+
   /** Borrows the current physical page frames for native navigation. @returns Formatted pages in physical order. */
   public GetFormattedPages(): readonly SwPageFrame[] {
     return this.lastDocument === this.getDocument() ? (this.snapshot?.pages ?? []) : [];

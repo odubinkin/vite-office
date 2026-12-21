@@ -85,3 +85,23 @@ it("native table mode keeps resize pointer state but permits enhanced selection 
   expect(f.shell.getShellCursor()).toBe(cursor);
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
 });
+
+it("changes row minima by the configured Writer default and rejects a step through content", /** Checks edit-window admission, history and the original text position. @returns Nothing. */ () => {
+  const { doc, shell, edit } = fixture();
+  const node = shell.GetCursor().GetPoint().GetNode();
+  const line = node.GetTableBox()?.GetUpper();
+  if (!line) throw Error("Missing active line");
+  doc.GetUndoManager().Clear();
+  expect(edit.ResizeTableByKey("ArrowUp", false, false)).toBe(true);
+  expect(edit.ResizeTableByKey("ArrowDown", false, true)).toBe(true);
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(edit.ResizeTableByKey("ArrowDown", false, false)).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(240 + 283);
+  expect(edit.ResizeTableByKey("ArrowUp", false, false)).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(240);
+  expect(shell.Undo()).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(523);
+  expect(shell.Redo()).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(240);
+  expect(shell.GetCursor().GetPoint().GetNode()).toBe(node);
+});

@@ -19,6 +19,7 @@ import {
   BrowserWriterPointerSelectionController,
   getBrowserWriterCaretFromPoint,
   writerArrowTarget,
+  writerTextArrow,
   writerClickRange,
   extendWriterClickSelection,
   tableSelectionAxes,
@@ -403,6 +404,36 @@ export class BrowserWriterEditWindow {
         !event.ctrlKey &&
         !event.metaKey &&
         /Mac/.test(this.environment.document.defaultView?.navigator.platform ?? "");
+      if (
+        event.altKey &&
+        event.key.startsWith("Arrow") &&
+        !event.defaultPrevented &&
+        !event.nativeEvent.isComposing &&
+        !shell.IsTableMode() &&
+        (!macParagraph || event.getModifierState("CapsLock"))
+      ) {
+        const selection = this.selectionMapper.Read();
+        const point = selection?.point;
+        const source =
+          point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
+        if (
+          selection &&
+          source?.closest("[data-writer-table-box]") &&
+          this.ApplySelection(selection)
+        ) {
+          let key = writerTextArrow(source, event.key, false);
+          if (source.dir === "rtl") {
+            if (key === "ArrowLeft") key = "ArrowRight";
+            else if (key === "ArrowRight") key = "ArrowLeft";
+          }
+          if (
+            this.editWindow.ResizeTableByKey(key, event.shiftKey, event.ctrlKey || event.metaKey)
+          ) {
+            event.preventDefault();
+            return;
+          }
+        }
+      }
       const documentArrow = verticalArrow && event.metaKey && !event.ctrlKey && !event.altKey;
       if (
         event.key.startsWith("Arrow") &&

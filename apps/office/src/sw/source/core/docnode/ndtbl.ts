@@ -318,7 +318,10 @@ export function SetSwTabCols(
         const normalized = frameSize.Clone();
         normalized.SetWidth(actualWidth);
         table.GetFrameFormat().SetFormatAttr(normalized);
-        table.GetTabCols(previous, start);
+        // A keyboard cell adjustment carries only that line's visible separators.
+        const visibleOnly =
+          currentRowOnly && previous.Count() === (start.GetUpper()?.GetTabBoxes().length ?? 0) - 1;
+        table.GetTabCols(previous, start, false, visibleOnly);
       }
       const action = new SwUndoAttrTable(table, before);
       table.SetTabCols(next, previous, start, currentRowOnly);

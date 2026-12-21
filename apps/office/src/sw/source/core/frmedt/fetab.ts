@@ -22,7 +22,8 @@ import {
 } from "../layout/tabfrm";
 import { SwTabCols } from "../bastyp/tabcol";
 import { SwDoc } from "../doc/doc";
-import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
+import { ChangeColumnWidth } from "../doc/tblrwcl";
+import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwPosition } from "../crsr/pam";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../layout/atrfrm";
@@ -775,6 +776,53 @@ export abstract class SwFEShell extends SwEditShell {
     return this.RunNotificationTransaction(
       /** Brackets the native document operation without moving the original cursor. @returns Whether changed. */
       () => this.GetDoc().SetRowsToRepeat(table, count),
+    );
+  }
+
+  /** Applies one native table sizing key through the existing row and column history paths. @param edge - Box edge. @param cell - Limit resizing to the active box. @param delta - Signed growth in twips. @returns Whether the layout changed. */
+  public SetColRowWidthHeight(
+    edge: "left" | "right" | "bottom",
+    cell: boolean,
+    delta: number,
+  ): boolean {
+    const table = this.IsCursorInTable()?.GetTable();
+    const box = this.GetCursor().GetPoint().GetNode().GetTableBox();
+    const line = box?.GetUpper();
+    if (
+      !table ||
+      !box ||
+      !line ||
+      this.GetViewOptions().IsReadonly() ||
+      this.IsTableMode() ||
+      this.HasReadonlySel()
+    )
+      return false;
+    if (edge === "bottom") {
+      // CellTop/CellBottom require a nested structural line in tblrwcl.cxx.
+      if (cell) return false;
+      const row = table.GetTabLines().indexOf(line);
+      if (row < 0) return false;
+      const content = this.GetLayout().GetTableRowContentHeight(table, row);
+      const size = line.GetFrameSize();
+      const height =
+        size.GetHeightSizeType() === SwFrameSize.Fixed
+          ? size.GetHeight()
+          : Math.max(content, size.GetHeight());
+      if (height + delta <= 0 || (delta < 0 && height + delta + 25 < content)) return false;
+      return this.SetRowHeight(new SwFormatFrameSize(SwFrameSize.Minimum, 0, height + delta));
+    }
+    const previous = new SwTabCols();
+    if (!this.GetTabCols_(previous, table, box)) return false;
+    // An independent cell may cross or coincide with another row's separators.
+    if (cell && !table.GetTabCols(previous, box, false, true)) return false;
+    const column = cell ? line.GetTabBoxes().indexOf(box) : this.GetCurTabColNum();
+    const columns = new SwTabCols(previous);
+    const left = edge === "left";
+    const lr = table.GetFrameFormat().GetLRSpace();
+    const margin = left ? lr.ResolveLeft() : lr.ResolveRight();
+    if (column < 0 || !ChangeColumnWidth(columns, column, left, cell, delta, margin)) return false;
+    return this.RunNotificationTransaction(() =>
+      this.GetDoc().SetTabCols(table, columns, previous, box, cell, this.CaptureCursorState()),
     );
   }
 

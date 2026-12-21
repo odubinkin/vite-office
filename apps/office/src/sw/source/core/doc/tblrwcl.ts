@@ -1,4 +1,5 @@
-/** @fileoverview Native tblrwcl.cxx content-box traversal and border preservation for flat table deletion. */
+/** @fileoverview Native tblrwcl.cxx content-box traversal and flat table border operations. */
+import type { SwTabCols } from "../bastyp/tabcol";
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { GetAllMergedBoxes } from "../table/swnewtable";
 import type { SwTable, SwTableBox, SwTableLine } from "../table/swtable";
@@ -184,5 +185,55 @@ export function SplitCol(
     if (hadRight) format.SetFormatAttr(border);
     border.Dispose();
   }
+  return true;
+}
+
+/** Plans SwTable::SetColWidth on a copy of the shell separators. The default variable mode changes the outer margin, falling back to proportional borrowing when expansion runs out of space. Cell commands borrow only from their immediate neighbor.
+ * @param columns - Print coordinates, including hidden separators.
+ * @param column - Active box left edge index.
+ * @param left - Move the leading edge.
+ * @param cell - Confine the change to this row.
+ * @param delta - Signed increase in box width, in twips.
+ * @param margin - Available authored space at this side.
+ * @returns Whether the complete step fits.
+ */
+export function ChangeColumnWidth(
+  columns: SwTabCols,
+  column: number,
+  left: boolean,
+  cell: boolean,
+  delta: number,
+  margin: number,
+): boolean {
+  const edges = [columns.GetLeft()];
+  for (let i = 0; i < columns.Count(); i++) edges.push(columns.GetEntry(i).nPos);
+  edges.push(columns.GetRight());
+  const last = edges.length - 1;
+  let end = column + 1;
+  while (end < last && columns.IsHidden(end - 1)) end++;
+  const index = left ? column : end;
+  const side = edges[index];
+  if (side === undefined || !delta) return false;
+  const distance = left ? -delta : delta;
+  const available = left ? side - columns.GetLeft() : columns.GetRight() - side;
+  const variable = !cell && (delta < 0 || margin >= delta);
+  if (!variable && !available) return false;
+  const moved = edges.map((position, i) => {
+    if (i === index) return position + distance;
+    if (left ? i > index : i < index) return position;
+    if (variable) return position + distance;
+    if (cell) return position;
+    const remaining = left ? position - columns.GetLeft() : columns.GetRight() - position;
+    return position + Math.trunc((distance * remaining) / available);
+  });
+  // Keep the native MINLAY even when another row has a different set of separators.
+  for (let i = 1; i < moved.length; i++) {
+    const width = (moved[i] as number) - (moved[i - 1] as number);
+    const before = (edges[i] as number) - (edges[i - 1] as number);
+    if (width <= 0 || (width < 23 && width < before)) return false;
+  }
+  columns.SetLeft(moved[0] as number);
+  columns.SetRight(moved[last] as number);
+  for (let i = 1; i < last; i++) columns.GetEntry(i - 1).nPos = moved[i] as number;
   return true;
 }

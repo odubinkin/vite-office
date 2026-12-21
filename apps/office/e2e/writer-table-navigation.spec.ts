@@ -292,3 +292,70 @@ test("Writer word travel reaches the outermost empty paragraph at each document 
   await page.keyboard.type("begin");
   await expect(page.getByLabel(first, { exact: true })).toHaveText("begin");
 });
+
+test("Writer keyboard resizing preserves the table caret, opposite edge and undo", /** Measures the actual command step and checks cell-only sizing. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const label = "Row 1 column 1 paragraph 1";
+  const editor = page.getByLabel(label, { exact: true });
+  await editor.click();
+  await page.keyboard.type("ab");
+  await page.keyboard.press("ArrowLeft");
+  const table = editor.locator("xpath=ancestor::table[1]");
+  const first = table.locator("tr").first().locator("td,th").first();
+  const other = table.locator("tr").nth(1).locator("td,th").first();
+  const width = async () => Math.round((await first.boundingBox())?.width ?? 0);
+  const before = await width();
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect.poll(width, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  expect(await width()).toBeLessThan(before + 21);
+  expect(Math.round((await other.boundingBox())?.width ?? 0)).toBe(await width());
+  await page.keyboard.press("Control+z");
+  await expect.poll(width, { timeout: 2500 }).toBe(before);
+  await page.keyboard.press("Control+Alt+ArrowRight");
+  await expect.poll(width, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  expect(Math.round((await other.boundingBox())?.width ?? 0)).toBe(before);
+  await page.keyboard.press("Control+Alt+ArrowLeft");
+  await expect.poll(width, { timeout: 2500 }).toBe(before);
+  await page.keyboard.press("Control+z");
+  await expect.poll(width, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  await page.keyboard.press("Control+z");
+  await expect.poll(width, { timeout: 2500 }).toBe(before);
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect.poll(width, { timeout: 2500 }).toBeLessThan(before - 17);
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect.poll(width, { timeout: 2500 }).toBe(before);
+  await page.keyboard.type("!");
+  await expect(editor).toHaveText("a!b");
+});
+
+test("Writer keyboard resizing respects natural row height and platform paragraph accelerators", /** Verifies a real row on the mounted page. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const editor = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await editor.click();
+  const row = editor.locator("xpath=ancestor::tr[1]");
+  const height = async () => Math.round((await row.boundingBox())?.height ?? 0);
+  const before = await height();
+  await page.keyboard.press("Alt+ArrowDown");
+  if (await page.evaluate(() => /Mac/.test(navigator.platform))) {
+    await expect.poll(() => caret(page), { timeout: 2000 }).toBe("Row 1 column 2 paragraph 1");
+    expect(await height()).toBe(before);
+    await editor.click();
+    await editor.dispatchEvent("keydown", {
+      key: "ArrowDown",
+      altKey: true,
+      modifierCapsLock: true,
+    });
+  }
+  await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  expect(await height()).toBeLessThan(before + 21);
+  await editor.dispatchEvent("keydown", { key: "ArrowUp", altKey: true, modifierCapsLock: true });
+  await expect.poll(height, { timeout: 2500 }).toBe(before);
+  await editor.dispatchEvent("keydown", { key: "ArrowUp", altKey: true, modifierCapsLock: true });
+  expect(await height()).toBe(before);
+  await page.keyboard.press("Control+z");
+  await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(before + 17);
+});
