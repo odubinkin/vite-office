@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211931-F8SRZ3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:37:10.837Z",
+  "verdict": "pass",
+  "summary": "Writer paste follows physical cell boundaries and preserves covered positions.",
+  "evaluated_sha": "19c697451fc96f72cfa640db4f63e8a83b59973e",
+  "blueprint_digest": "167154582d04d9e061b37f910279125dce7c99f99285e682c9788a83b7cd56a8",
+  "findings": [
+    "Horizontal paste no longer overwrites the adjacent cell and row-edge selection survives a vertical merge."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211931-F8SRZ3/README.md",
+    "apps/office/e2e/writer-native-table-paste.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-paste.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted merged destination cases do not establish nested structural clipboard parity."
+  ]
+}
