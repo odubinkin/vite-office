@@ -1,10 +1,11 @@
 ---
 id: "202612212016-TNY41J"
 title: "Audit Writer nested cell formatting through connected toolbar commands"
-status: "DOING"
+result_summary: "Aligned Writer formatting with selected nested and enclosing table ownership."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/native-select-all.test.tsx"
   findings:
     - "Nested table borders and the enclosing table remain independently editable. The toolbar fills the selected outer cells even with a nested endpoint."
-commit: null
+commit:
+  hash: "2d2653fafbc34df4abf95af41f6a69b07b24d2e2"
+  message: "🐛 TNY41J code: format the selected Writer table across nested cell endpoints"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer nested table cell formatting, command state and undo."
+  -
+    author: "CODER"
+    body: "Verified: Verified selected outer cell fill, nested and enclosing borders and undo with 63 Writer tests and 8 Chrome cases."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2d2653faf with 63 targeted Writer tests, 8 Chrome cases, typecheck, Vite build, lint and diff validation."
+  -
+    type: "status"
+    at: "2026-12-21T20:22:26.139Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified selected outer cell fill, nested and enclosing borders and undo with 63 Writer tests and 8 Chrome cases."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:21:18.232Z"
+doc_updated_at: "2026-12-21T20:22:26.140Z"
 doc_updated_by: "CODER"
 description: "Trace active cell and cursor ownership for Writer cell borders and background commands in nested tables. Compare with upstream, fix demonstrated mismatches and verify undo and outer cell isolation."
 sections:
