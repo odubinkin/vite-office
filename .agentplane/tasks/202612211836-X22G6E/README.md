@@ -1,10 +1,11 @@
 ---
 id: "202612211836-X22G6E"
 title: "Audit Calc selection travel across merged ranges"
-status: "DOING"
+result_summary: "Aligned shifted Calc Home and End selection with native cursor and merged cell boundaries."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Chrome and mounted grid agree after merged selection reversals. Hidden first column and Ctrl variants covered."
-commit: null
+commit:
+  hash: "1519b8ad9555adfc5d6f8e8204b274c3e7a6e14c"
+  message: "🐛 X22G6E code: resolve shifted Calc Home and End from the fixed cursor"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Shift arrow selection reversal across merged ranges."
+  -
+    author: "CODER"
+    body: "Verified: Calc merged selection passed 30 targeted Vitest tests and 11 Chrome scenarios."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 1519b8ad9 including 30 focused Calc Vitest tests, 11 Chrome checks, typecheck, build, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T18:41:09.865Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc merged selection passed 30 targeted Vitest tests and 11 Chrome scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-21T18:40:13.803Z"
+doc_updated_at: "2026-12-21T18:41:09.866Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc keyboard selection, cursor reversals and expansion around merged cells with upstream. Correct discrepancies and verify only targeted interactions."
 sections:
