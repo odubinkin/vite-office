@@ -1,10 +1,11 @@
 ---
 id: "202612211217-P7DWBF"
 title: "Align remaining Writer and Calc standard toolbar imagery and dropdown affordances"
-status: "DOING"
+result_summary: "Bundled original command icons, restored drag selection and canceled persistent Calc brush on Escape."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-table-navigation.spec.ts"
   findings:
     - "Local theme imports replace ignored vendor paths for the toolbar vocabulary. All 38 displayed standard commands decode with 16 pixel images."
-commit: null
+commit:
+  hash: "9f7b013aac6c03f9f9dc2675aabe4b09b68ebc1a"
+  message: "🐛 P7DWBF code: bundle Colibre toolbar images and align table picker and paintbrush input"
 comments:
   -
     author: "CODER"
     body: "Start: inspect standard toolbar command images and dropdown interaction."
+  -
+    author: "CODER"
+    body: "Verified: standard toolbars and table picker input passed the targeted browser and unit tests."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9f7b013aa with 14 focused Chrome cases, 14 unit cases, typecheck, asset comparison, scoped lint and build."
+  -
+    type: "status"
+    at: "2026-12-21T12:27:49.937Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: standard toolbars and table picker input passed the targeted browser and unit tests."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:26:31.220Z"
+doc_updated_at: "2026-12-21T12:27:49.940Z"
 doc_updated_by: "CODER"
 description: "Audit connected standard toolbars against vendored LibreOffice command resources and interactions. Fix existing controls without expanding command scope or changing dialog and file workflows."
 sections:
