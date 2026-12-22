@@ -1,10 +1,11 @@
 ---
 id: "202612220921-6883NA"
 title: "Audit Writer and Calc toolbar overflow against VCL"
-status: "DOING"
+result_summary: "Aligned toolbar overflow with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/framework/browser/presentation/ToolbarOverflow.tsx"
   findings:
     - "Shared menu release handling preserves keyboard activation and executes the released command once."
-commit: null
+commit:
+  hash: "67678f7881f598a5054ae79aa99e4bb6cafbff09"
+  message: "🐛 6883NA code: align toolbar overflow press and release with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: compare toolbar overflow and button behavior with VCL at different window widths."
+  -
+    author: "CODER"
+    body: "Verified: 101 targeted tests, 17 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 67678f788 with 101 targeted tests, 17 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:32:03.489Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 101 targeted tests, 17 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:30:52.303Z"
+doc_updated_at: "2026-12-22T09:32:03.490Z"
 doc_updated_by: "CODER"
 description: "Check already connected toolbar commands, imagery and behavior on narrow windows and during resizing against LibreOffice."
 sections:
