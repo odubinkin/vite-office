@@ -245,45 +245,65 @@ describe("Writer paragraph breaks" /** Groups native Enter interaction and guard
     expect(formattedParagraph.querySelector("strong")).toHaveTextContent("Bold");
   });
 
-  it("projects direct non-bold and non-italic runs over an inherited heading style", /** Verifies direct character items can disable effective paragraph defaults. @returns Nothing. */ function projectsNegativeCharacterOverrides(): void {
-    render(<App />);
-    const paragraph = screen.getByRole("textbox", { name: "Writer document text" });
-    enterWriterParagraphText(paragraph, "Plain override");
-    const styleEntry = within(
-      screen.getByRole("toolbar", { name: "Writer formatting toolbar" }),
-    ).getByRole("combobox", { name: "Paragraph style" });
-    styleEntry.focus();
-    fireEvent.change(styleEntry, { target: { value: "Heading 4" } });
-    fireEvent.keyDown(styleEntry, { key: "Enter" });
-    const styledParagraph = screen.getByRole("textbox", { name: "Writer document text" });
-    const range = document.createRange();
-    range.selectNodeContents(styledParagraph);
-    const selection = window.getSelection() as Selection;
-    selection.removeAllRanges();
-    selection.addRange(range);
-    document.dispatchEvent(new Event("selectionchange"));
-    fireEvent.click(
-      within(screen.getByRole("toolbar", { name: "Writer formatting toolbar" })).getByRole(
-        "button",
-        { name: "Bold" },
-      ),
-    );
-    fireEvent.click(
-      within(screen.getByRole("toolbar", { name: "Writer formatting toolbar" })).getByRole(
-        "button",
-        { name: "Italic" },
-      ),
-    );
+  it.each(["run", "paragraph"])(
+    "projects direct non-bold and non-italic overrides on a heading %s",
+    /** Verifies direct character items can disable effective paragraph defaults. @param scope - Selected text extent. @returns Nothing. */ function projectsNegativeCharacterOverrides(
+      scope,
+    ): void {
+      render(<App />);
+      const paragraph = screen.getByRole("textbox", { name: "Writer document text" });
+      enterWriterParagraphText(
+        paragraph,
+        scope === "run" ? "Plain override heading" : "Plain override",
+      );
+      const styleEntry = within(
+        screen.getByRole("toolbar", { name: "Writer formatting toolbar" }),
+      ).getByRole("combobox", { name: "Paragraph style" });
+      styleEntry.focus();
+      fireEvent.change(styleEntry, { target: { value: "Heading 4" } });
+      fireEvent.keyDown(styleEntry, { key: "Enter" });
+      const styledParagraph = screen.getByRole("textbox", { name: "Writer document text" });
+      const range = document.createRange();
+      expect(styledParagraph).toHaveStyle({ fontStyle: "italic", fontWeight: "700" });
+      if (scope === "run") {
+        const text = document.createTreeWalker(styledParagraph, NodeFilter.SHOW_TEXT).nextNode();
+        if (!text) throw new Error("Missing heading text");
+        range.setStart(text, 0);
+        range.setEnd(text, "Plain override".length);
+      } else range.selectNodeContents(styledParagraph);
+      const selection = window.getSelection() as Selection;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+      fireEvent.click(
+        within(screen.getByRole("toolbar", { name: "Writer formatting toolbar" })).getByRole(
+          "button",
+          { name: "Bold" },
+        ),
+      );
+      fireEvent.click(
+        within(screen.getByRole("toolbar", { name: "Writer formatting toolbar" })).getByRole(
+          "button",
+          { name: "Italic" },
+        ),
+      );
 
-    const overriddenParagraph = screen.getByRole("textbox", { name: "Writer document text" });
-    expect(overriddenParagraph).toHaveStyle({ fontStyle: "italic", fontWeight: "700" });
-    expect(overriddenParagraph.querySelector('[style*="font-style: normal"]')).toHaveTextContent(
-      "Plain override",
-    );
-    expect(overriddenParagraph.querySelector('[style*="font-weight: 400"]')).toHaveTextContent(
-      "Plain override",
-    );
-  });
+      const overriddenParagraph = screen.getByRole("textbox", { name: "Writer document text" });
+      if (scope === "paragraph") {
+        expect(overriddenParagraph).toHaveAttribute("data-style", "heading-4");
+        expect(overriddenParagraph).toHaveStyle({ fontStyle: "normal", fontWeight: "400" });
+        expect(overriddenParagraph.querySelector("strong, em")).toBeNull();
+        return;
+      }
+      expect(overriddenParagraph).toHaveStyle({ fontStyle: "italic", fontWeight: "700" });
+      expect(overriddenParagraph.querySelector('[style*="font-style: normal"]')).toHaveTextContent(
+        "Plain override",
+      );
+      expect(overriddenParagraph.querySelector('[style*="font-weight: 400"]')).toHaveTextContent(
+        "Plain override",
+      );
+    },
+  );
 
   it("executes beforeinput against SwPaM and deletes complete Unicode graphemes" /** Verifies supported typing and deletion are canceled before DOM mutation while emoji and combining sequences follow Writer character boundaries. @returns Nothing; canonical text and undo cursor behavior are asserted. */, function handlesCanonicalBeforeInput(): void {
     render(<App />);

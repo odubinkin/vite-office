@@ -1179,8 +1179,8 @@ test("vertical travel from a short paragraph chooses the cell at the actual care
   await travel(page, "ArrowUp", "First");
 });
 
-/** Starts a row selection on the first page of a table with repeating headings. @param page - Writer window. @returns Live canvas and selection. */
-async function startPagedRowDrag(page: Page) {
+/** Opens a multi-page table with two repeated heading cells. @param page - Writer window. @returns Canvas and table fragments. */
+async function openPagedTable(page: Page) {
   await page.setViewportSize({ width: 1100, height: 660 });
   const doc = new SwDoc();
   doc.GetPageDesc().SetValue({
@@ -1208,6 +1208,54 @@ async function startPagedRowDrag(page: Page) {
   await openTables(page, doc);
   const canvas = page.getByRole("region", { name: "Writer document canvas" });
   const tables = canvas.getByRole("table", { name: "Many", exact: true });
+  return { canvas, tables };
+}
+
+for (const reverse of [false, true]) {
+  test(`Writer Tab retains the physical headline on the last page reverse=${reverse}`, /** Checks the moving point and visible fragment after a cell change and typing. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { tables } = await openPagedTable(page);
+    const heading = tables.last().locator("[data-writer-repeated-headline]");
+    await expect(heading).toHaveCount(1);
+    const source = heading.getByText(reverse ? "R0C1" : "R0C0", { exact: true });
+    const target = heading.locator("[data-writer-paragraph-id]").nth(reverse ? 0 : 1);
+    await source.click();
+    const insert = page
+      .getByRole("toolbar", { name: "Writer table toolbar" })
+      .getByRole("button", { name: "Insert Rows Below", exact: true });
+    await expect(insert).toBeDisabled({ timeout: 2000 });
+    await travel(page, reverse ? "Shift+Tab" : "Tab", reverse ? "R0C0" : "R0C1");
+    await expect
+      .poll(
+        () => target.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)),
+        { timeout: 2000 },
+      )
+      .toBe(true);
+    await expect(target).toBeInViewport({ ratio: 0.9 });
+    await expect(insert).toBeDisabled({ timeout: 2000 });
+    await page.keyboard.insertText("X");
+    await expect(target).toHaveText(reverse ? "XR0C0" : "XR0C1");
+    await expect(target).toBeInViewport({ ratio: 0.9 });
+    await travel(page, reverse ? "Tab" : "Shift+Tab", reverse ? "R0C1" : "R0C0");
+    await expect(source).toBeInViewport({ ratio: 0.9 });
+    await page.keyboard.press("End");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press(reverse ? "Shift+Tab" : "Tab");
+    await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+    await expect
+      .poll(
+        () => source.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)),
+        { timeout: 2000 },
+      )
+      .toBe(true);
+    await expect(source).toBeInViewport({ ratio: 0.9 });
+  });
+}
+
+/** Starts a row selection on the first page of a table with repeating headings. @param page - Writer window. @returns Live canvas and selection. */
+async function startPagedRowDrag(page: Page) {
+  const { canvas, tables } = await openPagedTable(page);
   const follow = tables.nth(1);
   await expect(follow.locator('[data-writer-repeated-headline="true"]')).toHaveCount(1, {
     timeout: 3500,

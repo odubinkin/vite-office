@@ -261,13 +261,15 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               ) => element.contains(focusNode ?? null),
             ) ??
             atOffset.find(
-              /** Chooses a repeated page story on the current page when available. @param element - Mounted fragment. @returns Whether it belongs to that story. */ (
+              /** Keeps page stories and repeated table headlines on the current physical page. @param element - Mounted fragment. @returns Whether it belongs to that story. */ (
                 element,
               ) =>
                 preferredPage !== undefined &&
                 element.closest<HTMLElement>("[data-writer-page]")?.dataset.writerPage ===
                   preferredPage &&
-                element.closest("[data-writer-page-story]") !== null,
+                (element.closest("[data-writer-page-story]") !== null ||
+                  (element.closest("[data-writer-repeated-headline]") !== null &&
+                    props.editWindow.GetView().GetWrtShell().IsInRepeatedHeadline())),
             ) ??
             atOffset[0] ??
             fragments.at(-1)

@@ -107,6 +107,54 @@ function point(f: ReturnType<typeof fixture>, node: SwTextNode, offset = 0) {
   expect(f.shell.GetActiveParagraph()).toBe(node);
 }
 describe("native table traversal", /** Registers actual cursor/row/history contracts. @returns Nothing. */ () => {
+  it("retains a follow headline across Tab and leaves it on the first ordinary row", /** Verifies native cell ownership independently of the visible DOM copy. @returns Nothing. */ () => {
+    const f = fixture();
+    f.table.SetRowsToRepeat(1);
+    try {
+      const first = required(f.cells[0]),
+        second = required(f.cells[1]);
+      f.edit.SetSelection({
+        point: { nodeIndex: first.GetIndex(), contentIndex: 2, inRepeatedHeadline: true },
+      });
+      expect(f.shell.IsInRepeatedHeadline()).toBe(true);
+      f.edit.HandleTab();
+      point(f, second);
+      expect(f.shell.IsInRepeatedHeadline()).toBe(true);
+      f.edit.HandleTab(true);
+      point(f, first);
+      expect(f.shell.IsInRepeatedHeadline()).toBe(true);
+      f.edit.HandleTab();
+      f.edit.HandleTab();
+      point(f, required(f.cells[2]));
+      expect(f.shell.IsInRepeatedHeadline()).toBe(false);
+      f.edit.HandleTab(true);
+      point(f, second);
+      expect(f.shell.IsInRepeatedHeadline()).toBe(false);
+    } finally {
+      f.shell.Close();
+    }
+  });
+  it.each([true, false])(
+    "rejects a marked cell crossing from a repeated headline reverse=%s",
+    /** Checks that the physical anchor survives and no table cursor is created. @param reverse - Shift Tab. @returns Nothing. */ (
+      reverse,
+    ) => {
+      const f = fixture();
+      f.table.SetRowsToRepeat(1);
+      try {
+        const cell = required(f.cells[reverse ? 1 : 0]);
+        const anchor = { nodeIndex: cell.GetIndex(), contentIndex: 2, inRepeatedHeadline: true };
+        f.edit.SetSelection({ point: { ...anchor, contentIndex: 4 }, mark: anchor });
+        f.edit.HandleTab(reverse);
+        point(f, cell, 2);
+        expect(f.shell.IsInRepeatedHeadline()).toBe(true);
+        expect(f.shell.IsTableMode()).toBe(false);
+        expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+      } finally {
+        f.shell.Close();
+      }
+    },
+  );
   it("moves row-major to the first paragraph at zero and keeps the persistent cursor", /** Checks actual multi-paragraph,empty-cell and body isolation. @returns Nothing. */ () => {
     const f = fixture(),
       cursor = f.shell.GetCursor(),

@@ -747,6 +747,21 @@ export abstract class SwCursorShell extends SwViewShell {
     return this.tableCursor;
   }
 
+  /** Keeps the physical follow frame when Tab moves between repeated header cells. @param repeated - Whether the move began on a follow headline. @returns Nothing. */
+  private UpdateCellTravel(repeated: boolean): void {
+    if (repeated) {
+      const cursor = this.getShellCursor();
+      // SwCursorShell::UpdateCursor rejects a table selection anchored in a repeated headline.
+      if (cursor.HasMark()) cursor.Assign(cursor.GetMark());
+      const node = cursor.GetPoint().GetNode();
+      const table = node.FindTableNode()?.GetTable();
+      const line = node.GetTableBox()?.GetUpper();
+      const index = table && line ? table.GetTabLines().indexOf(line) : -1;
+      this.SetInRepeatedHeadline(index >= 0 && index < (table?.GetRowsToRepeat() ?? 0));
+    }
+    this.UpdateTableCursor();
+  }
+
   /** Traverses native cells, asking the document to insert a row at an unmarked final boundary. @param appendLine - Native append permission. @returns Whether cursor moved. */
   public GoNextCell(appendLine = true): boolean {
     return this.RunNotificationTransaction(
@@ -762,8 +777,9 @@ export abstract class SwCursorShell extends SwViewShell {
           if (!this.GetDoc().InsertRow(boxes, 1, true, true, this.CaptureCursorState()))
             return false;
         }
+        const repeated = this.IsInRepeatedHeadline();
         const moved = cursor.GoNextCell();
-        if (moved) this.UpdateTableCursor();
+        if (moved) this.UpdateCellTravel(repeated);
         return moved;
       },
     );
@@ -771,8 +787,9 @@ export abstract class SwCursorShell extends SwViewShell {
 
   /** Traverses backward without inserting content. @returns Whether cursor moved. */
   public GoPrevCell(): boolean {
+    const repeated = this.IsInRepeatedHeadline();
     if (!this.getShellCursor().GoPrevCell()) return false;
-    this.UpdateTableCursor();
+    this.UpdateCellTravel(repeated);
     return true;
   }
 }
