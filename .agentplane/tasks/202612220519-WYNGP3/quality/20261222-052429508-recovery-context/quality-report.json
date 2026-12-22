@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220519-WYNGP3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T05:24:29.508Z",
+  "verdict": "pass",
+  "summary": "Writer and Calc popup drags use the released command.",
+  "evaluated_sha": "03f530512c17e35120c11a8aff0bea0c8a0f5d5d",
+  "blueprint_digest": "143f44450a140113858ab702f455337435d42c42051375db81304e7a8c26ec6c",
+  "findings": [
+    "Both baseline regressions passed after sharing release handling across menu types."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220519-WYNGP3/README.md",
+    "apps/office/e2e/shared/context-menu-position.spec.ts",
+    "apps/office/src/framework/browser/presentation/use-menu-drag-release.ts",
+    "apps/office/src/sw/browser/presentation/native-popup-mouse.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser coverage uses Chrome mouse events."
+  ]
+}
