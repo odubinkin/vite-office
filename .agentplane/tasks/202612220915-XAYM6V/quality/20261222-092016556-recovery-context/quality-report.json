@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220915-XAYM6V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T09:20:16.556Z",
+  "verdict": "pass",
+  "summary": "Calc whole-axis selection reversal skips identical pattern runs while keeping native merge and protection behavior.",
+  "evaluated_sha": "a58b02f3ab3ce9329909f1c5c7fc2e52be73efa9",
+  "blueprint_digest": "ad32773548ce18467ee214f1d6adb585feeac3fff0f6a346e178fafe82d502a2",
+  "findings": [
+    "Two remote-merge directions and two sheet protection cases passed. Chrome confirmed visible cell highlights and unchanged active cell."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220915-XAYM6V/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-cell-selection.test.tsx",
+    "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The point lookup check measures sparse sheets. Work remains proportional to distinct patterns on highly formatted columns."
+  ]
+}
