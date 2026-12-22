@@ -1,10 +1,11 @@
 ---
 id: "202612221011-FE69HX"
 title: "Match Writer oversized table cursor scrolling"
-status: "DOING"
+result_summary: "Aligned oversized Writer cell scrolling with SwView."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "Text endpoint and selected frame have separate visibility rules."
-commit: null
+commit:
+  hash: "9d755c8ddc711f8c41d26193e07ce84d426460e0"
+  message: "🐛 FE69HX code: align oversized Writer selections to the cell origin"
 comments:
   -
     author: "CODER"
     body: "Start: compare oversized Writer table cursor placement with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 101 targeted tests, 18 distinct Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9d755c8dd with 101 targeted tests, 18 distinct Chrome scenarios after rerun, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T10:17:26.908Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 101 targeted tests, 18 distinct Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T10:16:07.265Z"
+doc_updated_at: "2026-12-22T10:17:26.908Z"
 doc_updated_by: "CODER"
 description: "Verify and correct oversized cell cursor positioning and cross-axis margins against SwView and SwCursorShell."
 sections:
