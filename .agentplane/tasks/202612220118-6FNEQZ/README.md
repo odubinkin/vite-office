@@ -1,10 +1,11 @@
 ---
 id: "202612220118-6FNEQZ"
 title: "Audit Calc grid selection drag scrolling"
-status: "DOING"
+result_summary: "Aligned Calc drag selection repeat timing, reentry and release with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/cell-selection.spec.ts"
   findings:
     - "Before and after checks with frozen clocks verify latest coordinates, header timing, reentry and release."
-commit: null
+commit:
+  hash: "5763674e20123312622044b31e73d110eed3564f"
+  message: "🐛 6FNEQZ code: throttle Calc outside selection moves and stop scrolling on release"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc grid selection drag scrolling, reentry and release."
+  -
+    author: "CODER"
+    body: "Verified: 33 targeted Calc tests, 6 Chrome workflows, typecheck, build, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 5763674e2 with 33 targeted Calc tests, 6 Chrome workflows, build, scoped lint, typecheck and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T01:23:23.122Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 33 targeted Calc tests, 6 Chrome workflows, typecheck, build, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:22:15.491Z"
+doc_updated_at: "2026-12-22T01:23:23.123Z"
 doc_updated_by: "CODER"
 description: "Compare existing cell selection outside grid, stationary tracking, reentry and release with upstream Calc and VCL. Preserve dialogs and document workflows."
 sections:
