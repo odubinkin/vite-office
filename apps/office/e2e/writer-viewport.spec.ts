@@ -485,9 +485,8 @@ test("Writer word deletion retains the visible caret on the final page", /** Ver
 });
 
 for (const target of ["body", "table"] as const) {
-  test(`Writer reveals the restored ${target} selection after scrolling away from formatting`, /** Checks the same-position history transition after manual scrolling. @param fixtures - Playwright fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
-    page,
-  }) => {
+  /** Positions the insertion point at the end of the last line. @param page - Writer window. @returns Active paragraph and passive scroll helper. */
+  async function laterLine(page: Page) {
     await page.goto("/writer");
     const canvas = page.getByRole("region", { name: "Writer document canvas" });
     const body = page.getByLabel("Writer document body", { exact: true });
@@ -506,15 +505,8 @@ for (const target of ["body", "table"] as const) {
     const line =
       target === "table" ? page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }) : last;
     await expect(line).toContainText("Last line", { timeout: 1800 });
-    await page.keyboard.press(target === "table" ? "Control+a" : "Shift+Home");
-    expect(await page.evaluate(() => getSelection()?.toString())).toBe("Last line");
-    await page
-      .getByRole("toolbar", { name: "Writer formatting toolbar" })
-      .getByRole("button", { name: "Bold", exact: true })
-      .click();
-    await expect(line.locator("strong")).toContainText("Last line", { timeout: 2000 });
-    await expect(body).toBeFocused({ timeout: 2000 });
-    for (const redo of [false, true]) {
+    /** Scrolls away without moving the native point or mark. @returns Completion. */
+    async function scrollAway() {
       await canvas.evaluate(
         /** Moves the viewport without changing the selection. @param el - Canvas. @returns Nothing. */ (
           el,
@@ -523,6 +515,45 @@ for (const target of ["body", "table"] as const) {
         },
       );
       await expect(line).not.toBeInViewport();
+    }
+    return { body, line, scrollAway };
+  }
+
+  test(`Writer reveals pending italic at the ${target} caret after passive scrolling`, /** Exercises the typing state before any text changes. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    await scrollAway();
+    const italic = page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Italic", exact: true });
+    if (target === "body") await page.keyboard.press("Control+i");
+    else await italic.click();
+    await expect(italic).toHaveAttribute("aria-pressed", "true");
+    await expect(body).toBeFocused();
+    await expect(line).toBeInViewport({ timeout: 2500 });
+    await page.keyboard.type("X");
+    await expect(line).toHaveText("Last lineX");
+    await expect(line.locator("em")).toHaveText("X");
+  });
+
+  test(`Writer reveals the restored ${target} selection after scrolling away from formatting`, /** Checks the same-position history transition after manual scrolling. @param fixtures - Playwright fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    await page.keyboard.press(target === "table" ? "Control+a" : "Shift+Home");
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe("Last line");
+    await scrollAway();
+    await page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Bold", exact: true })
+      .click();
+    await expect(line.locator("strong")).toContainText("Last line", { timeout: 2000 });
+    await expect(body).toBeFocused({ timeout: 2000 });
+    await expect(line).toBeInViewport({ timeout: 2500 });
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe("Last line");
+    for (const redo of [false, true]) {
+      await scrollAway();
       if (target === "body") await page.keyboard.press(redo ? "Control+y" : "Control+z");
       else await page.getByRole("button", { name: redo ? "Redo" : "Undo", exact: true }).click();
       await expect(line.locator("strong")).toHaveCount(redo ? 1 : 0);

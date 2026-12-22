@@ -380,6 +380,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     document,
     modelRevision,
     shell.GetHistoryRevision(),
+    shell.GetCharacterFormatRevision(),
     props.cursorSelection,
     activeNode,
     paragraphByNodeIndex.get(activeNode.GetIndex()),

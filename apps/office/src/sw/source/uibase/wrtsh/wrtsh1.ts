@@ -105,6 +105,7 @@ export class SwWrtShell extends SwFEShell {
   private pendingCharacterItems: SfxItemSet;
   private readonly undoContext: SwUndoRedoContext;
   private historyRevision = 0;
+  private characterFormatRevision = 0;
   /** Creates a shell at the end of the first Writer paragraph. @param docShell - Persistent owning document shell. @param dialogController - Writer dialog lifecycle controller. @param layout - Persistent view layout, or standalone shell layout. @param viewOptions - Existing view options or standalone defaults. @param m_rView - Exact native view, absent for standalone core shells. @returns Nothing. */
   public constructor(
     private readonly docShell: SwDocShell,
@@ -332,6 +333,13 @@ export class SwWrtShell extends SwFEShell {
   /** Replaces pending direct attributes on behalf of the active text shell. @param attributes - Next caret attributes. @returns Nothing. */
   public SetPendingCharacterItems(items: SfxItemSet): void {
     this.pendingCharacterItems = items.Clone();
+    // Explicit character commands also end an action at a collapsed caret,
+    // where only the next character changes. Cursor travel refreshes items separately.
+    ++this.characterFormatRevision;
+  }
+  /** Tracks explicit character formatting independently of document edits. @returns Latest character command revision. */
+  public GetCharacterFormatRevision(): number {
+    return this.characterFormatRevision;
   }
   /** Publishes a cursor/attribute state change owned by a child context shell. @returns Nothing. */
   public NotifySelectionChanged(): void {
