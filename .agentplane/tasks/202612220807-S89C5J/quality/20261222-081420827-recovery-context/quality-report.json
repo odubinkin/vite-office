@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220807-S89C5J",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T08:14:20.827Z",
+  "verdict": "pass",
+  "summary": "Writer alignment state and grouped edits follow the full selection.",
+  "evaluated_sha": "775cdc1edc737cea00b24413d8d391049e59b0fb",
+  "blueprint_digest": "920266fd1ec21645909bcd91fe9da5eb5bdcc80afe1611afd227cde520051361",
+  "findings": [
+    "Both failing Chrome cases now pass, including logical start and end, undo and redo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220807-S89C5J/README.md",
+    "apps/office/e2e/writer-mixed-formatting.spec.ts",
+    "apps/office/e2e/writer-cell-paragraph-format.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/wrtsh-paragraph-ruler.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "CSS logical alignment and history verified. No separate RTL visual fixture."
+  ]
+}
