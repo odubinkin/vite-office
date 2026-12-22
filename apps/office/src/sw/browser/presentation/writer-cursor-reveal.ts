@@ -174,7 +174,7 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
  */
 export function writerHorizontalOrigin(
   canvas: HTMLElement,
-  caret: DOMRect,
+  caret: Pick<DOMRect, "left" | "width">,
   origin = canvas.scrollLeft,
   node = canvas.ownerDocument.getSelection()?.focusNode,
 ): number {

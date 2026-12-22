@@ -1316,3 +1316,76 @@ test("Writer aligns an oversized row at its top during a captured edge drag", /*
   await page.mouse.up();
   await expect(selected.first()).toHaveText("Start0");
 });
+
+for (const mode of ["press", "inside", "outside", "right press"] as const) {
+  test(`Writer reveals the clipped column during ${mode} selection`, /** Checks the original column and print margin during horizontal capture. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const table = doc.nodes.MakeTableNode("Wide", { width: 9600, marginTop: 600 });
+    for (let i = 0; i < 8; i++) table.AddColumnWidth(1200);
+    for (let r = 0; r < 2; r++)
+      for (const [c, box] of doc.nodes.AppendTableRow(table, 8).GetTabBoxes().entries())
+        box.GetParagraphs()[0]?.SetText("R" + r + "C" + c);
+    await openTables(page, doc);
+    await page.setViewportSize({ width: 490, height: 720 });
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    const grid = canvas.getByRole("table", { name: "Wide", exact: true });
+    const selected = grid.locator('[data-writer-editor-selected="true"]');
+    const first = grid.locator("td,th").first();
+    await expect(first).toHaveText("R0C0");
+    const right = mode === "right press";
+    const clipped = right ? grid.locator("td,th").nth(5) : first;
+    const clip = await clipped.evaluate(
+      /** Clips a column at the requested edge. @param cell - Table cell. @param right - Clip the right edge. @returns Expected page origin. */ (
+        cell,
+        right,
+      ) => {
+        const port = cell.closest<HTMLElement>('[data-layout-mode="paged"]');
+        const frame = cell.closest<HTMLElement>("[data-writer-page]");
+        if (!port || !frame) throw Error("Missing table viewport");
+        const bounds = frame.getBoundingClientRect();
+        const scale = bounds.width / parseFloat(frame.style.width);
+        const x = port.getBoundingClientRect().left + port.clientLeft;
+        if (right) {
+          const end = cell.getBoundingClientRect().right - x + port.scrollLeft;
+          port.scrollLeft = end - port.clientWidth - 32;
+          return { x, expected: end - port.clientWidth * 0.7, top: port.scrollTop };
+        }
+        const print =
+          bounds.left - x + port.scrollLeft + scale * parseFloat(frame.style.paddingLeft);
+        port.scrollLeft += cell.getBoundingClientRect().left - x + 32;
+        return { x, expected: print - (370 * scale) / 15, top: port.scrollTop };
+      },
+      right,
+    );
+    const origin = right ? 5 : mode === "press" ? 0 : 2;
+    const cell = grid.locator("td,th").nth(origin);
+    const start = await cell.boundingBox();
+    if (!start) throw Error("Missing column");
+    const y = start.y - 7;
+    await page.mouse.move(start.x + start.width * (right ? 0.25 : 0.75), y);
+    await page.mouse.down();
+    await expect(selected).toHaveText(["R0C" + origin, "R1C" + origin]);
+    if (mode === "inside" || mode === "outside") {
+      await page.mouse.move(clip.x + (mode === "inside" ? 12 : -16), y);
+      await expect(selected).toHaveCount(6, { timeout: 3000 });
+    }
+    const read = () =>
+      canvas.evaluate(
+        /** Reads the scroll port. @param el - Canvas. @returns Coordinates. */ (el) => ({
+          left: el.scrollLeft,
+          top: el.scrollTop,
+        }),
+      );
+    await expect
+      .poll(async () => Math.abs((await read()).left - clip.expected), { timeout: 2200 })
+      .toBeLessThan(3);
+    expect((await read()).top).toBe(clip.top);
+    const restored = await cell.boundingBox();
+    if (!restored) throw Error("Missing original column");
+    await page.mouse.move(restored.x + restored.width / 2, y);
+    await page.mouse.up();
+    await expect(selected).toHaveText(["R0C" + origin, "R1C" + origin]);
+  });
+}

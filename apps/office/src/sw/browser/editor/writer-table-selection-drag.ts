@@ -1,9 +1,12 @@
 /** @fileoverview Projects Writer row and column capture onto scrolling master and follow frames. */
 import { WriterSelectionDrag } from "./writer-selection-drag";
-import { writerRevealDelta } from "../presentation/writer-cursor-reveal";
+import { writerHorizontalOrigin, writerRevealDelta } from "../presentation/writer-cursor-reveal";
 import type { SwTableMousePoint } from "../../inc/fesh";
 import type { SwTabFrame, SwTableMouseCell } from "../../source/core/layout/tabfrm";
 import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
+
+/** Connects each master or follow frame to its mounted page for horizontal reveal. */
+type TableFrames = ReadonlyMap<HTMLTableElement, SwTabFrame>;
 
 /** Retains the pressed cell independently of the viewport origin during enhanced selection. */
 export class WriterTableSelectionDrag extends WriterSelectionDrag {
@@ -13,7 +16,7 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
   constructor(
     canvas: HTMLElement,
     private readonly edit: SwEditWin,
-    private readonly refresh: () => Iterable<SwTabFrame>,
+    private readonly refresh: () => TableFrames,
     start: SwTableMousePoint,
     private readonly cell: SwTableMouseCell,
     private readonly vertical: boolean,
@@ -33,19 +36,53 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
     return size ? value - Math.max(start, Math.min(start + size, value)) : 0;
   }
 
-  /** Restores the start in the current frame before projecting the destination. @param point - Mouse or adjacent content point. @param frames - Freshly measured table frames. @returns Whether capture can continue. */
-  protected extend(point = this.pointer, frames = this.refresh()): boolean {
-    for (const frame of frames) {
+  /** Reveals the first selected box as SwCursorShell::SelTableRowOrCol does for the table cursor point. @param frames - Measured table elements. @returns Nothing. */
+  revealColumn(frames: TableFrames): void {
+    if (this.vertical || !this.canvas.clientWidth) return;
+    const first = this.edit.GetView().GetWrtShell().GetTableSel()[0];
+    if (!first) return;
+    for (const [element, frame] of frames) {
+      const box = frame.mouseGeometry?.cells.find(
+        /** Excludes follow headers from the cursor projection. @param candidate - Measured cell. @returns Whether it owns the table cursor. */
+        (candidate) => candidate.box === first && !candidate.repeatedHeadline,
+      );
+      if (!box) continue;
+      this.canvas.scrollLeft = this.columnOrigin(element, box);
+      return;
+    }
+  }
+
+  /** Uses the destination page and its own print margin. @param element - Mounted master or follow. @param cell - Projected column. @returns Desired canvas offset. */
+  private columnOrigin(element: HTMLTableElement, cell: SwTableMouseCell): number {
+    const { left, right } = cell.rect;
+    return writerHorizontalOrigin(
+      this.canvas,
+      { left, width: right - left },
+      this.canvas.scrollLeft,
+      element,
+    );
+  }
+
+  /** Restores the start in the current frame before projecting the destination. @param point - Mouse or adjacent content point. @returns Whether capture can continue. */
+  protected extend(point = this.pointer): boolean {
+    const frames = this.refresh();
+    if (!this.project(point, frames)) return false;
+    this.revealColumn(frames);
+    return true;
+  }
+
+  /** Reprojects the stored press after scrolling. @param point - Current target. @param frames - Live table chain. @returns Whether the selection was accepted. */
+  private project(point: SwTableMousePoint, frames: TableFrames): boolean {
+    for (const frame of frames.values()) {
       const cell = frame.mouseGeometry?.cells.find(
         /** Excludes copies painted in follow headers. @param candidate - Mounted cell. @returns Original source hit. */
         (candidate) => candidate.box === this.cell.box && !candidate.repeatedHeadline,
       );
       if (!cell) continue;
-      this.edit.MouseMove(point, {
+      return this.edit.MouseMove(point, {
         x: cell.rect.left + this.offset.x,
         y: cell.rect.top + this.offset.y,
       });
-      return true;
     }
     return false;
   }
@@ -53,7 +90,7 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
   /** Projects the pointer onto the next real box and follows its frame as SwCursorShell::UpdateCursor does. @param distance - Signed overrun on the captured axis. @returns Pixels per twip if another timer tick can move the view. */
   protected scroll(distance: number): number | undefined {
     if (!this.edit.HasTableCapture()) return;
-    const frames = Array.from(this.refresh());
+    const frames = this.refresh();
     const table = this.cell.box.GetSttNd()?.FindTableNode()?.GetTable();
     if (!table) return;
     const direction = Math.sign(distance);
@@ -66,7 +103,7 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
     let target = coordinate;
     let delta = 0;
     let scale = 1 / 15;
-    for (const frame of frames) {
+    for (const [element, frame] of frames) {
       if (frame.GetTable() !== table || !frame.mouseGeometry) continue;
       const geometry = frame.mouseGeometry;
       const edge = this.vertical ? (geometry.selectionOnRight ? "right" : "left") : "top";
@@ -81,7 +118,9 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
         // pointer has already travelled past its trailing edge.
         if (best !== undefined && (best >= 0 ? gap < 0 || gap >= best : gap < 0 && gap <= best))
           continue;
-        const step = writerRevealDelta(rect[near] - start, rect[far] - rect[near], size);
+        const step = this.vertical
+          ? writerRevealDelta(rect.top - start, rect.bottom - rect.top, size)
+          : this.columnOrigin(element, candidate) - this.canvas.scrollLeft;
         // TimerHandler falls through to Up/Down when the same box cannot
         // scroll any farther. Avoid bouncing back to the head of a tall row.
         if (step * direction < 0.5) continue;
@@ -92,7 +131,7 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
       }
     }
     const point = this.vertical ? { ...this.pointer, y: target } : { ...this.pointer, x: target };
-    if (!this.extend(point, frames) || !delta) return;
+    if (!this.project(point, frames) || !delta) return;
     const axis = this.vertical ? "scrollTop" : "scrollLeft";
     const origin = this.canvas[axis];
     this.canvas[axis] += delta;

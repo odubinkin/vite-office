@@ -850,19 +850,21 @@ export class BrowserWriterEditWindow {
           const canvas = this.root?.closest<HTMLElement>('[data-layout-mode="paged"]');
           const point = { x: event.clientX, y: event.clientY };
           const hit = this.editWindow.GetView().GetWrtShell().GetBox(point, true);
-          if (canvas && hit)
+          if (canvas && hit) {
             this.selectionDrag = new WriterTableSelectionDrag(
               canvas,
               this.editWindow,
               /** Refreshes the frame chain after scrolling. @returns Mounted table frames. */
               () => {
                 this.MeasureTableFrames();
-                return this.tableFrames.values();
+                return this.tableFrames;
               },
               point,
               hit.cell,
               hit.row !== Boolean(hit.frame.mouseGeometry?.vertical),
             );
+            this.selectionDrag.revealColumn(this.tableFrames);
+          }
         }
         event.preventDefault();
         return;
