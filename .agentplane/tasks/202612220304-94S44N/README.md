@@ -1,10 +1,11 @@
 ---
 id: "202612220304-94S44N"
 title: "Audit Writer vertical table selection and scrolling"
-status: "DOING"
+result_summary: "Aligned Writer vertical box selection at text and table boundaries."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.ts"
   findings:
     - "Both pre-change failures passed in Chrome. Additional checks cover off-screen and wrapped paragraphs."
-commit: null
+commit:
+  hash: "da7407c1c0f502d42eb0fcd44aa6914c6f75db8b"
+  message: "🐛 94S44N code: preserve Writer table cursor travel at paragraph and box edges"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer vertical table selection, uneven cell travel and scrolling."
+  -
+    author: "CODER"
+    body: "Verified: Writer table boundaries, selection reversal and caret reveal passed unit and Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified da7407c1c with 82 focused Writer tests and 18 Chrome cases, build, lint, typecheck and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T03:12:45.246Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table boundaries, selection reversal and caret reveal passed unit and Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-22T03:11:48.446Z"
+doc_updated_at: "2026-12-22T03:12:45.247Z"
 doc_updated_by: "CODER"
 description: "Compare connected Shift Up and Down travel across uneven Writer table cells with upstream, including cursor reveal. Preserve dialog and file behavior."
 sections:
