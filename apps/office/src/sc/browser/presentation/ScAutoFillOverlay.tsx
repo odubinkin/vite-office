@@ -12,7 +12,7 @@ import { ScFillMode, ScMarkType, ScSplitPos, type ScViewData } from "../../sourc
 import type { CalcPaintBand } from "./calc-grid-axis";
 import {
   calcGridScrollStep,
-  calcSelectionDelay,
+  calcSelectionWatchdog,
   measureCalcGridPointer,
   type CalcGridClientPoint,
   type CalcGridPointerGeometry,
@@ -204,16 +204,15 @@ export function ScAutoFillOverlay({
       return;
     }
     const gridWindow = client;
-    let repeat: ReturnType<typeof setTimeout> | undefined;
+
     let leadingX = leadingColumn;
     let leadingY = leadingRow;
     let activePane = pane;
     let lastPoint: CalcGridClientPoint | undefined;
     let modifier = mouseModifier(event);
 
-    /** Maps the captured pointer into the source selection engine. @param pointer - Current browser pointer. @param scrolling - Whether repeating is allowed. @returns Nothing. */
-    function update(pointer: CalcGridClientPoint, scrolling: boolean) {
-      clearTimeout(repeat);
+    /** Maps the captured pointer into the source selection engine. @param pointer - Current browser pointer. @returns Nothing. */
+    function update(pointer: CalcGridClientPoint) {
       const inner = current.current;
       const { point, dx, dy, xBand, yBand } = measureCalcGridPointer(
         gridWindow,
@@ -224,11 +223,13 @@ export function ScAutoFillOverlay({
       );
       const promoteX = fixedX && leadingX && !xBand.leading;
       const promoteY = fixedY && leadingY && !yBand.leading;
-      if (activePane === view.GetActivePart() && (promoteX || promoteY)) {
+      const switching = activePane === view.GetActivePart() && (promoteX || promoteY);
+      if (switching) {
         activePane = (activePane |
           (promoteX ? ScSplitPos.SC_SPLIT_TOPRIGHT : 0) |
           (promoteY ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : 0)) as ScSplitPos;
         view.SetActivePart(activePane);
+        watchdog.resetInterval();
       }
       if (promoteX) leadingX = false;
       if (promoteY) leadingY = false;
@@ -249,7 +250,7 @@ export function ScAutoFillOverlay({
           tip: actions.quickHelp(range),
           pointer,
         });
-      if (scrolling && (dx || dy)) {
+      if (!switching && (dx || dy)) {
         actions.pan(
           gridWindow,
           calcGridScrollStep(inner.xAxis, leadingX, fixedX && leadingX ? 0 : dx),
@@ -257,13 +258,14 @@ export function ScAutoFillOverlay({
           leadingX,
           leadingY,
         );
-        repeat = setTimeout(
-          /** Continues scrolling while the captured device is beyond the worksheet. @returns Nothing. */
-          () => update(pointer, true),
-          calcSelectionDelay(gridWindow, pointer, inner),
-        );
       }
     }
+    const watchdog = calcSelectionWatchdog(
+      grid,
+      /** Reads the current pane geometry. @returns Worksheet geometry. */ () => current.current,
+      "cell",
+      update,
+    );
 
     tracking.StartTracking(event, {
       onStart:
@@ -281,29 +283,21 @@ export function ScAutoFillOverlay({
         (pointer) => {
           lastPoint = { clientX: pointer.clientX, clientY: pointer.clientY };
           modifier = mouseModifier(pointer);
-          update(lastPoint, true);
+          watchdog.move(lastPoint);
         },
       onModifierChange:
         /** VCL ImplHandleSalKeyMod replays the last motion with the new modifier state. @param key - Key transition. @returns Nothing. */
         (key) => {
           modifier = mouseModifier(key);
-          if (lastPoint) update(lastPoint, true);
+          if (lastPoint) watchdog.move(lastPoint);
         },
       onEnd:
         /** Applies the final state and releases native reference tracking. @param cancelled - Whether the gesture was discarded. @param pointer - Current release event. @returns Nothing. */
         (cancelled, pointer) => {
-          clearTimeout(repeat);
+          watchdog.stop();
           // Return ends tracking with the last position. Escape discards it.
           if (!cancelled && (pointer || lastPoint)) {
-            if (pointer) {
-              modifier = mouseModifier(pointer);
-              if (
-                lastPoint ||
-                pointer.clientX !== event.clientX ||
-                pointer.clientY !== event.clientY
-              )
-                update(pointer, false);
-            }
+            if (pointer) modifier = mouseModifier(pointer);
             SetFillModeCopy(Boolean(modifier & KEY_MOD1));
             actions.commit(modifier);
           } else ResetFillTracking(view);

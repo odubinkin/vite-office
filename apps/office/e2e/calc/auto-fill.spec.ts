@@ -160,3 +160,45 @@ test("Calc chooses the longer physical axis of a diagonal fill", /** Checks that
   });
   await expect(grid.getByRole("gridcell", { name: "C5", exact: true })).toBeVisible();
 });
+
+test("Calc commits the displayed fill endpoint between scroll ticks", /** Checks captured motion, copy mode and early release. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  const { grid, tip } = await dragSeed(page, "B5");
+  const rect = await grid.boundingBox();
+  if (!rect) throw Error("Missing Calc grid");
+  const x = rect.x + 155,
+    y = rect.y + rect.height + 4;
+  const scroll = /** Reads the vertical offset. @returns Pixels. */ () =>
+    grid.evaluate(
+      /** Measures the worksheet. @param element - Grid. @returns Pixels. */ (element) =>
+        element.scrollTop,
+    );
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  await page.mouse.move(x, rect.y + 90);
+  await page.clock.runFor(51);
+  await page.mouse.move(x, y);
+  const first = await scroll();
+  expect(first).toBeGreaterThan(0);
+  await page.mouse.move(x + 2, y + 1);
+  await page.keyboard.down("ControlOrMeta");
+  expect(await scroll()).toBe(first);
+  await page.clock.runFor(300);
+  expect(await scroll()).toBeGreaterThan(first);
+  await expect(tip).toHaveText("2");
+  await page.keyboard.up("ControlOrMeta");
+  await page.clock.runFor(300);
+  const endpoint = Number(await tip.textContent());
+  expect(endpoint).toBeGreaterThan(5);
+  await page.keyboard.down("ControlOrMeta");
+  await page.mouse.up();
+  await page.keyboard.up("ControlOrMeta");
+  await page.clock.resume();
+  await expect(
+    grid.getByRole("gridcell", { name: "B" + endpoint + " 2", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(grid.getByRole("gridcell", { name: "B" + (endpoint + 1), exact: true })).toHaveCount(
+    1,
+  );
+});

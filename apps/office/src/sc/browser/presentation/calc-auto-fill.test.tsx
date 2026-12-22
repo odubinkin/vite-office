@@ -269,14 +269,17 @@ it("promotes a fixed leading pane and stops native AutoFill scrolling when the p
     );
     const from = point(1, 1);
     fireEvent.pointerDown(handle(), { ...from, button: 0 });
-    fireEvent.pointerMove(window, { ...from, clientY: 250 });
     const first = controller.viewport.firstRow;
+    fireEvent.pointerMove(window, { ...from, clientY: 250 });
+    expect(controller.viewport.firstRow).toBe(first);
+    fireEvent.pointerMove(window, { ...from, clientY: 251 });
+    expect(controller.viewport.firstRow).toBe(first);
     expect(controller.viewData.GetFillMode()).toBe(ScFillMode.FILL);
     expect(controller.viewport.frozenRows?.first).toBe(0);
     expect(controller.viewData.GetActivePart()).toBe(2);
     act(
       /** Advances one browser-projected native selection timeout. @returns Nothing. */
-      () => vi.advanceTimersByTime(300),
+      () => vi.advanceTimersByTime(50),
     );
     expect(controller.viewport.firstRow).toBeGreaterThan(first);
     fireEvent.pointerCancel(window, from);
@@ -304,6 +307,7 @@ it.each([
     rtl,
     hidden,
   }) => {
+    vi.useFakeTimers();
     const { controller, point, dispatch, Close } = setup();
     try {
       act(
@@ -327,6 +331,13 @@ it.each([
         clientX: rtl ? 900 - edgeX : edgeX,
         clientY: hidden ? 0 : top - 1,
       });
+      if (!hidden) {
+        expect(controller.viewport.firstRow).toBe(firstRow);
+        act(
+          /** Samples the latest outside point at the next deadline. @returns Nothing. */ () =>
+            vi.advanceTimersByTime(300),
+        );
+      }
       expect(controller.viewport.firstRow).toBeLessThan(firstRow);
       expect(controller.viewport.firstColumn).toBeLessThan(firstColumn);
       fireEvent.pointerCancel(window, from);

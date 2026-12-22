@@ -117,3 +117,66 @@ export function calcSelectionDelay(
   );
   return Math.max(25, Math.trunc(300 * (1 - acceleration)));
 }
+
+/** Coordinates retained by the selection engine without keeping a live event. */
+type MovePoint = CalcGridClientPoint & { readonly target?: EventTarget | null };
+
+/** Shares VCL SelectionEngine timing across the worksheet, AutoFill and headers.
+ * @param grid - Live worksheet client.
+ * @param grid.current - Mounted grid or null after teardown.
+ * @param getGeometry - Current worksheet insets.
+ * @param kind - Captured surface.
+ * @param apply - Applies one accepted pointer sample.
+ * @returns Gesture-local selection timer controls.
+ */
+export function calcSelectionWatchdog(
+  grid: { readonly current: HTMLDivElement | null },
+  getGeometry: () => CalcGridPointerGeometry,
+  kind: "cell" | "column" | "row",
+  apply: (pointer: MovePoint, body: ReturnType<typeof calcGridBodyPoint>) => void,
+) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pending: MovePoint | undefined;
+  /** Mirrors SelectionEngine::ImpWatchDog. Replay the latest outside coordinates against the current viewport. @returns Nothing. */
+  function repeat(): void {
+    timer = undefined;
+    if (pending) move(pending);
+  }
+  /** In-client moves take effect immediately. Outside moves share the active VCL deadline. @param pointer - Current client coordinates. @returns Nothing. */
+  function move(pointer: MovePoint): void {
+    const client = grid.current;
+    if (!client) return;
+    const geometry = getGeometry();
+    // The selection engine checks the unadjusted window point before Calc maps zero to -1.
+    const body = calcGridBodyPoint(client, pointer, geometry);
+    const { x, y, width, height } = body;
+    const outside =
+      client.clientHeight > 0 &&
+      client.clientWidth > 0 &&
+      ((kind !== "row" && (x < 0 || x >= width)) || (kind !== "column" && (y < 0 || y >= height)));
+    pending = outside
+      ? { clientX: pointer.clientX, clientY: pointer.clientY, target: null }
+      : undefined;
+    if (outside && timer !== undefined) return;
+    clearTimeout(timer);
+    timer = setTimeout(
+      repeat,
+      outside && kind === "cell" ? calcSelectionDelay(client, pointer, geometry) : 50,
+    );
+
+    apply(pointer, body);
+  }
+  return {
+    move,
+    /** Header presses and frozen pane switches restore the default repeat interval. @returns Nothing. */
+    resetInterval() {
+      clearTimeout(timer);
+      timer = setTimeout(repeat, 50);
+    },
+    /** Stops tracking without replaying a pending sample. @returns Nothing. */
+    stop() {
+      clearTimeout(timer);
+      pending = undefined;
+    },
+  };
+}

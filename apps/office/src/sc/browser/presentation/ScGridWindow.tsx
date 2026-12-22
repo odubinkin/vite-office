@@ -61,7 +61,7 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
-import { calcGridBodyPoint, calcSelectionDelay } from "./calc-grid-pointer";
+import { calcGridBodyPoint, calcSelectionWatchdog } from "./calc-grid-pointer";
 import { ScDragRectOverlay } from "./ScDragRectOverlay";
 import { useScBlockDrag } from "./use-sc-block-drag";
 import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
@@ -255,56 +255,35 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     kind: "cell" | "column" | "row",
     start: () => void,
   ): void {
-    /** Pointer coordinates and optional live hit target for this gesture. */
-    type MovePoint = Pick<globalThis.PointerEvent, "clientX" | "clientY" | "target">;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let pending: MovePoint | undefined;
-    /** Mirrors SelectionEngine::ImpWatchDog. Replay the latest outside coordinates against the current viewport. @returns Nothing. */
-    function repeat(): void {
-      timer = undefined;
-      if (pending) move(pending);
-    }
-    /** In-client moves take effect immediately. Outside moves share the active VCL deadline. @param pointer - Current client coordinates. @returns Nothing. */
-    function move(pointer: MovePoint): void {
-      const client = grid.current;
-      if (!client) return;
-      // The selection engine checks the unadjusted window point before Calc maps zero to -1.
-      const body = calcGridBodyPoint(client, pointer, geometry);
-      const { x, y, width, height } = body;
-      const outside =
-        client.clientHeight > 0 &&
-        client.clientWidth > 0 &&
-        ((kind !== "row" && (x < 0 || x >= width)) ||
-          (kind !== "column" && (y < 0 || y >= height)));
-      pending = outside
-        ? { clientX: pointer.clientX, clientY: pointer.clientY, target: null }
-        : undefined;
-      if (outside && timer !== undefined) return;
-      clearTimeout(timer);
-      timer = setTimeout(
-        repeat,
-        outside && kind === "cell" ? calcSelectionDelay(client, pointer, geometry) : 50,
-      );
-      const position = pointerCell(
-        pointer.target,
-        kind === "cell" && (x === 0 || y === 0)
-          ? calcGridBodyPoint(client, pointer, geometry, true)
-          : body,
-      );
-      props.onDrag?.(position, kind);
-      props.onReveal?.(position, kind);
-    }
+    const watchdog = calcSelectionWatchdog(
+      grid,
+      /** Returns the gesture insets. @returns Worksheet geometry. */ () => geometry,
+      kind,
+      /** Applies a sampled selection point. @param pointer - Captured coordinates. @param body - Worksheet position. @returns Nothing. */
+      (pointer, body) => {
+        const client = grid.current;
+        if (!client) return;
+        const { x, y } = body;
+        const position = pointerCell(
+          pointer.target ?? null,
+          kind === "cell" && (x === 0 || y === 0)
+            ? calcGridBodyPoint(client, pointer, geometry, true)
+            : body,
+        );
+        props.onDrag?.(position, kind);
+        props.onReveal?.(position, kind);
+      },
+    );
     tracking.StartTracking(event, {
       /** A header press also starts a selection move in ScHeaderControl. @returns Nothing. */
       onStart: () => {
         start();
-        if (kind !== "cell") timer = setTimeout(repeat, 50);
+        if (kind !== "cell") watchdog.resetInterval();
       },
-      onMove: move,
+      onMove: watchdog.move,
       /** SelMouseButtonUp stops the timer without advancing the endpoint again. @param cancelled - Whether tracking was cancelled. @returns Nothing. */
       onEnd: (cancelled) => {
-        clearTimeout(timer);
-        pending = undefined;
+        watchdog.stop();
         props.onPointerEnd?.(cancelled);
       },
     });
