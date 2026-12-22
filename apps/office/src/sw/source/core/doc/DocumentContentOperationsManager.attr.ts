@@ -4,7 +4,7 @@ import { CheckParaRedlineMerge } from "../text/redlnitr";
 import type { SwDoc } from "./doc";
 import { getTextFormatCollNodes } from "./docfmt";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
-import type { SwPaM } from "../crsr/pam";
+import type { SwPaM, WriterTextRange } from "../crsr/pam";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { MakeCharacterFormattingUndo, SwUndoParagraphItem } from "../undo/unattr";
@@ -27,6 +27,25 @@ import { GetParagraphFrameDirection } from "./doclay";
 import { g_pBreakIt } from "../bastyp/breakit";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ANY_WORD } from "../../../../offapi/com/sun/star/i18n/WordType";
+
+/** Resolves the unmarked character branch of lcl_InsAttr without changing the shell cursor. @param node - Text at the point. @param offset - UTF-16 position. @returns Enclosing URL or word, otherwise the original insertion point. */
+export function GetCharacterRangeAtPoint(node: SwTextNode, offset: number): WriterTextRange {
+  const link = node.GetTextAttrAt(offset, H.RES_TXTATR_INETFMT);
+  const item = link?.GetAttr();
+  if (link && item instanceof SwFormatINetFormat && item.GetValue() !== "")
+    return { node, start: link.GetStart(), end: link.GetEnd() };
+  const text = unicode(node.GetText());
+  try {
+    const word = g_pBreakIt
+      .GetWordBreakIter()
+      .getWordBoundary(text, offset, g_pBreakIt.GetLocale(node.GetLang(offset)), ANY_WORD, true);
+    if (word.startPos < offset && offset < word.endPos)
+      return { node, start: word.startPos, end: word.endPos };
+    return { node, start: offset, end: offset };
+  } finally {
+    text.dispose();
+  }
+}
 
 /** Applies InsertPoolItem's named-character branch through native hint and history owners. @param doc - Active document. @param range - Shell PaM. @param item - Named character style. @param mode - Original flags. @param history - Optional undo history. @returns Whether formatting changed. */
 export function InsertCharFormat(
@@ -80,33 +99,7 @@ export function InsertCharFormat(
     for (const node of getTextFormatCollNodes(doc, range)) {
       let start = node === first.GetNode() ? first.GetContentIndex() : 0;
       let end = node === last.GetNode() ? last.GetContentIndex() : node.Len();
-      if (!range.HasMark()) {
-        const link = node.GetTextAttrAt(start, H.RES_TXTATR_INETFMT);
-        const linkItem = link?.GetAttr();
-        if (link && linkItem instanceof SwFormatINetFormat && linkItem.GetValue() !== "") {
-          start = link.GetStart();
-          end = link.GetEnd();
-        } else {
-          const text = unicode(node.GetText());
-          try {
-            const word = g_pBreakIt
-              .GetWordBreakIter()
-              .getWordBoundary(
-                text,
-                start,
-                g_pBreakIt.GetLocale(node.GetLang(start)),
-                ANY_WORD,
-                true,
-              );
-            if (word.startPos < start && start < word.endPos) {
-              start = word.startPos;
-              end = word.endPos;
-            }
-          } finally {
-            text.dispose();
-          }
-        }
-      }
+      if (!range.HasMark()) ({ start, end } = GetCharacterRangeAtPoint(node, start));
       if (start === 0 && end === node.Len() && !(mode & SetAttrMode.DONTREPLACE))
         changed = ResetCharFormatRange(node, start, end, set, history) || changed;
       const recorder = new SwRegHistory(node, node, history);

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { createRequestArguments, SfxRequest } from "../../../../sfx2/source/control/request";
+import { projectWriterCharacterAttributes } from "../../core/txtnode/txatbase";
 import { createWriterDocument } from "../../core/doc/doc";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
@@ -62,6 +63,82 @@ import type { WriterParagraphFormatValue } from "./textsh1";
 }
 
 describe("Writer text-shell commands", /** Groups Writer text-shell commands. @returns Test callback result. */ () => {
+  for (const [text, start, point, end, link] of [
+    ["one two three", 4, 5, 7, false],
+    ["a привет!", 2, 6, 8, false],
+    ["one two three", 0, 5, 7, true],
+    ["hello", 0, 2, 5, false],
+  ] as const)
+    it(`formats ${text} at ${point} with link=${link} without selecting it`, /** Checks the unmarked InsertItemSet path and reversible native cursor state. @returns Nothing. */ () => {
+      const { runValue, shell } = createFixture();
+      shell.Insert(text);
+      const node = shell.GetActiveParagraph();
+      if (link) node.SetHyperlink(start, end, { url: "https://example.test/" });
+      shell.SetPaM(new SwPosition(node, point));
+      const history = shell.GetDocShell().GetUndoManager();
+      const count = history.GetUndoActionCount();
+      runValue(WRITER_COMMAND_IDS.bold);
+      expect(node.GetTextRangeFormatState(start, end, "bold")).toBe("on");
+      if (start) expect(node.GetTextRangeFormatState(0, start, "bold")).toBe("off");
+      if (end < text.length)
+        expect(node.GetTextRangeFormatState(end, text.length, "bold")).toBe("off");
+      expect(history.GetUndoActionCount()).toBe(count + 1);
+      expect(shell.GetCursor().HasMark()).toBe(false);
+      expect(shell.Undo()).toBe(true);
+      expect(node.GetTextRangeFormatState(start, end, "bold")).toBe("off");
+      expect(shell.Redo()).toBe(true);
+      expect(node.GetTextRangeFormatState(start, end, "bold")).toBe("on");
+      expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(point);
+      expect(shell.GetCursor().HasMark()).toBe(false);
+      runValue(WRITER_COMMAND_IDS.bold);
+      expect(node.GetTextRangeFormatState(start, end, "bold")).toBe("off");
+    });
+  it("formats only the current word with font and color requests", /** Checks that each request preserves prior properties and has one independent undo action. @returns Nothing. */ () => {
+    const { shell } = createFixture();
+    shell.Insert("one two three");
+    const node = shell.GetActiveParagraph();
+    shell.SetPaM(new SwPosition(node, 5));
+    /** Reads native formatting at a point. @param offset - Position within a word. @returns Character values. */
+    function attributes(offset: number) {
+      const items = node.GetCharacterItemsAt(offset);
+      try {
+        return projectWriterCharacterAttributes(items);
+      } finally {
+        items.Dispose();
+      }
+    }
+    const before = attributes(5);
+    expect(shell.SetFontFamily("Liberation Mono")).toBe(true);
+    expect(shell.SetFontSize(19)).toBe(true);
+    expect(shell.SetCharacterColor("color", "#123456")).toBe(true);
+    expect(shell.SetCharacterColor("highlight", "#654321")).toBe(true);
+    expect(attributes(6)).toMatchObject({
+      fontFamily: "Liberation Mono",
+      fontSizeTwips: 380,
+      color: "#123456",
+      highlight: "#654321",
+    });
+    expect(attributes(2)).toEqual(before);
+    expect(attributes(10)).toEqual(before);
+    for (let step = 0; step < 4; step++) expect(shell.Undo()).toBe(true);
+    expect(attributes(5)).toEqual(before);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(5);
+  });
+
+  for (const point of [0, 3, 4, 7])
+    it(`keeps formatting pending at word boundary ${point}`, /** Checks strict interior bounds. @returns Nothing. */ () => {
+      const { runValue, shell } = createFixture();
+      shell.Insert("one two");
+      const node = shell.GetActiveParagraph();
+      shell.SetPaM(new SwPosition(node, point));
+      const history = shell.GetDocShell().GetUndoManager();
+      const count = history.GetUndoActionCount();
+      runValue(WRITER_COMMAND_IDS.italic);
+      expect(history.GetUndoActionCount()).toBe(count);
+      expect(node.GetTextRangeFormatState(0, 7, "italic")).toBe("off");
+      shell.Insert("X");
+      expect(node.GetTextRangeFormatState(point, point + 1, "italic")).toBe("on");
+    });
   it("undoes and redoes a toolbar page break before an inline graphic in an already broken paragraph", /** Checks one native history entry for the split, existing break and original image anchor. @returns Nothing. */ () => {
     const { runValue, shell } = createFixture();
     const doc = shell.GetDoc();

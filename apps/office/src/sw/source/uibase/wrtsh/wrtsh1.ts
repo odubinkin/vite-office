@@ -75,6 +75,7 @@ import { isMoveLeftMargin, moveLeftMarginAtShell } from "../../core/edit/edattr"
 import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { setPageDescriptor } from "./wrtsh1-page";
+import { SwUndoAttr } from "../../core/undo/unattr";
 import { SwUndoNumOrNoNum } from "../../core/undo/unnum";
 import {
   GetSelectionType,
@@ -333,11 +334,11 @@ export class SwWrtShell extends SwFEShell {
   /** Replaces pending direct attributes on behalf of the active text shell. @param attributes - Next caret attributes. @returns Nothing. */
   public SetPendingCharacterItems(items: SfxItemSet): void {
     this.pendingCharacterItems = items.Clone();
-    // Explicit character commands also end an action at a collapsed caret,
+    // Explicit character commands also end an action at a word boundary,
     // where only the next character changes. Cursor travel refreshes items separately.
     ++this.characterFormatRevision;
   }
-  /** Tracks explicit character formatting independently of document edits. @returns Latest character command revision. */
+  /** Tracks character formatting commands and their history independently of cursor travel. @returns Latest character command revision. */
   public GetCharacterFormatRevision(): number {
     return this.characterFormatRevision;
   }
@@ -928,8 +929,8 @@ export class SwWrtShell extends SwFEShell {
 
   /** Restores the preceding Writer history state. @returns Whether navigation occurred. */
   public Undo(): boolean {
-    if (!this.docShell.GetUndoManager().GetUndoActionCount()) return false;
     return this.NavigateHistory(
+      this.docShell.GetUndoManager().GetUndoAction(),
       /** Runs shell Undo. @returns Whether navigation occurred. */ () =>
         this.docShell.Undo(this.undoContext),
     );
@@ -937,8 +938,8 @@ export class SwWrtShell extends SwFEShell {
 
   /** Restores the following Writer history state. @returns Whether navigation occurred. */
   public Redo(): boolean {
-    if (!this.docShell.GetUndoManager().GetRedoActionCount()) return false;
     return this.NavigateHistory(
+      this.docShell.GetUndoManager().GetRedoAction(),
       /** Runs shell Redo. @returns Whether navigation occurred. */ () =>
         this.docShell.Redo(this.undoContext),
     );
@@ -977,9 +978,12 @@ export class SwWrtShell extends SwFEShell {
     return this.historyRevision;
   }
 
-  /** Runs one history navigation as one editing-shell notification transaction. @param navigate - Undo or Redo callback. @returns Whether navigation occurred. */
-  private NavigateHistory(navigate: () => boolean): boolean {
-    if (this.docShell.GetUndoManager().IsInListAction()) return false;
+  /** Runs one history navigation as one editing-shell notification transaction. @param action - Next history action. @param navigate - Undo or Redo callback. @returns Whether navigation occurred. */
+  private NavigateHistory(
+    action: SfxUndoAction<SwUndoRedoContext> | undefined,
+    navigate: () => boolean,
+  ): boolean {
+    if (!action || this.docShell.GetUndoManager().IsInListAction()) return false;
     return this.RunNotificationTransaction(
       /** Adds cursor invalidation to the parent transaction. @returns Whether navigation occurred. */ () => {
         // SwEditShell releases cell selections before replay. Synchronous
@@ -988,6 +992,9 @@ export class SwWrtShell extends SwFEShell {
         this.ClearTableBoxContent();
         const changed = navigate();
         if (changed) {
+          // SwWrtShell::Do ends the action even when replaying word formatting
+          // leaves the character position unchanged and has no mark to reveal.
+          if (action instanceof SwUndoAttr) ++this.characterFormatRevision;
           ++this.historyRevision;
           this.NotifySelection();
         }

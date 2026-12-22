@@ -42,6 +42,7 @@ import {
 } from "./txtattr-paragraph";
 import { SvxULSpaceItem } from "../../../../editeng/source/items/frmitems";
 import {
+  WRITER_CHARACTER_WHICH_RANGES,
   RES_KEEP,
   RES_TXTATR_INETFMT,
   RES_MARGIN_FIRSTLINE,
@@ -165,11 +166,25 @@ export interface SwTextShellTarget extends Pick<
 }
 /** Dedicated text context shell owning its execute/state registration. */
 export class SwTextShell extends SwBaseShell {
+  /** Applies an unmarked character command through the native word and URL range resolver. @param items - Requested attributes only. @returns Whether existing text changed. */
+  private ApplyCaretFormat(items: readonly SfxPoolItem[]): boolean {
+    const set = new SfxItemSet(this.target.GetDoc().GetAttrPool(), WRITER_CHARACTER_WHICH_RANGES);
+    try {
+      for (const item of items) set.Put(item);
+      return this.target.SetAttrSet(set);
+    } finally {
+      set.Dispose();
+    }
+  }
   /** Applies only the requested native pending item delta. @param items - Complete changed values. @returns Nothing. */
   private ApplyPendingCharacterItems(items: readonly SfxPoolItem[]): void {
-    const pending = this.target.GetPendingCharacterItems().Clone();
-    for (const item of items) pending.Put(item);
-    this.target.SetPendingCharacterItems(pending);
+    const pending = this.target.GetPendingCharacterItems();
+    try {
+      for (const item of items) pending.Put(item);
+      this.target.SetPendingCharacterItems(pending);
+    } finally {
+      pending.Dispose();
+    }
   }
   private readonly shell: SfxShell;
   /** Creates the text-shell slot owner. @param target - Active Writer editing shell. @param dialogs - Writer dialog controller. @param annotation - Original annotation slots. @returns Nothing. */
@@ -236,12 +251,12 @@ export class SwTextShell extends SwBaseShell {
           new SwPosition(range.node, range.start),
         );
     }
-    const before = this.target.CaptureCursorState();
     const selected = getWriterSelectedTextRanges(this.target.GetCursor());
-    this.ApplyPendingCharacterItems(
-      createCharacterFormatItems(format, this.GetCharacterFormatState(format) !== "on"),
-    );
-    if (selected === undefined || selected.length === 0) {
+    const items = createCharacterFormatItems(format, this.GetCharacterFormatState(format) !== "on");
+    if (selected === undefined) return this.ApplyCaretFormat(items);
+    const before = this.target.CaptureCursorState();
+    this.ApplyPendingCharacterItems(items);
+    if (selected.length === 0) {
       this.target.NotifySelectionChanged();
       this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
       return false;
@@ -401,21 +416,28 @@ export class SwTextShell extends SwBaseShell {
     const family = typeof fontFamily === "string" ? fontFamily.trim() : fontFamily;
     if (typeof family === "string" && family.length === 0)
       throw new Error("Writer font family must not be blank.");
-    const before = this.target.CaptureCursorState();
     const selected = getWriterSelectedTextRanges(this.target.GetCursor());
-    const pending = this.target.GetPendingCharacterItems().Clone();
-    const font =
-      family instanceof SvxFontItem
-        ? family
-        : new SvxFontItem(pending.Get(RES_CHRATR_FONT) as SvxFontItem);
-    if (typeof family === "string") font.SetFamilyName(family);
+    let font: SvxFontItem;
+    if (family instanceof SvxFontItem) font = family;
+    else {
+      const pending = this.target.GetPendingCharacterItems();
+      try {
+        font = new SvxFontItem(pending.Get(RES_CHRATR_FONT) as SvxFontItem);
+        font.SetFamilyName(family);
+      } finally {
+        pending.Dispose();
+      }
+    }
+    const items = [];
     for (const which of [RES_CHRATR_FONT, RES_CHRATR_CJK_FONT, RES_CHRATR_CTL_FONT]) {
       const item = font.Clone();
       item.SetWhich(which);
-      pending.Put(item);
+      items.push(item);
     }
-    this.target.SetPendingCharacterItems(pending);
-    if (selected === undefined || selected.length === 0) {
+    if (selected === undefined) return this.ApplyCaretFormat(items);
+    const before = this.target.CaptureCursorState();
+    this.ApplyPendingCharacterItems(items);
+    if (selected.length === 0) {
       this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
       this.target.NotifySelectionChanged();
       return false;
@@ -450,10 +472,12 @@ export class SwTextShell extends SwBaseShell {
       requested.dispose();
     }
     const fontSizeTwips = height.GetHeight();
-    const before = this.target.CaptureCursorState();
     const selected = getWriterSelectedTextRanges(this.target.GetCursor());
-    this.ApplyPendingCharacterItems(createFontHeightItems(fontSizeTwips));
-    if (selected === undefined || selected.length === 0) {
+    const items = createFontHeightItems(fontSizeTwips);
+    if (selected === undefined) return this.ApplyCaretFormat(items);
+    const before = this.target.CaptureCursorState();
+    this.ApplyPendingCharacterItems(items);
+    if (selected.length === 0) {
       this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
       this.target.NotifySelectionChanged();
       return false;
@@ -491,10 +515,12 @@ export class SwTextShell extends SwBaseShell {
     )
       throw new Error("Writer color must be a six-digit hex value or its automatic marker.");
     if (property === "highlight") return ToggleCharBackground(value, this.target);
-    const before = this.target.CaptureCursorState();
     const selected = getWriterSelectedTextRanges(this.target.GetCursor());
-    this.ApplyPendingCharacterItems(createCharacterColorItems(property, value));
-    if (selected === undefined || selected.length === 0) {
+    const items = createCharacterColorItems(property, value);
+    if (selected === undefined) return this.ApplyCaretFormat(items);
+    const before = this.target.CaptureCursorState();
+    this.ApplyPendingCharacterItems(items);
+    if (selected.length === 0) {
       this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
       this.target.NotifySelectionChanged();
       return false;

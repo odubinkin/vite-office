@@ -4,26 +4,40 @@ import { SfxItemSet } from "../../../../svl/inc/itemset";
 import { SfxListUndoAction } from "../../../../svl/source/undo/undo";
 import { MakeCharacterFormattingUndo, type SwUndoAttr } from "../undo/unattr";
 import type { SwUndoRedoContext } from "../undo/undobj";
+import { GetCharacterRangeAtPoint } from "../doc/DocumentContentOperationsManager.attr";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { WriterTextRange, SwPaM } from "../crsr/pam";
 import { SetAttrMode } from "../../../inc/swtypes";
 /** Character item edits remain in the native editing-shell core. */
 export abstract class SwEditShell extends SwAttributeEditShell {
-  /** Applies complete request items through original node/hint/history owners. @param items - Native character request. @param mode - Consumed DEFAULT mode. @param pam - Original optional explicit range, independent from the live cursor. @returns Whether selected content changed; caret typing state is updated independently. */
+  /** Applies complete request items through original node/hint/history owners. @param items - Native character request. @param mode - Consumed DEFAULT mode. @param pam - Original optional explicit range, independent from the live cursor. @returns Whether content changed; caret typing state is updated independently. */
   public SetAttrSet(items: SfxItemSet, mode = SetAttrMode.DEFAULT, pam?: SwPaM): boolean {
     if (mode !== SetAttrMode.DEFAULT)
       throw new Error("Character SetAttrSet mode is not implemented.");
     const before = this.CaptureCursorState();
-    const pending = this.GetPendingCharacterItems().Clone();
-    pending.PutSet(items);
-    this.SetPendingCharacterItems(pending);
-    const cursor = pam ?? this.GetCursor();
-    if (!cursor.HasMark() && !cursor.IsMultiSelection()) {
-      this.GetDoc().GetUndoManager().BreakUndoGrouping();
-      this.NotifySelectionChanged();
-      return false;
+    const pending = this.GetPendingCharacterItems();
+    try {
+      pending.PutSet(items);
+      this.SetPendingCharacterItems(pending);
+    } finally {
+      pending.Dispose();
     }
+    const cursor = pam ?? this.GetCursor();
     const ranges: WriterTextRange[] = [];
+    if (!cursor.HasMark() && !cursor.IsMultiSelection()) {
+      const point = cursor.GetPoint();
+      const node = point.GetNode().GetTextNode();
+      const range =
+        node && !cursor.IsInFrontOfLabel()
+          ? GetCharacterRangeAtPoint(node, point.GetContentIndex())
+          : undefined;
+      if (!range || range.start === range.end) {
+        this.GetDoc().GetUndoManager().BreakUndoGrouping();
+        this.NotifySelectionChanged();
+        return false;
+      }
+      ranges.push(range);
+    }
     for (const current of cursor.GetRingContainer()) {
       if (
         !current.HasMark() ||

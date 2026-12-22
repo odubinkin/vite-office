@@ -519,6 +519,37 @@ for (const target of ["body", "table"] as const) {
     return { body, line, scrollAway };
   }
 
+  test(`Writer formats the interior word at a collapsed ${target} caret`, /** Checks direct formatting, history and subsequent input at the original point. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await scrollAway();
+    const bold = page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Bold", exact: true });
+    if (target === "body") await page.keyboard.press("Control+b");
+    else await bold.click();
+    await expect(line.locator("strong")).toHaveText("line", { timeout: 2500 });
+    await expect(line).toBeInViewport();
+    await expect(body).toBeFocused();
+    await expect(bold).toHaveAttribute("aria-pressed", "true");
+    await scrollAway();
+    await page.keyboard.press("Control+z");
+    await expect(line.locator("strong")).toHaveCount(0);
+    await expect(line).toHaveText("Last line");
+    await expect(line).toBeInViewport({ timeout: 2200 });
+    await scrollAway();
+    await page.keyboard.press("Control+y");
+    await expect(line.locator("strong")).toHaveText("line");
+    await expect(line).toBeInViewport({ timeout: 2200 });
+    expect(await page.evaluate(() => getSelection()?.isCollapsed)).toBe(true);
+    await page.keyboard.type("X");
+    await expect(line).toHaveText("Last liXne");
+    await expect(line.locator("strong")).toHaveText("liXne");
+  });
+
   test(`Writer reveals pending italic at the ${target} caret after passive scrolling`, /** Exercises the typing state before any text changes. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
     page,
   }) => {
