@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220423-8NH3WB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T04:31:26.397Z",
+  "verdict": "pass",
+  "summary": "Writer restores list levels after Tab and preserves uncounted continuations through history.",
+  "evaluated_sha": "c1976cac0a5456f5c1b46626c6dbc0edbb82238a",
+  "blueprint_digest": "57afbec7bde946de022afcbbf6d75f51f8be322bbf1a26c137a6b50f96200a2c",
+  "findings": [
+    "Both initial Chrome failures now pass, with body and table coverage, keyboard and mouse resets and next-item numbering."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220423-8NH3WB/README.md",
+    "apps/office/e2e/writer-cell-list-enter.spec.ts",
+    "apps/office/src/sw/browser/editor/native-list-tab.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Alt+Enter verification covers an editing cursor in body text and table cells, not multi-range selections."
+  ]
+}
