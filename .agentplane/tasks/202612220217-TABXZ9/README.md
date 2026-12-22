@@ -4,7 +4,7 @@ title: "Audit Writer screen navigation in uneven table rows"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -17,11 +17,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-22T02:22:30.169Z"
+  updated_by: "CODER"
+  note: "Verified 6967ffff0 with 53 targeted tests, 14 Chrome scenarios, build, types, lint and whitespace."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-22T02:22:30.663Z"
+  updated_by: "EVALUATOR"
+  note: "Page travel retains the hit column when a neighboring cell is taller."
+  evaluated_sha: "6967ffff06190dcb039cd549ba0578625e1af0c7"
+  blueprint_digest: "a1523611c75461829c476cd8e074fb3713c94e06996a19a14e40408ff075571a"
+  evidence_refs:
+    - ".agentplane/tasks/202612220217-TABXZ9/README.md"
+    - ".agentplane/tasks/202612220217-TABXZ9/quality/20261222-022230663-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612220217-TABXZ9/quality/20261222-022230663-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612220217-TABXZ9/quality/20261222-022230663-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612220217-TABXZ9/blueprint/resolved-snapshot.json"
+    - "apps/office/e2e/writer-table-travel.spec.ts"
+    - "apps/office/src/sw/browser/editor/writer-screen-travel.ts"
+  findings:
+    - "New Chrome checks cover both columns with and without a vertical merge and confirm selection and insertion offset."
 commit: null
 comments:
   -
@@ -35,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: inspect Writer screen navigation in uneven rows and merged cell hit testing."
+  -
+    type: "verify"
+    at: "2026-12-22T02:22:30.169Z"
+    author: "CODER"
+    state: "ok"
+    note: "Verified 6967ffff0 with 53 targeted tests, 14 Chrome scenarios, build, types, lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:17:25.141Z"
+doc_updated_at: "2026-12-22T02:22:30.218Z"
 doc_updated_by: "CODER"
 description: "Compare Writer page travel hit testing in uneven table cells and merged rows with upstream. Preserve dialogs and file behavior."
 sections:
@@ -51,11 +74,41 @@ sections:
   Verify Steps: "Trace SwWrtShell PushCursor and Writer layout hit testing. Run targeted Writer screen travel and geometry tests plus Chrome checks. Run scoped lint, typecheck and whitespace validation."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-22T02:22:30.169Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Verified 6967ffff0 with 53 targeted tests, 14 Chrome scenarios, build, types, lint and whitespace.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-22T02:22:29.520Z, excerpt_hash=sha256:1e9a721d750c195db28f2d0f45dd910d5ee389d0431d08d23a9bbd2fd3dfd494
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612220217-TABXZ9/blueprint/resolved-snapshot.json
+    - old_digest: a1523611c75461829c476cd8e074fb3713c94e06996a19a14e40408ff075571a
+    - current_digest: a1523611c75461829c476cd8e074fb3713c94e06996a19a14e40408ff075571a
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612220217-TABXZ9
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612220217-TABXZ9
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: "SwWrtShell::PushCursor restores X after GetContentPos, which calls SwRootFrame::GetNextPrevContentPos. SwCellFrame::GetModelPositionForViewPoint and SwLayoutFrame::GetContentPos in trvlfrm.cxx resolve blank space in the hit box against its own content. Chrome previously reached Extra 0-13 in the adjacent column instead of Short in both ordinary and merged cases. Kept viewport admission tied to the page ordinate and resolved the hit inside the original column. Tested PageDown, PageUp and Shift+PageDown with short content on either side. Ran npm run test:writer -- native-line-margin.test native-table-selection.test writer-geometry.test --maxWorkers=1 (53 passed), vite build, npm run typecheck, scoped ESLint and git diff --cached --check. Installed Chrome via temporary config (removed) ran writer-table-travel.spec writer-table-navigation.spec writer-viewport.spec -g 'Shift page selection|vertical travel skips nested tables|screen travel' (14 passed)."
 id_source: "generated"
 ---
 ## Summary
@@ -80,6 +133,36 @@ Trace SwWrtShell PushCursor and Writer layout hit testing. Run targeted Writer s
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-22T02:22:30.169Z — VERIFY — ok
+
+By: CODER
+
+Note: Verified 6967ffff0 with 53 targeted tests, 14 Chrome scenarios, build, types, lint and whitespace.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-22T02:22:29.520Z, excerpt_hash=sha256:1e9a721d750c195db28f2d0f45dd910d5ee389d0431d08d23a9bbd2fd3dfd494
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612220217-TABXZ9/blueprint/resolved-snapshot.json
+- old_digest: a1523611c75461829c476cd8e074fb3713c94e06996a19a14e40408ff075571a
+- current_digest: a1523611c75461829c476cd8e074fb3713c94e06996a19a14e40408ff075571a
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612220217-TABXZ9
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612220217-TABXZ9
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -88,3 +171,5 @@ Trace SwWrtShell PushCursor and Writer layout hit testing. Run targeted Writer s
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+SwWrtShell::PushCursor restores X after GetContentPos, which calls SwRootFrame::GetNextPrevContentPos. SwCellFrame::GetModelPositionForViewPoint and SwLayoutFrame::GetContentPos in trvlfrm.cxx resolve blank space in the hit box against its own content. Chrome previously reached Extra 0-13 in the adjacent column instead of Short in both ordinary and merged cases. Kept viewport admission tied to the page ordinate and resolved the hit inside the original column. Tested PageDown, PageUp and Shift+PageDown with short content on either side. Ran npm run test:writer -- native-line-margin.test native-table-selection.test writer-geometry.test --maxWorkers=1 (53 passed), vite build, npm run typecheck, scoped ESLint and git diff --cached --check. Installed Chrome via temporary config (removed) ran writer-table-travel.spec writer-table-navigation.spec writer-viewport.spec -g 'Shift page selection|vertical travel skips nested tables|screen travel' (14 passed).
