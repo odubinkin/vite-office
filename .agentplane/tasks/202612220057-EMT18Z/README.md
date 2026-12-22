@@ -1,10 +1,11 @@
 ---
 id: "202612220057-EMT18Z"
 title: "Align Calc Functions sidebar keyboard interaction with upstream"
-status: "DOING"
+result_summary: "Aligned Calc Functions tree keyboard selection, scrolling and search position with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
   findings:
     - "New tests reproduced both missing travel paths and now pass, including SUM and SQRT insertion."
-commit: null
+commit:
+  hash: "0e5b4fe7b5d75cb2afbcb22ad109de3bc1390ae6"
+  message: "🐛 EMT18Z code: align Calc Functions tree travel and search selection with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Functions tree keyboard travel, search focus and insertion."
+  -
+    author: "CODER"
+    body: "Verified: Seven Calc tests, three Chrome workflows, typecheck, build, scoped lint and whitespace checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 0e5b4fe7b with seven focused Calc tests and three actual Chrome cases including search, paging, focus and insertion. Build, lint, types and whitespace passed."
+  -
+    type: "status"
+    at: "2026-12-22T01:02:58.130Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Seven Calc tests, three Chrome workflows, typecheck, build, scoped lint and whitespace checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:01:49.400Z"
+doc_updated_at: "2026-12-22T01:02:58.131Z"
 doc_updated_by: "CODER"
 description: "Review the connected Functions tree and search focus, keyboard travel and insertion against LibreOffice. Preserve dialogs and document workflows."
 sections:
