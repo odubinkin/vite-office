@@ -1,10 +1,11 @@
 ---
 id: "202612221002-JQ13SP"
 title: "Audit Writer viewport recovery in long table edits"
-status: "DOING"
+result_summary: "Aligned Writer table viewport with SwCursorShell for cells that fit."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "The active table cursor was measured as a character rectangle. Ordinary travel still uses the caret."
-commit: null
+commit:
+  hash: "f890f91fe33348c325d23816ee000531207404c5"
+  message: "🐛 JQ13SP code: reveal the active Writer table cell during selection"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer cursor reveal during long table editing and history."
+  -
+    author: "CODER"
+    body: "Verified: 56 targeted tests, 24 distinct Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f890f91fe with 56 targeted tests, 24 distinct Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T10:11:14.294Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 56 targeted tests, 24 distinct Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T10:10:13.625Z"
+doc_updated_at: "2026-12-22T10:11:14.295Z"
 doc_updated_by: "CODER"
 description: "Compare cursor reveal in long table paragraphs during editing and history with Writer upstream and correct connected paths."
 sections:
