@@ -1,10 +1,11 @@
 ---
 id: "202612220548-A3WZP0"
 title: "Audit Calc automatic row height for range edits"
-status: "DOING"
+result_summary: "Aligned Calc automatic row sizing for wrap, range edits and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/viewfunc.optimal.ts"
   findings:
     - "Paste, wrap, numeric exception, manual and grouped row checks passed."
-commit: null
+commit:
+  hash: "bf009e9e236a82cc7735d454f38b426b5fb02b5b"
+  message: "🐛 A3WZP0 code: measure Calc range row heights on wrap, paste and history"
 comments:
   -
     author: "CODER"
     body: "Start: check Calc automatic row sizing for existing range and format commands."
+  -
+    author: "CODER"
+    body: "Verified: 59 targeted tests, 8 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified bf009e9e2 with 59 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped lint, typecheck and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:02:06.422Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 59 targeted tests, 8 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:00:49.272Z"
+doc_updated_at: "2026-12-22T06:02:06.423Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc block edits, wrapping, paste and history with native automatic row sizing and manual height retention."
 sections:
