@@ -1,10 +1,11 @@
 ---
 id: "202612220746-H1RFP2"
 title: "Align Writer font and color commands on empty selected cells"
-status: "DOING"
+result_summary: "Aligned Writer font and color application in empty selected cells."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/shells/textsh1.ts"
   findings:
     - "Native and browser regressions pass for mixed rows, empty columns, typing, prior formatting and grouped undo."
-commit: null
+commit:
+  hash: "b91533d45388e3260fa7a2e5fd9b5c96829fe946"
+  message: "🐛 H1RFP2 code: retain selected Writer font and color in empty table cells"
 comments:
   -
     author: "CODER"
     body: "Start: compare formatting of selected empty Writer table cells with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 175 targeted tests, 17 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b91533d45 with 175 targeted Writer tests, 17 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T07:55:09.820Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 175 targeted tests, 17 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T07:53:57.046Z"
+doc_updated_at: "2026-12-22T07:55:09.820Z"
 doc_updated_by: "CODER"
 description: "Review connected Writer font family, height, foreground and highlight for empty and mixed selections against upstream, including subsequent typing and history."
 sections:
