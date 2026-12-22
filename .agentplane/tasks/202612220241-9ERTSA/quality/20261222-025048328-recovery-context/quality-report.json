@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220241-9ERTSA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T02:50:48.328Z",
+  "verdict": "pass",
+  "summary": "Selection and AutoFill follow the captured window through normal splits and promote frozen axes.",
+  "evaluated_sha": "b0d30dc5944e8a6b40db65619d007c3c72be5ca2",
+  "blueprint_digest": "77d78a703a1d255d2895803b060a56200802a0e65371ca6f433fe053b466ec5a",
+  "findings": [
+    "Tests verify anchored selection and live repeated scrolling, cancellation, fill preview and commit."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220241-9ERTSA/README.md",
+    "apps/office/e2e/calc/xlsx-split-grid.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome coverage used a two-axis LTR workbook. Frozen promotion was tested with mounted Calc components."
+  ]
+}
