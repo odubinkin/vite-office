@@ -1,10 +1,11 @@
 ---
 id: "202612220211-XPX9CA"
 title: "Audit Writer page travel through table selections"
-status: "DOING"
+result_summary: "Aligned Writer Shift PageUp and PageDown with table selection boundaries and scroll fallback."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-screen-travel.ts"
   findings:
     - "Both directions cross adjacent tables from the body. Rejected moves scroll without changing selected cells."
-commit: null
+commit:
+  hash: "2f91259c270efc9df637a26c146b48fe241b0cc5"
+  message: "🐛 XPX9CA code: constrain Writer page selection to valid table boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer PageUp and PageDown table travel and selection behavior."
+  -
+    author: "CODER"
+    body: "Verified: Verified 53 focused Writer tests, 14 Chrome scenarios, build, typecheck, lint and whitespace."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2f91259c2 with 53 targeted Writer tests, 14 Chrome scenarios, build, lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T02:16:58.925Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 53 focused Writer tests, 14 Chrome scenarios, build, typecheck, lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:15:49.086Z"
+doc_updated_at: "2026-12-22T02:16:58.926Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer PageUp and PageDown travel through tables, Shift selection constraints and scrolling with upstream. Preserve file and dialog behavior."
 sections:
