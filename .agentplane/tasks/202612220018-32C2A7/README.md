@@ -1,10 +1,11 @@
 ---
 id: "202612220018-32C2A7"
 title: "Check Writer column selection across a clipped table"
-status: "DOING"
+result_summary: "Aligned Writer column selection and scrolling on both sides of a clipped table."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-table-selection-drag.ts"
   findings:
     - "Press, both drag paths, right edge, reversal and RTL and vertical selection scenarios pass."
-commit: null
+commit:
+  hash: "d1ecf6d3cb5d6cdc8b000897cb993aa8a2e4e942"
+  message: "🐛 32C2A7 code: reveal clipped Writer columns at the selection edge"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table column capture across horizontal clipping."
+  -
+    author: "CODER"
+    body: "Verified: Verified column selection at clipped table edges with 110 focused tests and 11 Chrome cases, typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d1ecf6d3c with 110 focused tests, 11 Chrome cases, typecheck and lint."
+  -
+    type: "status"
+    at: "2026-12-22T00:24:30.626Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified column selection at clipped table edges with 110 focused tests and 11 Chrome cases, typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:23:20.061Z"
+doc_updated_at: "2026-12-22T00:24:30.627Z"
 doc_updated_by: "CODER"
 description: "Audit existing enhanced table column capture, horizontal scrolling and return to the original column against native Writer."
 sections:
