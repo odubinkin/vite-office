@@ -329,3 +329,37 @@ test("Calc scrolls a dragged formula range once per tick and on release", /** Tr
   await expect(line).toHaveValue("=SUM(A1:B" + (row + 2) + ")");
   await expect(line).toBeFocused();
 });
+
+for (const extend of [false, true]) {
+  test(`Calc pages a reference past hidden rows from the editing cell's screen position extend=${extend}`, /** Checks fixed page alignment independently of the reference endpoint. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("A2:A4");
+    await name.press("Enter");
+    for (const command of ["Format", "Rows", "Hide Rows"])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+    const start = grid.locator('[data-calc-column="0"][data-calc-row="0"]');
+    await start.click();
+    const top = (await start.boundingBox())?.y;
+    await page.keyboard.press("=");
+    const input = page.getByRole("textbox", { name: "Edit cell A1" });
+    await page.keyboard.press("ArrowDown");
+    await expect(input).toHaveValue("=A5");
+    await page.keyboard.press(extend ? "Shift+PageDown" : "PageDown");
+    await expect(input).toHaveValue(extend ? /^=A5:A[1-9]\d+$/ : /^=A[1-9]\d+$/);
+    const row = Number((await input.inputValue()).split("A").at(-1)) - 1;
+    const target = grid.locator(`[data-calc-column="0"][data-calc-row="${row}"]`);
+    await expect
+      .poll(
+        /** Reads the rendered reference endpoint. @returns Screen Y. */ async () =>
+          (await target.boundingBox())?.y,
+        { timeout: 2200 },
+      )
+      .toBe(top);
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+  });
+}

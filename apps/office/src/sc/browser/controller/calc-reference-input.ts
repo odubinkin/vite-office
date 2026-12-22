@@ -91,9 +91,10 @@ export function NavigateReference(
 ): void {
   const data = this.viewData,
     view = this["viewShell"];
-  const old: [number, number] = data.IsRefMode()
-    ? [data.GetRefEndX(), data.GetRefEndY()]
-    : [data.GetCurX(), data.GetCurY()];
+  // ScTabView::AlignToCursor uses GetCurX/Y for SC_FOLLOW_FIX even
+  // when GetPageMoveEndPosition starts at the moving reference endpoint.
+  const cursor: [number, number] = [data.GetCurX(), data.GetCurY()];
+  const old: [number, number] = data.IsRefMode() ? [data.GetRefEndX(), data.GetRefEndY()] : cursor;
   const doc = data.GetDocument();
   if (area) {
     [dx, dy] = GetAreaMoveEndPosition.call(
@@ -122,7 +123,7 @@ export function NavigateReference(
     )
       return;
   }
-  if (this["gridViewport"].FollowCursor(data, old, target, mode ?? (jump ? "jump" : "line")))
+  if (this["gridViewport"].FollowCursor(data, cursor, target, mode ?? (jump ? "jump" : "line")))
     this["PublishView"](true);
 }
 

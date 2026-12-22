@@ -114,3 +114,25 @@ it("replaces an active draft while preserving existing-content semantics and val
   expect(c.Input()).toBe("Existing");
   c.Close();
 });
+
+for (const extend of [false, true]) {
+  it(`follows page motions from the edit cursor after hidden axes extend=${extend}`, /** Checks reference deltas and fixed viewport alignment on both axes. @returns Nothing. */ () => {
+    const c = new CalcViewController();
+    const doc = c.shell.GetDocument();
+    doc.SetRowHidden(1, 3, 0, true);
+    doc.SetColHidden(1, 3, 0, true);
+    c.Scroll(0, 0, 700, 400);
+    c.StartInput(ScInputMode.SC_INPUT_TYPE, "=");
+    c.NavigateReference(0, 1, false);
+    c.NavigateReference(1, 0, false);
+    expect(c.Input()).toBe("=E5");
+    c.NavigateReference(0, 30, extend, false, "fix");
+    expect(c.viewport.firstRow).toBe(34);
+    c.NavigateReference(15, 0, extend, false, "fix");
+    expect(c.viewport.firstColumn).toBe(19);
+    expect(c.Input()).toBe(extend ? "=E5:T35" : "=T35");
+    expect(c.Address()).toBe("A1");
+    c.Cancel();
+    c.Close();
+  });
+}
