@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220032-TW89T3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:37:42.219Z",
+  "verdict": "pass",
+  "summary": "Calc retains native traversal while skipping contiguous hidden column and covered row runs.",
+  "evaluated_sha": "4fb0bce53e792d18eb06dd0e141e123c3ed53c23",
+  "blueprint_digest": "7ba142689a673e7888a76697fd91de6cf7900e31611e28bfe5b69877eb05fa8f",
+  "findings": [
+    "Mixed forward and backward travel, wrapping and protected forms retain the expected cells."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220032-TW89T3/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The efficiency checks count attribute and visibility probes on controlled ranges. They do not measure end-to-end latency."
+  ]
+}
