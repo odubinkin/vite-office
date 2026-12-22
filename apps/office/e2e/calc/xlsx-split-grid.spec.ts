@@ -271,3 +271,43 @@ test("Calc AutoFill scrolls the captured bottom pane above its divider", /** Che
   await page.mouse.up();
   await expect(grid.locator('[data-calc-pane="3"][aria-label="G11"]')).toHaveText("41");
 });
+
+for (const columns of [true, false])
+  test(`Calc header drag keeps its source across the ${columns ? "column" : "row"} divider`, /** Checks repeat timing and independent pane origins. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { grid } = await openSplitSheet(page);
+    const origin = await firstCell(grid, 3).boundingBox();
+    const start = await grid
+      .getByRole("button", { name: columns ? "Column H" : "Row 13", exact: true })
+      .last()
+      .boundingBox();
+    if (!origin || !start) throw new Error("Missing split headers");
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+    const x = start.x + start.width / 2,
+      y = start.y + start.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(columns ? origin.x - 10 : x, columns ? y : origin.y - 9);
+    await page.clock.runFor(49);
+    await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "G12", { timeout: 1500 });
+    await page.clock.runFor(1);
+    await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", columns ? "F12" : "G11", {
+      timeout: 1500,
+    });
+    await page.clock.runFor(50);
+    await page.mouse.up();
+    await page.clock.runFor(200);
+    await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", columns ? "E12" : "G10");
+    await expect(firstCell(grid, 3)).toHaveAttribute("aria-selected", "true");
+    await expect(grid.locator('[data-calc-pane="3"][aria-label="H13"]')).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(grid.locator('[data-calc-pane="3"][aria-label="I14"]')).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+    await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", "B3");
+  });

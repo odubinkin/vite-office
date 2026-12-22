@@ -81,8 +81,12 @@ export function measureCalcGridPointer(
         : 0;
   const document = view.GetDocument();
   const cell = new ScAddress(
-    pane === undefined ? xAxis.Hit(x) : xAxis.SelectionHit(x, xBand),
-    pane === undefined ? yAxis.Hit(y) : yAxis.SelectionHit(y, yBand),
+    pane === undefined
+      ? xAxis.Hit(x)
+      : xAxis.SelectionHit(x === xBand.clipStart ? x - 1 : x, xBand),
+    pane === undefined
+      ? yAxis.Hit(y)
+      : yAxis.SelectionHit(y === yBand.clipStart ? y - 1 : y, yBand),
     view.CurrentTabForData(),
   );
   const pattern = document.GetPattern(cell);
@@ -129,6 +133,33 @@ function selectionPane(geometry: CalcGridPointerGeometry, pane?: ScSplitPos) {
   const right = xBand?.leading ? (xBand.clipEnd ?? xAxis.bands.at(-1)?.clipStart) : undefined;
   const bottom = yBand?.leading ? (yBand.clipEnd ?? yAxis.bands.at(-1)?.clipStart) : undefined;
   return { xBand, yBand, left, top, right, bottom };
+}
+
+/** Maps a ScHeaderFunctionSet move without cell-edge adjustment or merge repair.
+ * @param body - Grid coordinates.
+ * @param geometry - Current pane origins.
+ * @param pane - Header that captured the press.
+ * @param kind - Selected axis.
+ * @returns Header index and scroll or activation decision.
+ */
+export function measureCalcHeaderPointer(
+  body: ReturnType<typeof calcGridBodyPoint>,
+  geometry: CalcGridPointerGeometry,
+  pane: ScSplitPos,
+  kind: "column" | "row",
+) {
+  const captured = selectionPane(geometry, pane);
+  const columns = kind === "column";
+  const axis = columns ? geometry.xAxis : geometry.yAxis;
+  const pixel = columns ? body.x : body.y;
+  const band = (columns ? captured.xBand : captured.yBand) ?? axis.BandAt(pixel);
+  const limit = columns ? (captured.right ?? body.width) : (captured.bottom ?? body.height);
+  if (band.leading && band.clipEnd === undefined && pixel > limit)
+    return { switchTo: (pane | (columns ? 1 : 2)) as ScSplitPos };
+  return {
+    index: axis.SelectionHit(pixel, band),
+    outside: pixel < band.clipStart || pixel >= limit,
+  };
 }
 
 /** Applies ScViewFunctionSet::CalcUpdateInterval and the VCL selection timer floor.

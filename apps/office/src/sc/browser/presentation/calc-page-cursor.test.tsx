@@ -624,3 +624,52 @@ it("applies the vertical switch last at a frozen corner", /** Checks the origina
   cleanup();
   session.Close();
 });
+
+for (const columns of [false, true])
+  it(`transfers the frozen ${columns ? "column" : "row"} header before marking a new endpoint`, /** Checks activation and zero at the moving pane origin. @returns Nothing. */ () => {
+    vi.useFakeTimers();
+    const { session, c, dispatch } = fixture(360, 202);
+    c.Select(2, 2);
+    dispatch.Execute(".uno:FreezePanes");
+    c.Select(0, 0);
+    c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+    render(<CalcWorkbench {...session} />);
+    const grid = screen.getByRole("grid");
+    grid.scrollTop = 200;
+    grid.scrollLeft = 400;
+    fireEvent.scroll(grid);
+    const first = columns ? c.viewport.firstColumn : c.viewport.firstRow;
+    expect(first).toBeGreaterThan(3);
+    const seam = columns
+      ? 48 + (c.viewport.frozenColumns?.pixels ?? 0)
+      : c.viewport.rowHeight + (c.viewport.frozenRows?.pixels ?? 0);
+    const move = {
+      pointerId: 85,
+      clientX: columns ? seam + 6 : 12,
+      clientY: columns ? 8 : seam + 6,
+    };
+    fireEvent.pointerDown(screen.getByRole("button", { name: columns ? "Column A" : "Row 1" }), {
+      ...move,
+      button: 0,
+      clientX: columns ? 55 : 12,
+      clientY: columns ? 8 : c.viewport.rowHeight + 5,
+    });
+    fireEvent.pointerMove(window, move);
+    expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_TOPLEFT);
+    act(/** Advances the selection timer. @returns Nothing. */ () => vi.advanceTimersByTime(50));
+    expect(c.viewData.GetActivePart()).toBe(
+      columns ? ScSplitPos.SC_SPLIT_TOPRIGHT : ScSplitPos.SC_SPLIT_BOTTOMLEFT,
+    );
+    const marks = c.viewData.GetMarkData();
+    expect(marks.IsCellMarked(columns ? 2 : 0, columns ? 0 : 2)).toBe(false);
+    fireEvent.pointerMove(window, move);
+    expect(marks.IsCellMarked(columns ? first : 0, columns ? 0 : first)).toBe(false);
+    fireEvent.pointerMove(window, { ...move, [columns ? "clientX" : "clientY"]: seam });
+    expect(c.viewData.GetMarkData().IsCellMarked(columns ? first : 0, columns ? 0 : first)).toBe(
+      true,
+    );
+    expect(columns ? c.viewport.firstColumn : c.viewport.firstRow).toBe(first);
+    fireEvent.pointerUp(window, move);
+    cleanup();
+    session.Close();
+  });

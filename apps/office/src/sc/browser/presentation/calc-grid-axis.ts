@@ -186,10 +186,9 @@ export class CalcGridAxis {
   /** Maps a selection relative to its capturing pane, even beyond the divider. @param pixel - Body pixel. @param band - Capturing pane. @returns Sheet index before merge repair. */
   SelectionHit(pixel: number, band: CalcPaintBand): number {
     const origin = this.pixels(this.table, 0, band.first - 1, this.factor);
-    const adjusted = pixel === band.clipStart ? pixel - 1 : pixel;
     return this.atPixel(
       this.table,
-      Math.max(0, origin + adjusted - band.offset),
+      Math.max(0, origin + pixel - band.offset),
       this.maximum,
       this.factor,
     );

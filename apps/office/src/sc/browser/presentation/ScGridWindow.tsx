@@ -65,6 +65,7 @@ import {
   calcGridBodyPoint,
   calcSelectionWatchdog,
   measureCalcGridPointer,
+  measureCalcHeaderPointer,
 } from "./calc-grid-pointer";
 import { ScDragRectOverlay } from "./ScDragRectOverlay";
 import { useScBlockDrag } from "./use-sc-block-drag";
@@ -269,8 +270,30 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         if (switchPoint?.x === x && switchPoint.y === y) return;
         switchPoint = undefined;
         const current = currentGeometry.current;
+        if (
+          pane !== undefined &&
+          kind !== "cell" &&
+          client.clientWidth > 0 &&
+          client.clientHeight > 0
+        ) {
+          const hit = measureCalcHeaderPointer(body, current, pane, kind);
+          if (hit.switchTo !== undefined) {
+            pane = hit.switchTo;
+            props.onActivatePane?.(pane);
+            switchPoint = { x, y };
+            return;
+          }
+          const endpoint =
+            kind === "column"
+              ? new ScAddress(hit.index, viewData.GetPosY((pane & 2) >> 1), tab)
+              : new ScAddress(viewData.GetPosX(pane & 1), hit.index, tab);
+          props.onDrag?.(endpoint, kind);
+          if (hit.outside) props.onReveal?.(endpoint, kind, pane);
+          return;
+        }
         let position: ScAddress;
         if (
+          kind === "cell" &&
           pane !== undefined &&
           (current.xAxis.bands.length > 1 || current.yAxis.bands.length > 1)
         ) {
@@ -352,6 +375,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       pane,
     );
   }
+  /** Locates the header while retaining the other pane axis. @param columnHeader - Column or row. @param band - Pressed band. @returns Capture pane. */
+  function headerPane(columnHeader: boolean, band: CalcPaintBand): ScSplitPos {
+    const pane = columnHeader
+      ? (activePart & 2) | (xAxis.bands.length > 1 && !band.leading ? 1 : 0)
+      : (activePart & 1) | (band.leading ? 0 : 2);
+    return pane as ScSplitPos;
+  }
   /** Applies ScHeaderControl selection permissions at the time of the gesture, before selecting or sizing.
    * @param columnHeader - Whether this is a column.
    * @param index - Hit header.
@@ -371,10 +401,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         return;
       }
       if (event.altKey || props.referenceMode) return;
-      const pane = columnHeader
-        ? (activePart & 2) | (xAxis.bands.length > 1 && !band.leading ? 1 : 0)
-        : (activePart & 1) | (band.leading ? 0 : 2);
-      if (pane !== activePart) props.onActivatePane?.(pane as ScSplitPos);
+      const pane = headerPane(columnHeader, band);
+      if (pane !== activePart) props.onActivatePane?.(pane);
       grid.current?.focus({ preventScroll: true });
     }
     return {
@@ -383,10 +411,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       onClickCapture: activate,
     };
   }
-  /** Tracks whole-axis references and selections through the same pointer lifetime. @param kind - Header axis. @param index - Header entry. @param event - Header press. @returns Nothing. */
+  /** Tracks whole-axis references and selections through the same pointer lifetime. @param kind - Header axis. @param index - Header entry. @param band - Pressed band. @param event - Header press. @returns Nothing. */
   function pointHeader(
     kind: "column" | "row",
     index: number,
+    band: CalcPaintBand,
     event: PointerEvent<HTMLButtonElement>,
   ): void {
     if (event.altKey) return;
@@ -395,6 +424,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       kind,
       /** Admits the actual native header gesture with source modifiers. @returns Nothing. */ () =>
         props.onHeader(kind, index, event),
+      headerPane(kind === "column", band),
     );
   }
   /** Resolves the far half of a border to the last coincident hidden entry. @param width - Column axis. @param index - Visible header. @returns Admitted hit or undefined for a protected entry. */
@@ -556,7 +586,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         onPointerDown={
                           /** Starts native whole-column reference tracking. @param event - Header press. @returns Nothing. */ (
                             event,
-                          ) => pointHeader("column", col, event)
+                          ) => pointHeader("column", col, band, event)
                         }
                         onClick={
                           /** Routes column selection with native modifiers intact. @param event - Platform click. @returns Nothing. */ (
@@ -625,7 +655,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       onPointerDown={
                         /** Starts native whole-row reference tracking. @param event - Header press. @returns Nothing. */ (
                           event,
-                        ) => pointHeader("row", r, event)
+                        ) => pointHeader("row", r, band, event)
                       }
                       onClick={
                         /** Routes row selection. @param event - Platform click. @returns Nothing. */ (
