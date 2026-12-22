@@ -1,10 +1,11 @@
 ---
 id: "202612220423-8NH3WB"
 title: "Check Writer keyboard editing of list items in cells"
-status: "DOING"
+result_summary: "Aligned Writer list Backspace and modified Enter behavior in body paragraphs and cells."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/native-list-tab.test.tsx"
   findings:
     - "Both initial Chrome failures now pass, with body and table coverage, keyboard and mouse resets and next-item numbering."
-commit: null
+commit:
+  hash: "c1976cac0a5456f5c1b46626c6dbc0edbb82238a"
+  message: "🐛 8NH3WB code: align Writer list Backspace and modified Enter handling"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Enter and Backspace in lists and table paragraphs."
+  -
+    author: "CODER"
+    body: "Verified: Both initial Chrome failures passed with repeated Backspace, cursor changes, list continuation and history. All 111 focused unit and 7 Chrome checks, lint, build and typecheck passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified c1976cac0 with 111 focused Writer checks, seven Chrome scenarios, scoped lint, typecheck, production build and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T04:32:36.376Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Both initial Chrome failures passed with repeated Backspace, cursor changes, list continuation and history. All 111 focused unit and 7 Chrome checks, lint, build and typecheck passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:31:25.950Z"
+doc_updated_at: "2026-12-22T04:32:36.377Z"
 doc_updated_by: "CODER"
 description: "Compare Enter and Backspace transitions for existing Writer paragraph and table list controls with the upstream edit window and shell. Fix demonstrated mismatches and verify targeted history and caret cases."
 sections:
