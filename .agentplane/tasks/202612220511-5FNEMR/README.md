@@ -1,10 +1,11 @@
 ---
 id: "202612220511-5FNEMR"
 title: "Audit Writer and Calc menubar press-drag-release"
-status: "DOING"
+result_summary: "Aligned Writer and Calc menubar press and drag release with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/writer-submenu-preselection.spec.ts"
   findings:
     - "Both suites support single-gesture Undo with focus restored. Nested ruler toggle dispatches once."
-commit: null
+commit:
+  hash: "f04e688f7ddd7d0058a44794b40b7677e5a88a1a"
+  message: "🐛 5FNEMR code: open Writer and Calc menus on press and activate during drag release"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc menubar press-drag-release and focus restoration."
+  -
+    author: "CODER"
+    body: "Verified: 122 targeted tests, 13 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f04e688f7 with 98 shared and 24 Writer tests, 13 Chrome cases, Vite build, scoped ESLint, typecheck and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T05:18:44.406Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 122 targeted tests, 13 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:17:26.940Z"
+doc_updated_at: "2026-12-22T05:18:44.406Z"
 doc_updated_by: "CODER"
 description: "Compare existing top-level menu drag activation, release cancellation, nested submenu and focus handling with VCL. Fix verified mismatches within connected Writer and Calc menus."
 sections:
