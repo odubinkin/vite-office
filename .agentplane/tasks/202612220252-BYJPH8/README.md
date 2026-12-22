@@ -1,10 +1,11 @@
 ---
 id: "202612220252-BYJPH8"
 title: "Audit Writer and Calc toolbar quick help"
-status: "DOING"
+result_summary: "Aligned shared toolbar quick help with VCL and command catalogs."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/framework/browser/presentation/OfficeTooltips.tsx"
   findings:
     - "Clock tests reproduce both original mismatches and verify the correction. Explicit panel text and dynamic history comments retain priority."
-commit: null
+commit:
+  hash: "641d85a24bc8893a132a289cd9867e233d461b74"
+  message: "🐛 BYJPH8 code: match VCL toolbar quick help timing and command labels"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc toolbar quick help timing, shortcuts and dismissal."
+  -
+    author: "CODER"
+    body: "Verified: Quick help timing and labels passed source checks, targeted tests and Chrome scenarios."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 641d85a24 with 49 focused app tests, eight Chrome cases, resource generator and catalog checks, typecheck, build and lint."
+  -
+    type: "status"
+    at: "2026-12-22T03:03:48.912Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Quick help timing and labels passed source checks, targeted tests and Chrome scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-22T03:02:38.978Z"
+doc_updated_at: "2026-12-22T03:03:48.913Z"
 doc_updated_by: "CODER"
 description: "Compare timing, dismissal and shortcut text on existing toolbar tooltips with native VCL. Preserve dialog and file behavior."
 sections:
