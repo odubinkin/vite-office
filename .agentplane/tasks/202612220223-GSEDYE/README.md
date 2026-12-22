@@ -1,10 +1,11 @@
 ---
 id: "202612220223-GSEDYE"
 title: "Audit Writer page travel in vertical table text"
-status: "DOING"
+result_summary: "Aligned vertical Writer caret projection for page travel and reveal."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.test.ts"
   findings:
     - "PageDown and PageUp preserve the original insertion offset and empty-cell focus in Chrome."
-commit: null
+commit:
+  hash: "aea4cc4fa01a38c9be8c33c0711eadc2a90736bf"
+  message: "🐛 GSEDYE code: honor vertical Writer caret geometry during screen travel and reveal"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer PageUp and PageDown in vertical and bottom-up table cells."
+  -
+    author: "CODER"
+    body: "Verified: Verified 40 targeted Writer tests, 14 Chrome cases, build, typecheck, lint and whitespace."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified aea4cc4fa with 40 targeted tests and 14 Chrome scenarios, build, types, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T02:29:14.175Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 40 targeted Writer tests, 14 Chrome cases, build, typecheck, lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:28:04.475Z"
+doc_updated_at: "2026-12-22T02:29:14.176Z"
 doc_updated_by: "CODER"
 description: "Compare existing screen navigation and caret placement in vertical Writer cells with upstream, including bottom-up text. Preserve dialog and file behavior."
 sections:
