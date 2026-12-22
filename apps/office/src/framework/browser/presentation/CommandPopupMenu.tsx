@@ -39,7 +39,7 @@ export interface CommandPopupMenuProps extends BrowserCommandSurfaceProps {
   readonly ariaLabel: string;
   readonly getMenuLabel?: CommandMenuBarProps["getMenuLabel"];
   readonly items: readonly PopupMenuItemPlacement[];
-  readonly position: Readonly<{ x: number; y: number }>;
+  readonly position: Readonly<{ x: number; y: number; trigger?: HTMLButtonElement }>;
   readonly getCommandResource: CommandMenuBarProps["getCommandResource"];
   readonly onClose: () => void;
 }
@@ -142,16 +142,20 @@ export function CommandPopupMenu({
       /** Retains the newly selected outside focus owner. @param event - Actual pointer or focus transfer. @returns Nothing. */ function outside(
         event: Event,
       ): void {
-        if (!(root.current as HTMLDivElement).contains(event.target as Node)) closeMenu(false);
+        const target = event.target as Node;
+        if (root.current?.contains(target)) return;
+        const repeatPress = event.type === "mousedown" && !!position.trigger?.contains(target);
+        if (repeatPress) event.preventDefault();
+        closeMenu(repeatPress);
       }
-      document.addEventListener("mousedown", outside);
+      document.addEventListener("mousedown", outside, !!position.trigger);
       document.addEventListener("focusin", outside);
       return /** Releases popup ownership listeners. @returns Nothing. */ () => {
-        document.removeEventListener("mousedown", outside);
+        document.removeEventListener("mousedown", outside, !!position.trigger);
         document.removeEventListener("focusin", outside);
       };
     },
-    [closeMenu],
+    [closeMenu, position.trigger],
   );
   useLayoutEffect(
     /** Selects the first selectable child with native SkipDisabledInMenus=false. @returns Nothing. */ () => {
@@ -320,6 +324,29 @@ export function CommandPopupMenu({
           return (
             <div
               key={item.kind === "command" ? item.commandId : item.id}
+              onMouseUp={
+                /** MenuFloatingWindow selects the enabled leaf under a released toolbar drag. @param event - Mouse release. @returns Nothing. */
+                (event) => {
+                  if (!position.trigger || event.button !== 0) return;
+                  const button = event.currentTarget.firstElementChild;
+                  if (
+                    !(button instanceof HTMLButtonElement) ||
+                    button.disabled ||
+                    !button.contains(event.target as Node)
+                  )
+                    return;
+                  button.dispatchEvent(
+                    new MouseEvent("click", {
+                      bubbles: true,
+                      cancelable: true,
+                      ctrlKey: event.ctrlKey,
+                      altKey: event.altKey,
+                      metaKey: event.metaKey,
+                      shiftKey: event.shiftKey,
+                    }),
+                  );
+                }
+              }
               onAuxClick={
                 /** Reuses original binding activation for browser-native nonprimary clicks. @param event - Actual auxiliary click. @returns Nothing. */ (
                   event,

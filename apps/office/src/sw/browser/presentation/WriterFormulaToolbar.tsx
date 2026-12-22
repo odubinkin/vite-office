@@ -1,5 +1,7 @@
 /** @fileoverview Projects the original Writer input window's controls and function menu. */
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
+import { useToolbarMenu } from "../../../framework/browser/presentation/use-toolbar-menu";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import {
   openFormulaDropdown,
   FormulaFunctions,
@@ -11,7 +13,10 @@ import {
   type PopupMenuItemPlacement,
 } from "../../../framework/browser/presentation/CommandPopupMenu";
 import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
-import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
+import {
+  officeToolbarButtonClassName,
+  officeToolbarMenuButtonClassName,
+} from "../../../framework/browser/presentation/office-control-styles";
 import { getWriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
 import { resolveWriterCommandArguments } from "./writer-command-presentation";
 import { UpdateFormulaRange } from "../../source/uibase/ribbar/inputwin";
@@ -206,7 +211,7 @@ function FormulaMenu({
   entry: React.RefObject<HTMLInputElement | null>;
   insert: (token: string) => void;
 }>): React.JSX.Element {
-  const [menu, setMenu] = useState<{ x: number; y: number }>();
+  const { position, close, triggerProps } = useToolbarMenu({ entry });
   /** Maps an inputwinmenu.ui item to its original formula token. @param choice - Caption and token, or a separator. @returns Menu placement. */
   function choiceItem(choice: readonly [string, string] | null): PopupMenuItemPlacement {
     if (!choice) return { kind: "separator" };
@@ -224,39 +229,19 @@ function FormulaMenu({
     <div className="flex shrink-0">
       <button
         type="button"
-        className={
-          officeToolbarButtonClassName +
-          " relative pr-1 after:absolute after:right-0.5 after:border-x-[3px] after:border-t-4 after:border-x-transparent"
-        }
+        className={officeToolbarMenuButtonClassName}
         aria-label="Functions"
         data-office-tooltip="Functions"
-        aria-haspopup="menu"
-        aria-expanded={menu !== undefined}
+        {...triggerProps}
         onKeyDown={openFormulaDropdown}
-        onMouseDown={
-          /** Keeps the input selection while opening the popup. @param event - Pointer press. @returns Nothing. */ (
-            event,
-          ) => {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-        }
-        onClick={
-          /** Anchors the native dropdown at the toolbar button. @param event - Trigger activation. @returns Nothing. */ (
-            event,
-          ) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            entry.current?.focus({ preventScroll: true });
-            setMenu(menu ? undefined : { x: rect.left, y: rect.bottom });
-          }
-        }
       >
         <FormulaFunctions />
+        <ToolboxDropdownArrow />
       </button>
-      {menu && (
+      {position && (
         <CommandPopupMenu
           ariaLabel="Formula functions"
-          position={menu}
+          position={position}
           commandSource={commandSource}
           getCommandResource={getWriterCommandResource}
           resolveArguments={resolveWriterCommandArguments}
@@ -274,9 +259,7 @@ function FormulaMenu({
               }),
             ),
           ]}
-          onClose={
-            /** Releases only the function menu. @returns Nothing. */ () => setMenu(undefined)
-          }
+          onClose={close}
         />
       )}
     </div>

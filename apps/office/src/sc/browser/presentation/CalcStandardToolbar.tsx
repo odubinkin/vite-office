@@ -1,4 +1,6 @@
 /** @fileoverview Source Calc standard toolbar and its special-character popup. */
+import { toolbarDropdownHandlers } from "../../../framework/browser/presentation/use-toolbar-menu";
+import { activeToolbarEditor } from "../../../framework/browser/presentation/toolbar-focus";
 import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { positionToolboxPanel } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -64,7 +66,11 @@ function CalcCharacterMapControl({
   readonly source: BrowserCommandSource;
 }): React.JSX.Element {
   const { enabled } = useBrowserCommandState(source, ".uno:CharmapControl");
-  const [open, setOpen] = useState(false);
+  const [owner, setOwner] = useState<{
+    previous: HTMLElement | null;
+    trigger: HTMLButtonElement;
+  }>();
+  const open = !!owner;
   const [recent, setRecent] = useState<readonly CharAndFont[]>([]);
   const [favorites, setFavorites] = useState<readonly CharAndFont[]>([]);
   const [inspected, setInspected] = useState<CharAndFont>();
@@ -73,6 +79,25 @@ function CalcCharacterMapControl({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
+
+  /** Restores the connected toolbar or worksheet owner. @returns Nothing. */
+  function closePopup(): void {
+    setOwner(undefined);
+    (owner?.previous?.isConnected ? owner.previous : owner?.trigger)?.focus({
+      preventScroll: true,
+    });
+  }
+  /** Loads the existing toolbar choices on the initial press. @param trigger - Symbol button. @param mouse - Whether to preserve the editor. @returns Nothing. */
+  function toggle(trigger: HTMLButtonElement, mouse: boolean): void {
+    if (open) {
+      closePopup();
+      return;
+    }
+    setOwner({ previous: mouse ? activeToolbarEditor(trigger.ownerDocument) : null, trigger });
+    setRecent(readCharacterList("recent"));
+    setFavorites(readCharacterList("favorite"));
+    setInspected(undefined);
+  }
 
   useLayoutEffect(
     /** Gives focus to the popup and follows normal outside dismissal. @returns Listener cleanup. */
@@ -99,7 +124,7 @@ function CalcCharacterMapControl({
       document?.addEventListener("scroll", place, true);
       /** Closes the toolbar popup when input leaves its buttons. @param event - Outside focus or pointer action. @returns Nothing. */
       function dismiss(event: Event): void {
-        if (!root.current?.contains(event.target as Node)) setOpen(false);
+        if (!root.current?.contains(event.target as Node)) setOwner(undefined);
       }
       document?.addEventListener("pointerdown", dismiss);
       document?.addEventListener("focusin", dismiss);
@@ -116,8 +141,7 @@ function CalcCharacterMapControl({
 
   /** Closes the popup before dispatching a native picker or character insertion request. @param choice - Optional favorite or recent. @returns Nothing. */
   function dispatch(choice?: CharAndFont): void {
-    setOpen(false);
-    button.current?.focus();
+    closePopup();
     source.Execute(
       ".uno:InsertSymbol",
       choice ? { Symbols: choice.character, FontName: choice.font } : undefined,
@@ -142,16 +166,7 @@ function CalcCharacterMapControl({
         aria-haspopup="dialog"
         aria-expanded={open && enabled}
         className="flex h-7 shrink-0 items-center gap-1 rounded px-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-        onClick={
-          /** Toggles the actual control popup. @returns Nothing. */ () => {
-            if (!open) {
-              setRecent(readCharacterList("recent"));
-              setFavorites(readCharacterList("favorite"));
-              setInspected(undefined);
-            }
-            setOpen(!open);
-          }
-        }
+        {...toolbarDropdownHandlers(toggle)}
       >
         <SymbolIcon aria-hidden size={16} />
         <ToolboxDropdownArrow />
@@ -168,8 +183,7 @@ function CalcCharacterMapControl({
             ) => {
               if (event.key !== "Escape") return;
               event.stopPropagation();
-              setOpen(false);
-              button.current?.focus();
+              closePopup();
             }
           }
         >

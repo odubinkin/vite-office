@@ -111,26 +111,9 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
             className="flex items-center"
             onKeyDown={action === "sum" ? openFormulaDropdown : undefined}
           >
-            <button
-              type="button"
-              aria-label={label}
-              data-office-tooltip={help}
-              disabled={!props.enabledActions.has(action)}
-              onMouseDown={
-                /** Keeps the current edit selection until the command decides focus. @param event - Platform pointer. @returns Nothing. */ (
-                  event,
-                ) => event.preventDefault()
-              }
-              onClick={
-                /** Routes the controller-owned action. @returns Nothing. */ () =>
-                  props.onAction(action)
-              }
-              className={officeToolbarButtonClassName}
-            >
-              <Icon />
-            </button>
-            {action === "sum" && props.commandSource && (
+            {action === "sum" && props.commandSource ? (
               <ScAutoSumMenu
+                {...{ label, help, Icon }}
                 commandSource={props.commandSource}
                 disabled={!props.enabledActions.has(action)}
                 onSelect={
@@ -139,6 +122,25 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
                   ) => props.onAction("sum", code)
                 }
               />
+            ) : (
+              <button
+                type="button"
+                aria-label={label}
+                data-office-tooltip={help}
+                disabled={!props.enabledActions.has(action)}
+                onMouseDown={
+                  /** Keeps the current edit selection until the command decides focus. @param event - Platform pointer. @returns Nothing. */ (
+                    event,
+                  ) => event.preventDefault()
+                }
+                onClick={
+                  /** Routes the controller-owned action. @returns Nothing. */ () =>
+                    props.onAction(action)
+                }
+                className={officeToolbarButtonClassName}
+              >
+                <Icon />
+              </button>
             )}
           </div>
         ),

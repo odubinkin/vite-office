@@ -1,6 +1,8 @@
 /** @fileoverview Actual shared Writer formatting controls over native Calc formatobjectbar and Sfx bindings. */
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
+import { useToolbarMenu } from "../../../framework/browser/presentation/use-toolbar-menu";
 import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { BorderSelect, BorderLineStyleSelect } from "../../../svx/browser/tbxctrls/BorderSelect";
 import type { BorderDispatch } from "../../../svx/source/tbxctrls/tbcontrl";
 import {
@@ -22,7 +24,10 @@ import { CurrencyToolBoxControl } from "../../../svx/browser/tbxctrls/CurrencyTo
 import type { ScDocShell } from "../../source/ui/docshell/docsh";
 import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
 import type { SfxObjectShell } from "../../../sfx2/source/doc/objsh";
-import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
+import {
+  officeToolbarButtonClassName,
+  officeToolbarMenuButtonClassName,
+} from "../../../framework/browser/presentation/office-control-styles";
 import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import type { BrowserCommandSurfaceProps } from "../../../framework/browser/presentation/command-surface";
@@ -308,7 +313,7 @@ function CalcConditionalToolbarMenu({
     ".uno:ConditionalFormatManagerDialog",
     getCalcCommandResource,
   );
-  const [position, setPosition] = useState<{ x: number; y: number }>();
+  const { position, close, triggerProps } = useToolbarMenu();
   const items = useMemo(
     /** Keeps the original popup order and current registered native commands. @returns Available popup placements. */
     () =>
@@ -322,27 +327,21 @@ function CalcConditionalToolbarMenu({
     <>
       <button
         type="button"
-        className={officeToolbarButtonClassName}
+        className={officeToolbarMenuButtonClassName}
         aria-label={resource.label}
-        aria-haspopup="menu"
-        aria-expanded={position !== undefined}
+        {...triggerProps}
         disabled={!state.enabled}
         data-office-tooltip={commandQuickHelp(resource)}
-        onClick={
-          /** Updates the position. @param event - Browser event. @returns Nothing. */ (event) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            setPosition({ x: rect.left, y: rect.bottom });
-          }
-        }
       >
         {ConditionalIcon && <ConditionalIcon aria-hidden={true} size={16} />}
+        <ToolboxDropdownArrow />
       </button>
       {position && state.enabled && (
         <CommandPopupMenu
           ariaLabel={resource.label}
           {...{ commandSource, resolveArguments, position, items }}
           getCommandResource={getCalcCommandResource}
-          onClose={/** Updates the position. @returns Nothing. */ () => setPosition(undefined)}
+          onClose={close}
         />
       )}
     </>

@@ -433,7 +433,14 @@ test("Writer formula toolbar dismisses its function popup without losing the dra
   await entry.fill("=1+");
   const trigger = bar.getByLabel("Functions", { exact: true });
   const bounds = await entry.boundingBox();
-  await trigger.click();
+  await expect(trigger).toHaveCSS("width", "39px");
+  await expect(trigger.locator('svg[viewBox="0 0 7 4"]')).toBeVisible();
+  await trigger.hover();
+  await page.mouse.down();
+  await expect(page.getByRole("menu", { name: "Formula functions" })).toBeVisible({
+    timeout: 2000,
+  });
+  await page.mouse.up();
   expect(await entry.boundingBox()).toEqual(bounds);
   await page.keyboard.press("Escape");
   await expect(entry).toHaveValue("=1+", { timeout: 2000 });

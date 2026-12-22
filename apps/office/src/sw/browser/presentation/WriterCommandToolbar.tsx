@@ -1,4 +1,5 @@
 /** @fileoverview Renders the pinned standard toolbar subset from declarative command placements. */
+import { useToolbarMenu } from "../../../framework/browser/presentation/use-toolbar-menu";
 import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { WriterTableInsertControl } from "./WriterTableInsertControl";
 import {
@@ -7,7 +8,6 @@ import {
 } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { writerStandardBarItems } from "../../uiconfig/swriter/toolbar/standardbar";
 import { selectWriterCommandResource } from "./writer-command-presentation";
-import { useState } from "react";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
 import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
@@ -43,7 +43,7 @@ function WriterFieldToolbarControl({
     commandUrl: string,
   ) => ReturnType<typeof selectWriterCommandResource>;
 }): React.JSX.Element {
-  const [position, setPosition] = useState<{ x: number; y: number }>();
+  const { position, close, triggerProps } = useToolbarMenu();
   const state = useBrowserCommandState(commandSource, WRITER_COMMAND_IDS.insertDateField);
   const field = getCommandResource(WRITER_COMMAND_IDS.insertFieldCtrl);
   const label = field.label;
@@ -52,19 +52,10 @@ function WriterFieldToolbarControl({
       <button
         type="button"
         aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={position !== undefined}
+        {...triggerProps}
         disabled={!state.enabled}
         data-office-tooltip={commandQuickHelp(field)}
         className="flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-50"
-        onClick={
-          /** Places the resource popup below its controlling tool. @param event - Button activation. @returns Nothing. */ (
-            event,
-          ) => {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            setPosition({ x: bounds.left, y: bounds.bottom });
-          }
-        }
       >
         <InsertFieldIcon aria-hidden size={16} />
         <ToolboxDropdownArrow />
@@ -77,10 +68,7 @@ function WriterFieldToolbarControl({
           items={fieldItems}
           position={position}
           resolveArguments={resolveArguments}
-          onClose={
-            /** Releases the native pop-up's toolbar owner. @returns Nothing. */ () =>
-              setPosition(undefined)
-          }
+          onClose={close}
         />
       )}
     </>

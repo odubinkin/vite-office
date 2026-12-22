@@ -89,9 +89,11 @@ for (const viewport of [
       if (unavailable.has((await button.getAttribute("aria-label")) ?? ""))
         await expect(button).toBeDisabled();
       else await expect(button).toBeEnabled();
-      await expect(button.locator("svg")).toHaveCount(1);
+      const dropdown = (await button.getAttribute("aria-label")) === "Conditional";
+      await expect(button.locator("svg")).toHaveCount(dropdown ? 2 : 1);
+      if (dropdown) await expect(button.locator('svg[viewBox="0 0 7 4"]')).toBeVisible();
       await expect(button).toHaveText("");
-      expect((await button.boundingBox())?.width).toBe(28);
+      expect((await button.boundingBox())?.width).toBe(dropdown ? 39 : 28);
     }
     expect(
       await page.evaluate(
