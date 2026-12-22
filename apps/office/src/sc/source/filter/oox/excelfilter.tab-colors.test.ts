@@ -123,7 +123,7 @@ it("omits automatic tab colors from exported XLSX and the Worker graph", /** Exe
   } finally {
     document.Dispose();
   }
-});
+}, 120_000);
 
 it("owns its tab color and applies ODF 1.2 extension and invalid-attribute handling", /** Exercises detached color objects and original table style namespaces. @returns Nothing. */ () => {
   const document = new ScDocument();

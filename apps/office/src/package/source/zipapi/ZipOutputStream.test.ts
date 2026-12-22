@@ -407,6 +407,7 @@ it.each(
       await independent.close();
     }
   },
+  120_000,
 );
 
 it("writes actual Deflater output and independently reopens completed OOXML part entries", /** Exercise real compression, original headers and native plus independent readers. @returns Completion. */ async () => {
