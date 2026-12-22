@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220348-P1D7B4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T03:59:46.584Z",
+  "verdict": "pass",
+  "summary": "The last block remains editable in both directions across release.",
+  "evaluated_sha": "7db6f3a690cde5d02d7841bf444a32365570b37b",
+  "blueprint_digest": "d95daed4dedd962dcbfa963fe5d5a4d9b70cea19c009eebb8d6cc1d4ecdcd0ab",
+  "findings": [
+    "Restoring the active rectangle preserves earlier marks and respects geometry replacements."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220348-P1D7B4/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/source/ui/view/tabview3.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks used desktop Chrome at focused widths."
+  ]
+}
