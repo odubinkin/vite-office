@@ -158,7 +158,24 @@ export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
   return event.inputType === "insertText" ? [true] : [];
 }
 
-/** Applies EditEngine line and document boundaries to the unwrapped in-cell view. @param controller - Active Calc editor. @param event - Browser key. @returns Whether the key was handled. */
+/** Checks for another visual line when there is no hard break in the travel direction. @param editor - Wrapped edit view. @param up - Test preceding lines. @returns Whether the browser can travel vertically. */
+function hasWrappedLine(editor: HTMLElement, up: boolean): boolean {
+  const doc = editor.ownerDocument;
+  const selection = doc.getSelection();
+  if (!selection?.focusNode || !editor.contains(selection.focusNode)) return false;
+  const range = doc.createRange();
+  range.setStart(selection.focusNode, selection.focusOffset);
+  range.collapse(true);
+  const caret = range.getBoundingClientRect?.();
+  if (!caret?.height) return false;
+  range.selectNodeContents(editor);
+  for (const rect of range.getClientRects()) {
+    if (rect.height && (up ? rect.bottom <= caret.top : rect.top >= caret.bottom)) return true;
+  }
+  return false;
+}
+
+/** Applies EditEngine line and document boundaries to the in-cell view. @param controller - Active Calc editor. @param event - Browser key. @returns Whether the key was handled. */
 export function handleCellLineBoundary(
   controller: CalcViewController,
   event: KeyboardEvent<HTMLElement>,
@@ -175,12 +192,24 @@ export function handleCellLineBoundary(
   const [anchor, focus] = selection;
   const text = controller.inputText;
   const whole = event.ctrlKey || event.metaKey;
+  const wrapped = event.currentTarget.style.whiteSpace === "pre-wrap";
   let next = focus;
-  if (key === "Home") next = whole || !focus ? 0 : text.lastIndexOf("\n", focus - 1) + 1;
+  const visualBoundary = wrapped && !whole && (key === "Home" || key === "End");
+  if (visualBoundary) {
+    const native = event.currentTarget.ownerDocument.getSelection();
+    if (!native?.modify) return false;
+    native.modify("extend", key === "Home" ? "backward" : "forward", "lineboundary");
+    next = readSelection(event.currentTarget, true)?.[1] ?? focus;
+    // CursorEndOfLine stops before a space at a soft wrap, but keeps
+    // trailing spaces at a paragraph or document boundary.
+    if (key === "End" && next < text.length && text[next] !== "\n" && text[next - 1] === " ")
+      next--;
+  } else if (key === "Home") next = whole || !focus ? 0 : text.lastIndexOf("\n", focus - 1) + 1;
   else if (key === "End") {
     const end = whole ? -1 : text.indexOf("\n", focus);
     next = end < 0 ? text.length : end;
   } else {
+    if (wrapped && hasWrappedLine(event.currentTarget, key === "ArrowUp")) return false;
     // Let the browser retain the physical X position between adjacent lines.
     // At the first and last lines EditEngine leaves the moving endpoint in place.
     if (
@@ -192,7 +221,7 @@ export function handleCellLineBoundary(
   }
   event.preventDefault();
   const fixed = event.shiftKey ? anchor : next;
-  if (fixed !== anchor || next !== focus) {
+  if (visualBoundary || fixed !== anchor || next !== focus) {
     setCellInputSelection(event.currentTarget, [fixed, next]);
     controller.SetInputSelection(fixed, next);
   }

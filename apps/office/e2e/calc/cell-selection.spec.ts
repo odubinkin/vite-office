@@ -939,3 +939,38 @@ test("Calc grows the live editor up to the worksheet edge", /** Checks overflow 
   await page.keyboard.press("Escape");
   await expect(editor).toHaveCount(0);
 });
+
+for (const [key, expected] of [
+  ["Home", "aaaaaaa bbbbbbb Xccccccc"],
+  ["End", "aaaaaaaX bbbbbbb ccccccc"],
+  ["ArrowUp", "aaaaaaa bbXbbbbb ccccccc"],
+  ["ArrowDown", "aaaaaaa bbXbbbbb ccccccc"],
+  ["Shift+End", "aaX bbbbbbb ccccccc"],
+  ["Shift+Home", "aaaaaaa bbbbbbb X"],
+  ["Shift+ArrowUp", "aaaaaaa bbXccccc"],
+  ["Shift+ArrowDown", "aaXbbbbb ccccccc"],
+  ["Control+Home", "Xaaaaaaa bbbbbbb ccccccc"],
+  ["Control+End", "aaaaaaa bbbbbbb cccccccX"],
+] as const)
+  test(`Calc moves within soft-wrapped lines with ${key}`, /** Tests real editor movement and replacement without paragraph breaks. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+    await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+    await page.keyboard.press("F2");
+    await page.keyboard.type("aaaaaaa bbbbbbb ccccccc");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused();
+    if (key.endsWith("ArrowUp")) {
+      for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+    } else if (!key.endsWith("Home")) {
+      await page.keyboard.press("Control+Home");
+      for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowRight");
+    }
+    await page.keyboard.press(key);
+    await page.keyboard.type("X");
+    await expect(page.getByRole("textbox", { name: "Input line" })).toHaveValue(expected, {
+      timeout: 1000,
+    });
+  });
