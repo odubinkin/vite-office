@@ -1,10 +1,11 @@
 ---
 id: "202612212353-M1A5KM"
 title: "Audit Writer tall table row autoscroll and direction reversal"
-status: "DOING"
+result_summary: "Aligned tall Writer row scrolling and reset drag acceleration on pointer movement."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/native-table-mouse.test.tsx"
   findings:
     - "Retained table selection across a row taller than two viewports and verified timer acceleration with device time."
-commit: null
+commit:
+  hash: "dfeae0970826f2be5060f0e34e8651a7210155ad"
+  message: "🐛 M1A5KM code: align oversized Writer rows and reset drag acceleration on movement"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer tall table row drag scroll steps, timing and direction reversal."
+  -
+    author: "CODER"
+    body: "Verified: Verified oversized table alignment, timer acceleration and reversal in 113 focused tests and 7 Chrome cases, typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified dfeae0970 with 113 targeted tests, 7 Chrome cases, scoped lint, whitespace, typecheck and production build."
+  -
+    type: "status"
+    at: "2026-12-22T00:01:59.136Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified oversized table alignment, timer acceleration and reversal in 113 focused tests and 7 Chrome cases, typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:59:16.963Z"
+doc_updated_at: "2026-12-22T00:01:59.137Z"
 doc_updated_by: "CODER"
 description: "Trace Writer selection scroll behavior for oversized table cells and reversed out-of-window drags. Correct tracking and verify time and geometry with focused checks only."
 sections:
