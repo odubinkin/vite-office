@@ -1,10 +1,11 @@
 ---
 id: "202612220611-5AN1Q0"
 title: "Match vertical Calc in-cell editor growth while typing"
-status: "DOING"
+result_summary: "Aligned vertical growth of the live Calc editor with EditGrowY."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScCellInput.tsx"
   findings:
     - "Chrome verifies both baseline failures, lower edge, mixed character height, cancellation and history."
-commit: null
+commit:
+  hash: "cdcd9dd59466de869f09d2d145195270e08e7ad3"
+  message: "🐛 5AN1Q0 code: grow live Calc editor through visible rows"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc active edit height with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 34 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified cdcd9dd59 with 34 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:17:01.178Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 34 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:15:49.004Z"
+doc_updated_at: "2026-12-22T06:17:01.179Z"
 doc_updated_by: "CODER"
 description: "Audit connected editor vertical sizing against ScViewData::EditGrowY, including draft paragraphs, pane boundaries and cancel."
 sections:
