@@ -1,10 +1,11 @@
 ---
 id: "202612220602-7JB660"
 title: "Audit Calc rich text row height after in-cell formatting"
-status: "DOING"
+result_summary: "Aligned Calc automatic heights with rich character runs."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/viewfunc.optimal.ts"
   findings:
     - "Both Chrome baseline failures fixed, manual height retained."
-commit: null
+commit:
+  hash: "e624e6183403a0724db1ee46d45cdd94071317d4"
+  message: "🐛 7JB660 code: measure Calc rows with rich character runs"
 comments:
   -
     author: "CODER"
     body: "Start: check Calc row fit after existing rich text formatting commands."
+  -
+    author: "CODER"
+    body: "Verified: 34 targeted tests, 9 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e624e6183 with 34 targeted Calc tests, 9 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:11:00.322Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 34 targeted tests, 9 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:09:49.653Z"
+doc_updated_at: "2026-12-22T06:11:00.322Z"
 doc_updated_by: "CODER"
 description: "Check automatic height for existing partial text formatting across commit and history against native EditEngine sizing."
 sections:
