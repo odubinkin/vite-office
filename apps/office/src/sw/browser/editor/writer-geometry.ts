@@ -216,6 +216,34 @@ function* adjacentTextFrames(source: HTMLElement, down: boolean): Generator<HTML
   }
 }
 
+/** Resolves a model node in the current follow table when its headline is repeated. @param source - Active text frame. @param index - Destination node. @returns Physical copy if available. */
+function headlineCopy(source: HTMLElement, index: string | undefined): HTMLElement | undefined {
+  if (!index || !source.closest('[data-writer-repeated-headline="true"]')) return;
+  const table = source.closest("[data-writer-table-node]");
+  return (
+    table?.querySelector<HTMLElement>(
+      `[data-writer-repeated-headline="true"] [data-writer-paragraph-id][data-writer-node-index="${index}"]`,
+    ) ?? undefined
+  );
+}
+
+/** Follows document order for character, word and paragraph movement, preserving the physical headline where possible. @param source - Active text frame. @param forward - Document direction. @yields Adjacent text frames. */
+function* logicalTextFrames(source: HTMLElement, forward: boolean): Generator<HTMLElement> {
+  if (!source.closest('[data-writer-repeated-headline="true"]')) {
+    yield* adjacentTextFrames(source, forward);
+    return;
+  }
+  // SwCursor::LeftRight walks nodes. UpdateCursor then resolves the nearest layout copy.
+  const original = source
+    .closest("[data-writer-editing-host]")
+    ?.querySelector<HTMLElement>(
+      `[data-writer-paragraph-id][data-writer-node-index="${source.dataset.writerNodeIndex}"]`,
+    );
+  for (const frame of adjacentTextFrames(original ?? source, forward)) {
+    yield headlineCopy(source, frame.dataset.writerNodeIndex) ?? frame;
+  }
+}
+
 /** Finds a whole-table selection boundary in the current story, skipping adjacent tables and their follow frames. @param source - Current paragraph. @param forward - Movement direction. @returns First body position beyond the tables, if reachable. */
 export function writerTableSelectionBoundary(
   source: HTMLElement,
@@ -447,7 +475,7 @@ function modifiedTarget(
     return { point: { ...point, inFrontOfLabel: false, offset: local }, x: undefined };
   // NxtWrd and PrvWrd skip empty text nodes, unlike GoCurrPara and GoNextPara.
   let lastEmpty: WriterCursorPosition | undefined;
-  for (const adjacent of adjacentTextFrames(frame, forward)) {
+  for (const adjacent of logicalTextFrames(frame, forward)) {
     if (adjacent.dataset.writerParagraphId === point.paragraphId) continue;
     const caret = getWriterTextCaretPoint(adjacent, 0);
     const target = getWriterDomPosition(caret.node, caret.offset);
@@ -542,9 +570,10 @@ export function writerArrowTarget(
   // ShellMoveCursor clears the mark at the moving point before LeftRight.
   // Browser range collapse would instead stop at an ordered selection edge.
   const split = forward ? !!source.dataset.writerHasFollow : point.offset > 0;
+  const repeated = source.closest('[data-writer-repeated-headline="true"]');
   const frame: HTMLElement | undefined =
-    releasing || split
-      ? adjacentTextFrames(source, forward).next().value
+    releasing || split || repeated
+      ? logicalTextFrames(source, forward).next().value
       : adjacentFrame(source, forward, undefined);
   // A page boundary inside one paragraph consumes no model character.
   if (frame?.dataset.writerParagraphId === point.paragraphId)
@@ -563,14 +592,16 @@ export function writerArrowTarget(
           item,
         ) => !item.closest('[data-writer-repeated-headline="true"]'),
       );
-      const dest = forward ? visible[0] : visible.at(-1);
+      const dest =
+        headlineCopy(source, String(span.nodeIndex)) ?? (forward ? visible[0] : visible.at(-1));
       if (!dest) return null;
       const edgeCaret = getWriterTextCaretPoint(dest, forward ? 0 : Number.MAX_SAFE_INTEGER);
       const end = getWriterDomPosition(edgeCaret.node, edgeCaret.offset);
       return end ? { point: end, x: undefined, rowSpanOffset: span.rowSpanOffset } : null;
     }
   }
-  if (!frame) return;
+  // Native DOM travel at a logical edge would enter the preceding page's body.
+  if (!frame) return repeated ? null : undefined;
   const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
   const position = getWriterDomPosition(caret.node, caret.offset);
   if (position) return { point: position, x: undefined };

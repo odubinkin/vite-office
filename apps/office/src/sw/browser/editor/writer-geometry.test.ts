@@ -250,3 +250,35 @@ it("steps from the active text endpoint across a page split and a paragraph boun
     writerArrowTarget(last, { paragraphId: "b", offset: 0 }, "ArrowLeft", undefined, "releaseText"),
   ).toMatchObject({ point: { paragraphId: "a", offset: 4 } });
 });
+
+it("moves between repeated rows in model order and stops at the start of the story", /** Exercises two headline rows followed by different physical body rows. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  /** Creates a rendered single-character paragraph for one document node. @param id - Node index. @returns Frame markup. */
+  function frame(id: number): string {
+    return `<div data-writer-table-box><p data-writer-paragraph-id="p${id}" data-writer-node-index="${id}" data-writer-fragment-start="0" data-writer-fragment-end="1">x</p></div>`;
+  }
+  host.innerHTML = `<div data-writer-table-node>${frame(1)}${frame(2)}${frame(3)}</div>
+    <div data-writer-table-node><div data-writer-repeated-headline="true">${frame(1)}</div>
+    <div data-writer-repeated-headline="true">${frame(2)}</div>${frame(4)}</div>`;
+  const [first, second] = host.querySelectorAll("[data-writer-repeated-headline] p");
+  if (!(first instanceof HTMLElement) || !(second instanceof HTMLElement))
+    throw Error("Missing headline rows");
+  const start = { paragraphId: "p1", nodeIndex: 1, offset: 0, inRepeatedHeadline: true };
+  const end = { ...start, offset: 1 };
+  expect(writerArrowTarget(first, end, "ArrowRight", undefined, false)).toMatchObject({
+    point: { nodeIndex: 2, offset: 0, inRepeatedHeadline: true },
+  });
+  expect(
+    writerArrowTarget(
+      second,
+      { ...end, paragraphId: "p2", nodeIndex: 2 },
+      "ArrowRight",
+      undefined,
+      "releaseText",
+    ),
+  ).toMatchObject({
+    point: { nodeIndex: 3, offset: 0, inRepeatedHeadline: false },
+  });
+  expect(writerArrowTarget(first, start, "ArrowLeft", undefined, false)).toBeNull();
+});

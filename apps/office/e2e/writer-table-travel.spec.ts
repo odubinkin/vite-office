@@ -1211,20 +1211,61 @@ async function openPagedTable(page: Page) {
   return { canvas, tables };
 }
 
+/** Opens the active copy of the heading and checks its editing restrictions. @param page - Writer window. @param reverse - Start in the right cell. @returns Live cell locators and table command. */
+async function focusFollowHeadline(page: Page, reverse: boolean) {
+  const { tables } = await openPagedTable(page);
+  const heading = tables.last().locator("[data-writer-repeated-headline]");
+  await expect(heading).toHaveCount(1);
+  const source = heading.getByText(reverse ? "R0C1" : "R0C0", { exact: true });
+  const target = heading.locator("[data-writer-paragraph-id]").nth(reverse ? 0 : 1);
+  await source.click();
+  const insert = page
+    .getByRole("toolbar", { name: "Writer table toolbar" })
+    .getByRole("button", { name: "Insert Rows Below", exact: true });
+  await expect(insert).toBeDisabled({ timeout: 2000 });
+  return { source, target, insert };
+}
+
 for (const reverse of [false, true]) {
+  test(`Writer headline arrows retain the copy on the last page reverse=${reverse}`, /** Checks the moving point and visible fragment after a cell change and reversal. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { source, target, insert } = await focusFollowHeadline(page, reverse);
+    await page.keyboard.press(reverse ? "Home" : "End");
+    const arrow = reverse ? "ArrowLeft" : "ArrowRight";
+    await travel(page, arrow, reverse ? "R0C0" : "R0C1");
+    await expect
+      .poll(
+        () => target.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)),
+        { timeout: 2000 },
+      )
+      .toBe(true);
+    await expect(target).toBeInViewport({ ratio: 0.9 });
+    await expect(insert).toBeDisabled({ timeout: 2000 });
+    await travel(page, reverse ? "ArrowRight" : "ArrowLeft", reverse ? "R0C1" : "R0C0");
+    await expect(source).toBeInViewport({ ratio: 0.9 });
+    await page.keyboard.press("Shift+" + arrow);
+    await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+    await expect
+      .poll(
+        () => source.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)),
+        { timeout: 2000 },
+      )
+      .toBe(true);
+    await expect(insert).toBeDisabled({ timeout: 2000 });
+    await travel(page, "Control+" + arrow, reverse ? "R0C0" : "R0C1");
+    await expect(target).toBeInViewport({ ratio: 0.9 });
+    await expect(insert).toBeDisabled({ timeout: 2000 });
+    if (!reverse) {
+      await page.keyboard.press("End");
+      await travel(page, "ArrowRight", "R1C0");
+      await expect(insert).toBeEnabled({ timeout: 2000 });
+    }
+  });
   test(`Writer Tab retains the physical headline on the last page reverse=${reverse}`, /** Checks the moving point and visible fragment after a cell change and typing. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
     page,
   }) => {
-    const { tables } = await openPagedTable(page);
-    const heading = tables.last().locator("[data-writer-repeated-headline]");
-    await expect(heading).toHaveCount(1);
-    const source = heading.getByText(reverse ? "R0C1" : "R0C0", { exact: true });
-    const target = heading.locator("[data-writer-paragraph-id]").nth(reverse ? 0 : 1);
-    await source.click();
-    const insert = page
-      .getByRole("toolbar", { name: "Writer table toolbar" })
-      .getByRole("button", { name: "Insert Rows Below", exact: true });
-    await expect(insert).toBeDisabled({ timeout: 2000 });
+    const { source, target, insert } = await focusFollowHeadline(page, reverse);
     await travel(page, reverse ? "Shift+Tab" : "Tab", reverse ? "R0C0" : "R0C1");
     await expect
       .poll(

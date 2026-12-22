@@ -398,7 +398,7 @@ export class BrowserWriterEditWindow {
             if (result) {
               const destination = {
                 point: result,
-                ...(mark ? { mark } : {}),
+                ...(mark && result !== mark ? { mark } : {}),
               };
               if (!this.ApplySelection(destination)) {
                 this.screenTravel.reset();
@@ -571,7 +571,8 @@ export class BrowserWriterEditWindow {
             // At a soft wrap DOM Selection discards a coincident mark. Avoid a second
             // SetPaM on selectionchange that would clear the restored line affinity.
             const collapsed =
-              rightMargin && mark?.nodeIndex === end.nodeIndex && mark?.offset === end.offset;
+              end === mark ||
+              (rightMargin && mark?.nodeIndex === end.nodeIndex && mark?.offset === end.offset);
             const destination = { point: end, ...(mark && !collapsed ? { mark } : {}) };
             if (!this.ApplySelection(destination)) return;
             if (rightMargin && !shell.IsTableMode()) SwTextCursor.SetRightMargin(true);
@@ -1270,6 +1271,15 @@ export class BrowserWriterEditWindow {
     const anchorTable = nodes.at(mark.nodeIndex)?.FindTableNode();
     const targetTable = nodes.at(target.nodeIndex)?.FindTableNode();
     if (anchorTable === targetTable) {
+      // UpdateCursor returns to the mark instead of creating a table cursor
+      // in a repeated headline. Restore that point in the DOM as well.
+      if (
+        anchorTable &&
+        (mark.inRepeatedHeadline || target.inRepeatedHeadline) &&
+        nodes.at(mark.nodeIndex)?.FindTableBoxStartNode() !==
+          nodes.at(target.nodeIndex)?.FindTableBoxStartNode()
+      )
+        return mark;
       // SwCursorShell::SetCursor ignores a hit inside the active selected box.
       if (
         mode === "page" &&
