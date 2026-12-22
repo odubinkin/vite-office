@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220815-J8QPXN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T08:26:04.106Z",
+  "verdict": "pass",
+  "summary": "Writer character colors follow document paint slots and selected text state.",
+  "evaluated_sha": "a763b8139f0ab9e6f913ca78db30e0110c7aec3c",
+  "blueprint_digest": "6351adf65712e4440eb2890f6ed980353c30347f979e37676aa9a6a7cce826b3",
+  "findings": [
+    "Both Chrome color travel failures and intercepted sidebar resets are fixed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220815-J8QPXN/README.md",
+    "apps/office/e2e/writer-mixed-formatting.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-font-selection.test.ts",
+    "apps/office/e2e/shared/toolbar-popup-focus.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome covered the browser top layer. Older browsers without showPopover retain fixed positioning."
+  ]
+}
