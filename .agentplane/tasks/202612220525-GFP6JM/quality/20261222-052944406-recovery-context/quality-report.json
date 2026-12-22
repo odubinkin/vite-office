@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220525-GFP6JM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T05:29:44.406Z",
+  "verdict": "pass",
+  "summary": "Unselected menu retains focus on Space and closes on Return.",
+  "evaluated_sha": "7c7ca428b8d631a1572a1693f484aa01015fe54d",
+  "blueprint_digest": "a6049664b1d3aa5870fb6d600857a33205c4becec527660730d435a0d5d5a253",
+  "findings": [
+    "Disabled and empty children, standalone and physical auxiliary activation passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220525-GFP6JM/README.md",
+    "apps/office/e2e/shared/menu-travel.spec.ts",
+    "apps/office/e2e/shared/menubar-pointer.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-disabled-menubar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser Space adapter remains enabled on selected commands."
+  ]
+}
