@@ -1,10 +1,11 @@
 ---
 id: "202612220915-XAYM6V"
 title: "Audit Calc keyboard selection of whole rows and columns"
-status: "DOING"
+result_summary: "Improved Calc whole-axis reversal over hidden gaps and merges."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
   findings:
     - "Two remote-merge directions and two sheet protection cases passed. Chrome confirmed visible cell highlights and unchanged active cell."
-commit: null
+commit:
+  hash: "a58b02f3ab3ce9329909f1c5c7fc2e52be73efa9"
+  message: "🐛 XAYM6V code: skip identical Calc cell patterns on whole-column selection reversal"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc selection anchors and movement after whole row and column commands with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 85 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a58b02f3a with npm run test:calc -- calc-cell-selection.test calc-input-traversal.test calc-page-cursor.test tabview2-protection.test tabview3.test calc-presenters.test viewdata.page.test --maxWorkers=1 (85 passed), 12 Chrome cell-selection cases, Vite build, typecheck, scoped ESLint, Prettier and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:21:25.896Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 85 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:20:16.109Z"
+doc_updated_at: "2026-12-22T09:21:25.896Z"
 doc_updated_by: "CODER"
 description: "Compare selection shortcuts, anchor and cursor, and subsequent keyboard range changes with upstream Calc including hidden and merged cells."
 sections:
