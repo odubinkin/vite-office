@@ -102,6 +102,8 @@ it.each([
 
 it("keeps the complete caret item through typing, undo and redo", /** Exercises pending native attributes through the original edit window. @returns Nothing. */ () => {
   const f = fixture();
+  // An interior caret formats the entire word. Exercise pending input at its boundary.
+  f.node.SetText("abc def");
   const point = new SwPosition(f.node, 3);
   f.shell.SetCursor(point);
   point.Dispose();
@@ -112,14 +114,14 @@ it("keeps the complete caret item through typing, undo and redo", /** Exercises 
     S.STRIKEOUT_X,
   );
   expect(new SwEditWin(f.view).InsertText("X")).toBe(true);
-  expect(f.node.GetText()).toBe("abcXdef");
+  expect(f.node.GetText()).toBe("abcX def");
   expect([value(f.node, 2), value(f.node, 3), value(f.node, 4)]).toEqual([
     S.STRIKEOUT_NONE,
     S.STRIKEOUT_X,
     S.STRIKEOUT_NONE,
   ]);
   expect(f.shell.Undo()).toBe(true);
-  expect(f.node.GetText()).toBe("abcdef");
+  expect(f.node.GetText()).toBe("abc def");
   expect(f.shell.Redo()).toBe(true);
   expect(value(f.node, 3)).toBe(S.STRIKEOUT_X);
 });

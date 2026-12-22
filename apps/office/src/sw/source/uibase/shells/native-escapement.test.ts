@@ -110,8 +110,10 @@ it("uses exact offset/height aggregation while native slot state remains a non-m
   expect(value(f.node, 4)).toEqual([14000, 58]);
 });
 it("retains pending automatic offset/height through actual text insertion and undo", /** Ordinary caret shares original native typing and history owners. @returns Nothing. */ () => {
-  const f = fixture(),
-    p = new SwPosition(f.node, 3);
+  const f = fixture();
+  // An interior caret formats the entire word. Exercise pending input at its boundary.
+  f.node.SetText("abc def");
+  const p = new SwPosition(f.node, 3);
   f.shell.SetCursor(p);
   p.Dispose();
   f.view.Execute(".uno:SuperScript");
@@ -120,7 +122,7 @@ it("retains pending automatic offset/height through actual text insertion and un
   expect(value(f.node, 3)).toEqual([14000, 58]);
   expect(value(f.node, 2)).toEqual([0, 100]);
   f.shell.Undo();
-  expect(f.node.GetText()).toBe("abcdef");
+  expect(f.node.GetText()).toBe("abc def");
   f.shell.Redo();
   expect(value(f.node, 3)).toEqual([14000, 58]);
 });
