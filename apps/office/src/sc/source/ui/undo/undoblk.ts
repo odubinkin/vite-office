@@ -311,8 +311,6 @@ export class ScUndoPaste extends ScSimpleUndo {
           this.undo.UndoToDocument(range, flags, false, doc);
         }
     this.refData?.Restore(doc, backward);
-    for (const range of this.maBlockRanges)
-      AdjustBlockHeight(doc, this.aMarkData, range.aStart.Row(), range.aEnd.Row());
   }
   /** Original native Undo data restoration. @returns Nothing. */
   Undo(): void {
@@ -332,6 +330,11 @@ export class ScUndoPaste extends ScSimpleUndo {
   }
   /** Projects the affected paste blocks on their worksheet after native history. @param view - Active worksheet view. @returns Nothing. */
   RestoreView(view: ScTabViewShell): void {
+    // ScUndoPaste::DoChange measures rows only with an active view.
+    // Document-only undo retains the heights copied from the snapshot.
+    const doc = this.shell.GetDocument();
+    for (const range of this.maBlockRanges)
+      AdjustBlockHeight(doc, this.aMarkData, range.aStart.Row(), range.aEnd.Row());
     ShowBlockRanges(view, this.maBlockRanges);
   }
   /** Browser cursor bridge borrows an independent original marked value. @returns Actual copied marks. */

@@ -20,7 +20,6 @@ import {
 import { ATTR_VALIDDATA, ATTR_VALUE_FORMAT } from "../../../inc/scitems";
 import { SfxUInt32Item } from "../../../../svl/inc/intitem";
 import type { ScMarkData } from "../../../inc/markdata";
-import type { ScTable } from "../../../inc/table";
 import { ScDirection, CellType } from "../../../inc/global";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import { ScAddress } from "../../../inc/address";
@@ -199,13 +198,15 @@ export function AdjustBlockHeight(
   const shell = GetDocumentShell.call(doc);
   let changed = false;
   for (const tab of marks.GetSelectedTabs()) {
+    // A history mark can outlive the sheet it referred to.
+    const table = doc.FetchTable(tab);
+    if (!table) continue;
     // Do not carry a measured maximum from a wider or narrower grouped sheet.
     const context =
       shell instanceof ScDocShell
         ? createRowHeightContext(shell, tab)
         : new RowHeightContext(doc.MaxRow(), 1 / 15, 1 / 15, 1, 1, null);
-    changed =
-      (doc.FetchTable(tab) as ScTable).SetOptimalHeight(context, first, last, true) || changed;
+    changed = table.SetOptimalHeight(context, first, last, true) || changed;
   }
   return changed;
 }
