@@ -579,7 +579,9 @@ export class BrowserWriterEditWindow {
           selection !== undefined &&
           point?.nodeIndex !== undefined &&
           element !== undefined &&
-          this.ApplySelection(selection)
+          // Home and End operate on the shell cursor. A collapsed DOM range may
+          // still represent a selected box after reversing with Shift+Arrow.
+          this.ApplySelection(selection, true)
         ) {
           const host = this.root ?? element.closest("[data-writer-editing-host]");
           const elements =

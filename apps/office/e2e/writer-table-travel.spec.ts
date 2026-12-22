@@ -1477,3 +1477,41 @@ for (const mode of ["top press", "bottom press", "drag up"] as const) {
     ).toBe(clip.x);
   });
 }
+
+test("Shift End and Home preserve the table cursor after reversing to one cell", /** Checks margin travel when the projected DOM range has collapsed. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 550 });
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("MarginTravel", { width: 6000 }, doc.paragraphs[0]);
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(3000);
+  table.AddColumnWidth(3000);
+  for (let row = 0; row < 64; row++) {
+    for (const [column, box] of doc.nodes.AppendTableRow(table, 2).GetTabBoxes().entries())
+      box.GetParagraphs()[0]?.SetText("R" + row + "C" + column);
+  }
+  await openTables(page, doc);
+  await page.getByText("R52C1", { exact: true }).click();
+  await page.keyboard.press("Home");
+  const selected = page.locator("[data-writer-editor-selected]");
+  await travel(page, "Shift+ArrowLeft", "R52C0");
+  await travel(page, "Shift+ArrowRight", "R52C1");
+  await expect(selected).toHaveCount(1, { timeout: 2000 });
+  await travel(page, "Shift+End", "R52C1");
+  await expect(selected).toHaveCount(1, { timeout: 2000 });
+  expect(await caretIndex(page)).toBe("R52C1".length);
+  await travel(page, "Shift+Home", "R52C1");
+  await expect(selected).toHaveCount(1, { timeout: 2000 });
+  expect(await caretIndex(page)).toBe(0);
+  await travel(page, "Shift+ArrowRight", "R53C0");
+  await expect(selected).toHaveCount(4, { timeout: 2000 });
+  await travel(page, "End", "R53C0");
+  await expect(selected).toHaveCount(0, { timeout: 2000 });
+  await expect(page.getByText("R53C0", { exact: true })).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.type("!");
+  await expect(page.getByText("R53C0!", { exact: true })).toBeInViewport({
+    ratio: 0.95,
+    timeout: 2000,
+  });
+});
