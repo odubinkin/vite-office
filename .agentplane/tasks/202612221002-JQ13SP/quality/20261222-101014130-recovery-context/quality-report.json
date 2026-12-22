@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612221002-JQ13SP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T10:10:14.130Z",
+  "verdict": "pass",
+  "summary": "Writer scrolls selected cells into view along both axes.",
+  "evaluated_sha": "f890f91fe33348c325d23816ee000531207404c5",
+  "blueprint_digest": "81d36f8e6b3faf41d4300f8eaf87a7051032cc6fac66506d3c29bd6f7eb92c9c",
+  "findings": [
+    "The active table cursor was measured as a character rectangle. Ordinary travel still uses the caret."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612221002-JQ13SP/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome only. For oversized cells the projected text endpoint takes precedence along the overflowing axis."
+  ]
+}
