@@ -1223,7 +1223,85 @@ async function focusFollowHeadline(page: Page, reverse: boolean) {
     .getByRole("toolbar", { name: "Writer table toolbar" })
     .getByRole("button", { name: "Insert Rows Below", exact: true });
   await expect(insert).toBeDisabled({ timeout: 2000 });
-  return { source, target, insert };
+  return { source, target, insert, heading, table: tables.last() };
+}
+
+test("Writer history chooses the nearest physical headline across a page break", /** Checks the native closest-frame rule near the end of a preceding page. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page);
+  const heading = tables.last().locator("[data-writer-repeated-headline]");
+  const cell = heading.locator("[data-writer-table-box]").first();
+  await heading.getByText("R0C0", { exact: true }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.insertText("X");
+  await expect(cell).toHaveText("R0C0X");
+  const previous = tables.nth((await tables.count()) - 2);
+  const near = previous.locator("tr").last().getByText(/C0$/);
+  await near.click();
+  await page.keyboard.press("Control+z");
+  await expect(cell).toHaveText("R0C0");
+  await expect
+    .poll(() => cell.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)), {
+      timeout: 2000,
+    })
+    .toBe(true);
+  await expect(cell).toBeInViewport({ ratio: 0.9 });
+});
+
+for (const action of ["type", "split", "format"] as const) {
+  test(`Writer follow heading edits stay on the last page through history action=${action}`, /** Checks the caret, command restrictions and viewport on the active physical table. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { insert, heading, table } = await focusFollowHeadline(page, false);
+    const cell = heading.locator("[data-writer-table-box]").first();
+    await page.keyboard.press("End");
+    /** Checks that the actual caret remains in the last copy of the edited cell. @returns Completion. */
+    async function checkFocus() {
+      await expect
+        .poll(
+          () => cell.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)),
+          { timeout: 2000 },
+        )
+        .toBe(true);
+      await expect(cell).toBeInViewport({ ratio: 0.9 });
+      await expect(insert).toBeDisabled({ timeout: 2000 });
+    }
+    await checkFocus();
+    if (action === "type") await page.keyboard.insertText("X");
+    else if (action === "split") await page.keyboard.press("Enter");
+    else {
+      await page.keyboard.press("Shift+Home");
+      await page.keyboard.press("Control+b");
+    }
+    /** Verifies the document mutation actually ran before checking its location. @param applied - Edit is active. @returns Completion. */
+    async function checkEdit(applied: boolean) {
+      if (action === "type") await expect(cell).toHaveText(applied ? "R0C0X" : "R0C0");
+      else if (action === "split")
+        await expect(cell.locator("[data-writer-paragraph-id]")).toHaveCount(applied ? 2 : 1);
+      else await expect(cell.locator("strong")).toHaveCount(applied ? 1 : 0);
+      await checkFocus();
+    }
+    await checkEdit(true);
+    const neighbor =
+      action === "type"
+        ? table
+            .locator("tr:not([data-writer-repeated-headline]) [data-writer-paragraph-id]")
+            .first()
+        : heading.getByText("R0C1", { exact: true });
+    for (const undo of [true, false]) {
+      await neighbor.click();
+      await expect
+        .poll(() =>
+          neighbor.evaluate((element) => element.contains(getSelection()?.focusNode ?? null)),
+        )
+        .toBe(true);
+      if (action === "format")
+        await page.getByRole("button", { name: undo ? "Undo" : "Redo", exact: true }).click();
+      else await page.keyboard.press(undo ? "Control+z" : "Control+y");
+      await checkEdit(!undo);
+    }
+  });
 }
 
 for (const reverse of [false, true]) {

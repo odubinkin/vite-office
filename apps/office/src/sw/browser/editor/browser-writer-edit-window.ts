@@ -47,6 +47,7 @@ export type BrowserWriterParagraphResolver = (
   paragraphId: string,
   offset: number,
   preferredPage?: string,
+  history?: boolean,
 ) => HTMLElement | undefined;
 
 /** Browser surfaces injected for deterministic edit-window tests. */
@@ -77,7 +78,7 @@ export class BrowserWriterEditWindow {
   private tableFrames = new Map<HTMLTableElement, SwTabFrame>();
   private tableBorderGuide: HTMLDivElement | undefined;
   private suppressBorderClick = false;
-  private restoringSelection = false;
+  private restoringSelection: "selection" | "history" | undefined;
   private selectionPage: string | undefined;
 
   /** Creates a browser edit window. @param editWindow - Writer-owned operation boundary. @param environment - Browser selection surface. @param resolveParagraph - Mounted projection lookup. @returns Nothing. */
@@ -91,7 +92,7 @@ export class BrowserWriterEditWindow {
       /** Resolves a search result relative to the previously projected physical page. @param id - Model owner. @param offset - Model text offset. @returns Mounted paragraph. */ (
         id,
         offset,
-      ) => resolveParagraph(id, offset, this.selectionPage),
+      ) => resolveParagraph(id, offset, this.selectionPage, this.restoringSelection === "history"),
     );
     /* istanbul ignore start -- JSDOM lacks caretRangeFromPoint; geometry has isolated coverage. */
     const caretRangeFromPoint = environment.document.caretRangeFromPoint?.bind(
@@ -265,18 +266,28 @@ export class BrowserWriterEditWindow {
     }
   }
 
-  /** Restores shell-owned cursor state into the DOM projection. @param selection - Current cursor projection. @returns Whether restoration succeeded. */
-  public RestoreSelection(selection: WriterCursorSelection): boolean {
+  /** Restores shell-owned cursor state into the DOM projection. @param selection - Current cursor projection. @param history - Reconcile the physical heading after history replay. @returns Whether restoration succeeded. */
+  public RestoreSelection(selection: WriterCursorSelection, history = false): boolean {
     const previous = this.restoringSelection;
-    this.restoringSelection = true;
+    this.restoringSelection = history ? "history" : "selection";
     try {
       if (!this.selectionMapper.Restore(selection)) return false;
       const focusNode = this.environment.getSelection()?.focusNode;
       const element = focusNode instanceof HTMLElement ? focusNode : focusNode?.parentElement;
       const paragraph = element?.closest<HTMLElement>("[data-writer-paragraph-id]");
-      if (paragraph && (this.root === undefined || this.root.contains(paragraph)))
+      if (paragraph && (this.root === undefined || this.root.contains(paragraph))) {
         this.selectionPage =
           paragraph.closest<HTMLElement>("[data-writer-page]")?.dataset.writerPage;
+        // Row measurement may replace this DOM frame before selectionchange.
+        if (history)
+          this.editWindow
+            .GetView()
+            .GetWrtShell()
+            .UpdateHeadlineFrame(
+              Number(paragraph.dataset.writerNodeIndex),
+              paragraph.closest('[data-writer-repeated-headline="true"]') !== null,
+            );
+      }
       return true;
     } finally {
       this.restoringSelection = previous;
@@ -293,7 +304,7 @@ export class BrowserWriterEditWindow {
   /** Focuses the native editing device without admitting a stale DOM selection during an explicit model-owned gesture. Native GrabFocus retains the PaM. @param host - Actual editing host. @returns Nothing. */
   private FocusHost(host: HTMLElement): void {
     const previous = this.restoringSelection;
-    this.restoringSelection = true;
+    this.restoringSelection = "selection";
     try {
       host.focus({ preventScroll: true });
     } finally {

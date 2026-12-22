@@ -44,6 +44,7 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
   it("routes native editing intents to the platform-neutral edit window", /** Checks routes native editing intents to the platform-neutral edit window. @returns Test callback result. */ () => {
     const shell = { GetSelectedFlyFrame: vi.fn() };
     const editWindow = {
+      ResetNumDown: vi.fn(),
       IsKeyInputLocked: vi.fn().mockReturnValue(false),
       GetView: vi.fn().mockReturnValue({ GetWrtShell: vi.fn().mockReturnValue(shell) }),
       InsertText: vi.fn(),

@@ -255,3 +255,25 @@ it("rejects foreign table-frame endpoints while retaining an already active nati
     foreign.Dispose();
   }
 });
+
+it("reconciles the restored headline frame without replacing the history range", /** Checks stale frame rejection, directional mark and table cursor ownership. @returns Nothing. */ () => {
+  const f = fixture(),
+    first = required(f.nodes[0]),
+    next = required(f.nodes[1]);
+  f.edit.SetSelection({ point: hit(first, 1), mark: hit(first, 4) });
+  const cursor = f.shell.getShellCursor();
+  f.shell.UpdateHeadlineFrame(next.GetIndex(), true);
+  expect(f.shell.IsInRepeatedHeadline()).toBe(false);
+  f.shell.UpdateHeadlineFrame(first.GetIndex(), true);
+  expect(f.shell.IsInRepeatedHeadline()).toBe(true);
+  expect(f.shell.getShellCursor()).toBe(cursor);
+  expect(cursor.GetPoint().GetContentIndex()).toBe(1);
+  expect(cursor.GetMark().GetContentIndex()).toBe(4);
+  f.shell.UpdateHeadlineFrame(first.GetIndex(), false);
+  expect(f.shell.IsInRepeatedHeadline()).toBe(false);
+  f.edit.SetSelection({ point: hit(first), mark: hit(next) });
+  f.shell.UpdateHeadlineFrame(first.GetIndex(), true);
+  expect(f.shell.IsInRepeatedHeadline()).toBe(false);
+  expect(f.shell.IsTableMode()).toBe(true);
+  expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+});

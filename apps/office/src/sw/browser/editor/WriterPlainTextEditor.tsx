@@ -91,6 +91,40 @@ export interface WriterPlainTextEditorProps {
   readonly selectedTableBoxes?: readonly number[];
 }
 
+/** Measures the active endpoint without changing a directional selection. @param host - Writer editing surface. @returns Caret rectangle when the layout is available. */
+function writerFocusRect(host: HTMLElement | null): DOMRect | undefined {
+  const selection = host?.ownerDocument.getSelection();
+  if (!selection?.focusNode || !host?.contains(selection.focusNode)) return;
+  const focus = host.ownerDocument.createRange();
+  focus.setStart(selection.focusNode, selection.focusOffset);
+  focus.collapse(true);
+  return focus.getBoundingClientRect?.();
+}
+
+/** Mirrors GetFrameOfModify when history returns to a node with several headline copies. @param frames - Mounted occurrences of the restored point. @returns The closest painted text frame when the previous caret is measurable. */
+function nearestHeadline(frames: HTMLElement[]): HTMLElement | undefined {
+  if (!frames.some((frame) => frame.closest("[data-writer-repeated-headline]"))) return;
+  const caret = writerFocusRect(
+    frames[0]?.closest<HTMLElement>("[data-writer-editing-host]") ?? null,
+  );
+  if (!caret || (!caret.height && !caret.width)) return;
+  const x = caret.left + caret.width / 2,
+    y = caret.top + caret.height / 2;
+  let nearest: HTMLElement | undefined;
+  let distance = Infinity;
+  for (const frame of frames) {
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width || !rect.height) continue;
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return frame;
+    const delta = (rect.left + rect.width / 2 - x) ** 2 + (rect.top + rect.height / 2 - y) ** 2;
+    if (delta < distance) {
+      nearest = frame;
+      distance = delta;
+    }
+  }
+  return nearest;
+}
+
 /** Renders one root `contenteditable` and forwards browser events to one stable controller. @param props - Immutable projection and edit-window owner. @returns Logical Writer document editing host. */
 export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.JSX.Element {
   const rulerLane = useContext(WriterRulerLaneContext);
@@ -98,6 +132,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const rootElement = props.editingHostRef ?? localRootElement;
   const shell = props.editWindow.GetView().GetWrtShell(),
     formula = props.editWindow.GetView().GetInputWindow();
+  const projectedHistory = useRef(shell.GetHistoryRevision());
   const cropFly = shell.GetCropFly();
   const cropMode =
     cropFly && GetGraphicReplacementTarget(shell, true)
@@ -161,13 +196,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         },
         /** Measures the document caret from the existing selection surface. @returns Native caret center. */
         GetCursorPosition: () => {
-          const host = rootElement.current;
-          const selection = host?.ownerDocument.getSelection();
-          if (!selection?.focusNode || !host?.contains(selection.focusNode)) return undefined;
-          const focus = host.ownerDocument.createRange();
-          focus.setStart(selection.focusNode, selection.focusOffset);
-          focus.collapse(true);
-          const rect = focus.getBoundingClientRect();
+          const rect = writerFocusRect(rootElement.current);
+          if (!rect) return undefined;
           return {
             x: Math.round((rect.left + rect.width / 2) * 15),
             y: Math.round((rect.top + rect.height / 2) * 15),
@@ -218,10 +248,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             /** Reads the active browser selection. @returns Current browser selection. */ () =>
               globalThis.getSelection(),
         },
-        /** Resolves one mounted render identity. @param paragraphId - Projection key. @param offset - Source-node offset. @param preferredPage - Previously projected physical page. @returns Mounted fragment. */ (
+        /** Resolves one mounted render identity. @param paragraphId - Projection key. @param offset - Source-node offset. @param preferredPage - Previously projected physical page. @param history - Resolving a history endpoint. @returns Mounted fragment. */ (
           paragraphId,
           offset,
           preferredPage,
+          history,
         ) => {
           const fragments = [...paragraphElements.values()].filter(
             /** Matches the actual source-node identity. @param element - Mounted fragment. @returns Whether it matches. */ (
@@ -260,6 +291,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                 element,
               ) => element.contains(focusNode ?? null),
             ) ??
+            (history && !shell.IsTableMode() && atOffset.length > 1
+              ? nearestHeadline(atOffset)
+              : undefined) ??
             atOffset.find(
               /** Keeps page stories and repeated table headlines on the current physical page. @param element - Mounted fragment. @returns Whether it belongs to that story. */ (
                 element,
@@ -269,14 +303,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                   preferredPage &&
                 (element.closest("[data-writer-page-story]") !== null ||
                   (element.closest("[data-writer-repeated-headline]") !== null &&
-                    props.editWindow.GetView().GetWrtShell().IsInRepeatedHeadline())),
+                    (shell.IsInRepeatedHeadline() || (history && !shell.IsTableMode())))),
             ) ??
             atOffset[0] ??
             fragments.at(-1)
           );
         },
       ),
-    [paragraphElements, props.editWindow],
+    [paragraphElements, props.editWindow, shell],
   );
   const [measuredFrames, setMeasuredFrames] = useState<ReadonlyMap<string, SwTextFrameMeasurement>>(
     /** Starts without browser line measurements. @returns Empty line map. */ () => new Map(),
@@ -646,7 +680,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       ) {
         return undefined;
       }
-      controller.RestoreSelection(props.cursorSelection);
+      // UpdateCursor resolves history endpoints against the previous physical
+      // position, even when the restored model node belongs to another box.
+      const history = shell.GetHistoryRevision();
+      if (controller.RestoreSelection(props.cursorSelection, projectedHistory.current !== history))
+        projectedHistory.current = history;
       // Selection APIs may focus the contenteditable host. Keep toolbar navigation
       // intact while still projecting commands such as Select All into the DOM.
       if (outside) focused.focus({ preventScroll: true });
@@ -662,6 +700,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       props.editWindow,
       props.paragraphs,
       rootElement,
+      shell,
     ],
   );
   useLayoutEffect(

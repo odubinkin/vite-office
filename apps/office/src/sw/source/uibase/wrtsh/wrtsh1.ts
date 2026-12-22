@@ -973,6 +973,15 @@ export class SwWrtShell extends SwFEShell {
     );
   }
 
+  /** Records the layout occurrence resolved for the restored point without resetting pending character items or rebuilding its mark. @param index - Mounted text node. @param repeated - Whether it belongs to a repeated table heading. @returns Nothing. */
+  public UpdateHeadlineFrame(index: number, repeated: boolean): void {
+    if (this.IsTableMode() || this.IsInRepeatedHeadline() === repeated) return;
+    const point = this.getShellCursor().GetPoint();
+    if (point.GetNodeIndex() !== index || !point.GetNode().GetTableBox()) return;
+    this.SetInRepeatedHeadline(repeated);
+    this.NotifySelection();
+  }
+
   /** Identifies completed Undo and Redo operations in this view, including unchanged cursor positions. @returns History navigation revision. */
   public GetHistoryRevision(): number {
     return this.historyRevision;
