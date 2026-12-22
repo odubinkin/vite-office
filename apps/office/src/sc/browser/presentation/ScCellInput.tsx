@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   type CSSProperties,
+  type CompositionEvent,
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
@@ -61,7 +62,6 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   );
   const plain = useRef<HTMLInputElement>(null);
   const rich = useRef<HTMLDivElement>(null);
-  const composing = useRef(false);
   const lastPaint = useRef("");
   const widthBindings = useRef<(() => void)[]>([]);
   const formatted = props.runs !== undefined;
@@ -85,7 +85,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   useLayoutEffect(
     /** Projects the native EditEngine text and selection without replacing a live composition. @returns Nothing. */ () => {
       const editor = rich.current;
-      if (!editor || !props.runs || composing.current) {
+      if (!editor || !props.runs || editor.dataset.calcComposing) {
         lastPaint.current = "";
         return;
       }
@@ -127,7 +127,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
       const doc = editor.ownerDocument;
       /** Publishes the live DOM selection, excluding the browser's in-progress composition. @returns Nothing. */
       function changed(): void {
-        if (!editor || doc.activeElement !== editor || composing.current) return;
+        if (!editor || doc.activeElement !== editor || editor.dataset.calcComposing) return;
         const value = editor.textContent ?? "";
         if (value !== draft) return;
         const range = readSelection(editor, true);
@@ -139,13 +139,26 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     },
     [formatted, draft, onInputSelection],
   );
-  /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @param typing - Optional native key classification. @returns Nothing. */
+  /** Publishes both provisional and committed drafts while preserving the browser's live composition. @param editor - Active control. @param typing - Native typing classification. @returns Nothing. */
   function applyInput(editor: HTMLElement, typing: ReturnType<typeof GetInputTyping> = []): void {
-    const value = editor.querySelector("br[data-edit-placeholder]")
-      ? (editor.textContent ?? "")
-      : (editor.innerText ?? editor.textContent ?? "");
+    const value =
+      editor instanceof HTMLInputElement
+        ? editor.value
+        : editor.querySelector("br[data-edit-placeholder]")
+          ? (editor.textContent ?? "")
+          : (editor.innerText ?? editor.textContent ?? "");
     lastPaint.current = "";
     props.onInput(value, readSelection(editor) ?? [value.length, value.length], ...typing);
+  }
+  /** Leaves the provisional selection under IME control. @param event - Composition start. @returns Nothing. */
+  function startComposition(event: CompositionEvent<HTMLElement>): void {
+    props.onInputCommand?.(event);
+    event.currentTarget.dataset.calcComposing = "true";
+  }
+  /** ScInputHandler tries AutoInput only after EndExtTextInput. @param event - Confirmed or cancelled composition. @returns Nothing. */
+  function endComposition(event: CompositionEvent<HTMLElement>): void {
+    delete event.currentTarget.dataset.calcComposing;
+    applyInput(event.currentTarget, event.data ? [true] : []);
   }
   if (formatted)
     return (
@@ -158,26 +171,12 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         aria-multiline="true"
         contentEditable="plaintext-only"
         onInput={
-          /** Forwards committed browser edits. @param event - Native editor event. @returns Nothing. */
-          (event) => {
-            if (!composing.current)
-              applyInput(event.currentTarget, GetInputTyping(event.nativeEvent as InputEvent));
-          }
+          /** Mirrors live input into the formula line. @param event - Browser edit. @returns Nothing. */
+          (event) =>
+            applyInput(event.currentTarget, GetInputTyping(event.nativeEvent as InputEvent))
         }
-        onCompositionStart={
-          /** Lets the browser own the composition until it commits. @param event - Native composition event. @returns Nothing. */
-          (event) => {
-            composing.current = true;
-            props.onInputCommand?.(event);
-          }
-        }
-        onCompositionEnd={
-          /** Forwards a finished browser composition. @param event - Native composition event. @returns Nothing. */
-          (event) => {
-            composing.current = false;
-            applyInput(event.currentTarget);
-          }
-        }
+        onCompositionStart={startComposition}
+        onCompositionEnd={endComposition}
         onPaste={props.onInputCommand}
         onPointerDown={props.onInputPointerDown}
         onKeyDown={props.onInputKeyDown}
@@ -193,19 +192,12 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
       data-office-retain-editor-focus=""
       value={props.value}
       onChange={
-        /** Forwards native input text and selection. @param event - Input event. @returns Nothing. */
-        (event) => {
-          const editor = event.currentTarget;
-          const native = event.nativeEvent as InputEvent;
-          props.onInput(
-            editor.value,
-            [editor.selectionStart ?? 0, editor.selectionEnd ?? 0],
-            ...GetInputTyping(native),
-          );
-        }
+        /** Mirrors live input into the formula line. @param event - Browser edit. @returns Nothing. */
+        (event) => applyInput(event.currentTarget, GetInputTyping(event.nativeEvent as InputEvent))
       }
       onPointerDown={props.onInputPointerDown}
-      onCompositionStart={props.onInputCommand}
+      onCompositionStart={startComposition}
+      onCompositionEnd={endComposition}
       onPaste={props.onInputCommand}
       onSelect={
         /** Forwards native input selection. @param event - Selection event. @returns Nothing. */

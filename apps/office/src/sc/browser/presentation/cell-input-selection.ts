@@ -133,6 +133,8 @@ export function focusCellInput(
     top ? '[aria-label="Input line"]' : '[aria-label^="Edit cell "]',
   );
   if (!input) return false;
+  // Reapplying a DOM selection can end an active IME session.
+  if (input.dataset.calcComposing) return true;
   input.focus({ preventScroll: true });
   setCellInputSelection(input, selection);
   return true;

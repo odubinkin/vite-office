@@ -181,3 +181,104 @@ for (const asian of [true, false])
       await expect(cell).toHaveText("漢字仮名");
     }
   });
+
+for (const mode of ["plain", "wrapped", "vertical", "formatted"]) {
+  test(`Calc tracks the live IME candidate in a mixed ${mode} draft`, /** Exercises the browser IME across candidate changes and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await enter(page, "A字B");
+    const cell = page.getByRole("gridcell", { name: "A1 A字B", exact: true });
+    await cell.click();
+    if (mode === "vertical") {
+      const dialog = await alignment(page);
+      await dialog.getByRole("checkbox", { name: "Vertically stacked" }).check();
+      await dialog.getByRole("checkbox", { name: "Asian layout mode" }).check();
+      await dialog.getByRole("button", { name: "OK", exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+    } else if (mode === "wrapped")
+      await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+    await cell.click();
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    const line = page.getByRole("textbox", { name: "Input line", exact: true });
+    await expect(editor).toBeFocused();
+    if (mode === "formatted") {
+      await page.keyboard.press("End");
+      await page.keyboard.press("Shift+ArrowLeft");
+      const size = page.getByRole("combobox", { name: "Font Size", exact: true });
+      await size.fill("24");
+      await size.press("Enter");
+      await expect(editor).toBeFocused();
+    }
+    const cdp = await page.context().newCDPSession(page);
+    /** Updates the provisional text. @param text - Candidate or empty cancellation. @returns Browser acknowledgement. */
+    function compose(text: string) {
+      return cdp.send("Input.imeSetComposition", {
+        text,
+        selectionStart: text.length,
+        selectionEnd: text.length,
+      });
+    }
+    try {
+      await page.keyboard.press("Home");
+      await page.keyboard.press(mode === "vertical" ? "ArrowDown" : "ArrowRight");
+      const base = await editor.boundingBox();
+      if (!base) throw Error("Missing edit view");
+      await compose("にほんごにほんごにほんご");
+      await expect(line).toHaveValue("Aにほんごにほんごにほんご字B", { timeout: 1500 });
+      const draft = await editor.boundingBox();
+      if (!draft) throw Error("Missing candidate");
+      if (mode === "plain" || mode === "formatted") expect(draft.width).toBeGreaterThan(base.width);
+      else expect(draft.height).toBeGreaterThan(base.height);
+      await compose("日本");
+      await expect(line).toHaveValue("A日本字B", { timeout: 1500 });
+      await compose("");
+      await expect(line).toHaveValue("A字B", { timeout: 1500 });
+      await compose("かな");
+      await cdp.send("Input.insertText", { text: "仮名" });
+      await expect(line).toHaveValue("A仮名字B", { timeout: 1500 });
+      await expect(editor).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("gridcell", { name: "A1 A仮名字B", exact: true })).toBeVisible({
+        timeout: 1500,
+      });
+      if (mode === "formatted") {
+        const glyph = await page
+          .getByRole("gridcell", { name: "A1 A仮名字B", exact: true })
+          .getByText("B", { exact: true })
+          .boundingBox();
+        expect(glyph?.height).toBeGreaterThan(24);
+      }
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect(cell).toHaveText("A字B");
+    } finally {
+      await cdp.detach();
+    }
+  });
+}
+
+for (const wrap of [false, true])
+  test(`Calc completes the IME candidate only after confirmation wrap=${wrap}`, /** Checks column completion and selected suffix. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await enter(page, "日本語");
+    await page.getByRole("gridcell", { name: "A2", exact: true }).click();
+    if (wrap) await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A2" });
+    await expect(editor).toBeFocused();
+    const line = page.getByRole("textbox", { name: "Input line", exact: true });
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", { text: "日", selectionStart: 1, selectionEnd: 1 });
+      await expect(line).toHaveValue("日", { timeout: 1500 });
+      await cdp.send("Input.insertText", { text: "日本" });
+      await expect(line).toHaveValue("日本語", { timeout: 1500 });
+      await page.keyboard.insertText("人");
+      await expect(line).toHaveValue("日本人", { timeout: 1500 });
+    } finally {
+      await cdp.detach();
+    }
+  });
