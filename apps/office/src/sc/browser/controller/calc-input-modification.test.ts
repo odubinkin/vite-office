@@ -1,4 +1,7 @@
 /** @fileoverview Real document input/history semantics after native modified-flag gating. */
+import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
+import { SvxFrameDirectionItem } from "../../../editeng/inc/frmdiritem";
+import { ATTR_WRITINGDIR } from "../../inc/scitems";
 import { SvxAdjust } from "../../../editeng/inc/svxenum";
 import { expect, it } from "vitest";
 import { CalcViewController } from "./calc-view-controller";
@@ -120,8 +123,48 @@ it("keeps the first typed adjustment until the draft ends", /** Covers direct ty
   }
   c.StartInput(ScInputMode.SC_INPUT_TYPE, "1", true);
   expect(c.Commit()).toBe(true);
-  c.SetInputMode();
   expect(c.viewData.GetEditAdjust()).toBeUndefined();
+  c.SetInputMode();
+  expect(c.viewData.GetEditAdjust()).toBe(SvxAdjust.Right);
+  expect(c.viewData.GetEditAdjustIsForNumber()).toBe(true);
+  c.Cancel();
+  c.Close();
+});
+
+it("uses the first stored character for standard cell edits", /** Distinguishes leading neutral characters, RTL content and empty input. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  for (const [value, adjust] of [
+    ["שלום", SvxAdjust.Right],
+    ['="שלום"', SvxAdjust.Right],
+    [" שלום", SvxAdjust.Left],
+    ["abc", SvxAdjust.Left],
+    ["", SvxAdjust.ParaStart],
+  ] as const) {
+    c.EnterString(value);
+    c.StartInput(ScInputMode.SC_INPUT_TABLE);
+    expect(c.viewData.GetEditAdjust()).toBe(adjust);
+    expect(c.viewData.GetEditAdjustIsForNumber()).toBe(false);
+    c.ChangeInput("123");
+    expect(c.viewData.GetEditAdjust()).toBe(adjust);
+    c.Cancel();
+  }
+  c.Close();
+});
+
+it("honors explicit RTL on an existing text cell before inspecting the first character", /** Tests cell writing direction independently of numeric alignment. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  c.EnterString("abc");
+  c.shell
+    .GetDocument()
+    .ApplyAttr(
+      0,
+      0,
+      0,
+      new SvxFrameDirectionItem(SvxFrameDirection.Horizontal_RL_TB, ATTR_WRITINGDIR),
+    );
+  c.SetInputMode();
+  expect(c.viewData.GetEditAdjust()).toBe(SvxAdjust.Right);
+  expect(c.viewData.GetEditAdjustIsForNumber()).toBe(false);
   c.Cancel();
   c.Close();
 });

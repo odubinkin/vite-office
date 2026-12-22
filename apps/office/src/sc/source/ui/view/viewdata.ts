@@ -95,13 +95,19 @@ class ScViewDataTable {
 /** Native document-bound cursor/selection ownership, shared by browser view consumers. Only the declared cursor operations are ported. */
 export class ScViewData {
   private editAdjust: SvxAdjust | undefined;
-  /** Retains initial typing alignment across reference and edit mode changes. @param adjust - Alignment override for a newly typed standard cell. @returns Nothing. */
-  SetEditAdjust(adjust: SvxAdjust | undefined): void {
+  private editAdjustIsForNumber = false;
+  /** Retains the standard adjustment for the current draft. @param adjust - Initial alignment. @param forNumber - Numeric input grows to the right even when right aligned. @returns Nothing. */
+  SetEditAdjust(adjust: SvxAdjust | undefined, forNumber = false): void {
     this.editAdjust = adjust;
+    this.editAdjustIsForNumber = forNumber;
   }
-  /** Reads the first-key override, leaving existing cell edits to the stored pattern. @returns Initial adjustment or no override. */
+  /** Reads the initial alignment during editing. @returns Standard edit adjustment. */
   GetEditAdjust(): SvxAdjust | undefined {
     return this.editAdjust;
+  }
+  /** Distinguishes numeric adjustment from RTL text. @returns Whether the draft started as a number. */
+  GetEditAdjustIsForNumber(): boolean {
+    return this.editAdjustIsForNumber;
   }
 
   private pasteFlags = ScPasteFlags.NONE;

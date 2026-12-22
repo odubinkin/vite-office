@@ -203,7 +203,7 @@ export function StartInput(
     this.inputSelection = [this.inputText.length, this.inputText.length];
   if (starting) {
     BindReferenceInput.call(this);
-    if (typed && replacement) this.inputHandler.UpdateAdjust(replacement);
+    this.inputHandler.UpdateAdjust(typed ? replacement : undefined);
   }
   if (replacement !== undefined) {
     this.inputHandler.ClearEditEngine();

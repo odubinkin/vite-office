@@ -234,3 +234,37 @@ test("Calc replacement alignment follows the first key and respects explicit ali
   await page.keyboard.press("Escape");
   await expect(cell).toHaveText("123");
 });
+
+for (const rtl of [false, true]) {
+  test(`Calc keeps existing text alignment when the draft changes direction rtl=${rtl}`, /** Checks F2 and double-click placement after replacing existing text with the opposite direction. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^E3(?:\s|$)/ });
+    const editor = page.getByRole("textbox", { name: "Edit cell E3" });
+    const original = rtl ? "שלום" : "word";
+    await cell.click();
+    await page.keyboard.press("F2");
+    await expect(editor).toBeFocused();
+    await page.keyboard.insertText(original);
+    await page.keyboard.press("Enter");
+    await expect(cell).toHaveText(original);
+    if (rtl) await cell.dblclick();
+    else {
+      await cell.click();
+      await page.keyboard.press("F2");
+    }
+    await expect(editor).toBeFocused();
+    const base = await editor.boundingBox();
+    if (!base) throw Error("Missing cell editor");
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText((rtl ? "Latin" : "שלום").repeat(6));
+    const grown = await editor.boundingBox();
+    if (!grown) throw Error("Missing expanded editor");
+    expect(grown.width).toBeGreaterThan(base.width);
+    expect(grown.x + (rtl ? grown.width : 0)).toBeCloseTo(base.x + (rtl ? base.width : 0), 0);
+    await expect(editor).toHaveCSS("text-align", rtl ? "right" : "left", { timeout: 2000 });
+    await page.keyboard.press("Escape");
+    await expect(cell).toHaveText(original);
+  });
+}

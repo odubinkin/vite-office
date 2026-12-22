@@ -15,7 +15,10 @@ import type { ScValidityAlert } from "./inputhdl.validation";
 import { ScColumnAutoInput } from "./inputhdl.autoinput";
 import { ScFormulaAutoInput, type ScInputTip } from "./inputhdl.formula";
 import { ScInputEditEngine } from "./inputhdl.edit";
-import { ScInputMode } from "../../../inc/global";
+import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
+import type { SvxFrameDirectionItem } from "../../../../editeng/source/items/frmitems.direction";
+import { ATTR_WRITINGDIR } from "../../../inc/scitems";
+import { CellType, ScInputMode } from "../../../inc/global";
 /** Borrowed browser edit binding for the active single-line view;this is not a replacement EditEngine or EditView. */
 export interface ScInputReferenceInput {
   GetText(): string;
@@ -25,6 +28,19 @@ export interface ScInputReferenceInput {
 }
 /** Draft change kinds that affect the original AutoInput handling. */
 export type ScInputTyping = boolean | "backspace";
+
+/** Checks the first character as in inputhdl.cxx CharIsRTL. @param code - Initial character. @returns Whether the character establishes RTL input. */
+function CharIsRTL(code: number): boolean {
+  switch (u_charDirection(code)) {
+    case UCharDirection.U_RIGHT_TO_LEFT:
+    case UCharDirection.U_RIGHT_TO_LEFT_ARABIC:
+    case UCharDirection.U_RIGHT_TO_LEFT_EMBEDDING:
+    case UCharDirection.U_RIGHT_TO_LEFT_OVERRIDE:
+      return true;
+    default:
+      return false;
+  }
+}
 
 /** Native mode owner used by the active scalar input binding. */
 export class ScInputHandler {
@@ -333,24 +349,36 @@ export class ScInputHandler {
     this.UpdateInputState(input.GetText());
     this.bSelIsRef = true;
   }
-  /** Determines standard alignment from the key that started replacement input. @param typed - Initial typed character. @returns Nothing. */
-  UpdateAdjust(typed: string): void {
+  /** Initializes standard alignment once, before draft edits can change text direction. @param typed - First character for direct replacement input. @returns Nothing. */
+  UpdateAdjust(typed = ""): void {
     const view = this.pActiveViewSh?.GetViewData();
-    if (!view || !typed) return;
-    const code = typed.charCodeAt(0);
-    if (code >= 48 && code <= 57) {
+    if (!view) return;
+    if (typed) {
+      const code = typed.charCodeAt(0);
+      if (code >= 48 && code <= 57) view.SetEditAdjust(SvxAdjust.Right, true);
+      else view.SetEditAdjust(CharIsRTL(code) ? SvxAdjust.ParaStart : SvxAdjust.Left);
+      return;
+    }
+    const doc = view.GetDocument();
+    if (doc.GetCellType(this.aCursorPos) === CellType.CELLTYPE_VALUE) {
+      view.SetEditAdjust(SvxAdjust.Right, true);
+      return;
+    }
+    const direction = doc.GetPattern(this.aCursorPos)?.GetItem(ATTR_WRITINGDIR) as
+      SvxFrameDirectionItem | undefined;
+    if (direction?.GetValue() === SvxFrameDirection.Horizontal_RL_TB) {
       view.SetEditAdjust(SvxAdjust.Right);
       return;
     }
-    switch (u_charDirection(code)) {
-      case UCharDirection.U_RIGHT_TO_LEFT:
-      case UCharDirection.U_RIGHT_TO_LEFT_ARABIC:
-      case UCharDirection.U_RIGHT_TO_LEFT_EMBEDDING:
-      case UCharDirection.U_RIGHT_TO_LEFT_OVERRIDE:
-        view.SetEditAdjust(SvxAdjust.ParaStart);
-        break;
-      default:
-        view.SetEditAdjust(SvxAdjust.Left);
+    const text = doc.GetString(this.aCursorPos);
+    try {
+      if (text.isEmpty()) view.SetEditAdjust(SvxAdjust.ParaStart);
+      else
+        view.SetEditAdjust(
+          CharIsRTL(text.iterateCodePoints([0])) ? SvxAdjust.Right : SvxAdjust.Left,
+        );
+    } finally {
+      text.dispose();
     }
   }
 

@@ -859,6 +859,7 @@ export class CalcViewController {
     this.inputText = this.Input();
     if (starting) {
       referenceInput.BindReferenceInput.call(this);
+      this.inputHandler.UpdateAdjust();
       this.inputHandler.LoadEditText(this.shell.GetDocument(), this.Position(), this.inputText);
     }
     this.inputHandler.StartOrToggleEditMode();

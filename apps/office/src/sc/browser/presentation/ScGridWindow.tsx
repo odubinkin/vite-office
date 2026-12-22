@@ -250,7 +250,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         (editorPattern?.GetItem(ATTR_LINEBREAK) as SfxBoolItem | undefined)?.GetValue());
     const standard = align === SvxCellHorJustify.Standard;
     const adjust = standard ? viewData.GetEditAdjust() : undefined;
-    const numeric =
+    const rightAdjusted =
       standard &&
       (adjust === undefined
         ? document.GetCellType(address) === CellType.CELLTYPE_VALUE
@@ -263,10 +263,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     if (!wrap) {
       /** Measures the active surface and expands across cells without changing sheet geometry. @param editor - Draft control. @returns Nothing. */
       growWidth = (editor) => {
-        const dynamic = standard && !numeric && adjust !== SvxAdjust.Left;
+        const dynamic = standard && !rightAdjusted && adjust !== SvxAdjust.Left;
         if (dynamic) editor.style.minWidth = "";
         const toLeft =
           align === SvxCellHorJustify.Right ||
+          (adjust === SvxAdjust.Right && !viewData.GetEditAdjustIsForNumber()) ||
           (dynamic && getComputedStyle(editor).direction === "rtl");
         const direction = vertical
           ? "after"
@@ -313,7 +314,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ...(vertical
         ? { writingMode: "vertical-rl", textOrientation: "mixed", direction: "ltr" }
         : {}),
-      textAlign: numeric
+      textAlign: rightAdjusted
         ? "right"
         : adjust === SvxAdjust.Left
           ? "left"
