@@ -1,10 +1,11 @@
 ---
 id: "202612220159-2GCG51"
 title: "Audit Calc selected block drag behavior"
-status: "DOING"
+result_summary: "Aligned Calc selected block drop feedback and pane-local scrolling."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/calc/cell-selection.spec.ts"
   findings:
     - "Frame and copied cell agree. Frozen and split pane boundaries honor local edge bands and Escape stops repetition."
-commit: null
+commit:
+  hash: "56eef9d6eed8eebc685997287ac616d4e96fb3b2"
+  message: "🐛 2GCG51 code: scroll the hovered Calc pane before placing block drop feedback"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc selected block dragging, modifiers, edge scrolling and completion."
+  -
+    author: "CODER"
+    body: "Verified: Verified eight Calc tests, three Chrome cases, build, typecheck, scoped lint and whitespace."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 56eef9d6e with eight targeted Calc tests and three Chrome scenarios, build, lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T02:04:45.238Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified eight Calc tests, three Chrome cases, build, typecheck, scoped lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:03:36.880Z"
+doc_updated_at: "2026-12-22T02:04:45.239Z"
 doc_updated_by: "CODER"
 description: "Compare existing selected block dragging, copy modifiers, scrolling, drop and cancellation with upstream. Preserve file and dialog behavior."
 sections:
