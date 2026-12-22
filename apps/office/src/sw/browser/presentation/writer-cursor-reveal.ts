@@ -124,10 +124,34 @@ export function writerRevealDelta(start: number, extent: number, size: number): 
   return start < 0 ? Math.floor(start - margin) : Math.ceil(start + extent - size + margin);
 }
 
-/** Makes just the selection focus visible in the document canvas. @param host - Painted Writer body. @param downstream - Follow the next line at a soft wrap. @returns Nothing. */
+/** Reveals the active cell for table selections or the text caret for ordinary travel. @param host - Painted Writer body. @param downstream - Follow the next line at a soft wrap. @returns Nothing. */
 function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
   const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
   if (!canvas) return;
+  // SwCursorShell::UpdateCursor walks up to the innermost cell frame
+  // for a table cursor. An outer selected cell may contain another table.
+  const focus = host.ownerDocument.getSelection()?.focusNode;
+  const element = focus instanceof Element ? focus : focus?.parentElement;
+  const cell = element?.closest("[data-writer-table-box]");
+  if (cell && host.contains(cell) && cell.getAttribute("data-writer-editor-selected") === "true") {
+    const frame = cell.getBoundingClientRect();
+    if (frame.width && frame.height) {
+      const fitsX = frame.width <= canvas.clientWidth;
+      const fitsY = frame.height <= canvas.clientHeight;
+      if (fitsX && fitsY) return revealWriterRect(canvas, frame);
+      // Keep the moving text endpoint reachable along an oversized axis.
+      const point = getWriterCaretRect(host, downstream) ?? frame;
+      return revealWriterRect(
+        canvas,
+        new DOMRect(
+          fitsX ? frame.left : point.left,
+          fitsY ? frame.top : point.top,
+          fitsX ? frame.width : point.width,
+          fitsY ? frame.height : point.height,
+        ),
+      );
+    }
+  }
   const caret = getWriterCaretRect(host, downstream);
   if (caret) revealWriterRect(canvas, caret);
 }

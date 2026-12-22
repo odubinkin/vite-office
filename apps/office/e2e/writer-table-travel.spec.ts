@@ -2325,3 +2325,76 @@ test("Shift down uses the final caret of a nested merged row after reversal", /*
   await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(1);
   await travel(page, "Shift+ArrowDown", "Right");
 });
+
+test("Shift travel reveals the selected cell frame when its first line is already visible", /** Compares table and text cursor scrolling. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1250, height: 640 });
+  const doc = new SwDoc();
+  for (let i = 0; i < 16; i++) doc.nodes.MakeTextNode("Lead " + i);
+  const table = doc.nodes.MakeTableNode("BoxReveal", { width: 6000 });
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(6000);
+  for (const label of ["Anchor", "First", "After"]) {
+    const box = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0];
+    if (!box) throw Error("Missing box");
+    box.GetParagraphs()[0]?.SetText(label);
+    if (label === "First")
+      for (let i = 0; i < 8; i++) doc.nodes.AppendTableCellParagraph(box).SetText("Line" + i);
+  }
+  await openTables(page, doc);
+  const anchor = page.getByText("Anchor", { exact: true });
+  const first = page.getByText("First", { exact: true });
+  const box = page.locator("[data-writer-table-box]").filter({ has: first });
+  await anchor.click();
+  await page.keyboard.press("Home");
+  await anchor.evaluate(
+    /** Places the first line near the bottom. @param el - Anchor. @returns Nothing. */ (el) => {
+      const port = el.closest<HTMLElement>('[data-layout-mode="paged"]');
+      if (!port) throw new Error("Missing Writer viewport");
+      port.scrollTop +=
+        el.getBoundingClientRect().top - port.getBoundingClientRect().top - port.clientHeight + 85;
+    },
+  );
+  await travel(page, "ArrowDown", "First");
+  await expect(first).toBeInViewport();
+  await expect(box).not.toBeInViewport({ ratio: 0.98 });
+  await travel(page, "ArrowUp", "Anchor");
+  await travel(page, "Shift+ArrowDown", "First");
+  await expect(box).toHaveAttribute("data-writer-editor-selected", "true");
+  await expect(box).toBeInViewport({ ratio: 0.98, timeout: 2000 });
+});
+
+test("Shift travel reveals the selected cell frame horizontally on a narrow canvas", /** Checks the right edge when the point is already visible. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("WideSelection", { width: 9600 });
+  for (let i = 0; i < 3; i++) table.AddColumnWidth(3200);
+  for (const [i, box] of doc.nodes.AppendTableRow(table, 3).GetTabBoxes().entries())
+    box.GetParagraphs()[0]?.SetText("Column" + i);
+  await openTables(page, doc);
+  await page.setViewportSize({ width: 490, height: 720 });
+  const cells = page.getByRole("table", { name: "WideSelection" }).locator("td,th");
+  await page.getByText("Column0", { exact: true }).click();
+  await page.keyboard.press("End");
+  await cells.nth(1).evaluate(
+    /** Leaves the first portion visible. @param cell - Target cell. @returns Nothing. */ (
+      cell,
+    ) => {
+      const port = cell.closest<HTMLElement>('[data-layout-mode="paged"]');
+      if (!port) throw new Error("Missing Writer viewport");
+      port.scrollLeft +=
+        cell.getBoundingClientRect().left -
+        port.getBoundingClientRect().left -
+        port.clientWidth +
+        130;
+    },
+  );
+  await expect(page.getByText("Column1", { exact: true })).toBeInViewport();
+  await expect(cells.nth(1)).not.toBeInViewport({ ratio: 0.98 });
+  await travel(page, "Shift+ArrowRight", "Column1");
+  await expect(cells.nth(1)).toBeInViewport({ ratio: 0.98, timeout: 2000 });
+  await travel(page, "Shift+ArrowRight", "Column2");
+  await expect(cells.nth(2)).toBeInViewport({ ratio: 0.98, timeout: 2000 });
+});
