@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220531-FKF4BZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T05:35:27.680Z",
+  "verdict": "pass",
+  "summary": "Writer table boundary travel now lands on the current table's own content.",
+  "evaluated_sha": "0c4e112e08143ede7b208ca6bb4552fc0c073719",
+  "blueprint_digest": "7fed370757416eb618d7d74d83a3b0f7b579fab2a6e19029230891da7d9e8563",
+  "findings": [
+    "Both baseline failures fixed and insertion confirmed at each text edge."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220531-FKF4BZ/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-section-navigation.test.ts",
+    "apps/office/src/sw/source/core/crsr/swcrsr.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser fixtures cover imported ODT in Chrome. Shift endpoints additionally checked at the model level."
+  ]
+}
