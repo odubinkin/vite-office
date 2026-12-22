@@ -1,4 +1,5 @@
 /** @fileoverview Shared Writer/SVX actual popup lifecycle:lazy content,viewport placement,outside-pointer dismissal and native owner focus on Escape. */
+import { useToolbarHold } from "../../../framework/browser/presentation/use-toolbar-hold";
 import { activeToolbarEditor } from "../../../framework/browser/presentation/toolbar-focus";
 import {
   useCallback,
@@ -8,6 +9,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
 /** Browser window ports for the real native toolbox popup lifecycle. */
 interface ToolboxPopup {
@@ -113,7 +115,9 @@ function position(details: HTMLDetailsElement | null): void {
   const anchor = details.firstElementChild as HTMLElement | null,
     panel = details.lastElementChild as HTMLElement | null;
   if (!anchor || !panel || anchor === panel) return;
-  positionToolboxPanel(anchor, panel);
+  const split =
+    anchor.hasAttribute("data-office-split-arrow") && anchor.closest('[role="toolbar"]');
+  positionToolboxPanel(split && details.parentElement ? details.parentElement : anchor, panel);
 }
 /** Places a toolbox popup inside the viewport even on a horizontally scrolled toolbar. @param anchor - Trigger. @param panel - Popup. @returns Nothing. */
 export function positionToolboxPanel(anchor: HTMLElement, panel: HTMLElement): void {
@@ -179,8 +183,13 @@ export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
         close(opener.current !== null);
         return;
       }
-      if (details.closest('[role="toolbar"]'))
-        opener.current ??= activeToolbarEditor(details.ownerDocument);
+      if (details.closest('[role="toolbar"]')) {
+        const primary = details.previousElementSibling;
+        opener.current ??=
+          primary instanceof HTMLButtonElement && primary === details.ownerDocument.activeElement
+            ? primary
+            : activeToolbarEditor(details.ownerDocument);
+      }
       details.open = true;
       setOpen(true);
     },
@@ -238,4 +247,37 @@ export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
     [close],
   );
   return { ref, open, toggle, close, openOnArrow };
+}
+
+/** Routes split ToolBox input without changing ordinary details controls in dialogs.
+ * @param disabled - Command admission.
+ * @param toggle - Toggle the popup including any lazy preparation.
+ * @param apply - Command used on a short main-button click.
+ * @returns Handlers for the two tool regions.
+ */
+export function usePaletteButtons(disabled: boolean, toggle: () => void, apply: () => void) {
+  const primary = useToolbarHold(disabled, toggle, apply);
+  return {
+    main: {
+      onClick: primary.onClick,
+      /** Limits timer tracking to a toolbar. @param event - Button press. @returns Nothing. */
+      onMouseDown(event: ReactMouseEvent<HTMLButtonElement>) {
+        if (event.currentTarget.closest('[role="toolbar"]')) primary.onMouseDown(event);
+      },
+    },
+    arrow: {
+      /** Opens on mouse down before native focus changes. @param event - Arrow press. @returns Nothing. */
+      onMouseDown(event: ReactMouseEvent<HTMLElement>) {
+        if (event.button !== 0 || !event.currentTarget.closest('[role="toolbar"]')) return;
+        event.preventDefault();
+        if (!disabled) toggle();
+      },
+      /** Suppresses native details toggling on release and handles non-pointer activation. @param event - Summary click. @returns Nothing. */
+      onClick(event: ReactMouseEvent<HTMLElement>) {
+        event.preventDefault();
+        if (!disabled && (event.detail === 0 || !event.currentTarget.closest('[role="toolbar"]')))
+          toggle();
+      },
+    },
+  };
 }

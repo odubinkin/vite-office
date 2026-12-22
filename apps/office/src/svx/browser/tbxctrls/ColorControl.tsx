@@ -2,7 +2,7 @@
 import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { type ReactNode, useState } from "react";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
-import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
+import { movePopupFocus, useToolboxPopup, usePaletteButtons } from "./use-toolbox-popup";
 import PALETTES from "./color-palettes.json" with { type: "json" };
 /** Native StyleSettings default consumed by PaletteManager::mnMaxRecentColors; browser style preference editing remains unported. */
 const DEFAULT_RECENT_COLOR_COUNT = 12;
@@ -65,6 +65,12 @@ export function ColorControl({
       }
       close(true);
     };
+  const buttons = usePaletteButtons(
+    disabled,
+    toggle,
+    /** Applies the current color. @returns Nothing. */ () =>
+      onApply === undefined ? apply(currentColor) : onApply(),
+  );
   return (
     <div className="flex items-center" aria-label={label}>
       <button
@@ -73,10 +79,7 @@ export function ColorControl({
         className="flex size-7 flex-col items-center justify-center rounded-l border border-slate-300 bg-white text-sm font-bold"
         data-office-tooltip={label}
         disabled={disabled}
-        onClick={
-          /** Handles Writer formatting state.  @returns Callback result. */ () =>
-            onApply === undefined ? apply(currentColor) : onApply()
-        }
+        {...buttons.main}
         type="button"
       >
         <span>{icon ?? <Marker />}</span>
@@ -95,15 +98,8 @@ export function ColorControl({
           aria-disabled={disabled}
           data-office-tooltip={`${label} palette`}
           tabIndex={disabled ? -1 : 0}
-          onClick={
-            /** Keeps an unavailable source control closed. @param event - Native summary press. @returns Nothing. */ (
-              event,
-            ) => {
-              event.preventDefault();
-              if (!disabled) toggle();
-            }
-          }
-          className="flex h-7 w-5 cursor-pointer list-none items-center justify-center rounded-r border border-l-0 border-slate-300 bg-white text-xs"
+          {...buttons.arrow}
+          className="flex h-7 w-5 [[role=toolbar]_&]:w-[11px] cursor-pointer list-none items-center justify-center rounded-r border border-l-0 border-slate-300 bg-white text-xs"
         >
           <ToolboxDropdownArrow />
         </summary>

@@ -188,11 +188,7 @@ it("renders connected formatting placements with the bound shared font-size cont
     />,
   );
   const bar = screen.getByRole("toolbar", { name: "Calc formatting toolbar" }),
-    controls = [
-      ...bar.querySelectorAll(
-        'button,input[role="combobox"],select,summary[aria-label="Border Style"]',
-      ),
-    ].filter(
+    controls = [...bar.querySelectorAll('button,input[role="combobox"],select')].filter(
       /** Palette contents belong to the dropdown rather than the toolbar placement order. @param control - Rendered control. @returns Whether a top-level toolbar control. */ (
         control,
       ) =>
@@ -256,7 +252,7 @@ it("renders connected formatting placements with the bound shared font-size cont
   )) {
     const label = button.getAttribute("aria-label") ?? "";
     const color = ["Font Color", "Background Color", "Border Color"].includes(label);
-    if (["Merge and Center Cells", "Merge Cells", "Unmerge Cells"].includes(label))
+    if (["Merge and Center Cells", "Merge Cells", "Unmerge Cells", "Border Style"].includes(label))
       expect(button).toBeDisabled();
     else expect(button).toBeEnabled();
     if (color) expect(button).toHaveClass("size-7", "rounded-l", "bg-white");

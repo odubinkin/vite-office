@@ -1,14 +1,14 @@
 /** @fileoverview Browser currency split button and source twelve-row list projection. */
 import { useLayoutEffect, useRef, useState } from "react";
 import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
-import { ChevronDown } from "lucide-react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { NUMBERFORMAT_ENTRY_NOT_FOUND } from "../../../svl/inc/zforlist";
 import type { SvNumberFormatter } from "../../../svl/source/numbers/zforlist";
 import {
   GetCurrencyFormatKey,
   type CurrencyListEntry,
 } from "../../source/tbxctrls/tbcontrl.currency";
-import { useToolboxPopup } from "./use-toolbox-popup";
+import { useToolboxPopup, usePaletteButtons } from "./use-toolbox-popup";
 
 const CurrencyIcon = formattingCommandIcons[".uno:NumberFormatCurrency"];
 /** Provides the native currency button with the active model's number formats. */
@@ -78,6 +78,14 @@ export function CurrencyToolBoxControl({
     close(true);
   }
 
+  const buttons = usePaletteButtons(
+    !enabled,
+    /** Loads native currency rows only on open. @returns Nothing. */ () => {
+      if (!open) setRows(getCurrencyRows());
+      toggle();
+    },
+    apply,
+  );
   return (
     <div className="inline-flex shrink-0" aria-label="Currency" role="group">
       <button
@@ -87,7 +95,7 @@ export function CurrencyToolBoxControl({
         data-active={checked}
         data-office-tooltip={quickHelp}
         disabled={!enabled}
-        onClick={apply}
+        {...buttons.main}
         onKeyDown={openOnArrow}
         type="button"
       >
@@ -102,18 +110,10 @@ export function CurrencyToolBoxControl({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-disabled={!enabled}
-          className="grid h-7 w-4 cursor-pointer list-none place-items-center rounded-r border-l border-slate-200 bg-white text-slate-700 hover:bg-indigo-50"
-          onClick={
-            /** Opens the source currency list on demand. @param event - Selected arrow. @returns Nothing. */
-            (event) => {
-              event.preventDefault();
-              if (!enabled) return;
-              if (!open) setRows(getCurrencyRows());
-              toggle();
-            }
-          }
+          className="grid h-7 w-[11px] cursor-pointer list-none place-items-center rounded-r border-l border-slate-200 bg-white text-slate-700 hover:bg-indigo-50"
+          {...buttons.arrow}
         >
-          <ChevronDown aria-hidden size={12} />
+          <ToolboxDropdownArrow />
         </summary>
         {open ? (
           <div className="z-50 overflow-hidden rounded border border-slate-300 bg-white p-1 shadow-lg">

@@ -56,12 +56,10 @@ for (const viewport of [
     const strip = bar.locator("[data-toolbar-strip]");
     const buttons = strip.locator("button:not([data-office-combobox-toggle])");
     await expectCommandImages(buttons);
-    await expect(buttons).toHaveCount(26);
+    await expect(buttons).toHaveCount(27);
     expect(
       await strip
-        .locator(
-          'button:not([data-office-combobox-toggle]),input[role="combobox"],select,summary[aria-label="Border Style"]',
-        )
+        .locator('button:not([data-office-combobox-toggle]),input[role="combobox"],select')
         .evaluateAll(
           /** Reads actual resource order. @param nodes - Rendered controls. @returns Labels. */ (
             nodes,
@@ -84,7 +82,12 @@ for (const viewport of [
     await expect(bar.getByRole("combobox", { name: "Font Size", exact: true })).toHaveValue(
       "10 pt",
     );
-    const unavailable = new Set(["Merge and Center Cells", "Merge Cells", "Unmerge Cells"]);
+    const unavailable = new Set([
+      "Merge and Center Cells",
+      "Merge Cells",
+      "Unmerge Cells",
+      "Border Style",
+    ]);
     for (const button of await buttons.all()) {
       if (unavailable.has((await button.getAttribute("aria-label")) ?? ""))
         await expect(button).toBeDisabled();

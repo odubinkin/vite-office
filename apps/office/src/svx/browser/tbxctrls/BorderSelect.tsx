@@ -1,7 +1,7 @@
 /** @fileoverview Shared SVX browser toolbox border popup and line-style list over actual native item dispatch,using the Writer popup lifecycle and caller-supplied common toolbar styling. */
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
-import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
+import { movePopupFocus, useToolboxPopup, usePaletteButtons } from "./use-toolbox-popup";
 import {
   DispatchBorderItem,
   SvxFrameToolBoxControl,
@@ -85,6 +85,12 @@ export function BorderSelect({
     readonly owner: SvxFrameToolBoxControl;
     readonly image: ReactNode;
   }>();
+  const buttons = usePaletteButtons(
+    !enabled,
+    toggle,
+    /** Reapplies the retained preset or opens an uninitialized controller. @returns Nothing. */ () =>
+      control.execute(toggle),
+  );
   return (
     <div className="flex shrink-0 items-center">
       <button
@@ -95,10 +101,7 @@ export function BorderSelect({
         data-office-tooltip={label}
         disabled={!enabled}
         className={className}
-        onClick={
-          /** Executes the actual native last-used preset or toggles its initial popup. @returns Nothing. */ () =>
-            control.execute(toggle)
-        }
+        {...buttons.main}
       >
         {lastImage?.owner === control ? lastImage.image : icon}
       </button>
@@ -110,15 +113,8 @@ export function BorderSelect({
           aria-disabled={!enabled}
           data-office-tooltip={`${label} presets`}
           tabIndex={enabled ? 0 : -1}
-          className="grid h-7 w-5 cursor-pointer place-items-center rounded-r border border-l-0 border-slate-300 bg-white text-xs text-slate-700"
-          onClick={
-            /** Retains source disabled admission. @param event - Popup click. @returns Nothing. */ (
-              event,
-            ) => {
-              event.preventDefault();
-              if (enabled) toggle();
-            }
-          }
+          className="grid h-7 w-[11px] cursor-pointer place-items-center rounded-r border border-l-0 border-slate-300 bg-white text-xs text-slate-700"
+          {...buttons.arrow}
         >
           <ToolboxDropdownArrow />
         </summary>
@@ -233,76 +229,92 @@ export function BorderLineStyleSelect({
 }): React.JSX.Element {
   const { ref: popup, open, toggle, close, openOnArrow } = useToolboxPopup("button[tabindex='0']");
   const current = value instanceof SvxLineItem ? value.GetLine()?.GetBorderLineStyle() : undefined;
+  const buttons = usePaletteButtons(!enabled, toggle, toggle);
   return (
-    <details ref={popup} className="relative">
-      <summary
-        onKeyDown={openOnArrow}
+    <div className="flex shrink-0 items-center">
+      <button
+        type="button"
         aria-label={label}
-        aria-disabled={!enabled}
         data-office-tooltip={label}
-        tabIndex={enabled ? 0 : -1}
-        className={`${className} list-none cursor-pointer`}
-        onClick={
-          /** Leaves disabled native command closed. @param event - Press. @returns Nothing. */ (
-            event,
-          ) => {
-            event.preventDefault();
-            if (enabled) toggle();
-          }
-        }
+        className={className + " rounded-r-none"}
+        disabled={!enabled}
+        onKeyDown={openOnArrow}
+        {...buttons.main}
       >
         {icon}
-      </summary>
-      {open && (
-        <div
-          role="group"
-          aria-label={label}
-          className="absolute left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-48 overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
-          onKeyDown={
-            /** Uses native one-column list navigation. @param event - Platform key. @returns Nothing. */ (
-              event,
-            ) => movePopupFocus(event, 1)
-          }
+      </button>
+      <details ref={popup} className="relative">
+        <summary
+          data-office-split-arrow="true"
+          onKeyDown={openOnArrow}
+          aria-label={label + " options"}
+          aria-disabled={!enabled}
+          data-office-tooltip={label}
+          tabIndex={enabled ? 0 : -1}
+          className="grid h-7 w-[11px] cursor-pointer list-none place-items-center rounded-r border border-l-0 border-slate-300 bg-white text-slate-700"
+          {...buttons.arrow}
         >
-          {[undefined, ...styles].map(
-            /** Projects one actual source style entry. @param style - Native style or None. @returns Style button. */ (
-              style,
-            ) => {
-              const line = style === undefined ? undefined : new SvxBorderLine(null, 20, style),
-                name = style === undefined ? "None" : styleNames[styles.indexOf(style)];
-              return (
-                <button
-                  type="button"
-                  aria-label={name}
-                  aria-pressed={style === current}
-                  tabIndex={style === current ? 0 : -1}
-                  key={name}
-                  disabled={!enabled}
-                  className="mb-1 flex h-8 w-full items-center rounded border border-slate-300 px-2 text-left text-xs text-slate-700 hover:border-indigo-400"
-                  onClick={
-                    /** Dispatches native LineStyle item with source fixed Thin width. @returns Nothing. */ () => {
-                      const item = new SvxLineItem(10201);
-                      if (style !== undefined) item.SetLine(new SvxBorderLine(null, 15, style));
-                      onSelect(item);
-                      close(true);
+          <ToolboxDropdownArrow />
+        </summary>
+        {open && (
+          <div
+            role="group"
+            aria-label={label}
+            className="absolute left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-48 overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
+            onKeyDown={
+              /** Uses native one-column list navigation. @param event - Platform key. @returns Nothing. */ (
+                event,
+              ) => movePopupFocus(event, 1)
+            }
+          >
+            {[undefined, ...styles].map(
+              /** Projects one actual source style entry. @param style - Native style or None. @returns Style button. */ (
+                style,
+              ) => {
+                const line = style === undefined ? undefined : new SvxBorderLine(null, 20, style),
+                  name = style === undefined ? "None" : styleNames[styles.indexOf(style)];
+                return (
+                  <button
+                    type="button"
+                    aria-label={name}
+                    aria-pressed={style === current}
+                    tabIndex={style === current ? 0 : -1}
+                    key={name}
+                    disabled={!enabled}
+                    className="mb-1 flex h-8 w-full items-center rounded border border-slate-300 px-2 text-left text-xs text-slate-700 hover:border-indigo-400"
+                    onMouseUp={
+                      /** WB_FLATVALUESET accepts a drag released over the style without a prior press on that entry. @param event - Pointer release. @returns Nothing. */
+                      (event) => {
+                        if (event.button === 0 && !event.altKey) event.currentTarget.click();
+                      }
                     }
-                  }
-                >
-                  {line ? (
-                    <span
-                      aria-hidden="true"
-                      className="block w-full"
-                      style={{ borderTop: browserBorderLine(line, false) }}
-                    />
-                  ) : (
-                    name
-                  )}
-                </button>
-              );
-            },
-          )}
-        </div>
-      )}
-    </details>
+                    onClick={
+                      /** Applies the native Thin width on release or keyboard activation. @param event - Synthesized activation. @returns Nothing. */
+                      (event) => {
+                        if (event.detail !== 0) return;
+                        const item = new SvxLineItem(10201);
+                        if (style !== undefined) item.SetLine(new SvxBorderLine(null, 15, style));
+                        onSelect(item);
+                        close(true);
+                      }
+                    }
+                  >
+                    {line ? (
+                      <span
+                        aria-hidden="true"
+                        className="block w-full"
+                        style={{ borderTop: browserBorderLine(line, false) }}
+                      />
+                    ) : (
+                      name
+                    )}
+                  </button>
+                );
+              },
+            )}
+          </div>
+        )}
+      </details>
+    </div>
   );
 }

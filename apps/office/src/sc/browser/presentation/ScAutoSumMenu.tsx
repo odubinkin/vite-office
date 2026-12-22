@@ -1,7 +1,8 @@
 /** @fileoverview Formula-bar AutoSum dropdown from autosum.ui and ScInputWindow::MenuHdl. */
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { useToolbarMenu } from "../../../framework/browser/presentation/use-toolbar-menu";
-import { useEffect, useRef } from "react";
+import { useToolbarHold } from "../../../framework/browser/presentation/use-toolbar-hold";
+import { useRef } from "react";
 import type { CommandIcon } from "../../../framework/browser/presentation/CommandToolbar";
 import { OpCode } from "../../../formula/inc/opcode";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
@@ -42,13 +43,12 @@ export function ScAutoSumMenu({
 }): React.JSX.Element {
   const { position, close, triggerProps, open } = useToolbarMenu({ split: true });
   const arrow = useRef<HTMLButtonElement>(null);
-  const held = useRef(false);
-  const cancelHold = useRef<() => void>(undefined);
-  useEffect(
-    /** Releases an unfinished press when the input mode changes. @returns Timer cleanup. */ () =>
-      () =>
-        cancelHold.current?.(),
-    [disabled],
+  const primary = useToolbarHold(
+    disabled,
+    /** Opens the split menu after holding Sum. @returns Nothing. */ () => {
+      if (arrow.current && !arrow.current.disabled) open(arrow.current, true);
+    },
+    onSelect,
   );
   return (
     <>
@@ -58,45 +58,7 @@ export function ScAutoSumMenu({
         data-office-tooltip={help}
         disabled={disabled}
         className={officeToolbarButtonClassName + " rounded-r-none"}
-        onMouseDown={
-          /** Starts ToolBox::ImplDropdownLongClickHdl for the main part. @param event - Primary press. @returns Nothing. */ (
-            event,
-          ) => {
-            if (event.button !== 0) return;
-            event.preventDefault();
-            cancelHold.current?.();
-            held.current = false;
-            const listeners = new AbortController();
-            const timer = setTimeout(
-              /** Opens the menu without executing Sum on release. @returns Nothing. */ () => {
-                cancelHold.current?.();
-                if (!arrow.current || arrow.current.disabled) return;
-                held.current = true;
-                open(arrow.current, true);
-              },
-              250,
-            );
-            /** Stops tracking even when the mouse is released outside the button. @returns Nothing. */
-            function stop(): void {
-              clearTimeout(timer);
-              listeners.abort();
-              cancelHold.current = undefined;
-            }
-            cancelHold.current = stop;
-            for (const type of ["mouseup", "pointercancel", "blur"])
-              window.addEventListener(type, stop, {
-                capture: type !== "blur",
-                signal: listeners.signal,
-              });
-          }
-        }
-        onClick={
-          /** Executes short presses and keyboard activation. @param event - Primary action. @returns Nothing. */ (
-            event,
-          ) => {
-            if (!held.current || event.detail === 0) onSelect();
-          }
-        }
+        {...primary}
       >
         <Icon />
       </button>

@@ -54,9 +54,17 @@ for (const width of [1280, 390])
     await page.keyboard.press("Escape");
     await expect(popup).toHaveCount(0);
     await expect(button).toBeFocused();
-    await page.locator('summary[aria-label="Border Style"]').click();
-    await page.getByRole("button", { name: "Dashed", exact: true }).click();
-    await expect(cell).toHaveCSS("border-top-style", "dashed");
+    const style = page.getByRole("button", { name: "Border Style", exact: true });
+    await style.click({ timeout: 3500 });
+    await expect(page.getByRole("button", { name: "Dashed", exact: true })).toBeVisible({
+      timeout: 2500,
+    });
+    await page.keyboard.press("Escape");
+    await page.locator('summary[aria-label="Border Style options"]').hover();
+    await page.mouse.down();
+    await page.getByRole("button", { name: "Dashed", exact: true }).hover({ timeout: 2500 });
+    await page.mouse.up();
+    await expect(cell).toHaveCSS("border-top-style", "dashed", { timeout: 2500 });
     await page.getByRole("button", { name: "Border Color", exact: true }).click();
     await expect(cell).toHaveCSS("border-top-color", "rgb(42, 96, 153)");
     await summary.click();

@@ -58,7 +58,7 @@ test("Calc restores the grid after pointer currency and border popups", /** Exer
   await bar.locator('summary[aria-label="Borders (Shift to overwrite) presets"]').click();
   await bar.getByRole("button", { name: "Outer Border", exact: true }).click();
   await expect(grid).toBeFocused({ timeout: 1800 });
-  await bar.locator('summary[aria-label="Border Style"]').click();
+  await bar.locator('summary[aria-label="Border Style options"]').click();
   await bar.getByRole("button", { name: "Dashed", exact: true }).click();
   await expect(grid).toBeFocused({ timeout: 1800 });
 });
@@ -119,3 +119,78 @@ for (const suite of ["writer", "calc"] as const) {
     await expect(font).toBeFocused();
   });
 }
+
+for (const suite of ["writer", "calc"] as const)
+  test(
+    suite + " opens split palettes on press and holds the main tool for 250 ms",
+    /** Checks projection, timing, cancellation and focus on real toolbars. @param fixtures - Browser fixtures. @param fixtures.page - Workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1900, height: 860 });
+      await page.goto("/" + suite);
+      const bar = page.getByRole("toolbar", { name: /formatting toolbar$/i });
+      const editor =
+        suite === "writer"
+          ? page.getByLabel("Writer document body", { exact: true })
+          : page.getByRole("grid");
+      await editor.focus();
+      await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+      await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+      const tools: [string, string][] = [["Font Color", "Font Color palette"]];
+      if (suite === "calc")
+        tools.push(
+          ["Background Color", "Background Color palette"],
+          ["Currency", "Currency formats"],
+          ["Borders (Shift to overwrite)", "Borders (Shift to overwrite) presets"],
+          ["Border Style", "Border Style options"],
+          ["Border Color", "Border Color palette"],
+        );
+      for (const [name, caption] of tools) {
+        const main = bar.getByRole("button", { name, exact: true });
+        if (name === "Border Style") {
+          await expect(main).toBeDisabled();
+          await bar.locator('summary[aria-label="Borders (Shift to overwrite) presets"]').click();
+          await bar.getByRole("button", { name: "Outer Border", exact: true }).click();
+          await expect(main).toBeEnabled();
+          await main.press("Enter");
+          await expect(bar.getByRole("button", { name: "Dashed", exact: true })).toBeVisible({
+            timeout: 2000,
+          });
+          await page.keyboard.press("Escape");
+          await expect(main).toBeFocused({ timeout: 2000 });
+          await editor.focus();
+        }
+        const arrow = bar.locator(`summary[aria-label="${caption}"]`);
+        const panel = arrow.locator("..").locator(":scope > :last-child:not(summary)");
+        await arrow.hover({ timeout: 2500 });
+        await page.mouse.down();
+        await expect(panel).toBeVisible({ timeout: 1500 });
+        await page.mouse.up();
+        await expect(panel).toBeVisible();
+        await expect(arrow).toHaveCSS("width", "11px");
+        expect((await panel.boundingBox())?.x).toBeCloseTo(
+          (await main.boundingBox())?.x ?? -100,
+          0,
+        );
+        await page.keyboard.press("Escape");
+        await expect(editor).toBeFocused({ timeout: 1500 });
+        await main.hover();
+        await page.mouse.down();
+        await page.clock.runFor(100);
+        await page.mouse.move(300, 320);
+        await page.mouse.up();
+        await page.clock.runFor(200);
+        await expect(panel).toHaveCount(0);
+        await main.hover();
+        await page.mouse.down();
+        await page.clock.runFor(249);
+        await expect(panel).toHaveCount(0);
+        await page.clock.runFor(1);
+        await expect(panel).toBeVisible({ timeout: 1500 });
+        await page.mouse.up();
+        await expect(panel).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(editor).toBeFocused({ timeout: 1500 });
+      }
+    },
+  );

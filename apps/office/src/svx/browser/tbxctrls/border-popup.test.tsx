@@ -47,7 +47,7 @@ it("uses actual style items, native None, and external dismissal", /** uses actu
     value = new SvxLineItem(10201);
   value.SetLine(new SvxBorderLine(null, 20, SvxBorderLineStyle.DASHED));
   const r = render(<BorderLineStyleSelect {...common} value={value} onSelect={onSelect} />);
-  const anchor = screen.getByLabelText("Borders", { selector: "summary" });
+  const anchor = screen.getByLabelText("Borders options", { selector: "summary" });
   fireEvent.click(anchor);
   expect(screen.getByRole("button", { name: "Dashed" })).toHaveAttribute("aria-pressed", "true");
   const dotted = screen.getByRole("button", { name: "Dotted" });
@@ -217,4 +217,60 @@ it("restores the previous editor for a pointer preset and keeps an outside focus
   fireEvent.keyDown(main, { key: "ArrowDown" });
   fireEvent.keyDown(screen.getByRole("button", { name: "No Borders" }), { key: "Escape" });
   expect(main).toHaveFocus();
+});
+
+it("retains the primary keyboard owner when Enter opens the line-style popup", /** Checks native ToolBox return focus and flat ValueSet mouse release. @returns Nothing. */ () => {
+  const onSelect = vi.fn();
+  render(
+    <div role="toolbar">
+      <BorderLineStyleSelect {...common} value={null} onSelect={onSelect} />
+    </div>,
+  );
+  const main = screen.getByRole("button", { name: "Borders" });
+  main.focus();
+  fireEvent.click(main, { detail: 0 });
+  const dotted = screen.getByRole("button", { name: "Dotted" });
+  fireEvent.mouseUp(dotted, { button: 2 });
+  fireEvent.mouseUp(dotted, { button: 0, altKey: true });
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.mouseUp(dotted, { button: 0 });
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(main).toHaveFocus();
+});
+
+it("keeps a held preset separate from applying the previous border", /** Verifies timer cancellation and release without dispatch. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  try {
+    const dispatch = vi.fn();
+    const view = render(
+      <div role="toolbar">
+        <BorderSelect {...common} dispatch={dispatch} />
+      </div>,
+    );
+    const main = screen.getByRole("button", { name: "Borders" });
+    fireEvent.click(main);
+    fireEvent.click(screen.getByRole("button", { name: "Outer Border" }));
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    fireEvent.mouseDown(main, { button: 0 });
+    act(/** Fires the long press. @returns Nothing. */ () => vi.advanceTimersByTime(250));
+    fireEvent.mouseUp(main, { button: 0 });
+    fireEvent.click(main, { detail: 1 });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    const item = screen.getByRole("button", { name: "Outer Border" });
+    fireEvent.keyDown(item, { key: "Escape" });
+    fireEvent.mouseDown(main, { button: 0 });
+    fireEvent.pointerCancel(window);
+    act(/** Passes the cancelled deadline. @returns Nothing. */ () => vi.advanceTimersByTime(250));
+    expect(screen.queryByRole("group", { name: "Borders presets" })).toBeNull();
+    fireEvent.mouseDown(main, { button: 0 });
+    view.rerender(
+      <div role="toolbar">
+        <BorderSelect {...common} dispatch={dispatch} enabled={false} />
+      </div>,
+    );
+    act(/** Passes the disabled deadline. @returns Nothing. */ () => vi.advanceTimersByTime(250));
+    expect(screen.queryByRole("group", { name: "Borders presets" })).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });
