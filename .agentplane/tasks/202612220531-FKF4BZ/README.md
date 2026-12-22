@@ -1,10 +1,11 @@
 ---
 id: "202612220531-FKF4BZ"
 title: "Audit Writer nested table cell boundary travel"
-status: "DOING"
+result_summary: "Aligned Writer nested table boundary travel with GotoCurrTable."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/core/crsr/swcrsr.ts"
   findings:
     - "Both baseline failures fixed and insertion confirmed at each text edge."
-commit: null
+commit:
+  hash: "0c4e112e08143ede7b208ca6bb4552fc0c073719"
+  message: "🐛 FKF4BZ code: keep Writer table boundary travel in the current table"
 comments:
   -
     author: "CODER"
     body: "Start: audit existing nested Writer table cursor commands against the native implementation."
+  -
+    author: "CODER"
+    body: "Verified: 64 targeted tests, 7 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 0c4e112e0 with 64 focused Writer tests, 7 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T05:36:43.969Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 64 targeted tests, 7 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:35:27.167Z"
+doc_updated_at: "2026-12-22T05:36:43.969Z"
 doc_updated_by: "CODER"
 description: "Check existing Writer keyboard travel across nested cells and document endpoints against SwCursor and SwWrtShell."
 sections:
