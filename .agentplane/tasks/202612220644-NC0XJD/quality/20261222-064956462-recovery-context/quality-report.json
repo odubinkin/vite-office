@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220644-NC0XJD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:49:56.462Z",
+  "verdict": "pass",
+  "summary": "Asian vertical cells retain orientation during in-cell edits.",
+  "evaluated_sha": "4bcc5cfdba044d69c5bd4f77fd6e2009016dd4d6",
+  "blueprint_digest": "f17150be2c4ae68cb94f9b752710697bfd1c39b3605bacc4a3b2b3dce8bd0324",
+  "findings": [
+    "Verified all four physical arrows and vertical growth with real text and adjacent horizontal cases."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220644-NC0XJD/README.md",
+    "apps/office/e2e/calc/cell-text-fit.spec.ts",
+    "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+    "apps/office/src/sc/browser/presentation/ScGridWindow.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests used Japanese text and explicit line breaks. IME composition and mixed script vertical travel were not exercised."
+  ]
+}
