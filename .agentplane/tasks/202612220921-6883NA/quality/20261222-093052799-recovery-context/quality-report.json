@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220921-6883NA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T09:30:52.799Z",
+  "verdict": "pass",
+  "summary": "Writer and Calc overflow command gestures match the checked VCL paths.",
+  "evaluated_sha": "67678f7881f598a5054ae79aa99e4bb6cafbff09",
+  "blueprint_digest": "2d502f16f0d5994aca8bfaa4c0269be79b18b03dbcf9501d625718465e993572",
+  "findings": [
+    "Shared menu release handling preserves keyboard activation and executes the released command once."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220921-6883NA/README.md",
+    "apps/office/e2e/shared/toolbar-navigation.spec.ts",
+    "apps/office/src/framework/browser/presentation/ToolbarOverflow.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Verified mouse and keyboard in Chrome. Other browser engines not tested."
+  ]
+}
