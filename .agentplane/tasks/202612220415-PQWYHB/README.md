@@ -1,10 +1,11 @@
 ---
 id: "202612220415-PQWYHB"
 title: "Match Writer list conversion of leading spaces and tabs"
-status: "DOING"
+result_summary: "Aligned Writer new list creation with native prefix removal and master frame width measurement."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/docvw/native-list-enter.test.ts"
   findings:
     - "Both initial unit failures and the Chrome failure pass, with tab measurement and tracked insertion coverage."
-commit: null
+commit:
+  hash: "e9afde5923a306a33e7a14e34a4e02efc5157e37"
+  message: "🐛 PQWYHB code: convert Writer leading spaces and tabs to list indentation"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer list whitespace conversion and undo for selected paragraphs and cells."
+  -
+    author: "CODER"
+    body: "Verified: Verified measured indentation, selection and history in 119 focused Writer unit checks, 10 Chrome checks, lint, typecheck and build."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e9afde592 with 119 Writer unit checks and 10 targeted Chrome scenarios plus build, types, lint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-22T04:23:00.000Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified measured indentation, selection and history in 119 focused Writer unit checks, 10 Chrome checks, lint, typecheck and build."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:21:50.334Z"
+doc_updated_at: "2026-12-22T04:23:00.000Z"
 doc_updated_by: "CODER"
 description: "Align the existing numbered and bullet list commands with upstream leading whitespace handling, selection and history for paragraphs and table cells."
 sections:
