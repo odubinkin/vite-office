@@ -1,10 +1,11 @@
 ---
 id: "202612220503-M4JZFJ"
 title: "Audit shared menu pointer and keyboard transitions"
-status: "DOING"
+result_summary: "Restored keyboard focus after pointer dismissal of Writer and Calc submenus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-popup-highlight.test.tsx"
   findings:
     - "Home navigates the parent after hover dismissal. Escape and typing reach the original Writer or Calc cell."
-commit: null
+commit:
+  hash: "2f19a984ca4c4280940fbe9fb23b162f546d29e4"
+  message: "🐛 M4JZFJ code: return keyboard focus to the parent popup after pointer dismissal"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc shared menu pointer and keyboard transitions."
+  -
+    author: "CODER"
+    body: "Verified: 63 popup unit tests and 12 distinct Chrome cases passed across targeted checks, including corrected focus assertions. Build, types, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2f19a984c with 63 focused popup tests, 12 distinct Chrome scenarios across runs including corrected and strengthened focus tests, Vite build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T05:11:08.351Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 63 popup unit tests and 12 distinct Chrome cases passed across targeted checks, including corrected focus assertions. Build, types, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:09:55.788Z"
+doc_updated_at: "2026-12-22T05:11:08.352Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer and Calc menu hover timing, keyboard navigation, submenu switching, dismissal and focus with native VCL. Fix confirmed discrepancies without expanding UI or changing dialogs and file handling."
 sections:
