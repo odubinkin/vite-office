@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220707-PWNR4F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T07:19:24.035Z",
+  "verdict": "pass",
+  "summary": "Writer follows tracked deletes and table formatting on later pages.",
+  "evaluated_sha": "2e26ed18f036d4c7b2afb40c750165b85c7e1373",
+  "blueprint_digest": "b4ad3633f5262847807a5a2d35a82e4e2dda3ac545943fa1921e78c8dd9fff1b",
+  "findings": [
+    "Six Chrome baseline failures fixed, resize retained."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220707-PWNR4F/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Tested visible tracked deletions, background, table flow and alignment. Hidden changes and border-only edits not separately covered."
+  ]
+}
