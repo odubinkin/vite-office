@@ -1,5 +1,6 @@
 /** @fileoverview Checks one character request across mixed Writer paragraphs and table cursor rings. */
 import { expect, test } from "@playwright/test";
+import { pickComboBoxEntry } from "./shared/combo-box";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 for (const table of [false, true]) {
@@ -88,3 +89,70 @@ test("Writer includes an empty cell in a mixed bold row", /** Checks the typing 
   await expect(second.locator("strong")).toHaveText("X", { timeout: 2500 });
   await expect(first.locator("strong")).toHaveText("Alpha");
 });
+
+for (const property of ["family", "size", "color", "highlight"] as const) {
+  test(`Writer applies row ${property} to the first character of an empty cell`, /** Checks the real toolbar and typing after replay. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    const first = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+    await first.click();
+    await page.keyboard.insertText("Alpha");
+    await openBrowserMenu(page, "Table");
+    await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
+    await page.getByRole("menuitem", { name: "Select Row", exact: true }).click();
+    await expect(page.locator('[data-writer-editor-selected="true"]')).toHaveCount(2);
+    const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    if (property === "family")
+      await pickComboBoxEntry(
+        toolbar.getByRole("combobox", { name: "Font name", exact: true }),
+        "Liberation Mono",
+      );
+    else if (property === "size") {
+      const size = toolbar.getByRole("combobox", { name: "Font size", exact: true });
+      await size.fill("18");
+      await size.press("Enter");
+    } else {
+      const label = property === "color" ? "Font Color" : "Character Highlighting Color";
+      await toolbar.getByLabel(label + " palette", { exact: true }).click();
+      await toolbar.getByRole("button", { name: label + " #ff0000", exact: true }).click();
+    }
+    /** Checks the painted character including inherited paragraph properties. @param cell - Selected paragraph. @returns Whether the requested property is visible. */
+    async function formatted(cell: typeof first) {
+      return cell.evaluate(
+        /** Measures the text run inside the paragraph. @param el - Paragraph. @param kind - Property under test. @returns True for the requested value. */ (
+          el,
+          kind,
+        ) => {
+          const run = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()?.parentElement;
+          if (!run) return false;
+          const style = getComputedStyle(run);
+          if (kind === "family") return style.fontFamily.includes("Liberation Mono");
+          if (kind === "size") return style.fontSize === "24px";
+          if (kind === "color") return style.color === "rgb(255, 0, 0)";
+          for (
+            let parent: HTMLElement | null = run;
+            parent && el.contains(parent);
+            parent = parent.parentElement
+          )
+            if (getComputedStyle(parent).backgroundColor === "rgb(255, 0, 0)") return true;
+          return false;
+        },
+        property,
+      );
+    }
+    await expect.poll(() => formatted(first), { timeout: 2400 }).toBe(true);
+    await page.keyboard.press("Control+z");
+    await expect.poll(() => formatted(first), { timeout: 2400 }).toBe(false);
+    await page.keyboard.press("Control+y");
+    await expect.poll(() => formatted(first), { timeout: 2400 }).toBe(true);
+    await second.click();
+    await page.keyboard.type("X");
+    await expect(second).toHaveText("X");
+    await expect.poll(() => formatted(second), { timeout: 2400 }).toBe(true);
+    await expect(first).toHaveText("Alpha");
+  });
+}

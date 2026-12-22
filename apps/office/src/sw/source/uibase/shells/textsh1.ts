@@ -69,6 +69,7 @@ import type { SwLineNumberInfo } from "../../../inc/lineinfo";
 import {
   CreateWriterFontSizeUndo,
   CreateWriterFontUndo,
+  MakeCharacterFormattingUndo,
   SwUndoAttr,
   SwUndoParagraphFormat,
   SwUndoParagraphItem,
@@ -404,7 +405,6 @@ export class SwTextShell extends SwBaseShell {
     const family = typeof fontFamily === "string" ? fontFamily.trim() : fontFamily;
     if (typeof family === "string" && family.length === 0)
       throw new Error("Writer font family must not be blank.");
-    const selected = getWriterSelectedTextRanges(this.target.GetCursor());
     let font: SvxFontItem;
     if (family instanceof SvxFontItem) font = family;
     else {
@@ -422,27 +422,13 @@ export class SwTextShell extends SwBaseShell {
       item.SetWhich(which);
       items.push(item);
     }
-    if (selected === undefined) return this.ApplyCharacterItems(items);
-    const before = this.target.CaptureCursorState();
-    this.ApplyPendingCharacterItems(items);
-    if (selected.length === 0) {
-      this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
-      this.target.NotifySelectionChanged();
-      return false;
-    }
     return this.ApplySelectedFontChange(
-      selected,
-      /** Creates one per-paragraph family change. @param range - Selected range. @returns Undo action. */ (
+      items,
+      /** Creates one per-paragraph family change. @param before - Original cursor. @param after - Updated typing state. @param range - Selected range. @returns Undo action. */ (
         range,
-      ) =>
-        CreateWriterFontUndo(
-          range.node,
-          range.start,
-          range.end,
-          family,
-          before,
-          this.target.CaptureCursorState(),
-        ),
+        before,
+        after,
+      ) => CreateWriterFontUndo(range.node, range.start, range.end, family, before, after),
     );
   }
 
@@ -460,29 +446,15 @@ export class SwTextShell extends SwBaseShell {
       requested.dispose();
     }
     const fontSizeTwips = height.GetHeight();
-    const selected = getWriterSelectedTextRanges(this.target.GetCursor());
     const items = createFontHeightItems(fontSizeTwips);
-    if (selected === undefined) return this.ApplyCharacterItems(items);
-    const before = this.target.CaptureCursorState();
-    this.ApplyPendingCharacterItems(items);
-    if (selected.length === 0) {
-      this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
-      this.target.NotifySelectionChanged();
-      return false;
-    }
     return this.ApplySelectedFontChange(
-      selected,
-      /** Creates one per-paragraph height change. @param range - Selected range. @returns Undo action. */ (
+      items,
+      /** Creates one per-paragraph height change. @param before - Original cursor. @param after - Updated typing state. @param range - Selected range. @returns Undo action. */ (
         range,
+        before,
+        after,
       ) =>
-        CreateWriterFontSizeUndo(
-          range.node,
-          range.start,
-          range.end,
-          fontSizeTwips,
-          before,
-          this.target.CaptureCursorState(),
-        ),
+        CreateWriterFontSizeUndo(range.node, range.start, range.end, fontSizeTwips, before, after),
     );
   }
 
@@ -503,20 +475,13 @@ export class SwTextShell extends SwBaseShell {
     )
       throw new Error("Writer color must be a six-digit hex value or its automatic marker.");
     if (property === "highlight") return ToggleCharBackground(value, this.target);
-    const selected = getWriterSelectedTextRanges(this.target.GetCursor());
     const items = createCharacterColorItems(property, value);
-    if (selected === undefined) return this.ApplyCharacterItems(items);
-    const before = this.target.CaptureCursorState();
-    this.ApplyPendingCharacterItems(items);
-    if (selected.length === 0) {
-      this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
-      this.target.NotifySelectionChanged();
-      return false;
-    }
     return this.ApplySelectedFontChange(
-      selected,
-      /** Handles Writer formatting state. @param range - Input value. @returns Callback result. */ (
+      items,
+      /** Handles Writer formatting state. @param before - Original cursor. @param after - Updated typing state. @param range - Input value. @returns Callback result. */ (
         range,
+        before,
+        after,
       ) => {
         const original = range.node.CaptureTextFragment(range.start, range.end);
         const replacement = range.node.CreateColorTextFragment(
@@ -528,14 +493,7 @@ export class SwTextShell extends SwBaseShell {
         try {
           return original.hints.equals(replacement.hints)
             ? undefined
-            : new SwUndoAttr(
-                range.node,
-                range.start,
-                original,
-                replacement,
-                before,
-                this.target.CaptureCursorState(),
-              );
+            : new SwUndoAttr(range.node, range.start, original, replacement, before, after);
         } finally {
           original.hints.Dispose();
           replacement.hints.Dispose();
@@ -840,19 +798,64 @@ export class SwTextShell extends SwBaseShell {
     }
   }
 
-  /** Applies all non-no-op per-paragraph font actions as one Writer history entry. @param ranges - Selected ranges. @param createAction - Per-range action factory. @returns Whether content changed. */
+  /** Applies one request to the entire selection, including empty table paragraphs. @param items - Requested script or color items. @param createAction - Existing text fragment history factory. @returns Whether document content changed. */
   private ApplySelectedFontChange(
-    ranges: readonly WriterTextRange[],
-    createAction: (range: WriterTextRange) => SwUndoAttr | undefined,
+    items: readonly SfxPoolItem[],
+    createAction: (
+      range: WriterTextRange,
+      before: SwUndoCursorState,
+      after: SwUndoCursorState,
+    ) => SwUndoAttr | undefined,
   ): boolean {
-    const actions = ranges.flatMap(
-      /** Excludes paragraphs whose effective formatting already matches the request. @param range - Selected range. @returns Zero or one action. */ (
-        range,
-      ) => {
-        const action = createAction(range);
-        return action === undefined ? [] : [action];
-      },
+    const cursor = this.target.GetCursor();
+    if (!cursor.HasMark() && !cursor.IsMultiSelection()) return this.ApplyCharacterItems(items);
+    const tableMode = this.target.IsTableMode();
+    const includeEmpty = tableMode || cursor.Start().compare(cursor.End()) !== 0;
+    const ranges = GetMarkedCharacterRanges(cursor, tableMode).filter(
+      /** Excludes caret-only boundaries while retaining selected empty paragraphs. @param range - Native paragraph span. @returns Whether the request should affect this paragraph. */
+      (range) => range.start < range.end || (includeEmpty && range.node.Len() === 0),
     );
+    if (ranges.length === 0) {
+      this.ApplyPendingCharacterItems(items);
+      this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
+      this.target.NotifySelectionChanged();
+      return false;
+    }
+    const actions: SwUndoAttr[] = [];
+    const before = this.target.CaptureCursorState();
+    this.ApplyPendingCharacterItems(items);
+    const after = this.target.CaptureCursorState();
+    let emptyItems: SfxItemSet | undefined;
+    try {
+      for (const range of ranges) {
+        if (range.start === range.end) {
+          // Empty paragraphs have no text fragment. Store the requested items
+          // on the node so the first character inherits them after navigation.
+          if (
+            items.every(
+              /** Avoids a redundant history entry for an already formatted blank cell. @param item - Requested item. @returns Whether already directly set. */
+              (item) => range.node.GetpSwAttrSet()?.GetItemIfSet(item.Which(), false)?.equals(item),
+            )
+          )
+            continue;
+          if (!emptyItems) {
+            emptyItems = new SfxItemSet(
+              this.target.GetDoc().GetAttrPool(),
+              WRITER_CHARACTER_WHICH_RANGES,
+            );
+            for (const item of items) emptyItems.Put(item);
+          }
+          actions.push(MakeCharacterFormattingUndo(range, emptyItems, before, after));
+        } else {
+          const action = createAction(range, before, after);
+          if (action) actions.push(action);
+        }
+      }
+    } finally {
+      emptyItems?.Dispose();
+      before.pendingCharacterItems.Dispose();
+      after.pendingCharacterItems.Dispose();
+    }
     if (actions.length === 0) return false;
     if (actions.length === 1) return this.target.ApplyAction(actions[0] as SwUndoAttr);
     const action = new SfxListUndoAction<SwUndoRedoContext>("Character Formatting");

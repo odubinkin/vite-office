@@ -275,6 +275,45 @@ describe("native table character ring history", /** Checks actual table selectio
       f.shell.Close();
     },
   );
+  it("applies a font size once to an entirely empty column", /** Tests the history boundary and the first typed character after leaving table mode. @returns Nothing. */ () => {
+    const f = fixture();
+    try {
+      const cells = [
+        required(f.nodes[1]),
+        required(f.nodes[4]),
+        f.tail,
+        required(f.nodes[7]),
+        f.empty,
+      ];
+      for (const node of cells) node.SetText("");
+      column(f);
+      expect(f.shell.SetFontSize(19)).toBe(true);
+      expect(f.shell.SetFontSize(19)).toBe(false);
+      expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.shell.Redo()).toBe(true);
+      for (const node of cells) {
+        const items = node.GetCharacterItemsAt(0);
+        try {
+          expect(projectWriterCharacterAttributes(items).fontSizeTwips).toBe(380);
+        } finally {
+          items.Dispose();
+        }
+      }
+      f.shell.ClearMark();
+      f.shell.SetPaM(new SwPosition(f.empty, 0));
+      f.shell.Insert("X");
+      expect(f.empty.GetText()).toBe("X");
+      const typed = f.empty.GetCharacterItemsAt(1);
+      try {
+        expect(projectWriterCharacterAttributes(typed).fontSizeTwips).toBe(380);
+      } finally {
+        typed.Dispose();
+      }
+    } finally {
+      f.shell.Close();
+    }
+  });
   it.each(["family", "size", "color", "highlight"] as const)(
     "applies %s to full native selected cell text and restores history",
     /** Checks actual table selection behavior. @param property - Current owner. @returns Operation result. */ (
@@ -282,6 +321,16 @@ describe("native table character ring history", /** Checks actual table selectio
     ) => {
       const f = fixture();
       column(f);
+      /** Reads the first character or the empty cell's insertion attributes. @param node - Original paragraph. @returns Formatting snapshot. */
+      function value(node: typeof f.body) {
+        const items = node.GetCharacterItemsAt(Math.min(node.Len(), 1));
+        try {
+          return projectWriterCharacterAttributes(items);
+        } finally {
+          items.Dispose();
+        }
+      }
+      const original = value(f.empty);
       expect(
         property === "family"
           ? f.shell.SetFontFamily("Liberation Sans")
@@ -289,14 +338,11 @@ describe("native table character ring history", /** Checks actual table selectio
             ? f.shell.SetFontSize(18)
             : f.shell.SetCharacterColor(property === "color" ? "color" : "highlight", "#123456"),
       ).toBe(true);
-      const value =
-        /** Checks actual table selection behavior. @param node - Current owner. @returns Operation result. */ (
-          node: typeof f.body,
-        ) => projectWriterCharacterAttributes(node.GetCharacterItemsAt(1));
       for (const node of [
         required(f.nodes[1]),
         required(f.nodes[4]),
         f.tail,
+        f.empty,
         required(f.nodes[7]),
       ]) {
         const attributes = value(node);
@@ -309,9 +355,12 @@ describe("native table character ring history", /** Checks actual table selectio
         ).toBe(property === "family" ? "Liberation Sans" : property === "size" ? 360 : "#123456");
       }
       expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+      const applied = value(f.empty);
       expect(f.shell.Undo()).toBe(true);
+      expect(value(f.empty)).toEqual(original);
       expect(f.shell.HasBoxSelection()).toBe(true);
       expect(f.shell.Redo()).toBe(true);
+      expect(value(f.empty)).toEqual(applied);
       expect(f.shell.HasBoxSelection()).toBe(true);
       expect(required(f.nodes[0]).GetText()).toBe("Cell0");
       expect(value(required(f.nodes[0]))).not.toEqual(value(required(f.nodes[1])));
