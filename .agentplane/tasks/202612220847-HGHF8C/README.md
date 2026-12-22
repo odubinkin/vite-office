@@ -1,10 +1,11 @@
 ---
 id: "202612220847-HGHF8C"
 title: "Preserve physical Writer table headline during arrow travel"
-status: "DOING"
+result_summary: "Aligned Writer arrow navigation in repeated table headlines."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Both directions now stay on the active page. Shift returns to the mark."
-commit: null
+commit:
+  hash: "e5467f66edaaefcdae6723b381a2d0d26c0b1e6f"
+  message: "🐛 HGHF8C code: follow Writer table node order from repeated headlines on arrow travel"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer keyboard selection across repeated table cells with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 81 targeted tests, 20 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e5467f66e with 81 targeted tests, 20 Chrome scenarios, Vite build, scoped lint, types and whitespace. Rebuilt and reran both physical headline arrow tests after adding the story edge guard."
+  -
+    type: "status"
+    at: "2026-12-22T08:55:11.246Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 81 targeted tests, 20 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T08:54:01.453Z"
+doc_updated_at: "2026-12-22T08:55:11.247Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer keyboard navigation and selection across repeated table cells with upstream and repair page jumps."
 sections:
