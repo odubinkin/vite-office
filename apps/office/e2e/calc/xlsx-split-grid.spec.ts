@@ -199,3 +199,34 @@ test("Calc activates the split pane holding a dragged reference and keeps formul
   await expect(line).toHaveValue("=SUM(I5:J6)");
   await expect(line).toBeFocused();
 });
+
+test("Calc scrolls only the pane axes under a dragged block at the split", /** Checks both sides of a pane separator and cancels the transfer. @param fixtures - Browser fixtures. @param fixtures.page - Calc frame. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid } = await openSplitSheet(page);
+  const source = firstCell(grid, 3);
+  await source.click();
+  await grid.locator('[data-calc-pane="3"][aria-label="H13"]').click({ modifiers: ["Shift"] });
+  await source.hover();
+  const start = await source.boundingBox();
+  if (!start) throw Error("Missing split origin");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.down();
+  await page.mouse.move(start.x - 12, start.y - 12);
+  await expect(grid).toHaveCSS("cursor", "move");
+  await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", "C4");
+  await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "G12");
+  await page.mouse.move(start.x - 2, start.y - 2);
+  await expect(grid).toHaveCSS("cursor", "not-allowed");
+  await expect(page.locator("[data-calc-drag-rect]")).toHaveCount(0);
+  await page.mouse.move(start.x + 9, start.y + 9);
+  await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "F11");
+  await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", "C4");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await page.clock.runFor(300);
+  await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "F11");
+  await expect(grid.locator('[data-calc-pane="3"][aria-label="G12"]')).toHaveText("42");
+  await expect(page.locator("[data-calc-drag-rect]")).toHaveCount(0);
+});

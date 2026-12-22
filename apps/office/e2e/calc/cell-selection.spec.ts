@@ -541,3 +541,56 @@ test("Calc drag scrolling samples outside moves and stops at release", /** Check
   await page.clock.runFor(400);
   expect(await scroll()).toBe(beforeRelease);
 });
+
+test("Calc keeps the block drop frame under the pointer during edge scrolling", /** Verifies the actual copied destination against the live row beneath the handle. @param fixtures - Browser fixtures. @param fixtures.page - Calc frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "B3", exact: true }).click();
+  await page.keyboard.type("22");
+  await page.keyboard.press("Enter");
+  await grid.getByRole("gridcell", { name: "A2", exact: true }).click();
+  const source = grid.getByRole("gridcell", { name: "B3 22", exact: true });
+  await source.click({ modifiers: ["Shift"] });
+  await source.hover();
+  const cell = await source.boundingBox(),
+    bounds = await grid.boundingBox();
+  if (!cell || !bounds) throw Error("Missing marked block");
+  const x = cell.x + cell.width / 2,
+    y =
+      bounds.y +
+      (await grid.evaluate(
+        /** Measures the last body pixel before the scrollbar. @param element - Grid. @returns Pixels. */ (
+          element,
+        ) => element.clientTop + element.clientHeight,
+      )) -
+      8;
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.down();
+  await page.mouse.move(x, y);
+  await expect(grid).toHaveCSS("cursor", "move");
+  await page.keyboard.down("ControlOrMeta");
+  await expect(grid).toHaveCSS("cursor", "copy");
+  await page.clock.runFor(150);
+  const frame = await page.locator("[data-calc-drag-rect] > div").boundingBox();
+  if (!frame) throw Error("Missing drop frame");
+  expect(frame.y + frame.height).toBeGreaterThan(y);
+  expect(frame.y + frame.height - cell.height).toBeLessThanOrEqual(y);
+  const target = await page.evaluate(
+    /** Reads the actual row under the drag handle. @param point - Client coordinates. @returns Cell label. */ (
+      point,
+    ) =>
+      document
+        .elementFromPoint(point.x, point.y)
+        ?.closest('[role="gridcell"]')
+        ?.getAttribute("aria-label"),
+    { x, y },
+  );
+  expect(target).toMatch(/^B\d+$/u);
+  await page.mouse.up();
+  await page.keyboard.up("ControlOrMeta");
+  await page.clock.resume();
+  await expect(grid.getByRole("gridcell", { name: target + " 22", exact: true })).toBeVisible();
+});

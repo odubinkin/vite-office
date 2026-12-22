@@ -9,8 +9,10 @@ import {
   type ScPrivateDrop,
 } from "../../source/ui/view/gridwin.drag-drop";
 import type { ScCellDragSource } from "../../source/ui/view/select";
+import type { CalcPaintBand } from "./calc-grid-axis";
 import {
-  calcGridScrollStep,
+  type CalcDragPan,
+  calcGridBodyPoint,
   measureCalcGridPointer,
   type CalcGridPointerGeometry,
 } from "./calc-grid-pointer";
@@ -18,13 +20,7 @@ import {
 /** Native selection and drop callbacks borrowed from the mounted Calc view. */
 export interface ScBlockDragBindings {
   readonly begin: (position: ScAddress) => ScCellDragSource | undefined;
-  readonly pan: (
-    grid: HTMLDivElement,
-    dx: number,
-    dy: number,
-    leadingX: boolean,
-    leadingY: boolean,
-  ) => void;
+  readonly pan: CalcDragPan;
   readonly drop: (source: ScCellDragSource, drop: ScPrivateDrop) => void;
 }
 
@@ -37,16 +33,19 @@ type BlockDragPointer = Pick<
 const dragThreshold = 4;
 const dropScrollSensitive = 20;
 
-/** Applies the native DropScroll sensitive edge in client pixels. @param position - Client position. @param extent - Visible pane client size. @param first - Pane origin. @param maximum - Last worksheet index. @returns Logical step. */
+/** Applies the native DropScroll sensitive edge in client pixels. @param position - Client position. @param extent - Whole body size. @param band - Pane under the pointer. @param maximum - Last worksheet index. @returns Logical step. */
 function dropScrollDirection(
   position: number,
   extent: number,
-  first: number,
+  band: CalcPaintBand,
   maximum: number,
 ): number {
-  if (extent <= dropScrollSensitive * 3) return 0;
-  if (position < dropScrollSensitive) return first > 0 ? -1 : 0;
-  return first < maximum && position >= extent - dropScrollSensitive ? 1 : 0;
+  // Fixed bands have no scroll origin of their own.
+  if (band.leading && band.clipEnd === undefined) return 0;
+  const end = band.clipEnd ?? extent;
+  if (end - band.clipStart <= dropScrollSensitive * 3) return 0;
+  if (position < band.clipStart + dropScrollSensitive) return band.first > 0 ? -1 : 0;
+  return band.first < maximum && position >= end - dropScrollSensitive ? 1 : 0;
 }
 
 /** Borrows window tracking and latest pane geometry through the original marked-area wait and drag lifetime. @param gridRef - Mounted worksheet client. @param view - Actual view data. @param geometry - Current measured panel. @param bindings - Native selection callbacks. @param enabled - Gesture admission. @returns Drag start, cursor and accepted drop frame. */
@@ -86,18 +85,48 @@ export function useScBlockDrag(
     let latestPointer: BlockDragPointer | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    /** Maps the current browser drop action onto the source frame. @param pointer - Current pointer. @param grid - Worksheet client. @returns Candidate destination and copy or move mode. */
-    function destination(pointer: BlockDragPointer, grid: HTMLDivElement) {
-      const measurement = measureCalcGridPointer(grid, pointer, latest.current, view);
+    const doc = view.GetDocument();
+    const [left, top, , right, bottom] = source.range.GetVars();
+    const wholeSheet = left === 0 && top === 0 && right === doc.MaxCol() && bottom === doc.MaxRow();
+
+    /** Scrolls the pane before resolving AcceptPrivateDrop, as in ScGridWindow::AcceptDrop.
+     * @param pointer - Current pointer.
+     * @param grid - Worksheet client.
+     * @param scroll - Only drag motion repeats DropScroll.
+     * @returns Admitted frame, or no destination outside a worksheet pane.
+     */
+    function destination(pointer: BlockDragPointer, grid: HTMLDivElement, scroll: boolean) {
+      if (view.CurrentTabForData() !== tab) return;
+      const geometry = latest.current;
+      const { x, y, width, height } = calcGridBodyPoint(grid, pointer, geometry);
+      if (x < 0 || y < 0 || x >= width || y >= height) return;
+      const column = geometry.xAxis.BandAt(x);
+      const row = geometry.yAxis.BandAt(y);
+      if (x >= (column.clipEnd ?? width) || y >= (row.clipEnd ?? height)) return;
+      let axes;
+      if (scroll && !wholeSheet) {
+        const dx = dropScrollDirection(x, width, column, doc.MaxCol());
+        const dy = dropScrollDirection(y, height, row, doc.MaxRow());
+        if (dx || dy) {
+          axes = actions.pan(grid, dx, dy, column.leading, row.leading);
+          timer = setTimeout(
+            /** Repeats the accepted drag while the pointer remains at the pane edge. @returns Nothing. */ () =>
+              movePointer(pointer),
+            150,
+          );
+        }
+      }
+      const measurement = measureCalcGridPointer(
+        grid,
+        pointer,
+        axes ? { ...geometry, ...axes } : geometry,
+        view,
+      );
       const primary = pointer.ctrlKey || pointer.metaKey;
       const action: ScDropAction =
         primary && pointer.shiftKey ? "link" : primary || !dragSource.moveAllowed ? "copy" : "move";
       const point = new ScAddress(measurement.point.column, measurement.point.row, tab);
-      const target =
-        !measurement.inside || view.CurrentTabForData() !== tab
-          ? undefined
-          : AcceptPrivateDrop(view.GetDocument(), dragSource, point, action, pointer.altKey);
-      return { target, measurement };
+      return AcceptPrivateDrop(doc, dragSource, point, action, pointer.altKey);
     }
 
     /** Paints admitted drop geometry and repeats native scrolling near the client edges. @param pointer - Actual window motion. @returns Nothing. */
@@ -113,39 +142,11 @@ export function useScBlockDrag(
       active = true;
       const grid = gridRef.current;
       if (!grid) return;
-      const { target, measurement } = destination(pointer, grid);
+      const target = destination(pointer, grid, true);
       setPreview({
         ...(target ? { drop: target } : {}),
         cursor: !target ? "not-allowed" : target.action === "link" ? "alias" : target.action,
       });
-      const { x, y, width, height } = measurement.body;
-      const dx = dropScrollDirection(
-        x,
-        width,
-        measurement.xBand.first,
-        view.GetDocument().MaxCol(),
-      );
-      const dy = dropScrollDirection(
-        y,
-        height,
-        measurement.yBand.first,
-        view.GetDocument().MaxRow(),
-      );
-      if (!measurement.inside || (!dx && !dy)) return;
-      const left = measurement.xBand.leading;
-      const top = measurement.yBand.leading;
-      actions.pan(
-        grid,
-        calcGridScrollStep(latest.current.xAxis, left, dx),
-        calcGridScrollStep(latest.current.yAxis, top, dy),
-        left,
-        top,
-      );
-      timer = setTimeout(
-        /** Refreshes the original pointer hit after scrolling. @returns Nothing. */ () =>
-          movePointer(pointer),
-        150,
-      );
     }
 
     return Boolean(
@@ -180,7 +181,7 @@ export function useScBlockDrag(
             select();
             return;
           }
-          const { target } = destination(pointer, grid);
+          const target = destination(pointer, grid, false);
           if (target) actions.drop(dragSource, target);
         },
       }),

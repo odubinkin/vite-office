@@ -67,7 +67,7 @@ export function calcWorkbenchGrid(
         },
     },
     blockDrag: {
-      pan,
+      pan: scrollDrag,
       begin:
         /** Resolves the original selected block. @param position - Native pointed cell. @returns Private drag source. */
         (position) =>

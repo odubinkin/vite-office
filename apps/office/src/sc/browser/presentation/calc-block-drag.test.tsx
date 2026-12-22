@@ -292,3 +292,64 @@ it("scrolls a marked block back from the first 20 pixels of the worksheet body",
     vi.restoreAllMocks();
   }
 });
+
+it("paints the drop frame at the post-scroll row and copies exactly that block", /** Checks the handle against the displayed sheet after DropScroll. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  const { controller, grid, doc, point, Close } = setup();
+  try {
+    const from = point(1, 2);
+    const step = point(1, 3).clientY - from.clientY;
+    const row = 2 + Math.floor((519 - from.clientY) / step);
+    const edge = { ...from, clientY: from.clientY + (row - 2) * step };
+    fireEvent.pointerDown(screen.getByRole("gridcell", { name: /^B3(?:\s|$)/ }), {
+      ...from,
+      button: 0,
+    });
+    fireEvent.pointerMove(window, edge);
+    expect(controller.viewport.firstRow).toBe(1);
+    const frame = document.querySelector<HTMLElement>("[data-calc-drag-rect] > div");
+    expect(frame?.style.top).toBe(edge.clientY - 1.5 * step + "px");
+    fireEvent.keyDown(window, { key: "Control", ctrlKey: true });
+    expect(grid).toHaveStyle({ cursor: "copy" });
+    const last = controller.viewport.firstRow + row;
+    fireEvent.pointerUp(window, { ...edge, ctrlKey: true });
+    expect(doc.GetValue(new ScAddress(1, last, 0))).toBe(22);
+    expect(doc.GetValue(new ScAddress(1, 2, 0))).toBe(22);
+  } finally {
+    cleanup();
+    Close();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  }
+});
+
+it("scrolls back at the moving pane edge below frozen rows", /** Checks pane-local sensitivity and cancellation. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  const { controller, point, Close } = setup(true);
+  try {
+    const from = point(1, 2);
+    fireEvent.pointerDown(screen.getByRole("gridcell", { name: /^B3(?:\s|$)/ }), {
+      ...from,
+      button: 0,
+    });
+    fireEvent.pointerMove(window, { ...from, clientY: 519 });
+    const first = controller.viewport.firstRow;
+    expect(first).toBeGreaterThan(2);
+    const seam =
+      calcGridInsets(controller.viewData, controller.viewport.rowHeight).top +
+      (controller.viewport.frozenRows?.pixels ?? 0);
+    fireEvent.pointerMove(window, { ...from, clientY: seam + 20 });
+    expect(controller.viewport.firstRow).toBe(first);
+    fireEvent.pointerMove(window, { ...from, clientY: seam + 19 });
+    expect(controller.viewport.firstRow).toBe(first - 1);
+    fireEvent.pointerCancel(window, from);
+    act(/** Runs past the pending repeat. @returns Nothing. */ () => vi.advanceTimersByTime(300));
+    expect(controller.viewport.firstRow).toBe(first - 1);
+    expect(controller.viewport.frozenRows?.first).toBe(0);
+  } finally {
+    cleanup();
+    Close();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  }
+});
