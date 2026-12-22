@@ -267,3 +267,18 @@ describe("original mark-data selection owner", /** Registers original behavior e
     expect(owner.IsCellMarked(4, 3)).toBe(true);
   });
 });
+
+it("copies a selection revision without reusing it on live assignment", /** Checks history snapshots and pending block invalidation independently. @returns Nothing. */ () => {
+  const live = new ScMarkData(new ScSheetLimits(5, 7));
+  live.SetMarkArea(new ScRange(0, 0, 0, 2, 3, 0));
+  const snapshot = new ScMarkData(live);
+  const revision = live.GetMarkRevision();
+  expect(snapshot.GetMarkRevision()).toBe(revision);
+  live.ResetMark();
+  const reset = live.GetMarkRevision();
+  expect(reset).toBeGreaterThan(revision);
+  live.assign(snapshot);
+  expect(live.GetMarkRevision()).toBeGreaterThan(reset);
+  expect(snapshot.GetMarkRevision()).toBe(revision);
+  expect(live.GetMarkArea()).toEqual(snapshot.GetMarkArea());
+});

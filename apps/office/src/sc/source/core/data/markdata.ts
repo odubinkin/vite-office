@@ -53,6 +53,9 @@ export class ScMarkData implements Iterable<SCTAB> {
       this.mrSheetLimits = source.mrSheetLimits;
       this.aMultiSel = new ScMultiSel(source.aMultiSel);
       this.assign(source);
+      // A new owner snapshots the source. Assignment into an existing
+      // view still advances its own revision to invalidate a pending block.
+      this.markRevision = source.markRevision;
     } else {
       this.mrSheetLimits = source;
       this.aMultiSel = new ScMultiSel(source);
