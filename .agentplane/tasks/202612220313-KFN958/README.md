@@ -1,10 +1,11 @@
 ---
 id: "202612220313-KFN958"
 title: "Audit Calc header drag selection across split panes"
-status: "DOING"
+result_summary: "Aligned Calc row and column header capture with ScHeaderFunctionSet on normal and frozen splits."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScGridWindow.tsx"
   findings:
     - "Both failing split gestures pass with a controlled Chrome clock and explicit selection checks."
-commit: null
+commit:
+  hash: "57e63ab0bf8c4938cc9c97179b1dcf565fcdb78c"
+  message: "🐛 KFN958 code: retain Calc header drag capture across pane boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc header selection, capture and scrolling across split and frozen panes."
+  -
+    author: "CODER"
+    body: "Verified: Verified header drag timing, frozen pane promotion and selected ranges with 53 targeted tests and 8 Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 57e63ab0b with 53 targeted tests and eight Chrome scenarios plus typecheck, build, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T03:20:04.411Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified header drag timing, frozen pane promotion and selected ranges with 53 targeted tests and 8 Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-22T03:18:54.436Z"
+doc_updated_at: "2026-12-22T03:20:04.411Z"
 doc_updated_by: "CODER"
 description: "Check connected row and column selection gestures, capture and repeat scrolling across normal and frozen dividers. Exclude dialogs and file behavior."
 sections:
