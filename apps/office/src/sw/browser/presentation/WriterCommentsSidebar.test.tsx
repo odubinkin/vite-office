@@ -127,10 +127,10 @@ it("resolves and reopens a comment through its menu and the native field slot", 
   const commentId = new SfxStringItem(SID_ATTR_POSTIT_ID, String(format.GetField().GetPostItId()));
   try {
     const comment = screen.getByRole("textbox", { name: "Comment — Ada" });
-    const actions = screen.getByLabelText("Comment actions");
+    const actions = screen.getByLabelText("Actions");
     expect(format.GetField().IsResolved()).toBe(false);
     fireEvent.click(actions);
-    fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Resolve" }));
     expect(format.GetField().IsResolved()).toBe(true);
     expect(screen.getByText("Resolved", { exact: true })).toBeVisible();
     expect(comment).toHaveTextContent("Keep this comment");
@@ -145,7 +145,7 @@ it("resolves and reopens a comment through its menu and the native field slot", 
     expect(format.GetField().IsResolved()).toBe(true);
     expect(screen.getByText("Resolved", { exact: true })).toBeVisible();
     fireEvent.click(actions);
-    fireEvent.click(screen.getByRole("button", { name: "Unresolve" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Unresolve" }));
     expect(format.GetField().IsResolved()).toBe(false);
     expect(screen.getByLabelText("Writer document body")).toHaveFocus();
     act(
@@ -228,9 +228,9 @@ it("resolves a mixed thread from a reply and preserves the root-based ID command
     ]);
     const replyCard = screen.getByRole("textbox", { name: "Comment — Reply" }).closest("article");
     if (!replyCard) throw new Error("Missing reply card.");
-    const actions = within(replyCard).getByLabelText("Comment actions");
+    const actions = within(replyCard).getByLabelText("Actions");
     fireEvent.click(actions);
-    fireEvent.click(within(replyCard).getByRole("button", { name: "Resolve Thread" }));
+    fireEvent.click(within(replyCard).getByRole("menuitem", { name: "Resolve Thread" }));
     expect(root.GetField().IsResolved()).toBe(true);
     expect(reply.GetField().IsResolved()).toBe(true);
     expect(nested.GetField().IsResolved()).toBe(true);
@@ -239,7 +239,7 @@ it("resolves a mixed thread from a reply and preserves the root-based ID command
     expect(screen.getByLabelText("Writer document body")).toHaveFocus();
 
     fireEvent.click(actions);
-    fireEvent.click(within(replyCard).getByRole("button", { name: "Unresolve" }));
+    fireEvent.click(within(replyCard).getByRole("menuitem", { name: "Unresolve" }));
     expect(reply.GetField().IsResolved()).toBe(false);
     act(
       /** Sends the original body-shell command with the reply ID. @returns Nothing. */ () => {

@@ -11,7 +11,7 @@ import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { WriterParagraphProjection, WriterTextPortion } from "./writer-view-projection";
 
 /** Default light-scheme author colors from the native ColorConfig. */
-const authorColors = [
+export const authorColors = [
   "#c69200",
   "#0646a2",
   "#579d1c",

@@ -134,19 +134,19 @@ test("Writer inserts a comment, finds its text and undoes note formatting", /** 
   await page.keyboard.press("Escape");
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
 
-  const commentActions = page.getByLabel("Comment actions", { exact: true });
+  const commentActions = page.getByLabel("Actions", { exact: true });
   await commentActions.click();
-  await page.getByRole("button", { name: "Resolve", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Resolve", exact: true }).click();
   await expect(page.getByText("Resolved", { exact: true })).toBeVisible();
   await commentActions.click();
-  await page.getByRole("button", { name: "Unresolve", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Unresolve", exact: true }).click();
   await expect(page.getByText("Resolved", { exact: true })).toBeHidden();
   await commentActions.click();
-  await page.getByRole("button", { name: "Resolve Thread", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Resolve Thread", exact: true }).click();
   await expect(page.getByText("Resolved", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
   await commentActions.click();
-  await page.getByRole("button", { name: "Unresolve Thread", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Unresolve Thread", exact: true }).click();
   await expect(page.getByText("Resolved", { exact: true })).toBeHidden();
 
   const viewMenu = page.getByRole("menuitem", { name: "View", exact: true });
@@ -218,13 +218,13 @@ test("Writer inserts a comment, finds its text and undoes note formatting", /** 
   await expect(paragraph).toHaveCSS("line-height", `${originalHeight}px`);
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await commentActions.click();
-  await page.getByRole("button", { name: "Delete Comment", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete Comment", exact: true }).click();
   await expect(comment).toHaveCount(0);
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
   await undo.click();
   await expect(comment).toHaveText("Find this annotation");
   await commentActions.click();
-  await page.getByRole("button", { name: "Reply", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Reply", exact: true }).click();
   const reply = comment.last();
   await expect(reply).toBeFocused();
   await expect(reply).toContainText('"Find this annotation"');
@@ -234,8 +234,8 @@ test("Writer inserts a comment, finds its text and undoes note formatting", /** 
   const replyActions = page
     .locator("article")
     .filter({ hasText: "Browser reply" })
-    .getByLabel("Comment actions", { exact: true });
-  const promote = page.getByRole("button", { name: "Promote Comment", exact: true });
+    .getByLabel("Actions", { exact: true });
+  const promote = page.getByRole("menuitem", { name: "Promote Comment", exact: true });
   await replyActions.click();
   await promote.click();
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
@@ -243,7 +243,7 @@ test("Writer inserts a comment, finds its text and undoes note formatting", /** 
   await replyActions.click();
   await expect(promote).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Format All Comments…" }).click();
+  await page.getByRole("menuitem", { name: "Format All Comments…" }).click();
   const character = page.getByRole("dialog", { name: "Character", exact: true });
   await expect(character.getByRole("tab", { name: "Font", exact: true })).toBeFocused();
   await character.getByRole("spinbutton", { name: "Size", exact: true }).fill("17");
@@ -275,7 +275,7 @@ test("Writer inserts a comment, finds its text and undoes note formatting", /** 
     /** Enables the original shared Writer setting for the browser query. @returns Nothing. */ () =>
       localStorage.setItem("org.openoffice.Office.Common/Misc/QueryDeleteAllComments", "true"),
   );
-  await page.getByRole("button", { name: "Delete All Comments", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete All Comments", exact: true }).click();
   const deleteQuery = page.getByRole("dialog", { name: "Confirm delete" });
   await expect(deleteQuery.getByRole("button", { name: "No", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
@@ -283,7 +283,7 @@ test("Writer inserts a comment, finds its text and undoes note formatting", /** 
   await expect(comment).toHaveCount(2);
 
   await replyActions.click();
-  await page.getByRole("button", { name: "Delete All Comments", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete All Comments", exact: true }).click();
   await deleteQuery.getByRole("button", { name: "Yes", exact: true }).click();
   await expect(comment).toHaveCount(0);
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
@@ -985,3 +985,53 @@ for (const fixture of [
     await expect(frame).toContainText(fixture.find);
   });
 }
+
+test("Writer annotation menu opens on press and navigates without leaving the comment", /** Checks native MenuButton keys, focus and geometry. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  const trigger = page.getByLabel("Actions", { exact: true });
+  await expect(trigger).toHaveCSS("width", "20px");
+  await expect(trigger).toHaveCSS("height", "22px");
+  const note = page.locator('[data-writer-editing-host="annotation"]');
+  for (const key of ["Shift+Tab", "Tab"]) {
+    await trigger.focus();
+    await page.keyboard.press(key);
+    await expect(note).toBeFocused({ timeout: 2000 });
+  }
+  const image = trigger.locator("span");
+  await expect(image).toHaveCSS("background-image", /linear-gradient/);
+  await expect(trigger).toHaveAccessibleDescription(/open a list of actions/);
+  await trigger.hover();
+  await expect(page.getByRole("tooltip")).toHaveText(/open a list of actions/);
+  const popup = page.getByRole("menu");
+  await page.mouse.down();
+  await expect(popup).toBeFocused({ timeout: 2000 });
+  await page.mouse.up();
+  await page.keyboard.press("ArrowUp");
+  await expect(popup.getByRole("menuitem").last()).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(popup.getByRole("menuitem", { name: "Reply" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  for (const key of ["Space", "Enter", "Alt+ArrowDown"]) {
+    await page.keyboard.press(key);
+    await expect(popup).toBeFocused({ timeout: 2000 });
+    if (key !== "Alt+ArrowDown") await page.keyboard.press("Escape");
+  }
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(popup.getByRole("menuitem", { name: "Resolve", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Resolved", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
+  await trigger.hover();
+  await page.mouse.down();
+  const unresolve = popup.getByRole("menuitem", { name: "Unresolve", exact: true });
+  await unresolve.hover();
+  await expect(unresolve).toBeFocused({ timeout: 2000 });
+  await page.mouse.up();
+  await expect(popup).toBeHidden({ timeout: 2000 });
+  await expect(page.getByText("Resolved", { exact: true })).toBeHidden();
+});

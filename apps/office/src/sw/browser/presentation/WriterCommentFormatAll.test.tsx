@@ -93,8 +93,8 @@ it("uses the active note's attributes and formats all notes in one Writer undo a
     /** Opens the original comment popup action. @returns Open dialog. */
     function openFormatAll(): HTMLElement {
       if (!card) throw new Error("Missing annotation card.");
-      fireEvent.click(within(card).getByLabelText("Comment actions"));
-      fireEvent.click(within(card).getByRole("button", { name: "Format All Comments…" }));
+      fireEvent.click(within(card).getByLabelText("Actions"));
+      fireEvent.click(within(card).getByRole("menuitem", { name: "Format All Comments…" }));
       return screen.getByRole("dialog", { name: "Character" });
     }
     const undo = shell.GetDoc().GetUndoManager();

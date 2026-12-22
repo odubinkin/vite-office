@@ -1,6 +1,13 @@
 /** @fileoverview Browser comment cards registered with the view's native annotation manager. */
 import { useLayoutEffect, useRef } from "react";
-import { Ellipsis } from "lucide-react";
+import { Color } from "../../../tools/inc/color";
+import { InsertRedlineAuthor } from "../../source/core/doc/docredln";
+import { authorColors } from "./writer-redline-projection";
+import {
+  focusPopupEntry,
+  popupDestination,
+  popupKeyTarget,
+} from "../../../framework/browser/presentation/menu-popup-navigation";
 import type { SwFormatField } from "../../inc/fmtfld";
 import { RES_TXTATR_ANNOTATION } from "../../inc/hintids";
 import { layoutCommentThreads } from "./writer-comment-layout";
@@ -11,6 +18,40 @@ import { useToolboxPopup } from "../../../svx/browser/tbxctrls/use-toolbox-popup
 import { writerDeleteAuthorLabel } from "./writer-command-presentation";
 import { WriterCommentEditor } from "./writer-comment-editor";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
+
+/** Draws the light document variant of SwAnnotationWin's 16 by 18 menu image. @param props - Comment metadata. @param props.author - Annotation author. @returns Native spin-down button image. */
+function CommentActionImage({ author }: { readonly author: string }) {
+  const image = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(
+    /** Registers the author only when the annotation is mounted. @returns Nothing. */
+    () => {
+      const element = image.current;
+      if (!element) return;
+      const index = InsertRedlineAuthor(author);
+      const anchor = new Color(
+        parseInt((authorColors[index % authorColors.length] as string).slice(1), 16),
+      );
+      const dark = new Color(anchor);
+      dark.IncreaseLuminance(150);
+      anchor.IncreaseLuminance(200);
+      /** Converts the VCL color to a CSS paint. @param c - Native color. @returns CSS RGB value. */
+      function rgb(c: Color) {
+        return `rgb(${c.GetRed()} ${c.GetGreen()} ${c.GetBlue()})`;
+      }
+      element.style.backgroundImage = `linear-gradient(${rgb(anchor)}, ${rgb(dark)})`;
+      element.style.borderColor = rgb(dark.IsDark() ? anchor : dark);
+      element.style.color = dark.IsDark() ? "white" : "black";
+    },
+    [author],
+  );
+  return (
+    <span ref={image} aria-hidden="true" className="grid h-[18px] w-4 place-items-center border">
+      <svg width="8" height="8" viewBox="0 0 8 8">
+        <path fill="currentColor" d="M0 1h6L3 4z" />
+      </svg>
+    </span>
+  );
+}
 
 /** One anchored comment card and its mounted editor. @param props - Field and owning view. @returns Comment card. */
 function WriterCommentCard({
@@ -30,7 +71,12 @@ function WriterCommentCard({
   const input = useRef<HTMLDivElement>(null);
   const editor = useRef<WriterCommentEditor | null>(null);
   const localization = useBrowserLocalization();
-  const { ref: menu, open, toggle, close } = useToolboxPopup();
+  const { ref: menu, open, toggle, close } = useToolboxPopup('[role="menu"]');
+  const pressedItem = useRef<EventTarget | null>(null);
+  const actionHelp = localization.GetText(
+    "writer.comments.actionsDescription",
+    "Activate this button to open a list of actions which can be performed on this comment and other comments",
+  );
   const field = format.GetField();
   const data = field.GetData();
   const readOnly = view.GetWrtShell().GetViewOptions().IsReadonly();
@@ -142,20 +188,102 @@ function WriterCommentCard({
         {!readOnly && (
           <details ref={menu}>
             <summary
-              aria-label={localization.GetText("writer.comments.actions", "Comment actions")}
-              className="grid size-6 cursor-pointer list-none place-items-center rounded hover:bg-amber-100"
+              aria-label={localization.GetText("writer.comments.actions", "Actions")}
+              aria-description={actionHelp}
+              data-office-tooltip={actionHelp}
+              aria-haspopup="menu"
+              aria-expanded={open}
+              onMouseDown={
+                /** Opens on the primary press as MenuButton::MouseButtonDown does. @param event - Mouse press. @returns Nothing. */
+                (event) => {
+                  if (event.button !== 0) return;
+                  event.preventDefault();
+                  pressedItem.current = null;
+                  event.currentTarget.focus({ preventScroll: true });
+                  toggle();
+                }
+              }
+              onKeyDown={
+                /** Handles the VCL MenuButton shortcuts on key down. @param event - Trigger key. @returns Nothing. */
+                (event) => {
+                  if (event.key === "Tab") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    input.current?.focus({ preventScroll: true });
+                    return;
+                  }
+                  if (
+                    (event.key === "ArrowDown" && event.altKey) ||
+                    ((event.key === "Enter" || event.key === " ") &&
+                      !event.altKey &&
+                      !event.ctrlKey &&
+                      !event.metaKey &&
+                      !event.shiftKey)
+                  ) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    toggle();
+                  }
+                }
+              }
+              className="grid h-[22px] w-5 cursor-pointer list-none place-items-center rounded hover:bg-amber-100"
               onClick={
                 /** Opens and closes the comment action popup. @param event - Summary activation. @returns Nothing. */
                 (event) => {
                   event.preventDefault();
-                  toggle();
+                  if (event.detail === 0) toggle();
                 }
               }
             >
-              <Ellipsis aria-hidden="true" size={16} />
+              <CommentActionImage author={data.author} />
             </summary>
             {open && (
               <div
+                role="menu"
+                tabIndex={-1}
+                onMouseMove={
+                  /** Moves the keyboard highlight along with the pointer. @param event - Device movement. @returns Nothing. */
+                  (event) => {
+                    const entry = popupKeyTarget(event.currentTarget, event.target as HTMLElement);
+                    if (entry && entry !== entry.ownerDocument.activeElement)
+                      focusPopupEntry(event.currentTarget, entry);
+                  }
+                }
+                onMouseDown={
+                  /** Records direct clicks so their browser click event executes only once. @param event - Popup press. @returns Nothing. */
+                  (event) => {
+                    pressedItem.current = event.target;
+                  }
+                }
+                onMouseUp={
+                  /** MenuFloatingWindow also selects on release after dragging from the trigger or a sibling. @param event - Popup release. @returns Nothing. */
+                  (event) => {
+                    const pressed = pressedItem.current;
+                    pressedItem.current = null;
+                    if (event.button === 0 && event.target !== pressed)
+                      popupKeyTarget(event.currentTarget, event.target as HTMLElement)?.click();
+                  }
+                }
+                onKeyDown={
+                  /** Routes keys to the mounted comment menu without sending them to the document. @param event - Popup key. @returns Nothing. */
+                  (event) => {
+                    event.stopPropagation();
+                    const panel = event.currentTarget;
+                    const current = popupKeyTarget(panel, event.target as HTMLElement);
+                    if (["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
+                      event.preventDefault();
+                      const next = popupDestination(panel, event.key, current);
+                      if (next) focusPopupEntry(panel, next);
+                    } else if (
+                      event.key === "Escape" ||
+                      (event.ctrlKey && event.key === "F6") ||
+                      (event.key === "Enter" && !current)
+                    ) {
+                      event.preventDefault();
+                      close(true);
+                    } else if (event.key === " " || event.key === "Tab") event.preventDefault();
+                  }
+                }
                 ref={
                   /** Places the mounted menu above the editor and other sidebars. @param panel - Popup element. @returns Nothing. */
                   (panel) => {
@@ -167,8 +295,10 @@ function WriterCommentCard({
                 className="inset-auto z-50 m-0 min-w-32 rounded border border-slate-300 bg-white p-1 shadow-lg"
               >
                 <button
+                  role="menuitem"
+                  tabIndex={-1}
                   type="button"
-                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100"
+                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
                   onClick={
                     /** Opens a reply to this comment. @returns Nothing. */
                     () => execute(WRITER_COMMAND_IDS.replyComment)
@@ -178,8 +308,10 @@ function WriterCommentCard({
                 </button>
                 <hr className="my-1 border-slate-200" />
                 <button
+                  role="menuitem"
+                  tabIndex={-1}
                   type="button"
-                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100"
+                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
                   onClick={
                     /** Toggles resolution of the selected comment. @returns Nothing. */
                     () => execute(WRITER_COMMAND_IDS.resolveComment)
@@ -190,8 +322,10 @@ function WriterCommentCard({
                     : localization.GetText("writer.comments.resolve", "Resolve")}
                 </button>
                 <button
+                  role="menuitem"
+                  tabIndex={-1}
                   type="button"
-                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100"
+                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
                   onClick={
                     /** Toggles resolution of the selected thread. @returns Nothing. */
                     () => execute(WRITER_COMMAND_IDS.resolveCommentThread)
@@ -203,8 +337,10 @@ function WriterCommentCard({
                 </button>
                 {!manager.IsRootNote(format) && (
                   <button
+                    role="menuitem"
+                    tabIndex={-1}
                     type="button"
-                    className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100"
+                    className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
                     onClick={
                       /** Promotes this reply to a top-level comment. @returns Nothing. */
                       () => execute(WRITER_COMMAND_IDS.promoteComment)
@@ -236,9 +372,11 @@ function WriterCommentCard({
                   /** Renders native deletion actions in popup order. @param action - Command and its localized label. @returns Menu button. */
                   ([command, label]) => (
                     <button
+                      role="menuitem"
+                      tabIndex={-1}
                       key={command}
                       type="button"
-                      className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100"
+                      className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
                       onClick={
                         /** Dispatches this deletion command. @returns Nothing. */
                         () => execute(command)
@@ -249,8 +387,10 @@ function WriterCommentCard({
                   ),
                 )}
                 <button
+                  role="menuitem"
+                  tabIndex={-1}
                   type="button"
-                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100"
+                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
                   onClick={
                     /** Opens Character formatting for all annotations. @returns Nothing. */
                     () => execute(WRITER_COMMAND_IDS.formatAllNotes)

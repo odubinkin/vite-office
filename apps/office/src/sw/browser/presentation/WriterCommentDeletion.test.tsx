@@ -69,8 +69,8 @@ it("deletes an individual comment from its menu and restores its anchored range"
   try {
     const card = screen.getByRole("textbox", { name: "Comment — Ada" }).closest("article");
     if (!card) throw new Error("Missing comment card.");
-    fireEvent.click(within(card).getByLabelText("Comment actions"));
-    fireEvent.click(within(card).getByRole("button", { name: "Delete Comment" }));
+    fireEvent.click(within(card).getByLabelText("Actions"));
+    fireEvent.click(within(card).getByRole("menuitem", { name: "Delete Comment" }));
     expect(screen.queryByRole("textbox", { name: "Comment — Ada" })).toBeNull();
     expect(screen.getByLabelText("Writer document body")).toHaveFocus();
     expect(notes(doc)).toEqual(["Grace"]);
@@ -157,8 +157,8 @@ it("can undo insertion after deletion undo recreated the inserted field", /** Ch
     fireEvent.click(screen.getByRole("button", { name: "Comment" }));
     const [name] = notes(doc);
     expect(name).toBeDefined();
-    fireEvent.click(screen.getByLabelText("Comment actions"));
-    fireEvent.click(screen.getByRole("button", { name: "Delete Comment" }));
+    fireEvent.click(screen.getByLabelText("Actions"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete Comment" }));
     expect(notes(doc)).toEqual([]);
     act(
       /** Restores the deleted field and then undoes its insertion. @returns Nothing. */ () => {
@@ -247,9 +247,9 @@ it("uses the shared query for author and all-comment popup actions", /** Tests t
   try {
     const card = screen.getByRole("textbox", { name: "Comment — Ada" }).closest("article");
     if (!card) throw new Error("Missing comment card.");
-    const menu = within(card).getByLabelText("Comment actions");
+    const menu = within(card).getByLabelText("Actions");
     fireEvent.click(menu);
-    fireEvent.click(within(card).getByRole("button", { name: "Delete All Comments by Ada" }));
+    fireEvent.click(within(card).getByRole("menuitem", { name: "Delete All Comments by Ada" }));
     const dialog = screen.getByRole("dialog", { name: "Confirm delete" });
     expect(dialog).toHaveAccessibleDescription(
       "Are you sure you want to delete all comments by Ada?",
@@ -260,7 +260,7 @@ it("uses the shared query for author and all-comment popup actions", /** Tests t
     expect(screen.getByLabelText("Writer document body")).toHaveFocus();
 
     fireEvent.click(menu);
-    fireEvent.click(within(card).getByRole("button", { name: "Delete All Comments" }));
+    fireEvent.click(within(card).getByRole("menuitem", { name: "Delete All Comments" }));
     const all = screen.getByRole("dialog", { name: "Confirm delete" });
     expect(all).toHaveAccessibleDescription("Are you sure you want to delete all comments?");
     fireEvent.click(within(all).getByRole("checkbox", { name: "Do not show again" }));

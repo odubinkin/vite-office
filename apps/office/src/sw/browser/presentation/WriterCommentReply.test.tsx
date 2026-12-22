@@ -43,8 +43,8 @@ it("inserts a formatted reply next to its parent, focuses its end and saves the 
     );
     const card = original.closest("article");
     if (!card) throw new Error("Missing parent annotation card.");
-    fireEvent.click(within(card).getByLabelText("Comment actions"));
-    fireEvent.click(within(card).getByRole("button", { name: "Reply" }));
+    fireEvent.click(within(card).getByLabelText("Actions"));
+    fireEvent.click(within(card).getByRole("menuitem", { name: "Reply" }));
     const reply = screen.getByRole("textbox", { name: "Comment — Unknown Author" });
     expect(reply).toHaveFocus();
     expect(reply).toHaveTextContent(/Reply to Ada .*: "Original note"/u);
@@ -161,13 +161,13 @@ it("promotes a reply without moving its anchor or changing its descendants", /**
     const replyInput = screen.getByRole("textbox", { name: "Comment — Reply" });
     const card = replyInput.closest("article");
     if (!card) throw new Error("Missing reply card.");
-    const actions = within(card).getByLabelText("Comment actions");
+    const actions = within(card).getByLabelText("Actions");
     act(/** Activates the original root. @returns Nothing. */ () => rootInput.focus());
     expect(view.QueryState(command).enabled).toBe(false);
     act(/** Activates the imported reply. @returns Nothing. */ () => replyInput.focus());
     expect(view.QueryState(command).enabled).toBe(true);
     fireEvent.click(actions);
-    fireEvent.click(within(card).getByRole("button", { name: "Promote Comment" }));
+    fireEvent.click(within(card).getByRole("menuitem", { name: "Promote Comment" }));
 
     expect(screen.getByLabelText("Writer document body")).toHaveFocus();
     expect(reply.GetField().GetData()).toMatchObject({
@@ -181,7 +181,7 @@ it("promotes a reply without moving its anchor or changing its descendants", /**
     expect(manager.GetThreads(fields)).toEqual([fields]);
     expect(undo.GetUndoActionCount()).toBe(undoCount);
     fireEvent.click(actions);
-    expect(within(card).queryByRole("button", { name: "Promote Comment" })).toBeNull();
+    expect(within(card).queryByRole("menuitem", { name: "Promote Comment" })).toBeNull();
     fireEvent.click(actions);
 
     const id = new SfxStringItem(SID_ATTR_POSTIT_ID, String(sibling.GetField().GetPostItId()));
