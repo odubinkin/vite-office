@@ -319,8 +319,26 @@ describe("App" /**
     ).getByRole("button", { name: "Show Paragraph style" });
     fireEvent.click(styleToggle);
     expect(
-      within(screen.getByRole("listbox", { name: "Paragraph style" })).getAllByRole("option"),
-    ).toHaveLength(10);
+      within(screen.getByRole("listbox", { name: "Paragraph style" }))
+        .getAllByRole("option")
+        .map(
+          /** Reads the visible style or action. @param option - Selector row. @returns Display label. */ (
+            option,
+          ) => option.textContent,
+        ),
+    ).toEqual([
+      "Default Paragraph Style",
+      "Body Text",
+      "Title",
+      "Subtitle",
+      "Heading 1",
+      "Heading 2",
+      "Heading 3",
+      "Heading 4",
+      "Block Quotation",
+      "Preformatted Text",
+      "More Styles...",
+    ]);
     expect(screen.queryByRole("option", { name: "List Heading" })).toBeNull();
     fireEvent.keyDown(styleSelect, { key: "Escape" });
     for (const [name, fontSize] of [
