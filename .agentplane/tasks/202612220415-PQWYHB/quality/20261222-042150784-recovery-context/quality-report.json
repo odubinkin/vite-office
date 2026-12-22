@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220415-PQWYHB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T04:21:50.784Z",
+  "verdict": "pass",
+  "summary": "New lists transfer the active prefix width and remove selected prefixes with undo and redo.",
+  "evaluated_sha": "e9afde5923a306a33e7a14e34a4e02efc5157e37",
+  "blueprint_digest": "debae9d3850addb0a2291a7162508a33fadcdf895999fa6d5808b9f94f103ac1",
+  "findings": [
+    "Both initial unit failures and the Chrome failure pass, with tab measurement and tracked insertion coverage."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220415-PQWYHB/README.md",
+    "apps/office/e2e/writer-lists.spec.ts",
+    "apps/office/src/sw/source/uibase/docvw/native-list-enter.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "No rendered master frame yields zero measured width, as in the upstream lookup. Browser checks used Chrome."
+  ]
+}
