@@ -1,10 +1,11 @@
 ---
 id: "202612220032-TW89T3"
 title: "Audit Calc keyboard travel inside marked ranges"
-status: "DOING"
+result_summary: "Reduced per-cell work for Calc traversal through hidden and merged ranges while preserving native order."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
   findings:
     - "Mixed forward and backward travel, wrapping and protected forms retain the expected cells."
-commit: null
+commit:
+  hash: "4fb0bce53e792d18eb06dd0e141e123c3ed53c23"
+  message: "🐛 TW89T3 code: skip covered Calc row runs and hidden columns during keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Tab Enter and arrow movement inside selected merged and hidden ranges."
+  -
+    author: "CODER"
+    body: "Verified: Verified 28 focused Calc checks and 12 Chrome cases, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 4fb0bce53 with 28 Calc checks, 12 focused Chrome cases, typecheck and lint."
+  -
+    type: "status"
+    at: "2026-12-22T00:38:51.971Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 28 focused Calc checks and 12 Chrome cases, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:37:41.774Z"
+doc_updated_at: "2026-12-22T00:38:51.971Z"
 doc_updated_by: "CODER"
 description: "Compare connected Tab, Enter and arrow travel through marked Calc ranges with merged and hidden cells against native code, and correct discrepancies."
 sections:
