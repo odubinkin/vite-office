@@ -264,8 +264,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         const toLeft =
           align === SvxCellHorJustify.Right ||
           (dynamic && getComputedStyle(editor).direction === "rtl");
-        const direction =
-          align === SvxCellHorJustify.Center ? "both" : toLeft !== sheetRtl ? "before" : "after";
+        const direction = vertical
+          ? "after"
+          : align === SvxCellHorJustify.Center
+            ? "both"
+            : toLeft !== sheetRtl
+              ? "before"
+              : "after";
         const [before, after] = xAxis.EditGrowX(
           columnBand,
           startColumn,
@@ -280,8 +285,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         editor.style.marginLeft = sheetRtl ? "" : `${-before}px`;
       };
     }
-    // A scalar HTML input cannot show a wrapped draft. Use the multiline edit surface.
-    if (wrap) editorRuns ??= [];
+    // Use the EditEngine surface for vertical writing and wrapped lines.
+    if (wrap || vertical) editorRuns ??= [];
     // ScViewData::EditGrowY expands by whole rows up to the edge of this pane.
     const limit = Math.max(height, yAxis.PaneEnd(rowBand) - y);
     const formula =
@@ -301,6 +306,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       return Math.min(limit, extent);
     };
     editorStyle = {
+      ...(vertical
+        ? { writingMode: "vertical-rl", textOrientation: "mixed", direction: "ltr" }
+        : {}),
       textAlign: numeric
         ? "right"
         : (["start", "left", "center", "right", "justify", "left"] as const)[align],

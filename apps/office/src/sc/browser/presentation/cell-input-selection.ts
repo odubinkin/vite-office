@@ -180,13 +180,11 @@ export function handleCellLineBoundary(
   controller: CalcViewController,
   event: KeyboardEvent<HTMLElement>,
 ): boolean {
+  if (controller.mode !== ScInputMode.SC_INPUT_TABLE || event.altKey) return false;
   const key = event.key;
-  if (
-    controller.mode !== ScInputMode.SC_INPUT_TABLE ||
-    event.altKey ||
-    !["Home", "End", "ArrowUp", "ArrowDown"].includes(key)
-  )
-    return false;
+  const vertical = event.currentTarget.style.writingMode === "vertical-rl";
+  const across = vertical && (key === "ArrowLeft" || key === "ArrowRight");
+  if (!across && !["Home", "End", "ArrowUp", "ArrowDown"].includes(key)) return false;
   const selection = readSelection(event.currentTarget, true);
   if (!selection) return false;
   const [anchor, focus] = selection;
@@ -195,7 +193,24 @@ export function handleCellLineBoundary(
   const wrapped = event.currentTarget.style.whiteSpace === "pre-wrap";
   let next = focus;
   const visualBoundary = wrapped && !whole && (key === "Home" || key === "End");
-  if (visualBoundary) {
+  if (vertical && key.startsWith("Arrow")) {
+    // VCL maps down/up to logical forward/backward and left/right to
+    // next/previous line in top-to-bottom writing.
+    const forward = key === "ArrowDown" || key === "ArrowLeft";
+    const adjacent = forward
+      ? text.includes("\n", focus)
+      : focus > 0 && text.lastIndexOf("\n", focus - 1) >= 0;
+    if (!across || adjacent) {
+      const native = event.currentTarget.ownerDocument.getSelection();
+      if (!native?.modify) return false;
+      native.modify(
+        event.shiftKey ? "extend" : "move",
+        forward ? "forward" : "backward",
+        across ? "line" : whole ? "word" : "character",
+      );
+      next = readSelection(event.currentTarget, true)?.[1] ?? focus;
+    }
+  } else if (visualBoundary) {
     const native = event.currentTarget.ownerDocument.getSelection();
     if (!native?.modify) return false;
     native.modify("extend", key === "Home" ? "backward" : "forward", "lineboundary");

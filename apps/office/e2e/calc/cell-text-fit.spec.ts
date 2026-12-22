@@ -115,3 +115,69 @@ test("shows overflow marks for a number that cannot shrink into the cell", /** K
   await expect(cell.getByText("###", { exact: true })).toHaveCount(0);
   await expect(cell).toHaveAccessibleName("A1 12345");
 });
+
+for (const asian of [true, false])
+  test(`Calc vertical draft keeps Asian writing mode enabled=${asian}`, /** Checks native writing mode, travel, vertical growth and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await enter(page, "漢字仮名");
+    const cell = page.getByRole("gridcell", { name: "A1 漢字仮名", exact: true });
+    await cell.click();
+    const dialog = await alignment(page);
+    await dialog.getByRole("checkbox", { name: "Vertically stacked" }).check();
+    if (asian) await dialog.getByRole("checkbox", { name: "Asian layout mode" }).check();
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await cell.click();
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveCSS("writing-mode", asian ? "vertical-rl" : "horizontal-tb", {
+      timeout: 1500,
+    });
+    const base = await editor.boundingBox();
+    if (!base) throw Error("Missing edit view");
+    await page.keyboard.press("Home");
+    await page.keyboard.press(asian ? "ArrowDown" : "ArrowRight");
+    if (asian) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press(asian ? "Shift+ArrowDown" : "Shift+ArrowRight");
+    await page.keyboard.insertText("語");
+    const line = page.getByRole("textbox", { name: "Input line", exact: true });
+    await expect(line).toHaveValue("漢語仮名", { timeout: 1500 });
+    if (asian) {
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.insertText("日");
+      await expect(line).toHaveValue("漢日語仮名", { timeout: 1500 });
+      await page.keyboard.press("End");
+      await page.keyboard.insertText("春夏秋冬春夏秋冬");
+      const grown = await editor.boundingBox();
+      if (!grown) throw Error("Missing extended draft");
+      expect(grown.height).toBeGreaterThan(base.height);
+      expect(grown.width).toBe(base.width);
+      await page.keyboard.press("Control+Enter");
+      await page.keyboard.insertText("春夏秋冬");
+      await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.insertText("東");
+      await expect(line).toHaveValue("漢東日語仮名春夏秋冬春夏秋冬\n春夏秋冬", { timeout: 1500 });
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.insertText("西");
+      await expect(line).toHaveValue("漢東日語仮名春夏秋冬春夏秋冬\n春夏西秋冬", { timeout: 1500 });
+    }
+    await page.keyboard.press("Escape");
+    await expect(cell).toHaveText("漢字仮名");
+    if (asian) {
+      await page.keyboard.press("F2");
+      await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.insertText("語");
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("gridcell", { name: "A1 漢語字仮名", exact: true }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect(cell).toHaveText("漢字仮名");
+    }
+  });
