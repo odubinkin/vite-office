@@ -17,7 +17,7 @@ import { handleConditionalFormat } from "../../source/core/data/fillinfo";
 import { ScIndentItem, type ScProtectionAttr } from "../../inc/attrib";
 import type { SvxBoxItem } from "../../../editeng/source/items/frmitems";
 import { SvxMarginItem } from "../../../svx/source/items/algitem";
-import { SvxCellHorJustify } from "../../../editeng/inc/svxenum";
+import { SvxAdjust, SvxCellHorJustify } from "../../../editeng/inc/svxenum";
 import { SpecialText } from "../../../vcl/browser/special-text";
 import type { SvxShadowItem } from "../../../editeng/source/items/frmitems.shadow";
 import type { SvxHorJustifyItem } from "../../../editeng/inc/justifyitem";
@@ -248,9 +248,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       !vertical &&
       (align === SvxCellHorJustify.Block ||
         (editorPattern?.GetItem(ATTR_LINEBREAK) as SfxBoolItem | undefined)?.GetValue());
+    const standard = align === SvxCellHorJustify.Standard;
+    const adjust = standard ? viewData.GetEditAdjust() : undefined;
     const numeric =
-      align === SvxCellHorJustify.Standard &&
-      document.GetCellType(address) === CellType.CELLTYPE_VALUE;
+      standard &&
+      (adjust === undefined
+        ? document.GetCellType(address) === CellType.CELLTYPE_VALUE
+        : adjust === SvxAdjust.Right);
     const writing = (
       editorPattern?.GetItem(ATTR_WRITINGDIR) as SvxFrameDirectionItem | undefined
     )?.GetValue();
@@ -259,7 +263,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     if (!wrap) {
       /** Measures the active surface and expands across cells without changing sheet geometry. @param editor - Draft control. @returns Nothing. */
       growWidth = (editor) => {
-        const dynamic = align === SvxCellHorJustify.Standard && !numeric;
+        const dynamic = standard && !numeric && adjust !== SvxAdjust.Left;
         if (dynamic) editor.style.minWidth = "";
         const toLeft =
           align === SvxCellHorJustify.Right ||
@@ -311,7 +315,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         : {}),
       textAlign: numeric
         ? "right"
-        : (["start", "left", "center", "right", "justify", "left"] as const)[align],
+        : adjust === SvxAdjust.Left
+          ? "left"
+          : (["start", "left", "center", "right", "justify", "left"] as const)[align],
       ...(wrap ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : {}),
       ...(editorPattern ? cellTypography(editorPattern, undefined, zoom).style : {}),
       [inline]: headerWidth + x,

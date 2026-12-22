@@ -201,7 +201,10 @@ export function StartInput(
   this.inputText = replacement ?? original;
   if (starting || replacement !== undefined)
     this.inputSelection = [this.inputText.length, this.inputText.length];
-  if (starting) BindReferenceInput.call(this);
+  if (starting) {
+    BindReferenceInput.call(this);
+    if (typed && replacement) this.inputHandler.UpdateAdjust(replacement);
+  }
   if (replacement !== undefined) {
     this.inputHandler.ClearEditEngine();
     if (/[\r\n]/u.test(replacement))

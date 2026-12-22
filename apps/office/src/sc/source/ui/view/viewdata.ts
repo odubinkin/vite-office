@@ -1,4 +1,5 @@
 /** @fileoverview Document-bound ScViewData cursor, pane and zoom settings. */
+import type { SvxAdjust } from "../../../../editeng/inc/svxenum";
 import { GetDocumentPageBreakPreview, SetDocumentPageBreakPreview } from "./viewdata.page-break";
 import type { SvxZoomType } from "../../../../sfx2/inc/zoomitem";
 import { ScViewOptions, ViewOption } from "../../../inc/viewopti";
@@ -93,6 +94,16 @@ class ScViewDataTable {
 }
 /** Native document-bound cursor/selection ownership, shared by browser view consumers. Only the declared cursor operations are ported. */
 export class ScViewData {
+  private editAdjust: SvxAdjust | undefined;
+  /** Retains initial typing alignment across reference and edit mode changes. @param adjust - Alignment override for a newly typed standard cell. @returns Nothing. */
+  SetEditAdjust(adjust: SvxAdjust | undefined): void {
+    this.editAdjust = adjust;
+  }
+  /** Reads the first-key override, leaving existing cell edits to the stored pattern. @returns Initial adjustment or no override. */
+  GetEditAdjust(): SvxAdjust | undefined {
+    return this.editAdjust;
+  }
+
   private pasteFlags = ScPasteFlags.NONE;
 
   /** Reads the source paste mode bit. @returns Whether sheet input may paste the clipboard. */

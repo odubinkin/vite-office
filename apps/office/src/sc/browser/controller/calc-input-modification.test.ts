@@ -1,4 +1,5 @@
 /** @fileoverview Real document input/history semantics after native modified-flag gating. */
+import { SvxAdjust } from "../../../editeng/inc/svxenum";
 import { expect, it } from "vitest";
 import { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
@@ -96,5 +97,31 @@ it("admits native block fill and filtered-source subtotal", /** Availability que
   expect(c.CanAutoSum()).toBe(true);
   c.viewData.GetMarkData().SetMarkArea(new ScRange(0, 0, 0, 0, 1, 0));
   expect(c.CanAutoSum()).toBe(true);
+  c.Close();
+});
+
+it("keeps the first typed adjustment until the draft ends", /** Covers direct typing and switching into caret input. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  for (const [key, adjust] of [
+    ["0", SvxAdjust.Right],
+    ["9", SvxAdjust.Right],
+    ["=", SvxAdjust.Left],
+    ["a", SvxAdjust.Left],
+    ["ש", SvxAdjust.ParaStart],
+    ["ش", SvxAdjust.ParaStart],
+  ] as const) {
+    c.StartInput(ScInputMode.SC_INPUT_TYPE, key, true);
+    expect(c.viewData.GetEditAdjust()).toBe(adjust);
+    c.ChangeInput(key + "7");
+    c.StartInput(ScInputMode.SC_INPUT_TABLE);
+    expect(c.viewData.GetEditAdjust()).toBe(adjust);
+    c.Cancel();
+    expect(c.viewData.GetEditAdjust()).toBeUndefined();
+  }
+  c.StartInput(ScInputMode.SC_INPUT_TYPE, "1", true);
+  expect(c.Commit()).toBe(true);
+  c.SetInputMode();
+  expect(c.viewData.GetEditAdjust()).toBeUndefined();
+  c.Cancel();
   c.Close();
 });

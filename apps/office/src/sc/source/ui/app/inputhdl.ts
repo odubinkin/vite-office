@@ -1,4 +1,7 @@
 /** @fileoverview ScInputHandler input-mode subset from inputhdl.cxx/inputhdl.hxx. Local reference selection uses the actual borrowed browser draft/caret;complete EditEngine,protection,reference dialogs and VCL view synchronization remain unported. */
+import { SvxAdjust } from "../../../../editeng/inc/svxenum";
+import { u_charDirection } from "../../../../external/icu/source/common/ubidi_props";
+import { UCharDirection } from "../../../../external/icu/source/common/unicode/uchar";
 import { InitRangeFinder, RangeFinderOffset } from "./inputhdl.rangefinder";
 import type { ScRangeFindList } from "./rfindlst";
 import { ScPasteFlags } from "../inc/viewdata";
@@ -330,6 +333,27 @@ export class ScInputHandler {
     this.UpdateInputState(input.GetText());
     this.bSelIsRef = true;
   }
+  /** Determines standard alignment from the key that started replacement input. @param typed - Initial typed character. @returns Nothing. */
+  UpdateAdjust(typed: string): void {
+    const view = this.pActiveViewSh?.GetViewData();
+    if (!view || !typed) return;
+    const code = typed.charCodeAt(0);
+    if (code >= 48 && code <= 57) {
+      view.SetEditAdjust(SvxAdjust.Right);
+      return;
+    }
+    switch (u_charDirection(code)) {
+      case UCharDirection.U_RIGHT_TO_LEFT:
+      case UCharDirection.U_RIGHT_TO_LEFT_ARABIC:
+      case UCharDirection.U_RIGHT_TO_LEFT_EMBEDDING:
+      case UCharDirection.U_RIGHT_TO_LEFT_OVERRIDE:
+        view.SetEditAdjust(SvxAdjust.ParaStart);
+        break;
+      default:
+        view.SetEditAdjust(SvxAdjust.Left);
+    }
+  }
+
   private eMode = ScInputMode.SC_INPUT_NONE;
   private bModified = false;
   private bFormulaMode = false;
@@ -370,6 +394,7 @@ export class ScInputHandler {
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
     this.editGeneration++;
+    this.pActiveViewSh?.GetViewData().SetEditAdjust(undefined);
     this.rangeFinder = undefined;
     this.rangeFinderDraft = "";
     this.nAutoPar = 0;

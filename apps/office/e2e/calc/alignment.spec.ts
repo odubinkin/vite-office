@@ -210,3 +210,27 @@ for (const rtl of [false, true])
       await page.keyboard.press("Escape");
     }
   });
+
+test("Calc replacement alignment follows the first key and respects explicit alignment", /** Checks typed alignment against stored numeric contents and cancellation. @param fixtures - Browser fixture. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+  await cell.click();
+  await page.keyboard.type("123");
+  await expect(editor).toHaveCSS("text-align", "right");
+  await page.keyboard.press("Enter");
+  await cell.click();
+  await page.keyboard.type("a1");
+  await expect(editor).toHaveCSS("text-align", "left");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("F2");
+  await expect(editor).toHaveCSS("text-align", "right");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Align Center", exact: true }).click();
+  await page.keyboard.type("7");
+  await expect(editor).toHaveCSS("text-align", "center");
+  await page.keyboard.press("Escape");
+  await expect(cell).toHaveText("123");
+});
