@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220012-8WB4CA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:16:47.689Z",
+  "verdict": "pass",
+  "summary": "Writer now constrains leftward reveal using the destination page margin.",
+  "evaluated_sha": "7372600b516f6c466463c4be0306a73593d0013f",
+  "blueprint_digest": "7e38ad3377386bb08a28e485f7b83ddc73f9082381f7715a4d5c4b32f7727728",
+  "findings": [
+    "Left and right text drag, Home, reentry, release and search checks pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220012-8WB4CA/README.md",
+    "apps/office/e2e/writer-horizontal-selection.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks use Chrome and the current paged Writer canvas."
+  ]
+}
