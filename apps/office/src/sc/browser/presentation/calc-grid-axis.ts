@@ -183,6 +183,18 @@ export class CalcGridAxis {
     return this.leading && pixel < this.moving.clipStart ? this.leading : this.moving;
   }
 
+  /** Maps a selection relative to its capturing pane, even beyond the divider. @param pixel - Body pixel. @param band - Capturing pane. @returns Sheet index before merge repair. */
+  SelectionHit(pixel: number, band: CalcPaintBand): number {
+    const origin = this.pixels(this.table, 0, band.first - 1, this.factor);
+    const adjusted = pixel === band.clipStart ? pixel - 1 : pixel;
+    return this.atPixel(
+      this.table,
+      Math.max(0, origin + adjusted - band.offset),
+      this.maximum,
+      this.factor,
+    );
+  }
+
   /** Maps a physical body point to the cell in its own visible pane. @param pixel - Pointer coordinate within the body. @returns Actual source index. */
   Hit(pixel: number): number {
     const band = this.BandAt(pixel);

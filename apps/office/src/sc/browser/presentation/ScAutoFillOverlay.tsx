@@ -189,13 +189,8 @@ export function ScAutoFillOverlay({
   const fixedY = layout?.verticalMode === SheetSplitMode.FIX;
   const size = Math.trunc(6 + (2 * view.GetZoomPercent()) / 100);
 
-  /** Admits the original plain or matrix handle and captures its source. @param event - Fill marker press. @param pane - Native panel identity. @param leadingColumn - Whether started in the leading horizontal band. @param leadingRow - Whether started in the leading vertical band. @returns Nothing. */
-  function start(
-    event: PointerEvent<HTMLDivElement>,
-    pane: ScSplitPos,
-    leadingColumn: boolean,
-    leadingRow: boolean,
-  ): void {
+  /** Admits the original plain or matrix handle and captures its source. @param event - Fill marker press. @param pane - Native panel identity. @returns Nothing. */
+  function start(event: PointerEvent<HTMLDivElement>, pane: ScSplitPos): void {
     const client = grid.current;
     if (!client || type !== ScMarkType.SC_MARK_SIMPLE || event.button !== 0) return;
     event.stopPropagation();
@@ -205,8 +200,7 @@ export function ScAutoFillOverlay({
     }
     const gridWindow = client;
 
-    let leadingX = leadingColumn;
-    let leadingY = leadingRow;
+    let switchPoint: CalcGridClientPoint | undefined;
     let activePane = pane;
     let lastPoint: CalcGridClientPoint | undefined;
     let modifier = mouseModifier(event);
@@ -214,25 +208,23 @@ export function ScAutoFillOverlay({
     /** Maps the captured pointer into the source selection engine. @param pointer - Current browser pointer. @returns Nothing. */
     function update(pointer: CalcGridClientPoint) {
       const inner = current.current;
-      const { point, dx, dy, xBand, yBand } = measureCalcGridPointer(
+      if (switchPoint?.clientX === pointer.clientX && switchPoint.clientY === pointer.clientY)
+        return;
+      switchPoint = undefined;
+      const { point, dx, dy, xBand, yBand, switchTo } = measureCalcGridPointer(
         gridWindow,
         pointer,
         inner,
         view,
         "fill",
+        activePane,
       );
-      const promoteX = fixedX && leadingX && !xBand.leading;
-      const promoteY = fixedY && leadingY && !yBand.leading;
-      const switching = activePane === view.GetActivePart() && (promoteX || promoteY);
-      if (switching) {
-        activePane = (activePane |
-          (promoteX ? ScSplitPos.SC_SPLIT_TOPRIGHT : 0) |
-          (promoteY ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : 0)) as ScSplitPos;
+      if (switchTo !== undefined) {
+        activePane = switchTo;
         view.SetActivePart(activePane);
+        switchPoint = pointer;
         watchdog.resetInterval();
       }
-      if (promoteX) leadingX = false;
-      if (promoteY) leadingY = false;
       SetFillModeCopy(Boolean(modifier & KEY_MOD1));
       const col =
         dx <= 0 && point.x <= Math.trunc(point.width / 2)
@@ -250,7 +242,9 @@ export function ScAutoFillOverlay({
           tip: actions.quickHelp(range),
           pointer,
         });
-      if (!switching && (dx || dy)) {
+      if (switchTo === undefined && (dx || dy)) {
+        const leadingX = xBand.leading,
+          leadingY = yBand.leading;
         actions.pan(
           gridWindow,
           calcGridScrollStep(inner.xAxis, leadingX, fixedX && leadingX ? 0 : dx),
@@ -265,6 +259,7 @@ export function ScAutoFillOverlay({
       /** Reads the current pane geometry. @returns Worksheet geometry. */ () => current.current,
       "cell",
       update,
+      /** Returns the capturing fill handle pane. @returns Current pane. */ () => activePane,
     );
 
     tracking.StartTracking(event, {
@@ -364,7 +359,7 @@ export function ScAutoFillOverlay({
                   }}
                   onPointerDown={
                     /** Gives the fill marker priority over ordinary cell and page selection. @param event - Platform pointer press. @returns Nothing. */
-                    (event) => start(event, pane, x.leading, y.leading)
+                    (event) => start(event, pane)
                   }
                   onDoubleClick={
                     /** Handles a browser double click without extending the drag. @param event - Fill marker double click. @returns Nothing. */

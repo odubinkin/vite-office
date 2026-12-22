@@ -629,9 +629,9 @@ export function CalcWorkbench({
                 : controller.ReferenceRange()
             }
             onReveal={
-              /** Reveals native selection endpoints without moving the active cursor. @param position - Endpoint. @param kind - Pointer surface. @returns Nothing. */
-              (position, kind) =>
-                revealCell(root.current, controller, position.Col(), position.Row(), kind)
+              /** Reveals native selection endpoints without moving the active cursor. @param position - Endpoint. @param kind - Pointer surface. @param pane - Capturing window. @returns Nothing. */
+              (position, kind, pane) =>
+                revealCell(root.current, controller, position.Col(), position.Row(), kind, pane)
             }
             paintbrush={controller.GetFormatPaintbrushState() === true}
             onPointerEnd={

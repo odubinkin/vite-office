@@ -52,21 +52,39 @@ export function calcGridBodyPoint(
   };
 }
 
-/** Measures the pointer relative to the current cell of its independently visible pane. @param grid - Actual browser grid. @param pointer - Location in browser client pixels. @param geometry - Current measured logical pane device. @param view - Native view data. @param snap - Measure the full merge for GetMouseQuadrant and apply selection edges for AutoFill. @returns Native position and physical panning direction. */
+/** Measures the pointer relative to the current cell of its independently visible pane. @param grid - Actual browser grid. @param pointer - Location in browser client pixels. @param geometry - Current measured logical pane device. @param view - Native view data. @param snap - Measure the full merge for GetMouseQuadrant and apply selection edges for AutoFill. @param pane - Capturing selection window. @returns Native position and physical panning direction. */
 export function measureCalcGridPointer(
   grid: HTMLDivElement,
   pointer: CalcGridClientPoint,
   geometry: CalcGridPointerGeometry,
   view: ScViewData,
   snap: boolean | "fill" = false,
+  pane?: ScSplitPos,
 ) {
   const { xAxis, yAxis } = geometry;
   const body = calcGridBodyPoint(grid, pointer, geometry, snap === "fill");
   const { x, y, width, height } = body;
-  const xBand = xAxis.BandAt(x);
-  const yBand = yAxis.BandAt(y);
+  const captured = selectionPane(geometry, pane);
+  const xBand = captured.xBand ?? xAxis.BandAt(x);
+  const yBand = captured.yBand ?? yAxis.BandAt(y);
+  const dx =
+    x < captured.left || (pane !== undefined && x === captured.left)
+      ? -1
+      : x >= (captured.right ?? width)
+        ? 1
+        : 0;
+  const dy =
+    y < captured.top || (pane !== undefined && y === captured.top)
+      ? -1
+      : y >= (captured.bottom ?? height)
+        ? 1
+        : 0;
   const document = view.GetDocument();
-  const cell = new ScAddress(xAxis.Hit(x), yAxis.Hit(y), view.CurrentTabForData());
+  const cell = new ScAddress(
+    pane === undefined ? xAxis.Hit(x) : xAxis.SelectionHit(x, xBand),
+    pane === undefined ? yAxis.Hit(y) : yAxis.SelectionHit(y, yBand),
+    view.CurrentTabForData(),
+  );
   const pattern = document.GetPattern(cell);
   const merge = pattern && getMergedCellRange(document, cell, pattern);
   const column = merge ? merge.aStart.Col() : cell.Col();
@@ -80,35 +98,74 @@ export function measureCalcGridPointer(
     height: yAxis.Extent(row, snap && merge ? merge.aEnd.Row() : row),
     rtl: grid.dir === "rtl",
   };
+  // SetCursorAtPoint tests both fixed axes against the original window.
+  // The vertical ActivatePart call runs last on a diagonal crossing.
+  const across = dx > 0 && xBand.leading && xBand.clipEnd === undefined;
+  const down = dy > 0 && yBand.leading && yBand.clipEnd === undefined;
+  const switchTo =
+    pane !== undefined && pane === view.GetActivePart() && (across || down)
+      ? ((pane |
+          (down ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : ScSplitPos.SC_SPLIT_TOPRIGHT)) as ScSplitPos)
+      : undefined;
   return {
+    switchTo,
     point,
     body,
     xBand,
     yBand,
-    inside: x >= 0 && y >= 0 && x < width && y < height,
-    dx: x < 0 ? -1 : x >= width ? 1 : 0,
-    dy: y < 0 ? -1 : y >= height ? 1 : 0,
+    inside: !dx && !dy,
+    dx,
+    dy,
   };
+}
+
+/** Resolves the captured ScGridWindow within the shared browser surface. @param geometry - Current paint bands. @param pane - Source window, if captured. @returns Logical body bounds. */
+function selectionPane(geometry: CalcGridPointerGeometry, pane?: ScSplitPos) {
+  const { xAxis, yAxis } = geometry;
+  const xBand = pane === undefined ? undefined : (xAxis.bands[pane & 1] ?? xAxis.bands[0]);
+  const yBand = pane === undefined ? undefined : (yAxis.bands[(pane & 2) >> 1] ?? yAxis.bands[0]);
+  const left = xBand?.clipStart ?? 0,
+    top = yBand?.clipStart ?? 0;
+  const right = xBand?.leading ? (xBand.clipEnd ?? xAxis.bands.at(-1)?.clipStart) : undefined;
+  const bottom = yBand?.leading ? (yBand.clipEnd ?? yAxis.bands.at(-1)?.clipStart) : undefined;
+  return { xBand, yBand, left, top, right, bottom };
 }
 
 /** Applies ScViewFunctionSet::CalcUpdateInterval and the VCL selection timer floor.
  * @param grid - Browser grid including headers.
  * @param pointer - Captured client coordinates.
  * @param geometry - Sheet header extents.
+ * @param boundsPane - Capturing window bounds.
  * @returns Delay in milliseconds for the faster axis.
  */
 export function calcSelectionDelay(
   grid: HTMLDivElement,
   pointer: CalcGridClientPoint,
   geometry: CalcGridPointerGeometry,
+  boundsPane = selectionPane(geometry),
 ): number {
   const bounds = grid.getBoundingClientRect();
   const host = grid.ownerDocument.defaultView;
   const rtl = grid.dir === "rtl";
-  const left = bounds.left + grid.clientLeft + (rtl ? 0 : geometry.headerWidth);
-  const right = bounds.left + grid.clientLeft + grid.clientWidth - (rtl ? geometry.headerWidth : 0);
-  const top = bounds.top + grid.clientTop + geometry.headerHeight;
-  const bottom = bounds.top + grid.clientTop + grid.clientHeight;
+  const bodyLeft = bounds.left + grid.clientLeft + (rtl ? 0 : geometry.headerWidth);
+  const bodyRight =
+    bounds.left + grid.clientLeft + grid.clientWidth - (rtl ? geometry.headerWidth : 0);
+  const left = rtl
+    ? boundsPane.right === undefined
+      ? bodyLeft
+      : bodyRight - boundsPane.right
+    : bodyLeft + boundsPane.left;
+  const right = rtl
+    ? bodyRight - boundsPane.left
+    : boundsPane.right === undefined
+      ? bodyRight
+      : bodyLeft + boundsPane.right;
+  const bodyTop = bounds.top + grid.clientTop + geometry.headerHeight;
+  const top = bodyTop + boundsPane.top;
+  const bottom =
+    boundsPane.bottom === undefined
+      ? bounds.top + grid.clientTop + grid.clientHeight
+      : bodyTop + boundsPane.bottom;
   const acceleration = Math.max(
     0,
     (left - pointer.clientX) / Math.max(1, left),
@@ -128,6 +185,7 @@ type MovePoint = CalcGridClientPoint & { readonly target?: EventTarget | null };
  * @param getGeometry - Current worksheet insets.
  * @param kind - Captured surface.
  * @param apply - Applies one accepted pointer sample.
+ * @param getPane - Window retaining selection capture.
  * @returns Gesture-local selection timer controls.
  */
 export function calcSelectionWatchdog(
@@ -135,6 +193,7 @@ export function calcSelectionWatchdog(
   getGeometry: () => CalcGridPointerGeometry,
   kind: "cell" | "column" | "row",
   apply: (pointer: MovePoint, body: ReturnType<typeof calcGridBodyPoint>) => void,
+  getPane?: () => ScSplitPos | undefined,
 ) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: MovePoint | undefined;
@@ -151,10 +210,12 @@ export function calcSelectionWatchdog(
     // The selection engine checks the unadjusted window point before Calc maps zero to -1.
     const body = calcGridBodyPoint(client, pointer, geometry);
     const { x, y, width, height } = body;
+    const pane = selectionPane(geometry, getPane?.());
     const outside =
       client.clientHeight > 0 &&
       client.clientWidth > 0 &&
-      ((kind !== "row" && (x < 0 || x >= width)) || (kind !== "column" && (y < 0 || y >= height)));
+      ((kind !== "row" && (x < pane.left || x >= (pane.right ?? width))) ||
+        (kind !== "column" && (y < pane.top || y >= (pane.bottom ?? height))));
     pending = outside
       ? { clientX: pointer.clientX, clientY: pointer.clientY, target: null }
       : undefined;
@@ -162,7 +223,7 @@ export function calcSelectionWatchdog(
     clearTimeout(timer);
     timer = setTimeout(
       repeat,
-      outside && kind === "cell" ? calcSelectionDelay(client, pointer, geometry) : 50,
+      outside && kind === "cell" ? calcSelectionDelay(client, pointer, geometry, pane) : 50,
     );
 
     apply(pointer, body);

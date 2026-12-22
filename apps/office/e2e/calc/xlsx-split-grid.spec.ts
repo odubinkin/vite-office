@@ -230,3 +230,44 @@ test("Calc scrolls only the pane axes under a dragged block at the split", /** C
   await expect(grid.locator('[data-calc-pane="3"][aria-label="G12"]')).toHaveText("42");
   await expect(page.locator("[data-calc-drag-rect]")).toHaveCount(0);
 });
+
+test("Calc retains the capturing pane across both normal dividers", /** Verifies selection coordinates outside a scrolled pane. @param fixtures - Browser fixtures. @param fixtures.page - Sheet view. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, name } = await openSplitSheet(page);
+  const origin = await firstCell(grid, 3).boundingBox();
+  const start = await grid.locator('[data-calc-pane="3"][aria-label="H13"]').boundingBox();
+  if (!origin || !start) throw new Error("Missing bottom right pane");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.move(start.x + 8, start.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(origin.x - 10, origin.y - 9);
+  await expect(name).toHaveValue("F11:H13", { timeout: 2500 });
+  await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", "B3");
+  await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "F11");
+  await page.clock.runFor(310);
+  await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "E10");
+  await page.mouse.up();
+  await page.clock.runFor(400);
+  await expect(name).toHaveValue("E10:H13");
+  await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", "B3");
+});
+
+test("Calc AutoFill scrolls the captured bottom pane above its divider", /** Checks the source pane and committed series after crossing a normal split. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid } = await openSplitSheet(page);
+  const origin = await firstCell(grid, 3).boundingBox();
+  if (!origin) throw new Error("Missing split origin");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.move(origin.x + origin.width - 1, origin.y + origin.height - 1);
+  await page.mouse.down();
+  await page.mouse.move(origin.x + origin.width * 0.75, origin.y - origin.height * 0.75);
+  await expect(firstCell(grid, 3)).toHaveAttribute("aria-label", "G11", { timeout: 2500 });
+  await expect(firstCell(grid, 1)).toHaveAttribute("aria-label", "G3");
+  await expect(page.getByRole("tooltip")).toHaveText("41", { timeout: 2500 });
+  await page.mouse.up();
+  await expect(grid.locator('[data-calc-pane="3"][aria-label="G11"]')).toHaveText("41");
+});

@@ -15,6 +15,7 @@ import { CalcWorkbench } from "./calc-workbench";
 afterEach(
   /** Restores DOM measurements after each fixture. @returns Nothing. */ () => {
     cleanup();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   },
 );
@@ -554,4 +555,72 @@ it("uses only the active split or frozen pane offset at the trailing row", /** C
       session.Close();
     }
   }
+});
+
+it("promotes a frozen selection once before reading the scrolled pane", /** Checks the native switch position guard against stationary pointer repeats. @returns Nothing. */ () => {
+  const { session, c, dispatch } = fixture(300, 162);
+  dispatch.ExecuteRequest(new SfxRequest(26184, [new SfxInt32Item(21160, 2)]));
+  c.Select(0, 0);
+  c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  grid.scrollTop = 200;
+  fireEvent.scroll(grid);
+  const first = c.viewport.firstRow;
+  expect(first).toBeGreaterThan(5);
+  const seam = c.viewport.rowHeight + (c.viewport.frozenRows?.pixels ?? 0);
+  const move = { pointerId: 81, clientX: 58, clientY: seam + 6 };
+  fireEvent.pointerDown(screen.getByRole("gridcell", { name: "A1" }), {
+    ...move,
+    button: 0,
+    clientY: c.viewport.rowHeight + 6,
+  });
+  fireEvent.pointerMove(window, move);
+  expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_BOTTOMLEFT);
+  expect(c.viewport.firstRow).toBe(first);
+  expect(c.viewData.GetMarkData().IsCellMarked(0, 2)).toBe(true);
+  fireEvent.pointerMove(window, move);
+  expect(c.viewData.GetMarkData().IsCellMarked(0, first)).toBe(false);
+  fireEvent.pointerMove(window, { ...move, clientY: seam + 9 });
+  expect(c.viewData.GetMarkData().IsCellMarked(0, first)).toBe(true);
+  fireEvent.pointerUp(window, move);
+  cleanup();
+  session.Close();
+});
+
+it("applies the vertical switch last at a frozen corner", /** Checks the original pane for both axis decisions. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  const { session, c, dispatch } = fixture(360, 202);
+  c.Select(2, 2);
+  dispatch.Execute(".uno:FreezePanes");
+  c.Select(0, 0);
+  c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+  render(<CalcWorkbench {...session} />);
+  const move = {
+    pointerId: 82,
+    clientX: 48 + (c.viewport.frozenColumns?.pixels ?? 0) + 8,
+    clientY: c.viewport.rowHeight + (c.viewport.frozenRows?.pixels ?? 0) + 7,
+  };
+  fireEvent.pointerDown(screen.getByRole("gridcell", { name: "A1" }), {
+    pointerId: 82,
+    button: 0,
+    clientX: 56,
+    clientY: 30,
+  });
+  fireEvent.pointerMove(window, move);
+  expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_BOTTOMLEFT);
+  fireEvent.pointerMove(window, { ...move, clientX: move.clientX + 2 });
+  act(
+    /** Outside moves share the reset selection deadline. @returns Nothing. */ () =>
+      vi.advanceTimersByTime(49),
+  );
+  expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_BOTTOMLEFT);
+  act(
+    /** Replays the latest pointer on the next tick. @returns Nothing. */ () =>
+      vi.advanceTimersByTime(1),
+  );
+  expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_BOTTOMRIGHT);
+  fireEvent.pointerUp(window, move);
+  cleanup();
+  session.Close();
 });

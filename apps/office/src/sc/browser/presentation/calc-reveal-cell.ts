@@ -5,13 +5,14 @@ import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets, calcGridScrollX } from "./calc-
 import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
 
-/** Reveals the original cursor or selection endpoint in the owning grid. @param root - Mounted workbench. @param controller - Native view controller. @param column - Native column. @param row - Native row. @param kind - Pointer surface. @returns Nothing. */
+/** Reveals the original cursor or selection endpoint in the owning grid. @param root - Mounted workbench. @param controller - Native view controller. @param column - Native column. @param row - Native row. @param kind - Pointer surface. @param pane - Capturing grid window. @returns Nothing. */
 export function revealCell(
   root: HTMLElement | null,
   controller: CalcViewController,
   column: number,
   row: number,
   kind: "cell" | "column" | "row",
+  pane = controller.viewData.GetActivePart(),
 ): void {
   const client = root?.querySelector<HTMLDivElement>('[role="grid"]'),
     viewport = controller.viewport;
@@ -21,7 +22,6 @@ export function revealCell(
   if (!client?.clientWidth || !client.clientHeight) return;
   const table = doc.FetchTable(view.GetTabNumber()) as ScTable;
   const { left: insetLeft, top: insetTop } = calcGridInsets(view, viewport.rowHeight);
-  const pane = view.GetActivePart();
   const splitX = pane & 1 ? undefined : viewport.splitColumns;
   const splitY = pane & 2 ? undefined : viewport.splitRows;
   const left =
@@ -54,38 +54,33 @@ export function revealCell(
     kind !== "column" &&
     row > (viewport.frozenRows?.last ?? -1) &&
     (y < top || bottom > top + bodyHeight);
-  controller.ScrollLeading(
-    splitX && scrollX ? (x < left ? x : right - bodyWidth) - left : 0,
-    splitY && scrollY ? (y < top ? y : bottom - bodyHeight) - top : 0,
+  if (!scrollX && !scrollY) return;
+  // Align on a cell boundary before mapping to the integer DOM track. Both
+  // normal and trailing panes need the same SC_FOLLOW_LINE origin.
+  const firstColumn =
+    x < left
+      ? column
+      : Math.min(
+          column,
+          columnAtPixel(table, Math.max(0, right - bodyWidth - 1), doc.MaxCol(), factor) + 1,
+        );
+  const firstRow =
+    y < top
+      ? row
+      : Math.min(
+          row,
+          rowAtPixel(table, Math.max(0, bottom - bodyHeight - 1), doc.MaxRow(), factor) + 1,
+        );
+  const offsets = controller.ScrollPaneWheel(
+    calcGridScrollX(client, client.scrollLeft),
+    client.scrollTop,
+    client.clientWidth,
+    client.clientHeight,
+    scrollX ? columnPixels(table, 0, firstColumn - 1, factor) - left : 0,
+    scrollY ? rowPixels(table, 0, firstRow - 1, factor) - top : 0,
+    !!splitX,
+    !!splitY,
   );
-  if (scrollX && !splitX)
-    client.scrollLeft = calcGridScrollX(
-      client,
-      controller.ScrollLeftForColumn(
-        x < left
-          ? column
-          : Math.min(
-              column,
-              columnAtPixel(table, Math.max(0, right - bodyWidth), doc.MaxCol(), factor) + 1,
-            ),
-        client.clientWidth,
-      ),
-    );
-  if (scrollY && !splitY)
-    client.scrollTop = controller.ScrollTopForRow(
-      y < top
-        ? row
-        : Math.min(
-            row,
-            rowAtPixel(table, Math.max(0, bottom - bodyHeight), doc.MaxRow(), factor) + 1,
-          ),
-      client.clientHeight,
-    );
-  if ((scrollX && !splitX) || (scrollY && !splitY))
-    controller.Scroll(
-      calcGridScrollX(client, client.scrollLeft),
-      client.scrollTop,
-      client.clientWidth,
-      client.clientHeight,
-    );
+  if (scrollX && !splitX) client.scrollLeft = calcGridScrollX(client, offsets.left);
+  if (scrollY && !splitY) client.scrollTop = offsets.top;
 }

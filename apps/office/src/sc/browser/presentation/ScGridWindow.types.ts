@@ -33,7 +33,11 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly onPointerEnd?: (cancelled: boolean) => void;
   readonly paintbrush?: boolean;
   readonly onActivatePane?: (part: ScSplitPos) => void;
-  readonly onReveal?: (position: ScAddress, kind: "cell" | "column" | "row") => void;
+  readonly onReveal?: (
+    position: ScAddress,
+    kind: "cell" | "column" | "row",
+    pane?: ScSplitPos,
+  ) => void;
   readonly onDrag?: (position: ScAddress, kind?: "cell" | "column" | "row") => void;
   readonly headerSizing?: ScHeaderSizing;
   readonly idPrefix: string;

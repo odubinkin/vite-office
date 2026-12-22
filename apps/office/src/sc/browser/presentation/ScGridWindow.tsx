@@ -61,7 +61,11 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
-import { calcGridBodyPoint, calcSelectionWatchdog } from "./calc-grid-pointer";
+import {
+  calcGridBodyPoint,
+  calcSelectionWatchdog,
+  measureCalcGridPointer,
+} from "./calc-grid-pointer";
 import { ScDragRectOverlay } from "./ScDragRectOverlay";
 import { useScBlockDrag } from "./use-sc-block-drag";
 import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
@@ -75,13 +79,6 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const hyperlinkClick = calcGridHyperlinkClick(props);
   const headerMark = getGridHeaderMark(viewData, props.highlightHeaders ?? true);
   const tracking = useWindowTracking(true, viewData);
-  const currentViewport = useRef(viewport);
-  useLayoutEffect(
-    /** Borrows current measured native viewport during window capture. @returns Nothing. */ () => {
-      currentViewport.current = viewport;
-    },
-    [viewport],
-  );
   const editing =
     inputMode === ScInputMode.SC_INPUT_TYPE || inputMode === ScInputMode.SC_INPUT_TABLE;
   const grid = useRef<HTMLDivElement>(null);
@@ -146,6 +143,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     columnOutline,
   } = calcGridInsets(viewData, viewport.rowHeight);
   const geometry = { xAxis, yAxis, headerWidth, headerHeight };
+  const currentGeometry = useRef(geometry);
+  useLayoutEffect(
+    /** Keeps the window capture synchronized after pane scrolling. @returns Nothing. */ () => {
+      currentGeometry.current = geometry;
+    },
+  );
   const rangeFinder = useScRangeFinder(grid, viewData, geometry, props.rangeFinder);
   const pageBreakDrag = useScPageBreakDrag(
     grid,
@@ -242,38 +245,65 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       if (cell)
         return new ScAddress(Number(cell.dataset.calcColumn), Number(cell.dataset.calcRow), tab);
     }
-    const current = currentViewport.current;
+    const current = currentGeometry.current;
     const { x, y } = body;
-    return new ScAddress(
-      new CalcGridAxis(table, current, true, document.MaxCol(), factor).Hit(x),
-      new CalcGridAxis(table, current, false, document.MaxRow(), factor).Hit(y),
-      tab,
-    );
+    return new ScAddress(current.xAxis.Hit(x), current.yAxis.Hit(y), tab);
   }
-  /** Captures one cell/header gesture and repeats out-of-client motion at the native selection-engine interval. @param event - Actual left-button press. @param kind - Hit-tested surface. @param start - Native selection admission. @returns Nothing. */
+  /** Captures one cell/header gesture and repeats out-of-client motion at the native selection-engine interval. @param event - Actual left-button press. @param kind - Hit-tested surface. @param start - Native selection admission. @param pane - Capturing cell window. @returns Nothing. */
   function track(
     event: PointerEvent<HTMLElement>,
     kind: "cell" | "column" | "row",
     start: () => void,
+    pane?: ScSplitPos,
   ): void {
+    let switchPoint: { x: number; y: number } | undefined;
     const watchdog = calcSelectionWatchdog(
       grid,
-      /** Returns the gesture insets. @returns Worksheet geometry. */ () => geometry,
+      /** Returns the gesture insets. @returns Worksheet geometry. */ () => currentGeometry.current,
       kind,
       /** Applies a sampled selection point. @param pointer - Captured coordinates. @param body - Worksheet position. @returns Nothing. */
       (pointer, body) => {
         const client = grid.current;
         if (!client) return;
         const { x, y } = body;
-        const position = pointerCell(
-          pointer.target ?? null,
-          kind === "cell" && (x === 0 || y === 0)
-            ? calcGridBodyPoint(client, pointer, geometry, true)
-            : body,
-        );
+        if (switchPoint?.x === x && switchPoint.y === y) return;
+        switchPoint = undefined;
+        const current = currentGeometry.current;
+        let position: ScAddress;
+        if (
+          pane !== undefined &&
+          (current.xAxis.bands.length > 1 || current.yAxis.bands.length > 1)
+        ) {
+          const { point: cell, switchTo } = measureCalcGridPointer(
+            client,
+            pointer,
+            current,
+            viewData,
+            false,
+            pane,
+          );
+          position = new ScAddress(cell.column, cell.row, tab);
+          if (switchTo !== undefined) {
+            pane = switchTo;
+            props.onActivatePane?.(pane);
+            switchPoint = { x, y };
+            watchdog.resetInterval();
+          }
+        } else {
+          const edge =
+            kind === "cell" &&
+            (x === 0 || y === 0) &&
+            client.clientWidth > 0 &&
+            client.clientHeight > 0;
+          position = pointerCell(
+            edge ? null : (pointer.target ?? null),
+            edge ? calcGridBodyPoint(client, pointer, current, true) : body,
+          );
+        }
         props.onDrag?.(position, kind);
-        props.onReveal?.(position, kind);
+        if (!switchPoint) props.onReveal?.(position, kind, pane);
       },
+      /** Reads the pane after frozen window promotion. @returns Current capture. */ () => pane,
     );
     tracking.StartTracking(event, {
       /** A header press also starts a selection move in ScHeaderControl. @returns Nothing. */
@@ -319,6 +349,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       "cell",
       /** Admits the actual native cell gesture without committing a formula. @returns Nothing. */ () =>
         props.onSelect(position, event),
+      pane,
     );
   }
   /** Applies ScHeaderControl selection permissions at the time of the gesture, before selecting or sizing.
