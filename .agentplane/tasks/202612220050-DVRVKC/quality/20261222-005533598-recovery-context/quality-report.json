@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220050-DVRVKC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:55:33.598Z",
+  "verdict": "pass",
+  "summary": "Protected comments respect field anchor state and retain resolution.",
+  "evaluated_sha": "ba963a30d6c65c4d5690cf18186390a3669bf745",
+  "blueprint_digest": "0497514ce5236de6a6d1b55138aa5b696aabf1aa8fddb3831afbfd113acf67bd",
+  "findings": [
+    "Undo unlocks the same mounted note. A displayed deletion blocks reply and delete."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220050-DVRVKC/README.md",
+    "apps/office/e2e/writer-native-table-tab.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Coverage scoped to represented annotation anchors and Chrome."
+  ]
+}
