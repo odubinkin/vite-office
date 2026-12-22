@@ -44,11 +44,18 @@ function mount(width = true, index = 2, disabled = false) {
 }
 
 for (const width of [true, false]) {
-  it(`fits the ${width ? "column" : "row"} on double-click`, /** DOM double-click supplies the native optimal sentinel. @returns Nothing. */ () => {
+  it(`fits the ${width ? "column" : "row"} on double-click`, /** Every even press supplies the native optimal sentinel without starting tracking. @returns Nothing. */ () => {
     const { sizing, button, click } = mount(width);
+    fireEvent.mouseDown(button, { button: 0, detail: 2 });
+    expect(document.querySelector("[data-calc-resize-guide]")).toBeNull();
     fireEvent.doubleClick(button);
     expect(sizing.SetEntrySize).toHaveBeenCalledExactlyOnceWith(width, 2, HDR_SIZE_OPTIMUM);
     expect(click).not.toHaveBeenCalled();
+    fireEvent.mouseDown(button, { button: 0, detail: 3 });
+    expect(document.querySelector("[data-calc-resize-guide]")).not.toBeNull();
+    fireEvent.pointerUp(window, { pointerType: "mouse" });
+    fireEvent.mouseDown(button, { button: 0, detail: 4 });
+    expect(sizing.SetEntrySize).toHaveBeenCalledTimes(2);
   });
   it(`tracks ${width ? "column" : "row"} preview without changing the model and commits native release coordinates`, /** Accepted release uses the final event and source +2 pixel arithmetic. @returns Nothing. */ () => {
     const { sizing, button, grid, click } = mount(width),

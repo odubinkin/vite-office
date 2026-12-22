@@ -381,6 +381,15 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         props.onHeader(kind, index, event),
     );
   }
+  /** Resolves the far half of a border to the last coincident hidden entry. @param width - Column axis. @param index - Visible header. @returns Admitted hit or undefined for a protected entry. */
+  function trailingEntry(width: boolean, index: number): number | undefined {
+    const next = index + 1;
+    if (next > (width ? document.MaxCol() : document.MaxRow())) return index;
+    const last: [number] = [next];
+    if (!(width ? table.ColHidden(next, undefined, last) : table.RowHidden(next, undefined, last)))
+      return index;
+    return CanSelectStructuralHeader(viewData, last[0], width) ? last[0] : undefined;
+  }
   /** Clips one header at its pane divider. @param axis - Header axis. @param band - Pane band. @param index - Header position. @returns CSS clipping rectangle. */
   function headerClip(axis: CalcGridAxis, band: CalcPaintBand, index: number): string | undefined {
     const column = axis === xAxis;
@@ -544,6 +553,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           label={`column ${columnLabel(col)}`}
                           disabled={inputMode !== ScInputMode.SC_INPUT_NONE}
                           sizing={props.headerSizing}
+                          trailingEntry={trailingEntry}
                         />
                       )}
                     </div>
@@ -583,7 +593,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       width: rowHeader,
                       height: NativeViewData.ToPixel(table.GetRowHeight(r), factor),
                     }}
-                    className="sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100"
+                    className="pointer-events-none sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100"
                   >
                     <button
                       type="button"
@@ -600,7 +610,15 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           if (event.detail === 0) props.onHeader("row", r, event);
                         }
                       }
-                      className="block h-full w-full"
+                      className={
+                        // Sticky row headers stack above the previous resize handle. Leave its
+                        // five trailing pixels available without clipping the row number.
+                        props.headerSizing &&
+                        inputMode === ScInputMode.SC_INPUT_NONE &&
+                        band.cells[0] !== r
+                          ? "block h-full w-full before:pointer-events-auto before:absolute before:inset-x-0 before:bottom-0 before:top-[5px]"
+                          : "pointer-events-auto block h-full w-full"
+                      }
                     >
                       {r + 1}
                     </button>
@@ -612,6 +630,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         label={`row ${r + 1}`}
                         disabled={inputMode !== ScInputMode.SC_INPUT_NONE}
                         sizing={props.headerSizing}
+                        trailingEntry={trailingEntry}
                       />
                     )}
                   </div>

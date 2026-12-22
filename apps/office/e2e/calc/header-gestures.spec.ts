@@ -256,3 +256,110 @@ test("Calc corner selects on press and leaves formula input alone", /** Checks m
   await page.keyboard.press("ArrowRight");
   await expect(editor).toHaveValue("=D2");
 });
+
+for (const columns of [true, false]) {
+  test(`Calc fits disjoint ${columns ? "columns" : "rows"} on the second boundary press`, /** Verifies press timing, selection, drag suppression and one undo. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const headers = (
+      columns ? ["Column B", "Column C", "Column D"] : ["Row 2", "Row 3", "Row 4"]
+    ).map(
+      /** Locates one header. @param name - Label. @returns Header. */ (name) =>
+        grid.getByRole(columns ? "columnheader" : "rowheader", { name, exact: true }),
+    );
+    const [first, middle, last] = headers;
+    if (!first || !last || !middle) throw Error("Missing headers");
+    const axis = columns ? "width" : "height";
+    const original = await middle.boundingBox();
+    if (!original) throw Error("No middle header");
+    await first.click();
+    await last.click({ modifiers: ["ControlOrMeta"] });
+    const boundary = grid.getByRole("button", {
+      name: columns ? "Resize column B" : "Resize row 2",
+      exact: true,
+    });
+    await boundary.hover();
+    await page.mouse.down();
+    await page.mouse.move(original.x + (columns ? 36 : 10), original.y + (columns ? 6 : 28));
+    await page.mouse.up();
+    const resized = (await first.boundingBox())?.[axis];
+    expect(resized).toBeGreaterThan(original[axis]);
+    expect((await last.boundingBox())?.[axis]).toBe(resized);
+    await boundary.hover();
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.down({ clickCount: 2 });
+    await expect(page.locator("[data-calc-resize-guide]")).toHaveCount(0, { timeout: 1200 });
+    expect((await first.boundingBox())?.[axis]).not.toBe(resized);
+    expect((await last.boundingBox())?.[axis]).not.toBe(resized);
+    expect((await middle.boundingBox())?.[axis]).toBe(original[axis]);
+    await page.mouse.up({ clickCount: 2 });
+    await page.keyboard.press("Control+z");
+    for (const header of [first, last]) expect((await header.boundingBox())?.[axis]).toBe(resized);
+    await expect(grid).toBeFocused();
+  });
+}
+
+for (const direction of ["ltr", "rtl", "vertical"] as const) {
+  test(`Calc drags the far side of a hidden ${direction} boundary from its zero-size origin`, /** Checks which entry owns the shared border of two hidden entries. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const rtl = direction === "rtl",
+      columns = direction !== "vertical";
+    if (rtl) {
+      await page
+        .getByRole("tablist", { name: "Sheets" })
+        .getByRole("tab")
+        .first()
+        .click({ button: "right" });
+      await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+      await expect(grid).toHaveAttribute("dir", "rtl");
+    }
+    const header =
+      /** Finds a visible header. @param n - One-based entry. @returns Header locator. */ (
+        n: number,
+      ) =>
+        grid.getByRole(columns ? "columnheader" : "rowheader", {
+          name: columns ? "Column " + String.fromCharCode(64 + n) : "Row " + n,
+          exact: true,
+        });
+    await header(2).click();
+    await header(3).click({ modifiers: ["Shift"] });
+    const axis = columns ? "Columns" : "Rows";
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+    await expect(header(2)).toHaveCount(0);
+    await expect(header(3)).toHaveCount(0);
+    await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+    const a = await header(1).boundingBox();
+    if (!a) throw Error("No leading header");
+    const edge = Math.trunc(columns ? (rtl ? a.x : a.x + a.width) : a.y + a.height);
+    const move =
+      /** Places the pointer relative to the coincident boundaries. @param distance - Distance into the next header. @returns Pointer movement. */ (
+        distance: number,
+      ) =>
+        page.mouse.move(
+          columns ? edge + (rtl ? -distance : distance) : a.x + 7,
+          columns ? a.y + 7 : edge + distance,
+        );
+    await move(rtl ? 5 : 4);
+    await expect(
+      grid.getByRole("button", { name: columns ? "Resize column A" : "Resize row 1", exact: true }),
+    ).toHaveCSS("cursor", /resize/);
+    await page.mouse.down();
+    await move(rtl ? 36 : 34);
+    await page.mouse.up();
+    await expect(header(3)).toBeVisible({ timeout: 1500 });
+    await expect(header(2)).toHaveCount(0);
+    const size = columns ? "width" : "height";
+    expect((await header(3).boundingBox())?.[size]).toBe(36);
+    expect((await header(1).boundingBox())?.[size]).toBe(a[size]);
+    await page.keyboard.press("Control+z");
+    await expect(header(3)).toHaveCount(0);
+    await expect(header(2)).toHaveCount(0);
+  });
+}

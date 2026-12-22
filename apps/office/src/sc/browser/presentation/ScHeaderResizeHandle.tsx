@@ -1,5 +1,5 @@
 /** @fileoverview Native hdrcont resize arithmetic over shared VCL browser tracking; only temporary drag painting lives here. Dimensions and history stay in actual header/view owners. */
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { ConvertValue } from "../../../vcl/source/control/field";
@@ -25,6 +25,7 @@ interface Props {
   readonly disabled: boolean;
   readonly owner: Pick<ScViewData, "GetZoomedPixelsPerTwip">;
   readonly sizing: ScHeaderSizing;
+  readonly trailingEntry?: (width: boolean, index: number) => number | undefined;
 }
 /** Formats the same two-decimal measurement as colrowba.cxx lcl_MetricString.
  * @param width - Column axis.
@@ -55,7 +56,9 @@ export function ScHeaderResizeHandle({
   disabled,
   owner,
   sizing,
+  trailingEntry,
 }: Props): React.JSX.Element {
+  const mouseId = useRef<number | undefined>(undefined);
   const tracking = useWindowTracking(!disabled, owner),
     [guide, setGuide] = useState<{
       position: number;
@@ -67,20 +70,42 @@ export function ScHeaderResizeHandle({
   function coordinate(event: Pick<PointerEvent, "clientX" | "clientY">): number {
     return Math.trunc(width ? event.clientX : event.clientY);
   }
-  /** Starts only admitted native single-button tracking; actual geometry is committed solely on accepted termination. @param event - Boundary press. @returns Nothing. */
-  function start(event: ReactPointerEvent<HTMLButtonElement>): void {
-    if (disabled) return;
+  /** Starts only admitted native single-button tracking; actual geometry is committed solely on accepted termination. @param event - Boundary press. @param pointerId - Pointer captured until termination. @returns Nothing. */
+  function start(event: ReactMouseEvent<HTMLButtonElement>, pointerId?: number): void {
+    if (disabled || event.button !== 0) return;
     const target = event.currentTarget,
       grid = target.closest('[role="grid"]') as HTMLElement,
       startPosition = coordinate(event);
+    const rtl = width && grid.dir === "rtl";
+    const bounds = (target.parentElement as HTMLElement).getBoundingClientRect();
+    const beyond = rtl
+      ? startPosition < Math.trunc(bounds.left)
+      : startPosition >= Math.trunc(width ? bounds.right : bounds.bottom);
+    const hit = beyond && trailingEntry ? trailingEntry(width, index) : index;
+    if (hit === undefined) {
+      event.preventDefault();
+      return;
+    }
+    // MouseButtonDown fits on every even press, before a drag or a help timer can start.
+    if (event.detail > 0 && event.detail % 2 === 0) {
+      event.preventDefault();
+      sizing.SetEntrySize(width, hit, HDR_SIZE_OPTIMUM);
+      return;
+    }
     let position = startPosition,
       moved = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     /** Converts an exclusive DOM right edge to the inclusive RTL origin used by GetScrPos. @param entry - Header bounds. @param edge - Drag position. @returns Native pixel size. */
     function extent(entry: DOMRect, edge: number): number {
-      return width && grid.dir === "rtl"
-        ? Math.trunc(entry.right) - edge
-        : edge + 2 - Math.trunc(width ? entry.left : entry.top);
+      if (rtl) return Math.trunc(hit === index ? entry.right : entry.left) - edge;
+      const origin = width
+        ? hit === index
+          ? entry.left
+          : entry.right
+        : hit === index
+          ? entry.top
+          : entry.bottom;
+      return edge + 2 - Math.trunc(origin);
     }
     /** Shows the measured size on movement or after the double-click interval. @returns Nothing. */
     function showHelp(): void {
@@ -94,9 +119,10 @@ export function ScHeaderResizeHandle({
       });
     }
     tracking.StartTracking(event, {
+      allowRepeatedPress: true,
       onStart:
         /** Draws the original initial tracking guide without changing the source dimensions. @returns Nothing. */ () => {
-          target.setPointerCapture?.(event.pointerId);
+          if (pointerId !== undefined) target.setPointerCapture?.(pointerId);
           setGuide({
             position,
             bounds: grid.getBoundingClientRect(),
@@ -120,15 +146,15 @@ export function ScHeaderResizeHandle({
           pointer,
         ) => {
           clearTimeout(timer);
-          if (target.hasPointerCapture?.(event.pointerId))
-            target.releasePointerCapture(event.pointerId);
+          if (pointerId !== undefined && target.hasPointerCapture?.(pointerId))
+            target.releasePointerCapture(pointerId);
           setGuide(undefined);
           grid.focus();
           if (cancelled || !moved) return;
           const entry = (target.parentElement as HTMLElement).getBoundingClientRect();
           const edge = pointer === undefined ? position : coordinate(pointer);
           let size = extent(entry, edge),
-            current = index;
+            current = hit;
           if (size < 0) {
             let first = 0;
             while (size < 0) {
@@ -138,8 +164,8 @@ export function ScHeaderResizeHandle({
                 size += sizing.GetEntrySize(width, current);
               } else size = 0;
             }
-            sizing.HideEntries(width, first, index);
-          } else sizing.SetEntrySize(width, index, size & 0xffff);
+            sizing.HideEntries(width, first, hit);
+          } else sizing.SetEntrySize(width, hit, size & 0xffff);
         },
     });
   }
@@ -152,19 +178,25 @@ export function ScHeaderResizeHandle({
         tabIndex={-1}
         className={
           width
-            ? "absolute -end-[5px] top-0 z-[5] h-full w-[11px] touch-none disabled:pointer-events-none"
-            : "absolute -bottom-[5px] left-0 z-[5] h-[11px] w-full touch-none disabled:pointer-events-none"
+            ? "absolute -end-[6px] top-0 z-[5] h-full w-[11px] touch-none disabled:pointer-events-none"
+            : "pointer-events-auto absolute -bottom-[6px] left-0 z-[5] h-[11px] w-full touch-none disabled:pointer-events-none"
         }
         style={{
           cursor: browserPointerStyle(width ? PointerStyle.HSizeBar : PointerStyle.VSizeBar),
         }}
-        onPointerDown={start}
-        onDoubleClick={
-          /** Fits the original header range without changing selection. @param event - Double click at the boundary. @returns Nothing. */
+        onPointerDown={
+          /** Mouse click counts arrive on mousedown. Touch and pen track directly. @param event - Pointer press. @returns Nothing. */
           (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (!disabled) sizing.SetEntrySize(width, index, HDR_SIZE_OPTIMUM);
+            if (event.pointerType === "mouse") mouseId.current = event.pointerId;
+            else start(event, event.pointerId);
+          }
+        }
+        onMouseDown={
+          /** Uses the platform click count and retains pointer capture for dragging. @param event - Mouse press. @returns Nothing. */
+          (event) => {
+            const pointerId = mouseId.current;
+            mouseId.current = undefined;
+            start(event, pointerId);
           }
         }
         onClick={

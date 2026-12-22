@@ -11,6 +11,7 @@ const trackingWindows = new WeakMap<Window, () => void>();
 
 /** Supplies transient window painting and a single accepted or cancelled termination. */
 export interface WindowTrackingCallbacks {
+  readonly allowRepeatedPress?: boolean;
   readonly onStart: () => void;
   readonly onMove: (event: PointerEvent) => void;
   readonly onModifierChange?: (event: KeyboardEvent) => void;
@@ -43,7 +44,12 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       event: ReactPointerEvent<HTMLElement> | ReactMouseEvent<HTMLElement>,
       callbacks: WindowTrackingCallbacks,
     ) => {
-      if (event.button !== 0 || event.detail > 1 || cancelCurrent.current !== undefined) return;
+      if (
+        event.button !== 0 ||
+        (event.detail > 1 && !callbacks.allowRepeatedPress) ||
+        cancelCurrent.current !== undefined
+      )
+        return;
       event.preventDefault();
       const host = event.currentTarget.ownerDocument.defaultView as Window;
       trackingWindows.get(host)?.();
