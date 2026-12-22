@@ -1,10 +1,11 @@
 ---
 id: "202612220320-E0DRQR"
 title: "Audit connected toolbar dropdown mouse activation and choice"
-status: "DOING"
+result_summary: "Aligned toolbar press, drag selection, split button timing, arrow size and focus in Writer and Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx"
   findings:
     - "Chrome confirmed previously failing press gestures, including the 249/250 ms AutoSum boundary and drag choice."
-commit: null
+commit:
+  hash: "b07ba2d5561c9400a6c452d31eb10f91b1b51cf1"
+  message: "🐛 E0DRQR code: track Writer and Calc toolbar dropdowns from mouse press through selection"
 comments:
   -
     author: "CODER"
     body: "Start: inspect toolbar dropdown mouse activation, gesture selection and editor focus."
+  -
+    author: "CODER"
+    body: "Verified: Verified five dropdown controls with 13 focused unit tests and nine Chrome scenarios, including narrow layout and timed hold."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b07ba2d55 with 13 focused unit tests, 9 Chrome checks, typecheck, production build, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T03:37:05.235Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified five dropdown controls with 13 focused unit tests and nine Chrome scenarios, including narrow layout and timed hold."
 doc_version: 3
-doc_updated_at: "2026-12-22T03:35:54.397Z"
+doc_updated_at: "2026-12-22T03:37:05.236Z"
 doc_updated_by: "CODER"
 description: "Compare Writer and Calc dropdown gestures with LibreOffice toolbar and popup tracking. Correct existing button activation and focus without adding commands."
 sections:
