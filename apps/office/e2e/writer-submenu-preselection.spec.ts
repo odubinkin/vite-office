@@ -75,3 +75,22 @@ test("keyboard opening still preselects and executes one Writer command", /** Ch
   await expect(bold).toBeFocused();
   await expect(bold).toHaveAttribute("aria-checked", "true");
 });
+
+test("Writer submenu press accepts drag release without a second click", /** Checks a real nested command and saved editing focus. @param fixtures - Browser fixtures. @param fixtures.page - Writer frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.focus();
+  await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  const trigger = page.getByRole("menuitem", { name: "Rulers", exact: true });
+  await trigger.hover();
+  await page.mouse.down();
+  const command = page.getByRole("menuitemcheckbox", { name: "Rulers", exact: true });
+  await expect(command).toBeVisible({ timeout: 2000 });
+  await command.hover();
+  await page.mouse.up();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.getByLabel("Writer horizontal ruler")).toHaveCount(0);
+  await expect(body).toBeFocused();
+});

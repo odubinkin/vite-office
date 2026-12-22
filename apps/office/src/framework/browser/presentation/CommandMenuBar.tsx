@@ -136,6 +136,7 @@ function CommandMenuBarContent({
   );
   const savedFocus = useRef<HTMLElement | undefined>(undefined);
   const menuActive = useRef(false);
+  const pressed = useRef<HTMLButtonElement | null>(null);
 
   useLayoutEffect(
     /** Returns an owned popup's saved focus before measured root replacement removes its DOM. @returns Teardown. */
@@ -166,6 +167,7 @@ function CommandMenuBarContent({
     const index = openMenuIndex;
     const previousFocus = savedFocus.current;
     savedFocus.current = undefined;
+    pressed.current = null;
     menuActive.current = false;
     pendingMenuPreselection.current = undefined;
     pendingSubmenuFocus.current = undefined;
@@ -205,6 +207,12 @@ function CommandMenuBarContent({
         menu.parentElement?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus();
       else ((menu.parentElement as HTMLElement).closest('[role="menu"]') as HTMLElement).focus();
     } else closeMenu(true);
+  }
+
+  /** Toggles the pressed root once per activation. @param index - Root entry. @returns Nothing. */
+  function toggleMenu(index: number): void {
+    if (openMenuIndex === index) closeMenu();
+    else openMenu(index);
   }
 
   /** Opens one popup with origin-specific preselection. @param index - Menu index. @param preSelectFirst - Whether keyboard opening requests its first item. @returns Nothing. */
@@ -303,9 +311,45 @@ function CommandMenuBarContent({
         if (rootRef.current?.contains(event.target as Node) !== true)
           closeMenu(rootRef.current?.contains(document.activeElement) === true);
       }
+      /** MenuFloatingWindow accepts a release on a different enabled command. @param event - Physical release. @returns Nothing. */
+      function release(event: MouseEvent): void {
+        const start = pressed.current;
+        pressed.current = null;
+        if (!start || openMenuIndex === undefined) return;
+        const target = event.target;
+        if (!(target instanceof Element) || !rootRef.current?.contains(target)) {
+          closeMenu();
+          return;
+        }
+        const button = target.closest("button");
+        // Same-button gestures already produce click or auxclick.
+        if (!button || button === start || button.disabled || button.hasAttribute("aria-haspopup"))
+          return;
+        button.dispatchEvent(
+          new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            ctrlKey: event.ctrlKey,
+            altKey: event.altKey,
+            metaKey: event.metaKey,
+            shiftKey: event.shiftKey,
+          }),
+        );
+      }
+      /** Discard a gesture if the browser loses the release. @returns Nothing. */
+      function cancelPress(): void {
+        pressed.current = null;
+      }
+      window.addEventListener("blur", cancelPress);
+      document.addEventListener("pointercancel", cancelPress);
       document.addEventListener("pointerdown", dismiss);
-      return /** Removes the outside-pointer listener. @returns Nothing. */ () =>
+      document.addEventListener("mouseup", release, true);
+      return /** Removes the document listeners. @returns Nothing. */ () => {
+        window.removeEventListener("blur", cancelPress);
+        document.removeEventListener("pointercancel", cancelPress);
         document.removeEventListener("pointerdown", dismiss);
+        document.removeEventListener("mouseup", release, true);
+      };
     },
   );
 
@@ -462,6 +506,17 @@ function CommandMenuBarContent({
               aria-haspopup="menu"
               className="flex w-full items-center rounded-md px-2 py-2 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100 disabled:opacity-45"
               data-submenu-trigger={item.id}
+              onMouseDown={
+                /** Opens the submenu on press, before a drag into its children. @param event - Trigger press. @returns Nothing. */
+                (event) => {
+                  event.preventDefault();
+                  markMenuItem(
+                    event.currentTarget.closest('[role="menu"]') as HTMLElement,
+                    event.currentTarget,
+                  );
+                  openSubmenu(item, true, event.currentTarget, depth);
+                }
+              }
               onClick={
                 /** Opens the current original child on native browser activation. @param event - Original button activation. @returns Nothing. */ (
                   event,
@@ -533,12 +588,19 @@ function CommandMenuBarContent({
     <div
       aria-label={ariaLabel}
       className="flex items-center gap-1 [&_[data-popup-highlighted]]:bg-slate-100"
+      onMouseDownCapture={
+        /** Retains the gesture origin across sibling and nested popup changes. @param event - Menu press. @returns Nothing. */
+        (event) => {
+          pressed.current = (event.target as HTMLElement).closest("button");
+        }
+      }
       onAuxClick={
         /** Reuses original button activation for native nonprimary mouse completion. @param event - Browser auxiliary click. @returns Nothing. */ (
           event,
         ) => {
           event.preventDefault();
-          (event.target as HTMLElement).closest<HTMLButtonElement>("button")?.click();
+          const button = (event.target as HTMLElement).closest("button");
+          if (!button?.hasAttribute("aria-haspopup")) button?.click();
         }
       }
       onContextMenu={
@@ -629,9 +691,19 @@ function CommandMenuBarContent({
                     : undefined
                 }
                 aria-label={label}
+                onMouseDown={
+                  /** MenuBarWindow toggles the popup before mouse release. @param event - Root press. @returns Nothing. */
+                  (event) => {
+                    event.preventDefault();
+                    toggleMenu(index);
+                  }
+                }
                 onClick={
-                  /** Toggles this top-level menu. @returns Nothing. */ () =>
-                    openMenuIndex === index ? closeMenu() : openMenu(index)
+                  /** Retains non-pointer activation without toggling again on release. @param event - Browser activation. @returns Nothing. */
+                  (event) => {
+                    if (event.detail !== 0) return;
+                    toggleMenu(index);
+                  }
                 }
                 onFocus={
                   /** Activates this trigger for roving tabindex and native focus highlight. @returns Nothing. */ () => {

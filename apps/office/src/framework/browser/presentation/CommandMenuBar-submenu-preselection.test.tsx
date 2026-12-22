@@ -350,3 +350,26 @@ it("retains focus on the active menubar trigger during leaf highlight admission"
   expect(owner).toHaveFocus();
   expect(fixture.execute).not.toHaveBeenCalled();
 });
+
+it("pressing a submenu opens immediately and releasing on a different leaf dispatches once", /** Checks the parent highlight and the native null-timer path. @returns Nothing. */ () => {
+  const fixture = renderPreselectionMenu();
+  fireEvent.mouseDown(fixture.trigger);
+  expect(fixture.trigger).toHaveAttribute("data-popup-highlighted", "true");
+  expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus();
+  const middle = screen.getByRole("menuitem", { name: "Middle" });
+  fireEvent.mouseUp(middle);
+  expect(fixture.execute).toHaveBeenCalledTimes(1);
+  expect(fixture.execute).toHaveBeenCalledWith("Middle", undefined);
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+});
+
+it("releasing after Escape cannot execute a command in a reopened menu", /** Checks gesture cancellation across popup lifetimes. @returns Nothing. */ () => {
+  const fixture = renderPreselectionMenu();
+  fireEvent.mouseDown(fixture.trigger);
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: "First" }), { key: "Escape" });
+  fireEvent.keyDown(fixture.trigger, { key: "Escape" });
+  fireEvent.click(screen.getByRole("menuitem", { name: "Format" }));
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Text" }), { key: "ArrowRight" });
+  fireEvent.mouseUp(screen.getByRole("menuitem", { name: "Middle" }));
+  expect(fixture.execute).not.toHaveBeenCalled();
+});
