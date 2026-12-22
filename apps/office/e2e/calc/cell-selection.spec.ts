@@ -694,3 +694,92 @@ test("Calc continues a single Ctrl click with Shift and arrows", /** Checks the 
   await expect(cell("F7")).toHaveAttribute("aria-selected", "true");
   await expect(cell("B2")).toHaveAttribute("aria-selected", "true");
 });
+
+test("Calc cycles disjoint marks across a merge and a hidden row", /** Checks ScTable::GetNextPos in both orders after adding an isolated cell. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  /** Looks up a visible grid cell including one with numeric content. @param address - Address. @returns Visible cell. */
+  const cell = (address: string) =>
+    grid.getByRole("gridcell", { name: new RegExp("^" + address + "(?:\\s|$)") });
+  await name.fill("C2:D3");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  await cell("B4").click();
+  for (const command of ["Format", "Rows", "Hide Rows"])
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+  await name.fill("B2:D5");
+  await name.press("Enter");
+  await cell("F3").click({ modifiers: ["ControlOrMeta"] });
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-5-2$/);
+  await page.keyboard.press("7");
+  for (const [key, col, row] of [
+    ["Tab", 1, 4],
+    ["Shift+Tab", 5, 2],
+    ["Enter", 1, 1],
+    ["Enter", 1, 2],
+    ["Enter", 1, 4],
+    ["Enter", 2, 1],
+    ["Enter", 2, 4],
+    ["Enter", 3, 4],
+    ["Enter", 5, 2],
+    ["Shift+Enter", 3, 4],
+    ["Tab", 1, 1],
+    ["Tab", 2, 1],
+    ["Tab", 1, 2],
+    ["Tab", 5, 2],
+    ["Shift+Tab", 1, 2],
+    ["Shift+Tab", 2, 1],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(grid).toHaveAttribute("aria-activedescendant", new RegExp(`-0-${col}-${row}$`), {
+      timeout: 2000,
+    });
+    await expect(cell("F3")).toHaveAttribute("aria-selected", "true");
+    await expect(cell("B2")).toHaveAttribute("aria-selected", "true");
+    await expect(cell("E3")).toHaveAttribute("aria-selected", "false");
+  }
+  await expect(cell("F3")).toHaveText("7");
+});
+
+test("Calc wraps marked travel across the viewport past a merged corner and hidden neighbors", /** Checks both travel orders against visible targets at opposite ends of a selection. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  /** Moves through the name box. @param address - Sheet range. @returns Completion. */
+  async function select(address: string) {
+    await name.fill(address);
+    await name.press("Enter");
+  }
+  await select("AA99:AB100");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  for (const [address, axis] of [
+    ["Z98", "Columns"],
+    ["Y98", "Rows"],
+  ] as const) {
+    await select(address);
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+  }
+  await select("B2:AB100");
+  for (const [key, address, col, row] of [
+    ["Shift+Tab", "Y100", 24, 99],
+    ["Tab", "B2", 1, 1],
+    ["Shift+Enter", "AB97", 27, 96],
+    ["Enter", "B2", 1, 1],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(grid).toHaveAttribute("aria-activedescendant", new RegExp(`-0-${col}-${row}$`), {
+      timeout: 2000,
+    });
+    await expect(grid.getByRole("gridcell", { name: address, exact: true })).toBeInViewport({
+      ratio: 0.99,
+      timeout: 2000,
+    });
+    await expect(name).toHaveValue("B2:AB100");
+  }
+});
