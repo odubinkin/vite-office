@@ -1,10 +1,11 @@
 ---
 id: "202612220241-9ERTSA"
 title: "Audit Calc drag selection across panes"
-status: "DOING"
+result_summary: "Aligned Calc cell selection and AutoFill at split and frozen boundaries."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Tests verify anchored selection and live repeated scrolling, cancellation, fill preview and commit."
-commit: null
+commit:
+  hash: "b0d30dc5944e8a6b40db65619d007c3c72be5ca2"
+  message: "🐛 9ERTSA code: retain Calc selection capture across pane boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc grid drag selection, pane boundary switching and scrolling."
+  -
+    author: "CODER"
+    body: "Verified: Calc pointer capture, scrolling and fill tests passed in mounted and built clients."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b0d30dc59 with 58 focused Calc cases, ten browser scenarios, typecheck, build, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T02:51:56.982Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc pointer capture, scrolling and fill tests passed in mounted and built clients."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:50:47.884Z"
+doc_updated_at: "2026-12-22T02:51:56.982Z"
 doc_updated_by: "CODER"
 description: "Compare existing grid gesture capture, alignment and pane transitions with upstream Calc. Preserve dialogs and file behavior."
 sections:
