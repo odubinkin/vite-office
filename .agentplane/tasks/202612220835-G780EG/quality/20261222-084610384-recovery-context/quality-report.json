@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220835-G780EG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T08:46:10.384Z",
+  "verdict": "pass",
+  "summary": "Writer Tab stays in the current repeated headline across cells.",
+  "evaluated_sha": "70fb726cfd3684908cd78c261e51f753b9b1a961",
+  "blueprint_digest": "19798077e38e7a9b966943860c7d74d5e759a1abbe8d8335fbfd6fd0a0a8954f",
+  "findings": [
+    "Both physical copy failures fixed. Existing merged and nested travel checked."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220835-G780EG/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-traversal.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Verified the last page of a multi-page table in Chrome. Other browser engines not tested."
+  ]
+}
