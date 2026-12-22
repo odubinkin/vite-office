@@ -1,10 +1,11 @@
 ---
 id: "202612220617-0TQJP1"
 title: "Check Calc edit growth and caret scrolling in split and frozen panes"
-status: "DOING"
+result_summary: "Aligned Calc edit scrolling in split and frozen panes."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
   findings:
     - "Chrome reproduced hidden carets in both upper panes. Both pass along with adjacent line and input cases."
-commit: null
+commit:
+  hash: "1287802c45002276617c1f54f4eb685ffa25b8ed"
+  message: "🐛 0TQJP1 code: reveal Calc edit selection within the active pane"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc pane editing with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 36 targeted tests, 9 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 1287802c4 with 36 targeted Calc tests, 9 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:22:16.645Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 36 targeted tests, 9 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:21:03.904Z"
+doc_updated_at: "2026-12-22T06:22:16.645Z"
 doc_updated_by: "CODER"
 description: "Compare live editor bounds and caret visibility with upstream in connected Calc panes and correct verified discrepancies."
 sections:
