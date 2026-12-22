@@ -673,3 +673,58 @@ for (const columns of [false, true])
     cleanup();
     session.Close();
   });
+
+it.each([false, true])(
+  "resolves the screen edge inside a merge and resumes the covered row bottom=%s",
+  /** Verifies absolute screen motion, hidden lines and subsequent lateral travel. @param bottom - Target the last fully visible row. @returns Nothing. */ (
+    bottom,
+  ) => {
+    const { session, c, table, dispatch } = fixture(520, 122);
+    table.SetRowHidden(1, 1, true);
+    table.SetMergedCells(2, 4, 3, 6);
+    c.Select(3, bottom ? 0 : 8);
+    render(<CalcWorkbench {...session} />);
+    const grid = screen.getByRole("grid");
+    try {
+      if (!bottom) fireEvent.wheel(grid, { deltaY: 20 });
+      expect(c.viewport.firstRow).toBe(bottom ? 0 : 5);
+      act(() => {
+        dispatch.Execute(bottom ? ".uno:CursorEndOfScreen" : ".uno:CursorTopOfScreen");
+      });
+      expect(c.Address()).toBe("C5");
+      expect([c.viewData.GetOldCurX(), c.viewData.GetOldCurY()]).toEqual([3, 5]);
+      fireEvent.keyDown(grid, { key: "ArrowRight" });
+      expect(c.Address()).toBe("E6");
+    } finally {
+      cleanup();
+      session.Close();
+    }
+  },
+);
+
+it("moves a live formula reference to the merged screen edge without committing input", /** Checks reference end ownership and editor focus. @returns Nothing. */ () => {
+  const { session, c, table, dispatch } = fixture(520, 122);
+  table.SetRowHidden(1, 1, true);
+  table.SetMergedCells(2, 4, 3, 6);
+  render(<CalcWorkbench {...session} />);
+  try {
+    fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+    const input = screen.getByRole("textbox", { name: "Edit cell A1" });
+    for (let i = 0; i < 3; ++i) fireEvent.keyDown(input, { key: "ArrowRight" });
+    expect(input).toHaveValue("=D1");
+    act(() => {
+      dispatch.Execute(".uno:CursorEndOfScreen");
+    });
+    expect(input).toHaveValue("=C5");
+    expect(c.Address()).toBe("A1");
+    expect(input).toHaveFocus();
+    act(() => {
+      dispatch.Execute(".uno:CursorTopOfScreen");
+    });
+    expect(input).toHaveValue("=C1");
+    expect(c.Address()).toBe("A1");
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});

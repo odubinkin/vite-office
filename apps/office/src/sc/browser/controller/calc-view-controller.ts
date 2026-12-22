@@ -579,6 +579,22 @@ export class CalcViewController {
     this.SelectionChanged();
     return true;
   }
+  /** Applies the absolute screen target without repeating the relative hidden-cell search. @param column - Resolved column. @param row - Resolved row. @returns Whether the cell was accepted. */
+  NavigateScreen(column: number, row: number): boolean {
+    const data = this.viewData;
+    const old: [number, number] = data.IsRefMode()
+      ? [data.GetRefEndX(), data.GetRefEndY()]
+      : [data.GetCurX(), data.GetCurY()];
+    if (this.IsRefInputMode()) {
+      if (
+        !this.viewShell.CanSelectCell(column, row) ||
+        !this.PointReference(new ScAddress(column, row, data.CurrentTabForData()), false, false)
+      )
+        return false;
+    } else if (!this.Select(column, row, false, true)) return false;
+    if (this.gridViewport.FollowCursor(data, old, [column, row], "line")) this.PublishView(true);
+    return true;
+  }
   Navigate = Navigate;
   TraverseCursor = TraverseCursor;
   /** Measures the active native grid window. @returns Width and height in pixels. */

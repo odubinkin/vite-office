@@ -21,7 +21,7 @@ export function GetPageMoveEndPosition(
   ];
 }
 
-/** Calculates the first or last fully visible row. @param view - Native view. @param bottom - Move to the last fully visible row. @param height - Active grid window height. @returns Source relative cursor motion. */
+/** Calculates the first or last fully visible row. @param view - Native view. @param bottom - Move to the last fully visible row. @param height - Active grid window height. @returns Absolute cell at the merge origin. */
 export function MoveCursorScreen(
   view: ScViewData,
   bottom: boolean,
@@ -31,8 +31,11 @@ export function MoveCursorScreen(
   const first = view.GetPosY(part);
   const count = bottom ? CellsAt(view, first, 1, height, false) : 0;
   const row = first + Math.max(0, count - 1);
-  view.SetOldCursor(view.GetCurX(), row);
-  return [0, row - view.GetCurY()];
+  const column = view.IsRefMode() ? view.GetRefEndX() : view.GetCurX();
+  // MoveCursorScreen preserves the physical endpoint for the next arrow.
+  // Relative motion would skip the rest of a merge instead of entering it.
+  view.SetOldCursor(column, row);
+  return view.GetDocument().SkipOverlapped(column, row, view.CurrentTabForData());
 }
 
 /** Follow policies used by the native cell shell. */

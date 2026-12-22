@@ -974,3 +974,38 @@ for (const [key, expected] of [
       timeout: 1000,
     });
   });
+
+for (const columns of [false, true]) {
+  test(`Calc arrows preserve the visible axis of a hidden merge origin columns=${columns}`, /** Checks the address and visible focus while traversing the remaining part of a merge. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("C3:D4");
+    await name.press("Enter");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    await grid.getByRole("gridcell", { name: columns ? "C2" : "B3", exact: true }).click();
+    const axis = columns ? "Columns" : "Rows";
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+    const start = columns ? "D2" : "B4";
+    await grid.getByRole("gridcell", { name: start, exact: true }).click();
+    const forward = columns ? "ArrowDown" : "ArrowRight";
+    const reverse = columns ? "ArrowUp" : "ArrowLeft";
+    for (const [key, address] of [
+      [forward, "C3:D4"],
+      [forward, columns ? "D5" : "E4"],
+      [reverse, "C3:D4"],
+      [reverse, start],
+      ["Shift+" + forward, columns ? "C2:D4" : "B3:D4"],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expect(name).toHaveValue(address, { timeout: 2000 });
+      if (address === "C3:D4") {
+        const id = await grid.getAttribute("aria-activedescendant");
+        await expect(grid.locator(`[id="${id}"]`)).toBeInViewport();
+      }
+    }
+  });
+}
