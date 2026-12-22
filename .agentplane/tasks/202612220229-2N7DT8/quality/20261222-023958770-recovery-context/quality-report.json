@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220229-2N7DT8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T02:39:58.770Z",
+  "verdict": "pass",
+  "summary": "Connected history labels follow the active stack.",
+  "evaluated_sha": "5acfbd3a607c8eeda0bd6a2fa66f082986a73cca",
+  "blueprint_digest": "344843c633b2b4da4749a6f19b0b288dc8b514af3761fc2fdd56770583d1f714",
+  "findings": [
+    "The same Chrome cases that reproduced stale labels now pass through undo and redo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220229-2N7DT8/README.md",
+    "apps/office/e2e/shared/toolbar-navigation.spec.ts",
+    "apps/office/src/sw/source/core/undo/undobj.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused tests cover common editing actions. Other commands use their existing manager comments."
+  ]
+}
