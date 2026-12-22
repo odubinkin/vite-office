@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220136-R0ADGN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:41:32.698Z",
+  "verdict": "pass",
+  "summary": "Soft hyphen geometry now respects the Writer line boundary.",
+  "evaluated_sha": "59364e95850981bcb0ca73e81e58c896f6a655a6",
+  "blueprint_digest": "5df2196df0624d8bf46c7ec59b147559d242f25c7ad7279a473a4cece3a4aa79",
+  "findings": [
+    "Verified Home End, vertical movement, left and right travel, selection and editing at hard breaks, soft hyphens and zero-width spaces."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220136-R0ADGN/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/src/vcl/browser/text-line-measurement.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser range rectangle behavior checked in Chrome."
+  ]
+}
