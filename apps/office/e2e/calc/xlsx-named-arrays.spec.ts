@@ -70,6 +70,9 @@ test("Calc opens and downloads the pinned XLSX with a named matrix", /** Checks 
   });
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(activeSheet).toHaveAttribute("aria-current", "page");
-  await expect(result).toHaveText("1");
+  // The narrow viewport follows the restored D5 cursor. Column A is virtualized.
+  await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("D5");
   await expect(aggregate).toHaveText("21");
+  await grid.press("Home");
+  await expect(result).toHaveText("1");
 });
