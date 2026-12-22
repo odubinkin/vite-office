@@ -1,10 +1,11 @@
 ---
 id: "202612220707-PWNR4F"
 title: "Follow Writer tracked table changes and cell formatting on later pages"
-status: "DOING"
+result_summary: "Aligned Writer viewport after tracked deletes and table formatting."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "Six Chrome baseline failures fixed, resize retained."
-commit: null
+commit:
+  hash: "2e26ed18f036d4c7b2afb40c750165b85c7e1373"
+  message: "🐛 PWNR4F code: reveal tracked deletions and table formatting in Writer"
 comments:
   -
     author: "CODER"
     body: "Start: compare tracked table and cell format cursor updates with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 74 targeted tests, 16 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2e26ed18f with 74 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T07:20:47.065Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 74 targeted tests, 16 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T07:19:23.584Z"
+doc_updated_at: "2026-12-22T07:20:47.066Z"
 doc_updated_by: "CODER"
 description: "Audit Writer viewport for connected table changes retaining cell count, including recorded deletes and cell toolbar formatting with history."
 sections:
