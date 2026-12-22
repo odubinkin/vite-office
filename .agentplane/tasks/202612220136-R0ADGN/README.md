@@ -1,10 +1,11 @@
 ---
 id: "202612220136-R0ADGN"
 title: "Audit horizontal Writer travel across soft wraps"
-status: "DOING"
+result_summary: "Aligned Writer line measurement and travel at soft hyphen boundaries."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/vcl/browser/text-line-measurement.test.ts"
   findings:
     - "Verified Home End, vertical movement, left and right travel, selection and editing at hard breaks, soft hyphens and zero-width spaces."
-commit: null
+commit:
+  hash: "59364e95850981bcb0ca73e81e58c896f6a655a6"
+  message: "🐛 R0ADGN code: keep soft hyphen paint out of the following Writer line"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer horizontal character movement and selection at soft wraps."
+  -
+    author: "CODER"
+    body: "Verified: 75 focused tests, 16 Chrome scenarios, scoped lint, typecheck, build and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 59364e958 with 75 targeted tests and 16 Chrome cases, scoped lint, typecheck, whitespace and build."
+  -
+    type: "status"
+    at: "2026-12-22T01:42:42.797Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 75 focused tests, 16 Chrome scenarios, scoped lint, typecheck, build and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:41:32.251Z"
+doc_updated_at: "2026-12-22T01:42:42.798Z"
 doc_updated_by: "CODER"
 description: "Review existing left and right arrow keys, Shift and editing at shared body and table line boundaries against Writer. Keep file workflows and dialogs unchanged."
 sections:
