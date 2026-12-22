@@ -1,10 +1,11 @@
 ---
 id: "202612220143-2TQ1MT"
 title: "Audit Calc fill handle scrolling and release"
-status: "DOING"
+result_summary: "Aligned AutoFill scrolling, fixed pane activation and release with Calc selection tracking."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
   findings:
     - "Mouse jitter and modifier replay no longer advance outside the timer. Frozen pane activation defers scrolling."
-commit: null
+commit:
+  hash: "d032a16e02c3186d710c1f17337a66e4f298a39a"
+  message: "🐛 2TQ1MT code: sample Calc fill drags on the selection timer and keep the preview endpoint"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc fill handle scrolling, modifier replay and release."
+  -
+    author: "CODER"
+    body: "Verified: Verified 23 targeted Calc tests, 14 Chrome checks, build, typecheck, scoped lint and whitespace."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d032a16e0 with 23 targeted Calc tests, 14 Chrome cases, typecheck, build, ESLint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T01:50:27.371Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 23 targeted Calc tests, 14 Chrome checks, build, typecheck, scoped lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:49:18.268Z"
+doc_updated_at: "2026-12-22T01:50:27.372Z"
 doc_updated_by: "CODER"
 description: "Compare connected fill handle drag outside the grid, modifier changes, reentry and completion with Calc and VCL. Keep file and dialog behavior unchanged."
 sections:
