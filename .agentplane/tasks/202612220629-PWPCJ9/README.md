@@ -1,10 +1,11 @@
 ---
 id: "202612220629-PWPCJ9"
 title: "Align Calc horizontal in-cell edit growth with EditGrowX"
-status: "DOING"
+result_summary: "Aligned Calc horizontal draft growth with EditGrowX."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-grid-axis.ts"
   findings:
     - "Five growth failures and one numeric wrap failure reproduced and corrected. Both split and frozen pane bounds checked."
-commit: null
+commit:
+  hash: "dba9528725743ccc04ddea4c0b8daec9f1353e6b"
+  message: "🐛 PWPCJ9 code: grow Calc drafts across neighboring columns within the active pane"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc horizontal editor growth with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 36 targeted tests, 19 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified dba952872 with 36 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:38:44.503Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 36 targeted tests, 19 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:37:22.637Z"
+doc_updated_at: "2026-12-22T06:38:44.504Z"
 doc_updated_by: "CODER"
 description: "Audit existing live Calc edit width, directional growth, adjacent contents and pane constraints against upstream."
 sections:
