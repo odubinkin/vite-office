@@ -1,10 +1,11 @@
 ---
 id: "202612220943-DE7V57"
 title: "Audit Calc hidden row and column cursor travel"
-status: "DOING"
+result_summary: "Aligned Calc formula page following with ScTabView."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/formula-pointing.spec.ts"
   findings:
     - "Endpoint position matches the screen origin of the editing cell."
-commit: null
+commit:
+  hash: "9d1e6130d2964a68b159607eb51bfe08e267361c"
+  message: "🧩 DE7V57 task: record Calc formula page checks"
 comments:
   -
     author: "CODER"
     body: "Start: compare hidden-axis travel and selection with ScTabView."
+  -
+    author: "CODER"
+    body: "Verified: 39 targeted tests, 10 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified af38e1aaf and adjacent 5f58427ea with 39 Calc tests, 10 formula scenarios in Chrome, build, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:56:17.595Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 39 targeted tests, 10 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:53:59.971Z"
+doc_updated_at: "2026-12-22T09:56:17.596Z"
 doc_updated_by: "CODER"
 description: "Trace Calc movement and selection with hidden dimensions and merged cells against ScTabView. Correct connected navigation only."
 sections:
