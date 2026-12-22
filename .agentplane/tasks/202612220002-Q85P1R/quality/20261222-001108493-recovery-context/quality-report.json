@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220002-Q85P1R",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:11:08.493Z",
+  "verdict": "pass",
+  "summary": "Existing Writer text gestures continue outside the canvas and release cleanly.",
+  "evaluated_sha": "e64d87989ba08a00e3e5293444e1e82c54a91f12",
+  "blueprint_digest": "a7c8c7d3b348bb7fc667869aa45893795b56023c9d28d210cf67e801d37dec15",
+  "findings": [
+    "Shared selection timer preserves table behavior and follows the active text range in both directions."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220002-Q85P1R/README.md",
+    "apps/office/e2e/writer-repeated-click.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-selection-drag.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests cover vertical viewport crossings. Sideways clipping and other browsers were not separately exercised."
+  ]
+}
