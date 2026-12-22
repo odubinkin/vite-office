@@ -37,7 +37,7 @@ import { ScViewData as NativeViewData } from "../../source/ui/inc/viewdata";
 import type { ScPatternAttr } from "../../inc/patattr";
 import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { ViewOption } from "../../inc/viewopti";
-import { CellType, ScInputMode } from "../../inc/global";
+import { CellType, CRFlags, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
@@ -207,6 +207,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ? idFor(startColumn, startRow, part(columnBand, rowBand), !!activeMerge)
       : undefined;
   let editorStyle: CSSProperties | undefined;
+  let editorRuns = props.inputRuns;
+  let growEditor: ((required: number) => number) | undefined;
   const editorPattern = editing
     ? document.GetPattern(new ScAddress(startColumn, startRow, tab))
     : undefined;
@@ -221,7 +223,37 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const [top, bottom] = activeMerge
       ? yAxis.ClipSpan(rowBand, y, height)
       : cellInsets(rowBand, y, height);
+    const wrap =
+      editorPattern &&
+      getCellTextLayout(document, new ScAddress(startColumn, startRow, tab), editorPattern)
+        .lineBreak;
+    // A scalar HTML input cannot show a wrapped draft. Use the multiline edit surface.
+    if (wrap) editorRuns ??= [];
+    // ScViewData::EditGrowY expands by whole rows up to the edge of this pane.
+    const paneEnd =
+      rowBand.clipEnd ??
+      (rowBand.leading
+        ? yAxis.bands[1]?.clipStart
+        : rowBand.clipStart + (yAxis.movingSize ?? Infinity));
+    const limit = Math.max(height, (paneEnd ?? Infinity) - y);
+    const formula =
+      startRow === endRow &&
+      !(table.GetRowFlagsRange(startRow).maValue & CRFlags.ManualSize) &&
+      !props.inputText.includes("\n") &&
+      (props.inputText.startsWith("=") || !props.inputText);
+    /** Extends the edit area using the native hundredth-millimetre clipping allowance. @param required - Text height in CSS pixels. @returns Visible height. */
+    growEditor = (required) => {
+      let extent = height;
+      const extra = (96 * zoom) / 25.4;
+      for (const next of rowBand.cells) {
+        if (extent >= limit || extent + extra * (formula && extent === height ? 2 : 1) >= required)
+          break;
+        if (next > endRow) extent += yAxis.Extent(next, next);
+      }
+      return Math.min(limit, extent);
+    };
     editorStyle = {
+      ...(wrap ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : {}),
       ...(editorPattern ? cellTypography(editorPattern, undefined, zoom).style : {}),
       [inline]: headerWidth + x,
       top: headerHeight + y,
@@ -1085,11 +1117,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ) : null}
       {editing && (
         <ScCellInput
+          growEditor={growEditor}
           zoom={zoom}
           label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}
           selection={props.inputSelection}
-          runs={props.inputRuns}
+          runs={editorRuns}
           pattern={editorPattern ?? undefined}
           onInput={props.onInput}
           onInputPointerDown={props.onInputPointerDown}

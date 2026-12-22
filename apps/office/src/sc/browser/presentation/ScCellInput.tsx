@@ -20,6 +20,7 @@ import { GetInputTyping, readSelection, setCellInputSelection } from "./cell-inp
 /** Actual worksheet editor bindings. */
 interface ScCellInputProps {
   readonly label: string;
+  readonly growEditor: ((required: number) => number) | undefined;
   readonly value: string;
   readonly zoom?: number;
   readonly style: CSSProperties | undefined;
@@ -40,7 +41,7 @@ interface ScCellInputProps {
 
 /** Native DOM control for either the scalar cell draft or the formatted edit-engine view. @param props - Editor bindings. @returns Active cell textbox. */
 export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
-  const { onInputSelection, value: draft, label, pattern, zoom = 1 } = props;
+  const { growEditor, onInputSelection, value: draft, label, pattern, zoom = 1 } = props;
   const defaults = useMemo<ScCellInputDefaults | undefined>(
     /** Reads browser paint defaults from the active cell pattern. @returns Resolved cell defaults. */ () =>
       pattern
@@ -101,6 +102,14 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         setCellInputSelection(editor, props.selection);
     },
     [props.runs, props.selection, props.value, props.style?.fontSize, defaults, zoom],
+  );
+  useLayoutEffect(
+    /** The live view retains occupied rows until editing ends. @returns Nothing. */ () => {
+      const editor = rich.current;
+      if (!editor) return;
+      editor.style.minHeight = growEditor ? `${growEditor(editor.scrollHeight)}px` : "";
+    },
+    [growEditor, props.value, props.runs],
   );
   useLayoutEffect(
     /** Tracks changes in the browser selection while the editable owns focus. @returns Listener cleanup. */ () => {

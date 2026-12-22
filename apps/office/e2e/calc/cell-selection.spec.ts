@@ -883,3 +883,59 @@ test("Calc Alt+Down opens the data selection list before row sizing", /** Checks
   await page.keyboard.press("Enter");
   await expect(grid.getByRole("gridcell", { name: "A2 Apple" })).toBeVisible({ timeout: 2500 });
 });
+
+for (const wrapped of [false, true])
+  test(`Calc grows the live editor through visible rows wrapped=${wrapped}`, /** Checks the live draft before commit and after cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }),
+      editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await cell.click();
+    if (wrapped) await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+    await page.keyboard.press("F2");
+    await page.keyboard.type("first");
+    const base = await cell.boundingBox(),
+      initial = await editor.boundingBox();
+    if (!base || !initial) throw Error("Missing editor");
+    if (wrapped) await page.keyboard.type(" second third fourth fifth");
+    else await page.keyboard.press("Control+Enter");
+    const grown = await editor.boundingBox();
+    if (!grown) throw Error("Missing draft");
+    expect(grown.height).toBeGreaterThanOrEqual(initial.height + base.height);
+    expect((await cell.boundingBox())?.height).toBe(base.height);
+    expect(
+      await editor.evaluate(
+        /** Reads internal vertical overflow. @param el - Active surface. @returns Clipped height. */ (
+          el,
+        ) => el.scrollHeight - el.clientHeight,
+      ),
+    ).toBeLessThanOrEqual(3);
+    await page.keyboard.press("Backspace");
+    expect((await editor.boundingBox())?.height).toBe(grown.height);
+    await page.keyboard.press("Escape");
+    await expect(cell).toHaveText("");
+    await page.keyboard.press("F2");
+    expect((await editor.boundingBox())?.height).toBe(initial.height);
+  });
+
+test("Calc grows the live editor up to the worksheet edge", /** Checks overflow at the bottom of a short pane. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 520 });
+  await page.goto("/calc");
+  const grid = page.getByRole("grid"),
+    editor = page.getByRole("textbox", { name: "Edit cell A1" });
+  await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+  await page.keyboard.press("F2");
+  await page.keyboard.type("a");
+  for (let n = 0; n < 24; n++) await page.keyboard.press("Control+Enter");
+  const frame = await grid.boundingBox(),
+    box = await editor.boundingBox();
+  if (!frame || !box) throw Error("Missing worksheet");
+  expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
+  expect(box.y + box.height).toBeGreaterThan(frame.y + frame.height - 24);
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(editor).toHaveCount(0);
+});

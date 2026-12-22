@@ -252,6 +252,7 @@ for (const layout of ["single", "multiple", "wrapped"])
     await size.press("Enter");
     const editor = page.getByRole("textbox", { name: "Edit cell A1" });
     await expect(editor).toBeFocused({ timeout: 2000 });
+    expect((await editor.boundingBox())?.height).toBeGreaterThan(32);
     await page.keyboard.press("Enter");
     const run = cell.getByText("Z", { exact: true });
     await expect(run).toBeVisible({ timeout: 2000 });
