@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220445-HVDCRD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T04:49:13.972Z",
+  "verdict": "pass",
+  "summary": "Verified Calc marked travel over disjoint, merged and hidden cells.",
+  "evaluated_sha": "e017890957fd6318d871f35393687f638e215d92",
+  "blueprint_digest": "93de3f63c5171762caef1d2fe67e3a16290af5733ccb00b0ae0b44fda3bf98c9",
+  "findings": [
+    "Both directions wrap while retaining marks, committed input and visible active cell."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220445-HVDCRD/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/source/ui/view/tabview.traverse.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused browser cases use Chrome and the default Enter direction."
+  ]
+}
