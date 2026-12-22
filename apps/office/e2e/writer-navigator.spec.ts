@@ -115,7 +115,10 @@ test("Writer Navigator opens the selected bookmark and deletes all marks in one 
     navigator.getByRole("button", { name: "Delete All Bookmarks", exact: true }),
   ).toBeHidden();
   await undo.click();
-  await navigator.getByRole("treeitem", { name: "Bookmarks", exact: true }).click();
+  await expect(navigator.getByRole("treeitem", { name: "Bookmarks", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await expect(earlier).toBeVisible();
   await expect(later).toBeVisible();
   await expect(editor).toHaveText("Bookmark positions");

@@ -107,7 +107,16 @@ export class BrowserWriterEditWindow {
               elementFromPoint: environment.document.elementFromPoint.bind(environment.document),
             }),
       },
-      this.selectionMapper.SetBaseAndExtent.bind(this.selectionMapper),
+      /** Chromium can focus the host synchronously while placing a pointer range. @param endpoints - Pointer anchor and focus. @returns Whether the range was placed. */
+      (...endpoints) => {
+        const previous = this.restoringSelection;
+        this.restoringSelection = "selection";
+        try {
+          return this.selectionMapper.SetBaseAndExtent(...endpoints);
+        } finally {
+          this.restoringSelection = previous;
+        }
+      },
     );
     /* istanbul ignore stop */
   }
