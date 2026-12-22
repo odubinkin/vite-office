@@ -1,10 +1,11 @@
 ---
 id: "202612220728-WG77EN"
 title: "Match Writer character formatting inside words"
-status: "DOING"
+result_summary: "Aligned Writer formatting at the word or hyperlink under the caret."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/core/edit/edatmisc.ts"
   findings:
     - "Native and Chrome regressions pass through Undo and Redo and preserve boundary typing."
-commit: null
+commit:
+  hash: "ab3b4ca2f55d0332acdcd60e290c566680c301b7"
+  message: "🐛 WG77EN code: format the word or hyperlink under the Writer caret"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer character commands at word boundaries with pinned implementation."
+  -
+    author: "CODER"
+    body: "Verified: 91 targeted tests, 14 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified ab3b4ca2f with 91 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T07:36:20.423Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 91 targeted tests, 14 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T07:35:08.601Z"
+doc_updated_at: "2026-12-22T07:36:20.424Z"
 doc_updated_by: "CODER"
 description: "Audit the existing Writer character commands at collapsed word positions in text and tables against upstream, including undo and pending input."
 sections:
