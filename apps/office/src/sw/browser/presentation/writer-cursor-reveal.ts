@@ -1,5 +1,7 @@
 /** @fileoverview Reveals Writer's projected native cursor after a browser paint. */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import type { SvxBrushItem } from "../../../editeng/source/items/frmitems.brush";
+import { RES_BACKGROUND } from "../../inc/hintids";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import type { WriterParagraphProjection } from "./writer-view-projection";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
@@ -140,6 +142,25 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
   range.collapse(true);
   const rects = downstream ? range.getClientRects?.() : undefined;
   let caret = rects?.[rects.length - 1] ?? range.getBoundingClientRect?.();
+  // Chrome may keep the caret on the paragraph boundary when a tracked
+  // deletion wraps the text in a strikeout span. Measure the adjacent text
+  // without changing the live selection.
+  if (
+    !caret?.height &&
+    !caret?.width &&
+    point instanceof HTMLElement &&
+    point.hasAttribute("data-writer-paragraph-id") &&
+    point.textContent
+  ) {
+    const next = point.childNodes[selection.focusOffset];
+    let edge: Node | undefined = next ?? point.lastChild ?? undefined;
+    while (edge?.hasChildNodes()) edge = (next ? edge.firstChild : edge.lastChild) ?? undefined;
+    if (edge instanceof Text) {
+      range.setStart(edge, next ? 0 : edge.length);
+      range.collapse(true);
+      caret = range.getBoundingClientRect?.();
+    }
+  }
   // A new empty paragraph has no text range, but its line box is already painted.
   if (
     !caret?.height &&
@@ -245,6 +266,25 @@ export function queueWriterCaretReveal(
     browser.cancelAnimationFrame(frame);
 }
 
+/** Captures table changes that request SCROLLWIN even when the point stays fixed. Exclude resize geometry so a border drag does not pull the viewport back. @param node - Active text node. @returns Table and cell state, or undefined in body text. */
+function tableRevealState(node: SwTextNode): string | undefined {
+  const table = node.FindTableNode()?.GetTable();
+  if (!table) return undefined;
+  const box = node.GetTableBox();
+  const row = box?.GetUpper();
+  const cell = box?.GetFrameFormat();
+  const background = cell?.GetAttrSet().Get(RES_BACKGROUND) as SvxBrushItem | undefined;
+  return JSON.stringify([
+    table.GetTabSortBoxes().size(),
+    table.GetRowsToRepeat(),
+    row?.GetFrameFormat().GetRowSplit().GetValue(),
+    cell?.GetVertOrient().GetVertOrient(),
+    background?.GetColor().toUInt32(),
+    row?.GetRedlineType(),
+    box?.GetRedlineType(),
+  ]);
+}
+
 /** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
@@ -256,9 +296,6 @@ export function useWriterEditReveal(
   paragraph: WriterParagraphProjection | undefined,
 ): void {
   const text = node.GetText();
-  // SwFEShell::InsertRow and InsertCol retain the point, but EndAction
-  // still reveals it. Compare cell counts so a resize alone stays passive.
-  const cells = node.FindTableNode()?.GetTable().GetTabSortBoxes().size();
   // EndAction requests SCROLLWIN for formatting too. Compare the active
   // paragraph's layout inputs, since every projection recreates the objects.
   const format =
@@ -282,12 +319,13 @@ export function useWriterEditReveal(
     offset,
     text,
     format,
-    cells,
+    table: undefined as string | undefined,
   });
   useLayoutEffect(
     /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
       const last = previous.current;
-      previous.current = { document, revision, history, paragraphId, offset, text, format, cells };
+      const table = tableRevealState(node);
+      previous.current = { document, revision, history, paragraphId, offset, text, format, table };
       if (last.document !== document) return;
       // SwWrtShell::Do reveals a restored selection even if its text and point
       // were unchanged. Keep a stationary caret out of table resize history.
@@ -298,12 +336,12 @@ export function useWriterEditReveal(
           last.offset === offset &&
           last.text === text &&
           last.format === format &&
-          last.cells === cells
+          last.table === table
         )
           return;
       }
       if (host.current) return queueWriterCaretReveal(host.current);
     },
-    [host, document, revision, history, marked, paragraphId, offset, text, format, cells],
+    [host, document, revision, history, marked, paragraphId, offset, text, format, node],
   );
 }

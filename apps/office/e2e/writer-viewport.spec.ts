@@ -1,5 +1,5 @@
 /** @fileoverview Checks that provisional pagination cannot clamp a scrolled Writer canvas. */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 test("adding a comment to a long paragraph retains the body viewport", /** Exercises a real reflow while focus changes. @param root0 - Fixture. @param root0.page - Browser. @returns Completion. */ async ({
@@ -810,6 +810,24 @@ for (const target of ["body", "table"] as const)
     await expect(next).toBeInViewport();
   });
 
+/** Creates a focused cell on a later physical page. @param page - Writer. @returns Writer controls and active text. */
+async function laterTable(page: Page) {
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Earlier page\n".repeat(115) + "Earlier line");
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+  await page.keyboard.insertText("Anchor");
+  const anchor = page.getByText("Anchor", { exact: true });
+  await expect(anchor).toBeInViewport();
+  const toolbar = page.getByRole("toolbar", { name: "Writer table toolbar" });
+  return { canvas, body, anchor, toolbar };
+}
 for (const [operation, edge] of [
   ["Delete Rows", "Row 2 column 1 paragraph 1"],
   ["Delete Columns", "Row 1 column 2 paragraph 1"],
@@ -821,23 +839,10 @@ for (const [operation, edge] of [
   test(`Writer reveals the active cell on later pages after structural table edits with ${operation}`, /** Checks physical caret visibility after scrolling away, changing shape and replaying history. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
     page,
   }) => {
-    await page.goto("/writer");
-    const canvas = page.getByRole("region", { name: "Writer document canvas" });
-    const body = page.getByLabel("Writer document body", { exact: true });
-    await body.click({ position: { x: 220, y: 130 } });
-    await page.keyboard.insertText("Earlier page\n".repeat(115) + "Earlier line");
-    await page.keyboard.press("Control+End");
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
-    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
-    await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
-    await page.keyboard.insertText("Anchor");
-    const anchor = page.getByText("Anchor", { exact: true });
-    await expect(anchor).toBeInViewport();
+    const { canvas, body, anchor, toolbar } = await laterTable(page);
     const deleting = operation.startsWith("Delete");
     const survivor = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
     let active = anchor;
-    const toolbar = page.getByRole("toolbar", { name: "Writer table toolbar" });
     for (const action of [operation, "Undo", "Redo"]) {
       await canvas.evaluate(
         /** Scrolls without changing the model selection. @param el - Canvas. @returns Nothing. */ (
@@ -866,3 +871,68 @@ for (const [operation, edge] of [
       timeout: 2000,
     });
   });
+
+for (const command of [
+  "Bottom",
+  "Table Cell Background Color",
+  "Delete Rows",
+  "Delete Columns",
+  "Header Rows Repeat Across Pages",
+  "Row to Break Across Pages",
+]) {
+  test(`Writer reveals the active cell after same-size table changes with ${command}`, /** Checks stationary point recovery through history and change recording. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor, toolbar } = await laterTable(page);
+    const recorded = command.startsWith("Delete");
+    const cells = page.locator("[data-writer-table-box]");
+    await page.keyboard.press("Home");
+    /** Opens review controls. @returns Completion. */
+    async function changes() {
+      await openBrowserMenu(page, "Edit");
+      await hoverBrowserMenuItem(
+        page,
+        page
+          .getByRole("menu", { name: "Edit menu" })
+          .getByRole("menuitem", { name: "Track Changes", exact: true }),
+      );
+    }
+    if (recorded) {
+      await changes();
+      await page.getByRole("menuitemcheckbox", { name: "Record", exact: true }).click();
+    }
+    for (const action of [command, "Undo", "Redo"]) {
+      await canvas.evaluate(
+        /** Leaves the caret in the original cell. @param el - Canvas. @returns Nothing. */ (
+          el,
+        ) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(anchor).not.toBeInViewport();
+      if (action === command && command.endsWith("Across Pages")) {
+        await openBrowserMenu(page, "Table");
+        await page.getByRole("menuitemcheckbox", { name: command, exact: true }).click();
+      } else
+        await (action === command ? toolbar : page)
+          .getByRole("button", { name: action, exact: true })
+          .click();
+      await expect(cells).toHaveCount(4);
+      if (command === "Bottom")
+        await expect(toolbar.getByRole("button", { name: command, exact: true })).toHaveAttribute(
+          "aria-pressed",
+          String(action !== "Undo"),
+        );
+      await expect(body).toBeFocused();
+      await expect(anchor).toBeInViewport({ timeout: 2200 });
+    }
+    if (recorded) {
+      await changes();
+      await page.getByRole("menuitem", { name: "Accept All", exact: true }).click();
+      await expect(cells).toHaveCount(2, { timeout: 2500 });
+    } else {
+      await page.keyboard.type("X");
+      await expect(page.getByText("XAnchor", { exact: true })).toBeInViewport({ timeout: 2000 });
+    }
+  });
+}
