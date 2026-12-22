@@ -1,10 +1,11 @@
 ---
 id: "202612220445-HVDCRD"
 title: "Audit Calc marked travel through merged and hidden cells"
-status: "DOING"
+result_summary: "Verified Calc Enter and Tab travel in sparse marks and across distant merged corners."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview.traverse.ts"
   findings:
     - "Both directions wrap while retaining marks, committed input and visible active cell."
-commit: null
+commit:
+  hash: "e017890957fd6318d871f35393687f638e215d92"
+  message: "🧪 HVDCRD code: verify Calc travel across disjoint marks and distant merged corners"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Enter and Tab travel across marked merged and hidden cells."
+  -
+    author: "CODER"
+    body: "Verified: 21 targeted unit tests and nine Chrome scenarios passed with typecheck, scoped lint and whitespace checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e01789095 with nine selected Calc Chrome scenarios, 21 targeted unit tests, typecheck, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T04:50:23.520Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 21 targeted unit tests and nine Chrome scenarios passed with typecheck, scoped lint and whitespace checks."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:49:13.517Z"
+doc_updated_at: "2026-12-22T04:50:23.521Z"
 doc_updated_by: "CODER"
 description: "Compare existing Enter and Tab selection travel with native Calc, including reverse travel, merges and hidden rows. Correct observed discrepancies without expanding commands."
 sections:
