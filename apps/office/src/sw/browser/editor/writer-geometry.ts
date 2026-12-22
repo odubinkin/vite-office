@@ -95,12 +95,13 @@ export class BrowserWriterPointerSelectionController {
     return false;
   }
 
-  /** Extends a range across paragraph projections. @param x - Viewport x. @param y - Viewport y. @returns Whether native selection was stabilized. */
-  public Move(x: number, y: number): boolean {
+  /** Extends a range across paragraph projections. @param x - Viewport x. @param y - Viewport y. @param captured - The gesture owns same-paragraph hits as well. @returns Whether native selection was stabilized. */
+  public Move(x: number, y: number, captured = false): boolean {
     if (!this.anchor) return false;
     const focus = getBrowserWriterCaretFromPoint(this.geometry, x, y);
     // After crossing a frame, keep tracking on return so End cannot replay a stale cell.
-    if (!focus || (!this.focus && this.anchor.paragraph === focus.paragraph)) return false;
+    if (!focus || (!captured && !this.focus && this.anchor.paragraph === focus.paragraph))
+      return false;
     this.focus = focus;
     return this.setBaseAndExtent(this.anchor.node, this.anchor.offset, focus.node, focus.offset);
   }

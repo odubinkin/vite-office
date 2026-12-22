@@ -8,6 +8,7 @@ import type { WriterParagraphProjection } from "../presentation/writer-view-proj
 import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
 import { GetRedlineMerge } from "../../source/core/text/redlnitr";
+import { WriterTextSelectionDrag } from "./writer-selection-drag";
 import { WriterTableSelectionDrag } from "./writer-table-selection-drag";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
@@ -65,6 +66,7 @@ export class BrowserWriterEditWindow {
   private readonly screenTravel = new WriterScreenTravel();
   private verticalTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
+  private textDrag: WriterTextSelectionDrag | undefined;
   private clickDrag: { clicks: number; origin: Required<WriterCursorSelection> } | undefined;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
   private suppressNextCommittedInput = false;
@@ -139,9 +141,17 @@ export class BrowserWriterEditWindow {
           event.preventDefault();
           return;
         }
+        if (this.textDrag) {
+          if (!(event.buttons & 1)) this.EndTextDrag();
+          else {
+            this.textDrag.move({ x: event.clientX, y: event.clientY });
+            event.preventDefault();
+          }
+          return;
+        }
         if (this.clickDrag) {
           if (!(event.buttons & 1)) this.clickDrag = undefined;
-          else this.ExtendRepeatedClick(event);
+          else if (this.ExtendRepeatedClick(event)) event.preventDefault();
           return;
         }
         if (!this.tableCapture) return;
@@ -158,7 +168,7 @@ export class BrowserWriterEditWindow {
     const up =
       /** Accepts the final native mouse position and releases browser capture. @param event - Device release. @returns Nothing. */
       (event: MouseEvent): void => {
-        if (event.button === 0) this.clickDrag = undefined;
+        if (event.button === 0) this.EndTextDrag();
         if (frameCreation.MouseUp(event)) {
           event.preventDefault();
           return;
@@ -170,7 +180,7 @@ export class BrowserWriterEditWindow {
     const cancel =
       /** Discards a preview when platform focus is lost. @returns Nothing. */
       (): void => {
-        this.clickDrag = undefined;
+        this.EndTextDrag();
         this.editWindow.StopInsFrame();
         this.EndTableCapture(true);
       };
@@ -802,7 +812,7 @@ export class BrowserWriterEditWindow {
     ): void => {
       this.screenTravel.reset();
       this.verticalTravel = undefined;
-      this.clickDrag = undefined;
+      this.EndTextDrag();
       if (this.frameCreation?.MouseDown(event.nativeEvent)) {
         this.FocusHost(event.currentTarget);
         event.preventDefault();
@@ -820,7 +830,6 @@ export class BrowserWriterEditWindow {
       this.EndTableCapture(true);
       this.suppressBorderClick = false;
       this.MeasureTableFrames();
-      this.pointerSelection.End();
       if (
         this.editWindow.MouseButtonDown(
           { x: event.clientX, y: event.clientY },
@@ -882,12 +891,27 @@ export class BrowserWriterEditWindow {
         !event.target.closest("img,[data-writer-fly-frame]") &&
         this.SelectRepeatedClick(event)
       ) {
+        if (this.clickDrag) this.BeginTextDrag(event);
         event.preventDefault();
         return;
       }
       /* istanbul ignore start -- Native text caret geometry retains its isolated adapter and Chromium checks. */
-      if (this.pointerSelection.Start(event.button, event.clientX, event.clientY))
+      if (this.pointerSelection.Start(event.button, event.clientX, event.clientY)) {
         this.SynchronizeSelection();
+        if (
+          !event.shiftKey &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey &&
+          event.target instanceof Element &&
+          event.target.closest("[data-writer-paragraph-id]") &&
+          !event.target.closest("img,a,[draggable=true],[data-writer-fly-frame]") &&
+          this.BeginTextDrag(event)
+        ) {
+          this.FocusHost(event.currentTarget);
+          event.preventDefault();
+        }
+      }
       /* istanbul ignore stop */
     };
 
@@ -900,7 +924,8 @@ export class BrowserWriterEditWindow {
       this.editWindow.changeMousePointer({ x: event.clientX, y: event.clientY });
       event.currentTarget.style.cursor = browserPointerStyle(this.editWindow.GetPointer());
       /* istanbul ignore start -- Text caret extension is covered by isolated geometry and Chromium. */
-      if (this.pointerSelection.Move(event.clientX, event.clientY)) event.preventDefault();
+      if (!this.textDrag && this.pointerSelection.Move(event.clientX, event.clientY))
+        event.preventDefault();
       /* istanbul ignore stop */
     };
 
@@ -1260,9 +1285,35 @@ export class BrowserWriterEditWindow {
     return merge?.first === node ? merge.text : node.GetText();
   }
 
+  /** Tracks text while the pointer is outside the editing root. @param event - Initial press. @returns Whether the drag owns mouse movement. */
+  private BeginTextDrag(event: React.MouseEvent<HTMLElement>): boolean {
+    const host = this.root;
+    const canvas = host?.closest<HTMLElement>('[data-layout-mode="paged"]');
+    if (!host || !canvas?.clientHeight) return false;
+    this.textDrag = new WriterTextSelectionDrag(
+      canvas,
+      host,
+      { x: event.clientX, y: event.clientY },
+      /** Updates the captured selection unit. @param point - Visible hit. @returns Whether the range was updated. */
+      ({ x, y }) =>
+        this.clickDrag
+          ? this.ExtendRepeatedClick({ clientX: x, clientY: y })
+          : this.pointerSelection.Move(x, y, true),
+    );
+    return true;
+  }
+
+  /** Releases mouse tracking even when the editing root missed mouseup. @returns Nothing. */
+  private EndTextDrag(): void {
+    this.textDrag?.stop();
+    this.textDrag = undefined;
+    this.clickDrag = undefined;
+    this.pointerSelection.End();
+  }
+
   /** Resolves a whole unit in paragraph coordinates even across split frames. @param event - Device hit. @param clicks - Initial click count. @returns Forward range when the hit belongs to text. */
   private ClickUnit(
-    event: MouseEvent,
+    event: Pick<MouseEvent, "clientX" | "clientY">,
     clicks: number,
   ): Required<WriterCursorSelection> | undefined {
     const hit = this.GetViewPositionAtPoint(event.clientX, event.clientY);
@@ -1288,15 +1339,16 @@ export class BrowserWriterEditWindow {
     return true;
   }
 
-  /** Extends from the far end of the initial word or sentence. @param event - Primary drag. @returns Nothing. */
-  private ExtendRepeatedClick(event: MouseEvent): void {
+  /** Extends from the far end of the initial word or sentence. @param event - Primary drag. @returns Whether the range was updated. */
+  private ExtendRepeatedClick(event: Pick<MouseEvent, "clientX" | "clientY">): boolean {
     const drag = this.clickDrag;
-    if (!drag || this.editWindow.GetView().GetWrtShell().IsTableMode()) return;
+    if (!drag || this.editWindow.GetView().GetWrtShell().IsTableMode()) return false;
     const target = this.ClickUnit(event, drag.clicks);
-    if (!target) return;
+    if (!target) return false;
     const selection = extendWriterClickSelection(drag.origin, target);
-    if (this.ApplySelection(selection)) this.RestoreSelection(selection);
-    event.preventDefault();
+    if (!this.ApplySelection(selection)) return false;
+    this.RestoreSelection(selection);
+    return true;
   }
 
   /** Converts one DOM endpoint to current SwNodes coordinates. @param position - Browser endpoint. @returns Edit-window endpoint or undefined. */

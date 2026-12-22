@@ -117,3 +117,62 @@ for (const inTable of [false, true]) {
     });
   }
 }
+
+for (const [clickCount, start, end] of [
+  [1, /^art word/, /St$/],
+  [2, /^Start word/, /Stair$/],
+  [3, /^Start word/, /gamma\.$/],
+] as const) {
+  test(`Writer scrolls a stationary ${clickCount}-click text drag and releases outside`, /** Follows a captured text range across the viewport. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const editor = page.getByRole("textbox", { name: "Writer document text" }).first();
+    const canvas = page.getByLabel("Writer document canvas", { exact: true });
+    await editor.click();
+    await page.keyboard.insertText("Start word here.\n" + "Stair beta gamma.\n".repeat(115));
+    await page.keyboard.press("Control+Home");
+    await expect(editor).toContainText("Start word");
+    const scroll = () =>
+      canvas.evaluate(
+        /** Reads the Writer offset. @param el - Canvas. @returns Scroll offset. */ (el) =>
+          el.scrollTop,
+      );
+    await expect.poll(scroll).toBeLessThan(100);
+    const box = await canvas.boundingBox();
+    if (!box) throw Error("Missing Writer canvas");
+    const anchor = await wordPoint(editor, "Start");
+    await page.mouse.move(anchor.x, anchor.y);
+    if (clickCount > 1) await page.mouse.click(anchor.x, anchor.y, { clickCount: clickCount - 1 });
+    await page.mouse.down({ clickCount });
+    const selected = () =>
+      page.evaluate(
+        /** Reads selected text. @returns Normalized content. */ () =>
+          document.getSelection()?.toString().trim(),
+      );
+    const before = await scroll();
+    await page.mouse.move(anchor.x, box.y + box.height + 14);
+    await page.waitForTimeout(250);
+    expect(await scroll()).toBe(before);
+    await expect.poll(scroll, { timeout: 2500 }).toBeGreaterThan(before);
+    const first = await selected();
+    expect(first).toMatch(start);
+    await expect
+      .poll(async () => (await selected())?.length, { timeout: 2500 })
+      .toBeGreaterThan(first?.length ?? 0);
+    expect(await selected()).toMatch(end);
+    const bottom = await scroll();
+    await page.mouse.move(anchor.x, box.y - 15);
+    await expect.poll(scroll, { timeout: 2500 }).toBeLessThan(bottom);
+    expect((await selected())?.length).toBeLessThan(first?.length ?? 0);
+    await page.mouse.up({ clickCount });
+    const after = await scroll();
+    const final = await selected();
+    if (clickCount === 2) expect(final).toMatch(/^Start\b/);
+    if (clickCount === 3) expect(final).toMatch(/^Start word here\./);
+    await page.mouse.move(anchor.x, anchor.y);
+    await page.waitForTimeout(950);
+    expect(await scroll()).toBe(after);
+    expect(await selected()).toBe(final);
+  });
+}
