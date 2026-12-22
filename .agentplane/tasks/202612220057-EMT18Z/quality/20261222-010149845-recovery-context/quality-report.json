@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220057-EMT18Z",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:01:49.845Z",
+  "verdict": "pass",
+  "summary": "Calc Functions selection follows VCL tree and search navigation.",
+  "evaluated_sha": "0e5b4fe7b5d75cb2afbcb22ad109de3bc1390ae6",
+  "blueprint_digest": "d682cb0503b62409870b4df111d2b38303dc45fc889c31c08e068ff7a5319cb1",
+  "findings": [
+    "New tests reproduced both missing travel paths and now pass, including SUM and SQRT insertion."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220057-EMT18Z/README.md",
+    "apps/office/e2e/calc/functions-sidebar.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks limited to Chrome and connected catalog entries."
+  ]
+}
