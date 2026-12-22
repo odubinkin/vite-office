@@ -1,10 +1,11 @@
 ---
 id: "202612220401-5J4Q8R"
 title: "Align Calc single-click selection transitions with VCL"
-status: "DOING"
+result_summary: "Aligned Calc grid double-click caret positioning with the native edit view and verified Ctrl and Shift selection transitions."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
   findings:
     - "Preserved F2 and reference entry, checked Ctrl selection, Shift and arrows."
-commit: null
+commit:
+  hash: "46cbe6e0e21e55a0eb1a30b1af6201e49f471bad"
+  message: "🐛 5J4Q8R code: place the Calc edit caret at the grid double click"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc single-click selection and keyboard transitions."
+  -
+    author: "CODER"
+    body: "Verified: Both original failures and long cell text now match live clicks. All 34 targeted unit and 9 Chrome checks, lint, build and typecheck passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 46cbe6e0e in 34 focused unit checks, nine Chrome scenarios, typecheck, production build, lint and staged whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T04:07:57.236Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Both original failures and long cell text now match live clicks. All 34 targeted unit and 9 Chrome checks, lint, build and typecheck passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:06:47.468Z"
+doc_updated_at: "2026-12-22T04:07:57.237Z"
 doc_updated_by: "CODER"
 description: "Trace Ctrl and Shift click, drag thresholds, repeated selection and keyboard transitions in the connected Calc grid. Fix demonstrated differences without adding commands."
 sections:
