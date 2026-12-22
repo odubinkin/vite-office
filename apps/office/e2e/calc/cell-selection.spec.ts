@@ -450,3 +450,55 @@ test("Calc traversal keeps the Tab origin when a right arrow cannot move", /** S
   await page.keyboard.press("Enter");
   await expect(name).toHaveValue("XFC3", { timeout: 2000 });
 });
+
+test("Calc cycles a marked merge past hidden rows and columns in both directions", /** Checks row and column walks through the visible anchor cells. @param fixtures - Browser fixture. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C3:D12");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  const merged = grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ });
+  await expect(merged).toHaveAttribute("aria-colspan", "2");
+  await expect(merged).toHaveAttribute("aria-rowspan", "10");
+  await grid.getByRole("gridcell", { name: /^E5(?:\s|$)/ }).click();
+  for (const command of ["Format", "Columns", "Hide Columns"])
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+  await name.fill("B5:B12");
+  await name.press("Enter");
+  for (const command of ["Format", "Rows", "Hide Rows"])
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+
+  await name.fill("B3:F13");
+  await name.press("Enter");
+  const first = grid.getByRole("gridcell", { name: /^B3(?:\s|$)/ });
+  const last = grid.getByRole("gridcell", { name: /^F13(?:\s|$)/ });
+  await expect(grid).toBeFocused();
+  for (const [key, path] of [
+    ["Tab", ["B3", "C3", "F3", "B4", "F4", "B13", "C13", "D13", "F13"]],
+    ["Enter", ["B3", "B4", "B13", "C3", "C13", "D13", "F3", "F4", "F13"]],
+  ] as const) {
+    for (const reverse of [false, true]) {
+      const targets = path.slice(1);
+      if (reverse) targets.reverse();
+      for (const address of [...targets, "B3"]) {
+        const col = address.charCodeAt(0) - 65;
+        const row = Number(address.slice(1)) - 1;
+        await page.keyboard.press((reverse ? "Shift+" : "") + key);
+        await expect(grid, key + " to " + address).toHaveAttribute(
+          "aria-activedescendant",
+          new RegExp("-0-" + col + "-" + row + "$"),
+          { timeout: 2000 },
+        );
+        await expect(name).toHaveValue("B3:F13", { timeout: 2000 });
+        await expect(first).toHaveAttribute("aria-selected", "true");
+        await expect(last).toHaveAttribute("aria-selected", "true");
+      }
+    }
+  }
+  await page.keyboard.press("ArrowRight");
+  await expect(name).toHaveValue("C3:D12");
+  await expect(last).toHaveAttribute("aria-selected", "false");
+});

@@ -82,12 +82,19 @@ export function SkipCursorHorizontal(
     doc.ColHidden(doc.MaxCol(), tab, first) ? first[0] + 1 : doc.MaxCol(),
     Math.min((doc.FetchTable(tab)?.GetAllocatedColumnsCount() ?? 0) + 1, doc.MaxCol()),
   );
+  const last: [number] = [column];
   let flipped = false;
-  while (
-    doc.ColHidden(column, tab) ||
-    isOverlapped(doc, column, row, tab, true) ||
-    !isCellQualified(doc, column, row, tab, permissions)
-  ) {
+  for (;;) {
+    if (doc.ColHidden(column, tab, first, last)) {
+      // Preserve the native reversal at the search limit even when a hidden
+      // interval extends through the rest of the sheet.
+      if (column > 0 && column < maximum)
+        column = movement > 0 ? Math.min(last[0], maximum) : first[0];
+    } else if (
+      !isOverlapped(doc, column, row, tab, true) &&
+      isCellQualified(doc, column, row, tab, permissions)
+    )
+      return column;
     if (column <= 0 || column >= maximum) {
       if (flipped) return old;
       movement = -movement;
@@ -95,7 +102,6 @@ export function SkipCursorHorizontal(
     }
     column += movement > 0 ? 1 : -1;
   }
-  return column;
 }
 
 /** Source vertical cursor search with hidden and protection attribute runs. @param this - View. @param row - Candidate row. @param old - Old row. @param movement - Direction. @param column - Candidate column. @returns Selected row. */

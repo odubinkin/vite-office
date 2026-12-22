@@ -426,3 +426,59 @@ it("moves the unprotected selection edge across full axes and partial hidden spa
     controller.Close();
   }
 });
+
+for (const horizontal of [true, false]) {
+  it(`moves marked ${horizontal ? "Tab" : "Enter"} past a tall merge by attribute runs`, /** Checks both wrap directions without measuring wall time. @returns Nothing. */ () => {
+    const controller = new CalcViewController();
+    const doc = controller.shell.GetDocument();
+    const table = doc.FetchTable(0);
+    if (!table) throw Error("Missing sheet");
+    const marks = controller.viewData.GetMarkData();
+    const probes = vi.spyOn(table, "HasAttrib");
+    try {
+      table.SetMergedCells(1, 1, 1, 8191);
+      marks.SetMarkArea(new ScRange(1, 1, 0, 1, 8192, 0));
+      for (const step of [1, -1]) {
+        const x: [number] = [1],
+          y: [number] = [step > 0 ? 1 : 8192];
+        probes.mockClear();
+        doc.GetNextPos(
+          x,
+          y,
+          0,
+          horizontal ? step : 0,
+          horizontal ? 0 : step,
+          true,
+          horizontal,
+          marks,
+        );
+        expect([x[0], y[0]]).toEqual([1, step > 0 ? 8192 : 1]);
+        expect(probes.mock.calls.length).toBeLessThan(16);
+      }
+    } finally {
+      probes.mockRestore();
+      controller.Close();
+    }
+  });
+}
+
+it("moves arrows across a hidden column span in either direction without probing each column", /** Checks the ordinary relative cursor path including reversal. @returns Nothing. */ () => {
+  const controller = new CalcViewController();
+  const doc = controller.shell.GetDocument();
+  const view = controller.GetViewShell();
+  const probes = vi.spyOn(doc, "ColHidden");
+  try {
+    doc.SetColHidden(2, 4095, 0, true);
+    for (const step of [1, -1]) {
+      probes.mockClear();
+      expect(view.GetRelativeCursor(step > 0 ? 1 : 4096, 0, step, 0)).toEqual([
+        step > 0 ? 4096 : 1,
+        0,
+      ]);
+      expect(probes.mock.calls.length).toBeLessThan(10);
+    }
+  } finally {
+    probes.mockRestore();
+    controller.Close();
+  }
+});

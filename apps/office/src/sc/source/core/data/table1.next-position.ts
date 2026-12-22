@@ -107,15 +107,16 @@ function findVertical(
     while (doc.ValidRow(row)) {
       // ScTable::SkipRow checks protection before visibility. A protected run
       // cannot yield a destination, even if it contains a different hidden span.
-      if (protectedSheet && table.HasAttrib(col, row, col, row, HasAttrFlags.Protected)) {
-        if (row > bounds.bottom) row = step < 0 ? bounds.bottom : doc.MaxRow() + delta;
-        else if (Math.abs(delta) === 1 && column.GetPatternRange(first, last, row))
+      const locked = protectedSheet && table.HasAttrib(col, row, col, row, HasAttrFlags.Protected);
+      if (locked && row > bounds.bottom) row = step < 0 ? bounds.bottom : doc.MaxRow() + delta;
+      else if (!locked && table.RowHidden(row, first, last)) {
+        row = Math.abs(delta) === 1 ? (step < 0 ? first[0] - 1 : last[0] + 1) : row + delta;
+      } else if (locked || table.HasAttrib(col, row, col, row, HasAttrFlags.Overlapped)) {
+        // Both lock and merge flags are constant throughout an attribute run.
+        if (Math.abs(delta) === 1 && column.GetPatternRange(first, last, row))
           row = step < 0 ? first[0] - 1 : last[0] + 1;
         else row += delta;
-      } else if (table.RowHidden(row, first, last)) {
-        row = Math.abs(delta) === 1 ? (step < 0 ? first[0] - 1 : last[0] + 1) : row + delta;
-      } else if (table.HasAttrib(col, row, col, row, HasAttrFlags.Overlapped)) row += delta;
-      else break;
+      } else break;
       if (marked) row = marks.GetNextMarked(col, row, step < 0);
     }
 
@@ -220,7 +221,14 @@ function findHorizontal(
           y = (backwards ? first[0] : last[0]) + step;
           continue;
         }
-        if (validNextPosition(table, x, y, marked, unlocked, marks)) {
+        // An unlocked candidate can fall outside the marks. Only skip a
+        // whole pattern when the merge flag itself excludes every row.
+        if (table.HasAttrib(x, y, x, y, HasAttrFlags.Overlapped)) {
+          const pattern = table.GetColumnData(x).GetPatternRange(first, last, y);
+          y = (pattern ? (backwards ? first[0] : last[0]) : y) + step;
+          continue;
+        }
+        if (!marked || marks.IsCellMarked(x, y)) {
           if (y === from) return [x, y];
           best = [x, y];
           break;
