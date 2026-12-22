@@ -262,6 +262,11 @@ function lineObject(
     prefix += line.height;
   }
   const box = flow.box;
+  // SwTextFly collects objects on the current page. A fly protruding
+  // above a follow must not reflow the master and move its own anchor
+  // across the break. Clip the line exclusion, leaving the contour and
+  // painted origin in the original coordinate system.
+  const clipped = flow.fragmentStart > 0 ? Math.min(box.Height(), Math.max(0, -box.Top())) : 0;
   const contour = flow.contour?.map(
     /** Shifts one ring to the full source paragraph's line coordinates. @param ring - Local polygon. @returns Paragraph polygon. */
     (ring) =>
@@ -271,7 +276,12 @@ function lineObject(
       ),
   );
   return {
-    bounds: new SwRect(box.Left(), box.Top() + prefix, box.Width(), box.Height()),
+    bounds: new SwRect(
+      box.Left(),
+      box.Top() + prefix + clipped,
+      box.Width(),
+      box.Height() - clipped,
+    ),
     mode: flow.mode,
     ...(contour === undefined ? {} : { ranger: CreateTextFlyContourRanger(flow.format, contour) }),
   };
@@ -300,13 +310,14 @@ function shapeLine(
   return { start, end, height, segments };
 }
 
-/** Measures the body paragraph around the actual anchored object exclusions. @param paragraph - Current projected source node. @param element - Original offscreen styled projection. @param natural - Lines from the ordinary browser formatter. @param previous - Earlier device line placement for fragment origins. @param exclusions - Mounted paragraph fly requests. @returns Original or fly-formatted device lines. */
+/** Measures the body paragraph around the actual anchored object exclusions. @param paragraph - Current projected source node. @param element - Original offscreen styled projection. @param natural - Lines from the ordinary browser formatter. @param previous - Earlier device line placement for fragment origins. @param exclusions - Mounted paragraph fly requests. @param retainedEnd - Last stable master offset before an oscillating follow. @returns Original or fly-formatted device lines. */
 export function measureWriterFlyTextLines(
   paragraph: WriterParagraphProjection,
   element: HTMLElement,
   natural: readonly SwTextLine[],
   previous: readonly SwTextLine[],
   exclusions: readonly WriterFlyLineExclusion[],
+  retainedEnd = 0,
 ): readonly SwTextLine[] {
   const deviceExclusion = exclusions.find(
     /** Finds the first fly that requires device-shaped lines. @param flow - Actual fly geometry. @returns Whether explicit spans are needed. */
@@ -340,8 +351,9 @@ export function measureWriterFlyTextLines(
   const lines: SwTextLine[] = [];
   let y = 0;
   let current = 0;
-  for (const line of natural) {
-    if (y + line.height > first) break;
+  for (const line of retainedEnd ? previous : natural) {
+    if (retainedEnd ? line.end > retainedEnd || line.start >= retainedEnd : y + line.height > first)
+      break;
     y += line.height;
     current = line.end;
     lines.push(line);
@@ -448,6 +460,12 @@ export function useWriterFlyLineMeasurement(
   invalidate: Dispatch<SetStateAction<number>>,
   mounted: ReadonlyMap<string, HTMLElement>,
 ) {
+  const positions = useRef(
+    new WeakMap<
+      SwFlyFrameFormat,
+      { layout: string; start: number; previous?: number; retain: boolean }
+    >(),
+  );
   const geometry = useRef(new Map<SwFlyFrameFormat, WriterFlyLineExclusion>());
   const report = useCallback<ReportWriterFlyLineExclusion>(
     /** Rechecks the native line device when an anchored object changes a line exclusion. @param format - Original fly identity. @param value - Paint geometry or absence. @returns Nothing. */
@@ -465,11 +483,12 @@ export function useWriterFlyLineMeasurement(
     [invalidate],
   );
   const measure = useCallback(
-    /** Measures body masters with the currently mounted page geometry. @param paragraphs - Body projection. @param device - Offscreen measurement elements. @param previous - Earlier line placement by source master. @returns Device lines for each source master. */
+    /** Measures body masters with the currently mounted page geometry. @param paragraphs - Body projection. @param device - Offscreen measurement elements. @param previous - Earlier line placement by source master. @param revision - Native document revision. @returns Device lines for each source master. */
     (
       paragraphs: readonly WriterParagraphProjection[],
       device: ReadonlyMap<string, HTMLElement>,
       previous: ReadonlyMap<string, SwTextFrameMeasurement>,
+      revision: number,
     ) => {
       const fragments = new Map<string, HTMLElement[]>();
       if (geometry.current.size > 0)
@@ -488,6 +507,7 @@ export function useWriterFlyLineMeasurement(
         const exclusions: WriterFlyLineExclusion[] = [];
         const anchorBounds: SwTextFlyAnchorBounds[] = [];
         let context: SwTextFlyContext | undefined;
+        let retainedEnd = 0;
         for (const object of geometry.current.values()) {
           if (object.id !== paragraph.id) continue;
           if (object.horizontal) {
@@ -495,6 +515,28 @@ export function useWriterFlyLineMeasurement(
             if (bounds) anchorBounds.push(bounds);
           }
           if (object.mode === WrapTextMode.THROUGH) continue;
+          // Like SwOszControl, detect a return to an earlier placement.
+          // A character anchor can push itself onto a follow and then
+          // remove its own wrapping from the master. Preserve that break
+          // when the same move repeats, and shape the follow independently.
+          const start = object.fragmentStart;
+          const layout = JSON.stringify([
+            revision,
+            paragraph.id,
+            natural,
+            object.context.printRight,
+          ]);
+          const prior = positions.current.get(object.format);
+          if (!prior || prior.layout !== layout) {
+            positions.current.set(object.format, { layout, start, retain: false });
+          } else {
+            if (prior.start !== start) {
+              prior.retain = start > prior.start && prior.previous === start;
+              prior.previous = prior.start;
+              prior.start = start;
+            }
+            if (prior.retain) retainedEnd = Math.max(retainedEnd, start);
+          }
           exclusions.push(object);
           context ??= object.context;
         }
@@ -513,6 +555,7 @@ export function useWriterFlyLineMeasurement(
             natural,
             previous.get(paragraph.id)?.lines ?? natural,
             exclusions,
+            retainedEnd,
           ),
         });
       }

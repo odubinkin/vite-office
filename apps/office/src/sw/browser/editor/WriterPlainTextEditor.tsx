@@ -593,7 +593,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       if (globalThis.matchMedia?.("print").matches)
         return /** callback handles this value. @returns The result. */ () => undefined;
       let active = true;
-      const next = measure(props.paragraphs, measurementElements, measuredFrames);
+      const next = measure(props.paragraphs, measurementElements, measuredFrames, modelRevision);
       const nextTableRows = measureWriterTableRows(tableMeasurementElements);
       if (
         !sameWriterMeasurements(next, measuredFrames) ||
