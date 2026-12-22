@@ -426,3 +426,42 @@ it("exits tracked selection of empty cells without creating history", /** Checks
     f.shell.Close();
   }
 });
+
+for (const leading of [true, false]) {
+  it(`clears a column with a ${leading ? "leading" : "trailing"} nested table in one action`, /** Exercises cell section boundaries without erasing other columns. @returns Nothing. */ () => {
+    const f = fixture();
+    try {
+      const box = required(f.boxes[4]);
+      const inner = f.doc.nodes.MakeTableNodeBefore(
+        leading ? required(f.nodes[4]) : box.GetStartNode().EndOfSectionNode(),
+        "Inner",
+        { width: 1800 },
+      );
+      inner.AddColumnWidth(900);
+      inner.AddColumnWidth(900);
+      const cells = f.doc.nodes.AppendTableRow(inner, 2).GetTabBoxes();
+      const left = required(required(cells[0]).GetParagraphs()[0]),
+        right = required(required(cells[1]).GetParagraphs()[0]);
+      left.SetText("A");
+      right.SetText("B");
+      column(f);
+      expect(f.edit.DeleteLeft()).toBe(true);
+      expect(f.shell.IsTableMode()).toBe(false);
+      expect([left.GetText(), right.GetText(), f.nodes[4]?.GetText()]).toEqual(["", "", ""]);
+      expect(f.nodes[3]?.GetText()).toBe("Cell3");
+      expect(f.nodes[5]?.GetText()).toBe("Cell5");
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.shell.GetTableCrs()?.GetSelectedBoxesCount()).toBe(3);
+      expect([left.GetText(), right.GetText(), f.nodes[4]?.GetText(), f.tail.GetText()]).toEqual([
+        "A",
+        "B",
+        "Cell4",
+        "Tail",
+      ]);
+      expect(f.shell.Redo()).toBe(true);
+      expect([left.GetText(), right.GetText(), f.nodes[4]?.GetText()]).toEqual(["", "", ""]);
+    } finally {
+      f.shell.Close();
+    }
+  });
+}

@@ -1,4 +1,4 @@
-/** @fileoverview Owns marked Writer selection deletion and flat-table cell boundaries from native eddel.cxx. */
+/** @fileoverview Owns marked Writer selection deletion and table cell boundaries from native eddel.cxx. */
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwTableBoxStartNode, type SwNode } from "../docnode/node";
@@ -169,30 +169,44 @@ function createDeleteAction(
   );
 }
 
-/** Collects native temporary selections, splitting only represented flat-table cross-cell spans. @param cursor - Real ring. @returns Independent owned PaMs. */
+/** Collects native temporary selections, splitting cross-cell spans at the actual text owners. @param cursor - Real ring. @returns Independent owned PaMs. */
 export function collectDeleteRanges(cursor: SwPaM): SwPaM[] {
   const ranges: SwPaM[] = [];
   for (const current of cursor.GetRingContainer()) {
     if (!current.HasMark() || current.GetPoint().compare(current.GetMark()) === 0) continue;
     const start = current.Start(),
       end = current.End(),
-      firstSection = start.GetNode().StartOfSectionNode(),
-      lastSection = end.GetNode().StartOfSectionNode();
+      firstSection = start.GetNode().FindTableBoxStartNode(),
+      lastSection = end.GetNode().FindTableBoxStartNode();
     if (
       firstSection instanceof SwTableBoxStartNode &&
       lastSection instanceof SwTableBoxStartNode &&
-      firstSection !== lastSection &&
-      firstSection.StartOfSectionNode() === lastSection.StartOfSectionNode()
+      firstSection !== lastSection
     ) {
+      // DeleteSel moves between content nodes. A nested table may be the
+      // first or last child of a box, so the next paragraph need not be
+      // two nodes beyond the current section end.
       const nodes = start.GetNode().GetNodes();
       let first = start.GetNode() as SwTextNode;
       for (;;) {
-        const section = first.StartOfSectionNode(),
-          lastCell = section === lastSection,
-          last = (
-            lastCell ? end.GetNode() : nodes.at(section.EndOfSectionNode().GetIndex() - 1)
-          ) as SwTextNode,
-          point = new SwPosition(last, lastCell ? end.GetContentIndex() : last.Len()),
+        const section = first.FindTableBoxStartNode();
+        let last = first;
+        let next: SwTextNode | undefined;
+        if (section === lastSection) last = end.GetNode() as SwTextNode;
+        else
+          for (let i = first.GetIndex() + 1; i <= end.GetNodeIndex(); ++i) {
+            const text = nodes.at(i).GetTextNode();
+            if (!text) continue;
+            if (text.FindTableBoxStartNode() !== section) {
+              next = text;
+              break;
+            }
+            last = text;
+          }
+        const point = new SwPosition(
+            last,
+            last === end.GetNode() ? end.GetContentIndex() : last.Len(),
+          ),
           mark = new SwPosition(first, first === start.GetNode() ? start.GetContentIndex() : 0);
         try {
           if (point.compare(mark) !== 0) ranges.push(new SwPaM(point, mark));
@@ -200,8 +214,8 @@ export function collectDeleteRanges(cursor: SwPaM): SwPaM[] {
           point.Dispose();
           mark.Dispose();
         }
-        if (lastCell) break;
-        first = nodes.at(section.EndOfSectionNode().GetIndex() + 2) as SwTextNode;
+        if (!next) break;
+        first = next;
       }
     } else ranges.push(new SwPaM(current.GetPoint(), current.GetMark()));
   }

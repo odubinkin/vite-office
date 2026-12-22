@@ -769,8 +769,8 @@ test("Shift travel preserves the single box after horizontal reversal and releas
   await expect(page.getByText("XAlpha01", { exact: true })).toBeVisible({ timeout: 2000 });
 });
 
-/** Opens an inner table between two paragraphs of an outer cell. @param page - Writer page. @returns Completion. */
-async function openNestedTable(page: Page): Promise<void> {
+/** Opens an inner table in an outer cell. @param page - Writer page. @param leading - Start the cell with the inner table. @returns Completion. */
+async function openNestedTable(page: Page, leading = false): Promise<void> {
   const doc = new SwDoc();
   doc.paragraphs[0]?.SetText("Body");
   const outer = doc.nodes.MakeTableNode("Outer", { width: 6000 }, doc.paragraphs[0]);
@@ -780,15 +780,20 @@ async function openNestedTable(page: Page): Promise<void> {
   left.GetParagraphs()[0]?.SetText("Left");
   right.GetParagraphs()[0]?.SetText("Right");
   const placeholder = box.GetParagraphs()[0];
-  const inner = doc.nodes.MakeTableNodeBefore(box.GetStartNode().EndOfSectionNode(), "Inner", {
-    width: 1800,
-  });
+  if (!placeholder) throw Error("Missing paragraph");
+  const inner = doc.nodes.MakeTableNodeBefore(
+    leading ? placeholder : box.GetStartNode().EndOfSectionNode(),
+    "Inner",
+    {
+      width: 1800,
+    },
+  );
   inner.AddColumnWidth(900);
   inner.AddColumnWidth(900);
   const cells = doc.nodes.AppendTableRow(inner, 2).GetTabBoxes();
   cells[0]?.GetParagraphs()[0]?.SetText("Inside1");
   cells[1]?.GetParagraphs()[0]?.SetText("Inside2");
-  placeholder?.SetText("Before");
+  placeholder.SetText("Before");
   doc.nodes.AppendTableCellParagraph(box).SetText("After");
   await openTables(page, doc);
 }
@@ -1935,3 +1940,37 @@ test("Shift vertical travel steps one wrapped line up in a single selected cell"
   expect(await caretIndex(page)).toBeLessThan(previous);
   await expect(selected).toHaveCount(1);
 });
+
+for (const leading of [true, false])
+  for (const key of ["Delete", "Backspace"]) {
+    test(`Writer clears selected outer cells with a ${leading ? "leading" : "surrounded"} nested table using ${key}`, /** Checks split deletion at a cell boundary and structural deletion between text paragraphs. @param fixtures - Browser fixture. @param fixtures.page - Writer document. @returns Completion. */ async ({
+      page,
+    }) => {
+      await openNestedTable(page, leading);
+      const outer = page.getByRole("table", { name: "Outer", exact: true });
+      const inner = page.getByRole("table", { name: "Inner", exact: true });
+      const selected = outer.locator('[data-writer-editor-selected="true"]');
+      const original = leading
+        ? "LeftInside1Inside2BeforeAfterRight"
+        : "LeftBeforeInside1Inside2AfterRight";
+      await expect(outer).toHaveText(original);
+      await page.getByText("Left", { exact: true }).click();
+      await page.keyboard.press("Control+a");
+      await page.keyboard.press("Control+a");
+      await expect(selected).toHaveCount(3);
+      await page.keyboard.press(key);
+      await expect(outer).toHaveText("");
+      await expect(inner).toHaveCount(leading ? 1 : 0);
+      await expect(selected).toHaveCount(0);
+      await expect(outer.locator("td,th")).toHaveCount(leading ? 5 : 3);
+      await page.keyboard.press("Control+z");
+      await expect(outer).toHaveText(original);
+      await expect(inner).toHaveText("Inside1Inside2");
+      await expect(selected).toHaveCount(3);
+      await page.keyboard.press("Control+y");
+      await expect(outer).toHaveText("");
+      await expect(inner).toHaveCount(leading ? 1 : 0);
+      await page.keyboard.type("New");
+      await expect(outer).toHaveText("New");
+    });
+  }
