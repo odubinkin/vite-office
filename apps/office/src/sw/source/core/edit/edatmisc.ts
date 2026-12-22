@@ -8,6 +8,31 @@ import { GetCharacterRangeAtPoint } from "../doc/DocumentContentOperationsManage
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { WriterTextRange, SwPaM } from "../crsr/pam";
 import { SetAttrMode } from "../../../inc/swtypes";
+
+/** Resolves the marked ranges used for both character requests and their state. Empty cells still have typing attributes. @param cursor - Active native ring. @param tableMode - Whether equal endpoints represent selected boxes. @returns Paragraph-local ranges. */
+export function GetMarkedCharacterRanges(cursor: SwPaM, tableMode: boolean): WriterTextRange[] {
+  const ranges: WriterTextRange[] = [];
+  for (const current of cursor.GetRingContainer()) {
+    if (
+      !current.HasMark() ||
+      (cursor.IsMultiSelection() && !tableMode && current.Start().compare(current.End()) === 0)
+    )
+      continue;
+    const start = current.Start(),
+      end = current.End();
+    for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); index++) {
+      const node = start.GetNode().GetNodes().at(index);
+      if (node instanceof SwTextNode)
+        ranges.push({
+          node,
+          start: index === start.GetNodeIndex() ? start.GetContentIndex() : 0,
+          end: index === end.GetNodeIndex() ? end.GetContentIndex() : node.Len(),
+        });
+    }
+  }
+  return ranges;
+}
+
 /** Character item edits remain in the native editing-shell core. */
 export abstract class SwEditShell extends SwAttributeEditShell {
   /** Applies complete request items through original node/hint/history owners. @param items - Native character request. @param mode - Consumed DEFAULT mode. @param pam - Original optional explicit range, independent from the live cursor. @returns Whether content changed; caret typing state is updated independently. */
@@ -23,7 +48,7 @@ export abstract class SwEditShell extends SwAttributeEditShell {
       pending.Dispose();
     }
     const cursor = pam ?? this.GetCursor();
-    const ranges: WriterTextRange[] = [];
+    const ranges = GetMarkedCharacterRanges(cursor, this.IsTableMode());
     if (!cursor.HasMark() && !cursor.IsMultiSelection()) {
       const point = cursor.GetPoint();
       const node = point.GetNode().GetTextNode();
@@ -37,26 +62,6 @@ export abstract class SwEditShell extends SwAttributeEditShell {
         return false;
       }
       ranges.push(range);
-    }
-    for (const current of cursor.GetRingContainer()) {
-      if (
-        !current.HasMark() ||
-        (cursor.IsMultiSelection() &&
-          !this.IsTableMode() &&
-          current.Start().compare(current.End()) === 0)
-      )
-        continue;
-      const start = current.Start(),
-        end = current.End();
-      for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); index++) {
-        const node = this.GetDoc().GetNodes().at(index);
-        if (node instanceof SwTextNode)
-          ranges.push({
-            node,
-            start: index === start.GetNodeIndex() ? start.GetContentIndex() : 0,
-            end: index === end.GetNodeIndex() ? end.GetContentIndex() : node.Len(),
-          });
-      }
     }
     const actions: SwUndoAttr[] = [];
     for (const range of ranges)

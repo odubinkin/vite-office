@@ -63,6 +63,39 @@ import type { WriterParagraphFormatValue } from "./textsh1";
 }
 
 describe("Writer text-shell commands", /** Groups Writer text-shell commands. @returns Test callback result. */ () => {
+  for (const format of ["bold", "italic", "underline"] as const)
+    it(`uses one ${format} request across mixed paragraph ranges`, /** Preserves the original endpoints, outside text and unrelated direct formatting. @returns Nothing. */ () => {
+      const { shell, runValue } = createFixture();
+      const first = shell.GetActiveParagraph();
+      first.SetText("Xone");
+      const last = shell.GetDoc().GetNodes().MakeTextNode("twoY");
+      first.ToggleTextRangeFormat(1, 4, format);
+      const other = format === "italic" ? "bold" : "italic";
+      last.ToggleTextRangeFormat(0, 2, other);
+      shell.SetPaM(new SwPosition(first, 1), new SwPosition(last, 3));
+      const history = shell.GetDocShell().GetUndoManager();
+      const before = history.GetUndoActionCount();
+      const text = shell.GetTextShell();
+      expect(text.GetCharacterFormatState(format)).toBe("mixed");
+      runValue(WRITER_COMMAND_IDS[format]);
+      expect(first.GetTextRangeFormatState(1, 4, format)).toBe("on");
+      expect(last.GetTextRangeFormatState(0, 3, format)).toBe("on");
+      expect(first.GetTextRangeFormatState(0, 1, format)).toBe("off");
+      expect(last.GetTextRangeFormatState(3, 4, format)).toBe("off");
+      expect(text.GetCharacterFormatState(format)).toBe("on");
+      expect(history.GetUndoActionCount()).toBe(before + 1);
+      expect(shell.Undo()).toBe(true);
+      expect(text.GetCharacterFormatState(format)).toBe("mixed");
+      expect(first.GetTextRangeFormatState(1, 4, format)).toBe("on");
+      expect(last.GetTextRangeFormatState(0, 3, format)).toBe("off");
+      expect(shell.Redo()).toBe(true);
+      expect(text.GetCharacterFormatState(format)).toBe("on");
+      runValue(WRITER_COMMAND_IDS[format]);
+      expect(text.GetCharacterFormatState(format)).toBe("off");
+      expect(last.GetTextRangeFormatState(0, 2, other)).toBe("on");
+      expect(shell.GetCursor().GetPoint().GetNode()).toBe(first);
+      expect(shell.GetCursor().GetMark().GetNode()).toBe(last);
+    });
   for (const [text, start, point, end, link] of [
     ["one two three", 4, 5, 7, false],
     ["a привет!", 2, 6, 8, false],

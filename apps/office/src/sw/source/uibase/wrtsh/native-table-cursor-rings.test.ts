@@ -217,6 +217,32 @@ it("dirty duplicate boxes retain selected owners and detach an unrelated marked 
   f.shell.Close();
 });
 describe("native table character ring history", /** Checks actual table selection behavior.  @returns Operation result. */ () => {
+  it("uses the typing attributes of empty selected cells when toggling bold", /** Checks the native table cursor ring including zero-length marks. @returns Nothing. */ () => {
+    const f = fixture();
+    try {
+      const cells = [
+        required(f.nodes[1]),
+        required(f.nodes[4]),
+        f.tail,
+        required(f.nodes[7]),
+        f.empty,
+      ];
+      for (const node of cells) node.SetText("");
+      column(f);
+      const text = f.shell.GetTextShell();
+      expect(text.GetCharacterFormatState("bold")).toBe("off");
+      for (const enabled of [true, false]) {
+        expect(f.shell.ToggleCharacterFormat("bold")).toBe(true);
+        for (const node of cells)
+          expect(projectWriterCharacterAttributes(node.GetCharacterItemsAt(0)).bold).toBe(enabled);
+        expect(text.GetCharacterFormatState("bold")).toBe(enabled ? "on" : "off");
+      }
+      expect(f.shell.Undo()).toBe(true);
+      expect(text.GetCharacterFormatState("bold")).toBe("on");
+    } finally {
+      f.shell.Close();
+    }
+  });
   it.each(["bold", "italic"] as const)(
     "formats full selected cells with %s and one history unit",
     /** Checks actual table selection behavior. @param format - Current owner. @returns Operation result. */ (

@@ -56,6 +56,7 @@ import {
   RES_PARATR_TABSTOP,
   RES_UL_SPACE,
 } from "../../../inc/hintids";
+import { GetMarkedCharacterRanges } from "../../core/edit/edatmisc";
 import { SwPosition, getWriterSelectedTextRange, type WriterTextRange } from "../../core/crsr/pam";
 import type { WriterCharacterFormat, WriterParagraphAlignment } from "../../core/txtnode/ndtxt";
 import {
@@ -166,8 +167,8 @@ export interface SwTextShellTarget extends Pick<
 }
 /** Dedicated text context shell owning its execute/state registration. */
 export class SwTextShell extends SwBaseShell {
-  /** Applies an unmarked character command through the native word and URL range resolver. @param items - Requested attributes only. @returns Whether existing text changed. */
-  private ApplyCaretFormat(items: readonly SfxPoolItem[]): boolean {
+  /** Applies a single native character request to the current cursor or selection ring. @param items - Requested attributes only. @returns Whether existing text changed. */
+  private ApplyCharacterItems(items: readonly SfxPoolItem[]): boolean {
     const set = new SfxItemSet(this.target.GetDoc().GetAttrPool(), WRITER_CHARACTER_WHICH_RANGES);
     try {
       for (const item of items) set.Put(item);
@@ -214,17 +215,27 @@ export class SwTextShell extends SwBaseShell {
   }
   /** Returns on/off/mixed state for one direct character format. @param format - Writer format. @returns Selection-aware state. */
   public GetCharacterFormatState(format: WriterCharacterFormat): "mixed" | "off" | "on" {
-    const ranges = getWriterSelectedTextRanges(this.target.GetCursor());
-    if (ranges === undefined) return this.GetPendingCharacterAttributes()[format] ? "on" : "off";
-    if (ranges.length === 0) return "mixed";
-    const state = ranges[0]?.node.GetTextRangeFormatState(ranges[0].start, ranges[0].end, format);
-    return ranges.every(
-      /** Preserves the tri-state command state across every selected paragraph. @param range - Selected range. @returns Whether its state matches. */ (
-        range,
-      ) => range.node.GetTextRangeFormatState(range.start, range.end, format) === state,
-    )
-      ? (state as "off" | "on")
-      : "mixed";
+    const cursor = this.target.GetCursor();
+    if (!cursor.HasMark() && !cursor.IsMultiSelection())
+      return this.GetPendingCharacterAttributes()[format] ? "on" : "off";
+    let state: "off" | "on" | undefined;
+    for (const { node, start, end } of GetMarkedCharacterRanges(
+      cursor,
+      this.target.IsTableMode(),
+    )) {
+      let current: "off" | "on" | "mixed";
+      if (start === end) {
+        const items = node.GetCharacterItemsAt(start);
+        try {
+          current = projectWriterCharacterAttributes(items)[format] ? "on" : "off";
+        } finally {
+          items.Dispose();
+        }
+      } else current = node.GetTextRangeFormatState(start, end, format);
+      if (current === "mixed" || (state !== undefined && state !== current)) return "mixed";
+      state = current;
+    }
+    return state ?? "mixed";
   }
   /** Applies direct character formatting through the text-shell responsibility. @param format - Writer format. @param range - Optional resolved range. @returns Whether content changed. */
   public ToggleCharacterFormat(format: WriterCharacterFormat, range?: WriterTextRange): boolean {
@@ -251,33 +262,10 @@ export class SwTextShell extends SwBaseShell {
           new SwPosition(range.node, range.start),
         );
     }
-    const selected = getWriterSelectedTextRanges(this.target.GetCursor());
-    const items = createCharacterFormatItems(format, this.GetCharacterFormatState(format) !== "on");
-    if (selected === undefined) return this.ApplyCaretFormat(items);
-    const before = this.target.CaptureCursorState();
-    this.ApplyPendingCharacterItems(items);
-    if (selected.length === 0) {
-      this.target.NotifySelectionChanged();
-      this.target.GetDocShell().GetUndoManager().BreakUndoGrouping();
-      return false;
-    }
-    const actions = selected.map(
-      /** Copies local formatting fragments into undo and releases their temporary owners. @param range - Selected range. @returns Undo action. */
-      (range) => {
-        const original = range.node.CaptureTextFragment(range.start, range.end),
-          replacement = range.node.CreateToggledTextFragment(range.start, range.end, format);
-        try {
-          return new SwUndoAttr(range.node, range.start, original, replacement, before, before);
-        } finally {
-          original.hints.Dispose();
-          replacement.hints.Dispose();
-        }
-      },
-    );
-    if (actions.length === 1) return this.target.ApplyAction(actions[0] as SwUndoAttr);
-    const action = new SfxListUndoAction<SwUndoRedoContext>("Character Formatting");
-    for (const child of actions) action.AddAction(child);
-    return this.target.ApplyAction(action);
+    // SfxBindings resolves an indeterminate toggle to true once. ExecTextCtrl
+    // passes that same item set to every paragraph and selected table box.
+    const enabled = this.GetCharacterFormatState(format) !== "on";
+    return this.ApplyCharacterItems(createCharacterFormatItems(format, enabled));
   }
   /** Returns the uniform hyperlink at the active selection or caret. @returns Hyperlink or undefined. */
   public GetHyperlinkAtCursor(): WriterHyperlink | undefined {
@@ -434,7 +422,7 @@ export class SwTextShell extends SwBaseShell {
       item.SetWhich(which);
       items.push(item);
     }
-    if (selected === undefined) return this.ApplyCaretFormat(items);
+    if (selected === undefined) return this.ApplyCharacterItems(items);
     const before = this.target.CaptureCursorState();
     this.ApplyPendingCharacterItems(items);
     if (selected.length === 0) {
@@ -474,7 +462,7 @@ export class SwTextShell extends SwBaseShell {
     const fontSizeTwips = height.GetHeight();
     const selected = getWriterSelectedTextRanges(this.target.GetCursor());
     const items = createFontHeightItems(fontSizeTwips);
-    if (selected === undefined) return this.ApplyCaretFormat(items);
+    if (selected === undefined) return this.ApplyCharacterItems(items);
     const before = this.target.CaptureCursorState();
     this.ApplyPendingCharacterItems(items);
     if (selected.length === 0) {
@@ -517,7 +505,7 @@ export class SwTextShell extends SwBaseShell {
     if (property === "highlight") return ToggleCharBackground(value, this.target);
     const selected = getWriterSelectedTextRanges(this.target.GetCursor());
     const items = createCharacterColorItems(property, value);
-    if (selected === undefined) return this.ApplyCaretFormat(items);
+    if (selected === undefined) return this.ApplyCharacterItems(items);
     const before = this.target.CaptureCursorState();
     this.ApplyPendingCharacterItems(items);
     if (selected.length === 0) {
