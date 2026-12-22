@@ -1,10 +1,11 @@
 ---
 id: "202612220217-TABXZ9"
 title: "Audit Writer screen navigation in uneven table rows"
-status: "DOING"
+result_summary: "Aligned Writer page travel hit testing in uneven and merged table cells."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-screen-travel.ts"
   findings:
     - "New Chrome checks cover both columns with and without a vertical merge and confirm selection and insertion offset."
-commit: null
+commit:
+  hash: "6967ffff06190dcb039cd549ba0578625e1af0c7"
+  message: "🐛 TABXZ9 code: resolve Writer screen travel in the cell under the original column"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer screen navigation in uneven rows and merged cell hit testing."
+  -
+    author: "CODER"
+    body: "Verified: Verified 53 targeted Writer tests, 14 Chrome scenarios, build, typecheck, lint and whitespace."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6967ffff0 with 53 targeted tests, 14 Chrome scenarios, build, types, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T02:23:40.075Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 53 targeted Writer tests, 14 Chrome scenarios, build, typecheck, lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:22:30.218Z"
+doc_updated_at: "2026-12-22T02:23:40.076Z"
 doc_updated_by: "CODER"
 description: "Compare Writer page travel hit testing in uneven table cells and merged rows with upstream. Preserve dialogs and file behavior."
 sections:
