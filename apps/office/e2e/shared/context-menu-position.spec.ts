@@ -150,3 +150,43 @@ for (const writer of [true, false]) {
     else await expect(page.getByRole("gridcell", { name: /^B2\s/ })).toHaveText("7");
   });
 }
+
+test("Writer popup drag inserts one row when released inside the child", /** Uses one continuous press from the Insert parent. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await cell.click();
+  await page.keyboard.press("Shift+F10");
+  const menu = page.getByRole("menu", { name: "Writer context menu" });
+  await menu.getByRole("menuitem", { name: "Insert", exact: true }).hover();
+  await page.mouse.down();
+  await menu.getByRole("menuitem", { name: "Insert Rows Above", exact: true }).hover();
+  await page.mouse.up();
+  await expect(menu).toHaveCount(0, { timeout: 2000 });
+  const rows = page.getByRole("table", { name: "Table1" }).getByRole("row");
+  await expect(rows).toHaveCount(3);
+  await page.keyboard.press("Control+z");
+  await expect(rows).toHaveCount(2);
+});
+
+test("Calc popup drag toggles only the sheet command under the release", /** Checks release across two sibling items. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const sheet = page.getByRole("tab", { name: "Sheet1", exact: true });
+  await sheet.click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "Calc sheet context menu" });
+  const toggle = menu.getByRole("menuitemcheckbox", { name: "View Grid Lines" });
+  await expect(toggle).toBeChecked();
+  await menu.getByRole("menuitem", { name: "Duplicate Sheet", exact: true }).hover();
+  await page.mouse.down();
+  await toggle.hover();
+  await page.mouse.up();
+  await expect(menu).toHaveCount(0, { timeout: 2000 });
+  await expect(page.getByRole("tablist", { name: "Sheets" }).getByRole("tab")).toHaveCount(1);
+  await sheet.click({ button: "right" });
+  await expect(toggle).not.toBeChecked();
+});

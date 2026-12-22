@@ -127,3 +127,23 @@ it.each(["click", "keyboard"])(
     expect(f.session.view.QueryState(ids.bold).checked).toBe(true);
   },
 );
+
+it("releases a submenu drag on its enabled leaf exactly once", /** Exercises native release through real command bindings. @returns Nothing. */ () => {
+  const f = fixture();
+  fireEvent.mouseDown(screen.getByRole("menuitem", { name: "Child" }));
+  fireEvent.mouseUp(screen.getByRole("menuitemcheckbox", { name: "Italic" }));
+  expect(f.session.view.QueryState(ids.italic).checked).toBe(true);
+  expect(f.owner).toHaveFocus();
+});
+it("cancels a popup drag outside and ignores a disabled destination", /** Checks the distinction between disabled and outside release. @returns Nothing. */ () => {
+  const f = fixture();
+  const bold = screen.getByRole("menuitemcheckbox", { name: "Bold" });
+  fireEvent.mouseDown(bold);
+  fireEvent.mouseUp(screen.getByRole("menuitem", { name: "Undo" }));
+  expect(f.root).toBeVisible();
+  fireEvent.mouseDown(bold);
+  fireEvent.mouseUp(document.body);
+  expect(f.session.view.QueryState(ids.bold).checked).toBe(false);
+  expect(f.root).not.toBeInTheDocument();
+  expect(f.owner).toHaveFocus();
+});

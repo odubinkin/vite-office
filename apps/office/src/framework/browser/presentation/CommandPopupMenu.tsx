@@ -1,4 +1,5 @@
 /** @fileoverview Presents generated popup resources through the same original bindings clients as the menubar. */
+import { useMenuDragRelease } from "./use-menu-drag-release";
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   popupKeyTarget,
@@ -123,6 +124,7 @@ export function CommandPopupMenu({
     },
     [onClose, cancelTimers],
   );
+  const beginPress = useMenuDragRelease(root, true, closeMenu, position.trigger);
   useLayoutEffect(
     /** Owns native timer shutdown across window/resource lifetimes. @returns Cleanup. */ () =>
       /** Prevents obsolete callbacks after unmount or resource replacement. @returns Nothing. */ () =>
@@ -330,29 +332,6 @@ export function CommandPopupMenu({
           return (
             <div
               key={item.kind === "command" ? item.commandId : item.id}
-              onMouseUp={
-                /** MenuFloatingWindow selects the enabled leaf under a released toolbar drag. @param event - Mouse release. @returns Nothing. */
-                (event) => {
-                  if (!position.trigger || event.button !== 0) return;
-                  const button = event.currentTarget.firstElementChild;
-                  if (
-                    !(button instanceof HTMLButtonElement) ||
-                    button.disabled ||
-                    !button.contains(event.target as Node)
-                  )
-                    return;
-                  button.dispatchEvent(
-                    new MouseEvent("click", {
-                      bubbles: true,
-                      cancelable: true,
-                      ctrlKey: event.ctrlKey,
-                      altKey: event.altKey,
-                      metaKey: event.metaKey,
-                      shiftKey: event.shiftKey,
-                    }),
-                  );
-                }
-              }
               onAuxClick={
                 /** Reuses original binding activation for browser-native nonprimary clicks. @param event - Actual auxiliary click. @returns Nothing. */ (
                   event,
@@ -483,6 +462,7 @@ export function CommandPopupMenu({
           if (menu !== null && target.matches('[role^="menuitem"]')) mark(menu, target);
         }
       }
+      onMouseDownCapture={beginPress}
       ref={root}
     >
       <CommandMenuPopup

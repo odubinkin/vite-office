@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useMenuDragRelease } from "./use-menu-drag-release";
 import { shortcutLabel } from "../accelerators/keymapping";
 import { popupKeyTarget, popupDestination, focusPopupEntry } from "./menu-popup-navigation";
 import { flushSync } from "react-dom";
@@ -136,7 +137,6 @@ function CommandMenuBarContent({
   );
   const savedFocus = useRef<HTMLElement | undefined>(undefined);
   const menuActive = useRef(false);
-  const pressed = useRef<HTMLButtonElement | null>(null);
 
   useLayoutEffect(
     /** Returns an owned popup's saved focus before measured root replacement removes its DOM. @returns Teardown. */
@@ -167,7 +167,6 @@ function CommandMenuBarContent({
     const index = openMenuIndex;
     const previousFocus = savedFocus.current;
     savedFocus.current = undefined;
-    pressed.current = null;
     menuActive.current = false;
     pendingMenuPreselection.current = undefined;
     pendingSubmenuFocus.current = undefined;
@@ -208,6 +207,8 @@ function CommandMenuBarContent({
       else ((menu.parentElement as HTMLElement).closest('[role="menu"]') as HTMLElement).focus();
     } else closeMenu(true);
   }
+
+  const beginPress = useMenuDragRelease(rootRef, openMenuIndex !== undefined, closeMenu);
 
   /** Toggles the pressed root once per activation. @param index - Root entry. @returns Nothing. */
   function toggleMenu(index: number): void {
@@ -311,45 +312,9 @@ function CommandMenuBarContent({
         if (rootRef.current?.contains(event.target as Node) !== true)
           closeMenu(rootRef.current?.contains(document.activeElement) === true);
       }
-      /** MenuFloatingWindow accepts a release on a different enabled command. @param event - Physical release. @returns Nothing. */
-      function release(event: MouseEvent): void {
-        const start = pressed.current;
-        pressed.current = null;
-        if (!start || openMenuIndex === undefined) return;
-        const target = event.target;
-        if (!(target instanceof Element) || !rootRef.current?.contains(target)) {
-          closeMenu();
-          return;
-        }
-        const button = target.closest("button");
-        // Same-button gestures already produce click or auxclick.
-        if (!button || button === start || button.disabled || button.hasAttribute("aria-haspopup"))
-          return;
-        button.dispatchEvent(
-          new MouseEvent("click", {
-            bubbles: true,
-            cancelable: true,
-            ctrlKey: event.ctrlKey,
-            altKey: event.altKey,
-            metaKey: event.metaKey,
-            shiftKey: event.shiftKey,
-          }),
-        );
-      }
-      /** Discard a gesture if the browser loses the release. @returns Nothing. */
-      function cancelPress(): void {
-        pressed.current = null;
-      }
-      window.addEventListener("blur", cancelPress);
-      document.addEventListener("pointercancel", cancelPress);
       document.addEventListener("pointerdown", dismiss);
-      document.addEventListener("mouseup", release, true);
-      return /** Removes the document listeners. @returns Nothing. */ () => {
-        window.removeEventListener("blur", cancelPress);
-        document.removeEventListener("pointercancel", cancelPress);
+      return /** Removes the outside-pointer listener. @returns Nothing. */ () =>
         document.removeEventListener("pointerdown", dismiss);
-        document.removeEventListener("mouseup", release, true);
-      };
     },
   );
 
@@ -588,12 +553,7 @@ function CommandMenuBarContent({
     <div
       aria-label={ariaLabel}
       className="flex items-center gap-1 [&_[data-popup-highlighted]]:bg-slate-100"
-      onMouseDownCapture={
-        /** Retains the gesture origin across sibling and nested popup changes. @param event - Menu press. @returns Nothing. */
-        (event) => {
-          pressed.current = (event.target as HTMLElement).closest("button");
-        }
-      }
+      onMouseDownCapture={beginPress}
       onAuxClick={
         /** Reuses original button activation for native nonprimary mouse completion. @param event - Browser auxiliary click. @returns Nothing. */ (
           event,
