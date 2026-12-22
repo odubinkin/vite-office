@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220432-8VJNNF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T04:39:10.376Z",
+  "verdict": "pass",
+  "summary": "Writer follows active paragraph formatting across body and table edits.",
+  "evaluated_sha": "30153f4200d7c3c15387b8260de082c553e3cfa2",
+  "blueprint_digest": "2f2ea1f0bf13cb17f70901bd38b830b47a22a7a88416a5e8227839fc32ec77f0",
+  "findings": [
+    "Stationary list edits now reveal the caret while visible lines and comment viewport stay stable."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220432-8VJNNF/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused browser coverage uses Chrome."
+  ]
+}
