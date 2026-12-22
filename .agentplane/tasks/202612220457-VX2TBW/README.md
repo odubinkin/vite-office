@@ -1,10 +1,11 @@
 ---
 id: "202612220457-VX2TBW"
 title: "Audit Writer replacement of nested table cell selections"
-status: "DOING"
+result_summary: "Retained Writer outer cell ownership during nested selection replacement and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/wrtsh-editing.ts"
   findings:
     - "Checked displayed owner, caret offset, replacement history and isolated inner-cell input."
-commit: null
+commit:
+  hash: "17759aec2e737a44993de2ba959bbec823a3a731"
+  message: "🐛 VX2TBW code: retain the outer Writer cell when replacing a selection beside a nested table"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer replacement of selected nested and enclosing table cells."
+  -
+    author: "CODER"
+    body: "Verified: 91 targeted Writer tests, 13 distinct Chrome scenarios with strengthened reruns, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 17759aec2 with 91 targeted Writer unit tests, 12 Chrome scenarios and three final replacement cases including two strengthened reruns. Vite build, types, scoped lint and whitespace passed."
+  -
+    type: "status"
+    at: "2026-12-22T05:02:55.195Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 91 targeted Writer tests, 13 distinct Chrome scenarios with strengthened reruns, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:01:39.372Z"
+doc_updated_at: "2026-12-22T05:02:55.198Z"
 doc_updated_by: "CODER"
 description: "Check connected keyboard text replacement of selected outer and inner cells including nested boundaries, caret and grouped undo. Compare Writer upstream and fix verified discrepancies."
 sections:
