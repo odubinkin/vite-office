@@ -1,10 +1,11 @@
 ---
 id: "202612220644-NC0XJD"
 title: "Keep Asian vertical text in Calc in-cell editing"
-status: "DOING"
+result_summary: "Aligned Calc vertical writing and physical arrow movement."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScGridWindow.tsx"
   findings:
     - "Verified all four physical arrows and vertical growth with real text and adjacent horizontal cases."
-commit: null
+commit:
+  hash: "4bcc5cfdba044d69c5bd4f77fd6e2009016dd4d6"
+  message: "🐛 NC0XJD code: preserve Asian vertical writing and arrow travel in Calc edits"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc vertical editing with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 26 targeted tests, 14 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 4bcc5cfdb with 26 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:51:04.107Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 targeted tests, 14 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:49:56.014Z"
+doc_updated_at: "2026-12-22T06:51:04.107Z"
 doc_updated_by: "CODER"
 description: "Check live editing, growth and arrow travel for existing Asian vertical cell formatting against upstream. Leave dialogs unchanged."
 sections:
