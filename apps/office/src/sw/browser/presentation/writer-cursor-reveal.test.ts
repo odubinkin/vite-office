@@ -1,6 +1,6 @@
 /** @fileoverview Checks SwView::CalcPt left clipping at device scale. */
 import { expect, it } from "vitest";
-import { writerHorizontalOrigin } from "./writer-cursor-reveal";
+import { getWriterCaretRect, writerHorizontalOrigin } from "./writer-cursor-reveal";
 
 it("limits leftward travel to the zoomed print margin and allows protruding text", /** Checks a 150 percent page after a provisional scroll for pointer hit testing. @returns Nothing. */ () => {
   const canvas = document.createElement("div");
@@ -24,3 +24,37 @@ it("limits leftward travel to the zoomed print margin and allows protruding text
   // Do not move a visible caret even when the hit test temporarily changed the viewport.
   expect(writerHorizontalOrigin(canvas, new DOMRect(210, 0, 1, 20), 260, node)).toBe(260);
 });
+
+it.each([
+  ["vertical-rl", "ltr", "start", 40],
+  ["sideways-lr", "ltr", "start", 100],
+  ["sideways-lr", "rtl", "start", 40],
+  ["vertical-rl", "ltr", "end", 110],
+  ["vertical-rl", "ltr", "center", 75],
+] as const)(
+  "positions the empty %s %s caret at %s along the scaled inline axis",
+  /** Checks an empty cell with a 5px indent at 200% zoom. @param mode - Writing mode. @param direction - Text direction. @param alignment - Paragraph alignment. @param top - Expected caret ordinate. @returns Nothing. */ (
+    mode,
+    direction,
+    alignment,
+    top,
+  ) => {
+    const paragraph = document.createElement("p");
+    paragraph.dataset.writerParagraphId = "empty";
+    paragraph.style.writingMode = mode;
+    paragraph.style.direction = direction;
+    paragraph.style.textAlign = alignment;
+    paragraph.style.textIndent = "5px";
+    Object.defineProperty(paragraph, "offsetHeight", { value: 40 });
+    paragraph.getBoundingClientRect = () => new DOMRect(10, 30, 24, 80);
+    document.body.append(paragraph);
+    const selection = document.getSelection();
+    try {
+      selection?.collapse(paragraph, 0);
+      expect(getWriterCaretRect(paragraph)).toMatchObject({ left: 10, top, width: 24, height: 0 });
+    } finally {
+      selection?.removeAllRanges();
+      paragraph.remove();
+    }
+  },
+);

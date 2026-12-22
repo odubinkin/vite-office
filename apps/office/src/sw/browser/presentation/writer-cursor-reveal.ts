@@ -141,28 +141,33 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
   // A new empty paragraph has no text range, but its line box is already painted.
   if (
     !caret?.height &&
+    !caret?.width &&
     point instanceof HTMLElement &&
     point.hasAttribute("data-writer-paragraph-id") &&
     !point.textContent
   ) {
     const line = point.getBoundingClientRect();
     const style = getComputedStyle(point);
-    const rtl = style.direction === "rtl";
-    const indent =
-      (parseFloat(style.textIndent) || 0) *
-      (point.offsetWidth ? line.width / point.offsetWidth : 1);
-    const left = line.left + (rtl ? 0 : indent);
-    const right = line.right - (rtl ? indent : 0);
+    const vertical = /^(vertical|sideways)-/.test(style.writingMode);
+    const reversed = (style.direction === "rtl") !== (style.writingMode === "sideways-lr");
+    const size = vertical ? point.offsetHeight : point.offsetWidth;
+    const extent = vertical ? line.height : line.width;
+    const indent = (parseFloat(style.textIndent) || 0) * (size ? extent / size : 1);
+    const low = (vertical ? line.top : line.left) + (reversed ? 0 : indent);
+    const high = (vertical ? line.bottom : line.right) - (reversed ? indent : 0);
     const align = style.textAlign;
-    const x =
+    const inline =
       align === "center"
-        ? (left + right) / 2
-        : align === "right" || (align === "end" ? !rtl : align !== "left" && rtl)
-          ? right
-          : left;
-    caret = new DOMRect(x, line.top, 0, line.height);
+        ? (low + high) / 2
+        : align === "right" || (align === "end" ? !reversed : align !== "left" && reversed)
+          ? high
+          : low;
+    caret = vertical
+      ? new DOMRect(line.left, inline, line.width, 0)
+      : new DOMRect(inline, line.top, 0, line.height);
   }
-  return caret?.height ? caret : undefined;
+  // Vertical text has a horizontal insertion bar with zero height.
+  return caret?.height || caret?.width ? caret : undefined;
 }
 
 /** Converts SwView::CalcPt horizontal travel to a canvas origin, including its left print-area limit.

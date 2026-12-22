@@ -1681,3 +1681,66 @@ for (const [column, merged] of [
     },
   );
 }
+
+for (const [direction, mode] of [
+  [SvxFrameDirection.Vertical_RL_TB, "vertical-rl"],
+  [SvxFrameDirection.Vertical_LR_BT, "sideways-lr"],
+] as const) {
+  test(
+    "Screen travel restores a " + mode + " cell caret after a page step",
+    /** Checks vertical text geometry, reversal and the actual insertion point. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1100, height: 540 });
+      const doc = new SwDoc();
+      const table = doc.nodes.MakeTableNode("VerticalTravel", { width: 5200 });
+      table.AddColumnWidth(2600);
+      table.AddColumnWidth(2600);
+      table.SetRowsToRepeat(0);
+      const item = new SvxFrameDirectionItem(direction, RES_FRAMEDIR);
+      try {
+        for (let r = 0; r < 24; r++) {
+          const [left, right] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+          left?.GetParagraphs()[0]?.SetText("Left" + r);
+          right?.GetFrameFormat().SetFormatAttr(item);
+          right?.GetParagraphs()[0]?.SetText("AB" + String(r).padStart(2, "0"));
+        }
+      } finally {
+        item.Dispose();
+      }
+      await openTables(page, doc);
+      const start = page.getByText("AB00", { exact: true });
+      await start.click();
+      await expect(start).toHaveCSS("writing-mode", mode);
+      await page.keyboard.press("Home");
+      await travel(page, mode === "vertical-rl" ? "ArrowDown" : "ArrowUp", "AB00");
+      expect(await caretIndex(page)).toBe(1);
+      const focus =
+        /** Reads the actual text at the insertion point. @returns Current cell. */ () =>
+          page.evaluate(
+            /** Reads the browser selection. @returns Text. */ () =>
+              getSelection()?.focusNode?.textContent,
+          );
+      await page.keyboard.press("PageDown");
+      await expect.poll(focus, { timeout: 2500 }).toMatch(/^AB(?!00)\d\d$/u);
+      const next = await focus();
+      if (!next) throw Error("Missing target");
+      await expect(page.getByText(next, { exact: true })).toBeInViewport({ timeout: 2000 });
+      await travel(page, "PageUp", "AB00");
+      expect(await caretIndex(page)).toBe(1);
+      await page.keyboard.type("!");
+      await expect(page.getByText("A!B00", { exact: true })).toBeInViewport({ timeout: 2500 });
+      await page.keyboard.press("Home");
+      await page.keyboard.press("Shift+End");
+      await page.keyboard.press("Backspace");
+      const empty = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true }).first();
+      await expect(empty).toHaveText("", { timeout: 2500 });
+      await page.keyboard.press("PageDown");
+      await expect.poll(focus, { timeout: 2500 }).toMatch(/^AB(?!00)\d\d$/u);
+      await page.keyboard.press("PageUp");
+      await page.keyboard.type("Q");
+      await expect(empty).toHaveText("Q", { timeout: 2500 });
+      await expect(empty).toBeInViewport({ timeout: 2000 });
+    },
+  );
+}
