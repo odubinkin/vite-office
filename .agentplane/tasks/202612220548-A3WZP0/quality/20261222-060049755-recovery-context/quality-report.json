@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220548-A3WZP0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:00:49.755Z",
+  "verdict": "pass",
+  "summary": "Calc measures selected rows and restores automatic heights with range history.",
+  "evaluated_sha": "bf009e9e236a82cc7735d454f38b426b5fb02b5b",
+  "blueprint_digest": "9ddd5791c894258ebfdc6dd5c9c94c5bb0344b7c59611f73875b4f9e368d8ea7",
+  "findings": [
+    "Paste, wrap, numeric exception, manual and grouped row checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220548-A3WZP0/README.md",
+    "apps/office/e2e/calc/wrap-text.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-wrap-text.test.tsx",
+    "apps/office/src/sc/source/ui/view/viewfunc.optimal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome font metrics tested at default zoom. Other browsers and complex rich text runs are not exhaustively verified."
+  ]
+}
