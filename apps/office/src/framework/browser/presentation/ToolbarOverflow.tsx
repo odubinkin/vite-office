@@ -1,5 +1,6 @@
 /** @fileoverview VCL ToolBox::UpdateCustomMenu for mounted horizontal command rows. */
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useMenuDragRelease } from "./use-menu-drag-release";
 import { CommandMenuPopup } from "./CommandMenuBar";
 import { focusPopupEntry, popupDestination } from "./menu-popup-navigation";
 import { clipped, toolbarPlacement, toolbarCommands, fitToolbarEdges } from "./toolbar-clipping";
@@ -16,8 +17,23 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
     row = useRef<HTMLDivElement>(null),
     more = useRef<HTMLButtonElement>(null);
   const [overflow, setOverflow] = useState(false);
-  const [items, setItems] = useState<HTMLElement[]>([]);
-  const open = items.length > 0;
+  const menuRef = useRef<HTMLElement | null>(null);
+  const [popup, setPopup] = useState<{
+    items: HTMLElement[];
+    trigger: HTMLButtonElement | undefined;
+  }>();
+  const open = popup !== undefined;
+  /** Closes the current clipped command list. @returns Nothing. */
+  function close(): void {
+    setPopup(undefined);
+  }
+  const beginPress = useMenuDragRelease(menuRef, open, close, popup?.trigger);
+  /** Opens on press like ToolBox::MouseButtonDown. @param trigger - Held mouse button, absent for keyboard activation. @returns Nothing. */
+  function toggle(trigger?: HTMLButtonElement): void {
+    if (open) return close();
+    const items = toolbarCommands(row.current as HTMLDivElement).filter(clipped);
+    if (items.length) setPopup({ items, trigger });
+  }
   useLayoutEffect(
     /** Measures the unshortened row independently of the indicator. @returns Observer cleanup. */ () => {
       const frame = host.current as HTMLDivElement,
@@ -26,7 +42,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
       function measure(): void {
         fitToolbarEdges(commands);
         setOverflow(commands.getBoundingClientRect().width > frame.getBoundingClientRect().width);
-        setItems((previous) => (previous.length ? [] : previous));
+        close();
       }
       measure();
       const observer =
@@ -43,15 +59,17 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
       if (!open) return;
       const trigger = more.current as HTMLButtonElement,
         menu = trigger.nextElementSibling as HTMLElement;
+      menuRef.current = menu;
       menu.focus({ preventScroll: true });
       /** Retains ownership only for the popup and its trigger. @param event - Focus or pointer event. @returns Nothing. */
       function outside(event: Event): void {
         if (!menu.contains(event.target as Node) && !trigger.contains(event.target as Node))
-          setItems([]);
+          close();
       }
       document.addEventListener("pointerdown", outside, true);
       document.addEventListener("focusin", outside, true);
       return () => {
+        menuRef.current = null;
         document.removeEventListener("pointerdown", outside, true);
         document.removeEventListener("focusin", outside, true);
       };
@@ -66,7 +84,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
           className="overflow-x-auto [gap:inherit] [scrollbar-width:none]"
           onScroll={() => {
             fitToolbarEdges(row.current as HTMLDivElement);
-            if (open) setItems([]);
+            if (open) close();
           }}
         >
           <div ref={row} className="flex w-max items-center [gap:inherit]">
@@ -82,8 +100,13 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
           aria-haspopup="menu"
           aria-expanded={open}
           className="grid size-7 shrink-0 place-items-center rounded hover:bg-indigo-50"
-          onClick={() => {
-            setItems(open ? [] : toolbarCommands(row.current as HTMLDivElement).filter(clipped));
+          onMouseDown={(event) => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            toggle(event.currentTarget);
+          }}
+          onClick={(event) => {
+            if (event.detail === 0) toggle();
           }}
         >
           <svg width="16" height="16" aria-hidden="true">
@@ -95,8 +118,15 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
         <CommandMenuPopup
           role="menu"
           aria-label="More Commands"
+          onMouseDown={beginPress}
+          onContextMenu={(event) => event.preventDefault()}
+          onMouseLeave={(event) => {
+            const menu = event.currentTarget;
+            if (menu.contains(document.activeElement)) menu.focus({ preventScroll: true });
+          }}
           onKeyDown={(event) => {
             const menu = event.currentTarget;
+            if (event.key === " " && event.target === menu) event.preventDefault();
             if (["Home", "End", "ArrowUp", "ArrowDown"].includes(event.key)) {
               event.preventDefault();
               const next = popupDestination(
@@ -105,14 +135,20 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
                 menu.querySelector<HTMLElement>(":focus") ?? undefined,
               );
               if (next) focusPopupEntry(menu, next);
-            } else if (event.key === "Escape" || event.key === "Tab") {
+            } else if (
+              event.key === "Escape" ||
+              event.key === "Tab" ||
+              (event.key === "Enter" &&
+                (event.target === menu ||
+                  (event.target as HTMLElement).matches("[aria-disabled=true]")))
+            ) {
               event.preventDefault();
-              setItems([]);
+              close();
               more.current?.focus({ preventScroll: true });
             }
           }}
         >
-          {items.map((item, index) => {
+          {popup.items.map((item, index) => {
             const checked = item.getAttribute("aria-pressed"),
               icon = item.querySelector("svg image")?.getAttribute("href");
             return (
@@ -122,6 +158,11 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
                 role={checked === null ? "menuitem" : "menuitemcheckbox"}
                 aria-checked={checked === null ? undefined : checked === "true"}
                 aria-disabled={item.matches(":disabled,[aria-disabled=true]")}
+                onAuxClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  event.currentTarget.click();
+                }}
                 onPointerMove={(event) => {
                   if (event.pointerType === "mouse" && (event.movementX || event.movementY))
                     event.currentTarget.focus({ preventScroll: true });
@@ -130,7 +171,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
                 className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-indigo-50 focus:bg-indigo-100 aria-disabled:opacity-50"
                 onClick={() => {
                   if (item.matches(":disabled,[aria-disabled=true]") || !item.isConnected) return;
-                  setItems([]);
+                  close();
                   if (item.hasAttribute("aria-expanded") || item.tagName === "SUMMARY") {
                     toolbarPlacement(item).scrollIntoView({ block: "nearest", inline: "nearest" });
                     item.focus({ preventScroll: true });

@@ -130,6 +130,11 @@ for (const suite of ["Writer", "Calc"]) {
       await more.press("Space");
       const menu = bar.getByRole("menu", { name: "More Commands" });
       await expect(menu).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(menu).toHaveCount(0);
+      await expect(more).toBeFocused();
+      await more.press("Space");
+      await expect(menu).toBeFocused();
       await expect(menu.getByText("Open", { exact: true })).toHaveCount(0);
       const partial = await bar.locator("[data-toolbar-strip]").evaluate(
         /** Rejects half-painted button faces at the overflow boundary. @param strip - Actual scroll port. @returns Count. */
@@ -341,6 +346,47 @@ for (const suite of ["Writer", "Calc"]) {
       await redo.click();
       await expect(redo).toHaveAttribute("data-office-tooltip", "Redo (Ctrl+Shift+Z)");
       await expect(undo).toHaveAttribute("data-office-tooltip", "Undo: " + action);
+    },
+  );
+}
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " toolbar overflow drag executes only the command under the release",
+    /** Exercises both a held trigger and a press inside the menu. @param fixtures - Browser. @param fixtures.page - Document frame. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 270, height: 820 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      const bold = bar.getByRole("button", { name: "Bold", exact: true });
+      const italic = bar.getByRole("button", { name: "Italic", exact: true });
+      await more.hover();
+      await page.mouse.down();
+      await expect(menu).toBeVisible({ timeout: 1800 });
+      await menu.getByRole("menuitemcheckbox", { name: "Bold", exact: true }).hover();
+      await page.mouse.up();
+      await expect(menu).toHaveCount(0);
+      await expect(bold).toHaveAttribute("aria-pressed", "true");
+      await more.click();
+      await menu.getByRole("menuitemcheckbox", { name: "Bold", exact: true }).hover();
+      await page.mouse.down();
+      await menu.getByText("Italic", { exact: true }).hover();
+      await page.mouse.up();
+      await expect(menu).toHaveCount(0);
+      await expect(bold).toHaveAttribute("aria-pressed", "true");
+      await expect(italic).toHaveAttribute("aria-pressed", "true");
+      await more.click();
+      const checked = menu.getByRole("menuitemcheckbox", { name: "Italic", exact: true });
+      await checked.hover();
+      await expect(checked).toBeFocused();
+      await more.hover();
+      await expect(menu).toBeFocused();
+      await checked.click({ button: "right" });
+      await expect(menu).toHaveCount(0);
+      await expect(italic).toHaveAttribute("aria-pressed", "false");
     },
   );
 }
