@@ -1974,3 +1974,59 @@ for (const leading of [true, false])
       await expect(outer).toHaveText("New");
     });
   }
+
+for (const from of ["Left", "Right"]) {
+  test(`Writer replaces outer cells dragged from ${from} without entering a leading nested table`, /** Checks the moving end and one-step replacement history. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await openNestedTable(page, true);
+    const outer = page.getByRole("table", { name: "Outer", exact: true });
+    const inner = page.getByRole("table", { name: "Inner", exact: true });
+    const selected = outer.locator('[data-writer-editor-selected="true"]');
+    const middle = outer.locator("tr").first().locator(":scope > td, :scope > th").nth(1);
+    await page.getByText(from, { exact: true }).hover();
+    await page.mouse.down();
+    await page.getByText("After", { exact: true }).hover();
+    await page.mouse.up();
+    await expect(selected).toHaveCount(2);
+    await page.keyboard.press("X");
+    await expect(outer).toHaveText(from === "Left" ? "XRight" : "LeftX", { timeout: 2000 });
+    await expect(inner).toHaveText("", { timeout: 2000 });
+    await expect(middle).toHaveText("X");
+    await expect(selected).toHaveCount(0);
+    await page.keyboard.press("Control+z");
+    await expect(outer).toHaveText("LeftInside1Inside2BeforeAfterRight");
+    await expect(selected).toHaveCount(2);
+    await page.keyboard.press("Control+y");
+    await expect(inner).toHaveText("");
+    await page.keyboard.press("Y");
+    await expect(outer).toHaveText(from === "Left" ? "XYRight" : "LeftXY");
+    await expect(middle).toHaveText("XY");
+    await expect(inner).toHaveText("");
+    expect(await page.pageErrors()).toEqual([]);
+  });
+}
+
+test("Writer replaces only the selected inner cells in a leading nested table", /** Checks selection ownership across replacement, undo and redo. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedTable(page, true);
+  const outer = page.getByRole("table", { name: "Outer", exact: true });
+  const inner = page.getByRole("table", { name: "Inner", exact: true });
+  const selected = inner.locator('[data-writer-editor-selected="true"]');
+  await page.getByText("Inside2", { exact: true }).click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+a");
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("X");
+  await expect(inner).toHaveText("X");
+  await expect(outer).toHaveText("LeftXBeforeAfterRight");
+  await page.keyboard.press("Control+z");
+  await expect(selected).toHaveCount(2);
+  await expect(inner).toHaveText("Inside1Inside2");
+  await page.keyboard.press("Control+y");
+  await page.keyboard.press("Y");
+  await expect(inner).toHaveText("XY");
+  await expect(outer).toHaveText("LeftXYBeforeAfterRight");
+  expect(await page.pageErrors()).toEqual([]);
+});

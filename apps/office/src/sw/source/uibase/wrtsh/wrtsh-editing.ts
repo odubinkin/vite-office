@@ -399,9 +399,15 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
       }
     }
     const box = before.tableSelection ? before.point.node.GetTableBox() : undefined;
-    const target = box
-      ? shell.GetTableCrs()?.SelectedBoxMaster(box)?.GetParagraphs()[0]
-      : undefined;
+    const master = box ? shell.GetTableCrs()?.SelectedBoxMaster(box) : undefined;
+    // ClearMark retains the displayed cell. Its first surviving paragraph
+    // can follow a nested table whose text also appears in GetParagraphs().
+    const paragraphs = master?.GetParagraphs();
+    const target =
+      paragraphs?.find(
+        /** Matches the displayed cell's own text. @param node - Candidate paragraph. @returns Whether directly owned. */
+        (node) => node.FindTableBoxStartNode() === master?.GetStartNode(),
+      ) ?? paragraphs?.[0];
     const after = target === undefined ? undefined : shell.CreateCollapsedCursorState(target, 0);
     const operation = createWriterDeleteSelectionOperation(cursor, direction, before, after);
     if (operation !== undefined) {

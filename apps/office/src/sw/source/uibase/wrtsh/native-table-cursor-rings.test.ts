@@ -465,3 +465,45 @@ for (const leading of [true, false]) {
     }
   });
 }
+
+for (const replacement of [true, false]) {
+  it(`keeps the outer cell active after ${replacement ? "replacement" : "deletion"} beside a leading nested table`, /** Checks the displayed point and history apart from the editing ring. @returns Nothing. */ () => {
+    const f = fixture();
+    const outer = required(f.nodes[4]);
+    const point = new SwPosition(f.tail, 2),
+      mark = new SwPosition(required(f.nodes[5]), 1);
+    try {
+      const inner = f.doc.nodes.MakeTableNodeBefore(outer, "Inner", { width: 1800 });
+      inner.AddColumnWidth(1800);
+      const nested = required(
+        required(f.doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0]).GetParagraphs()[0],
+      );
+      nested.SetText("Nested");
+      f.shell.UpdateCursor(point, mark);
+      expect(f.shell.GetTableCrs()?.GetSelectedBoxesCount()).toBe(2);
+      expect(replacement ? f.shell.Insert("X") : f.edit.DeleteRight()).toBe(true);
+      /** Checks the surviving paragraph and offset. @returns Nothing. */
+      function checkCaret() {
+        const current = f.shell.GetCursor().GetPoint();
+        expect(current.GetNode()).toBe(outer);
+        expect(current.GetContentIndex()).toBe(replacement ? 1 : 0);
+        expect(outer.GetText()).toBe(replacement ? "X" : "");
+        expect(nested.GetText()).toBe("");
+      }
+      checkCaret();
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.shell.GetTableCrs()?.GetSelectedBoxesCount()).toBe(2);
+      expect([nested.GetText(), outer.GetText(), f.tail.GetText()]).toEqual([
+        "Nested",
+        "Cell4",
+        "Tail",
+      ]);
+      expect(f.shell.Redo()).toBe(true);
+      checkCaret();
+    } finally {
+      point.Dispose();
+      mark.Dispose();
+      f.shell.Close();
+    }
+  });
+}
