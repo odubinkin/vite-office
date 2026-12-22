@@ -1,10 +1,11 @@
 ---
 id: "202612220129-T1MRB9"
 title: "Align Writer vertical travel at shared soft wrap positions"
-status: "DOING"
+result_summary: "Aligned Writer vertical arrow travel and selection reversal at shared soft wraps."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.ts"
   findings:
     - "Two Chrome regressions now keep the two-line word in its cell through End, Down, Up, Down and input."
-commit: null
+commit:
+  hash: "8ed58bb1d4673bfc415ed648c9ae9014c4b2e95c"
+  message: "🐛 T1MRB9 code: retain Writer line-end affinity during vertical cell travel"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer vertical arrow movement and selection after End at soft wraps."
+  -
+    author: "CODER"
+    body: "Verified: 70 targeted Writer tests, eight Chrome workflows, scoped lint, typecheck, build and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8ed58bb1d with 70 focused Writer tests and eight Chrome workflows, scoped lint, typecheck, whitespace and build."
+  -
+    type: "status"
+    at: "2026-12-22T01:35:55.592Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 70 targeted Writer tests, eight Chrome workflows, scoped lint, typecheck, build and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:34:46.754Z"
+doc_updated_at: "2026-12-22T01:35:55.592Z"
 doc_updated_by: "CODER"
 description: "Compare existing End then vertical arrow travel and Shift selection in wrapped Writer body and table paragraphs with native cursor affinity. Preserve dialogs and file workflows."
 sections:
