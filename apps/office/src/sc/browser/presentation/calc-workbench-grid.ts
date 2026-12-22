@@ -7,7 +7,8 @@ import { GetFillQuickHelp } from "../../source/ui/view/tabview4";
 import { FillCrossDblClick } from "../../source/ui/view/viewfun2.fill-auto";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
-import { scrollCalcGridPanes } from "./use-calc-grid-tracking";
+import { CalcGridAxis } from "./calc-grid-axis";
+import { calcWheelDistance, scrollCalcGridPanes } from "./use-calc-grid-tracking";
 
 /** Binds the current view's existing grid gesture handlers. @param controller - Mounted worksheet view. @param dispatcher - Actual native frame. @returns Worksheet interaction props. */
 export function calcWorkbenchGrid(
@@ -24,10 +25,41 @@ export function calcWorkbenchGrid(
   function pan(grid: HTMLDivElement, dx: number, dy: number, leadingX: boolean, leadingY: boolean) {
     scrollCalcGridPanes(grid, controller, dx, dy, leadingX, leadingY);
   }
+  /** Scrolls by native cells and measures the destination before React repaints the panes.
+   * @param grid - Mounted worksheet.
+   * @param dx - Column direction.
+   * @param dy - Row direction.
+   * @param leadingX - Use the left split.
+   * @param leadingY - Use the top split.
+   * @returns Updated axes for the same input event.
+   */
+  function scrollDrag(
+    grid: HTMLDivElement,
+    dx: number,
+    dy: number,
+    leadingX: boolean,
+    leadingY: boolean,
+  ) {
+    const doc = viewData.GetDocument();
+    const sheet = doc.FetchTable(viewData.GetTabNumber());
+    if (!sheet) return;
+    pan(
+      grid,
+      calcWheelDistance(controller, dx, true, leadingX, false),
+      calcWheelDistance(controller, dy, false, leadingY, false),
+      leadingX,
+      leadingY,
+    );
+    const factor = viewData.GetZoomedPixelsPerTwip();
+    return {
+      xAxis: new CalcGridAxis(sheet, controller.viewport, true, doc.MaxCol(), factor),
+      yAxis: new CalcGridAxis(sheet, controller.viewport, false, doc.MaxRow(), factor),
+    };
+  }
   return {
     pageBreakData: view.GetPageBreakData(),
     pageBreakDrag: {
-      pan,
+      pan: scrollDrag,
       commit:
         /** Applies actual native page break operations on release. @param hit - Original boundary. @param drag - Snapped destination. @returns Nothing. */
         (hit, drag) => {
@@ -77,7 +109,7 @@ export function calcWorkbenchGrid(
       list && !list.IsHidden() && list.GetDocName() === shell.GetTitle()
         ? {
             list,
-            pan,
+            pan: scrollDrag,
             update:
               /** Replaces a single original reference in the actual draft. @param index - Native entry index. @param range - New reference bounds. @returns Nothing. */
               (index, range) => {

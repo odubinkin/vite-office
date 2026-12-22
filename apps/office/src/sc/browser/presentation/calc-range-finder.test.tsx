@@ -145,3 +145,31 @@ it("projects source marks in both frozen panes and colors the in-cell edit", /**
     Close();
   }
 });
+
+it("resizes references at the scrolled position on motion and release", /** Checks each outside sample against the new row origin. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  const { controller, grid, point, Close } = setup();
+  try {
+    const editor = screen.getByRole("textbox", { name: "Input line" });
+    fireEvent.focus(editor);
+    const from = point(1, 1, 0.92);
+    let row = 2;
+    while (point(1, row).clientY < 520) row++;
+    const outside = point(1, row);
+    fireEvent.pointerDown(grid, { ...from, button: 0 });
+    fireEvent.pointerMove(window, outside);
+    expect(controller.viewport.firstRow).toBe(1);
+    expect(editor).toHaveValue("=SUM($A$1:B" + (row + 2) + ")+C3");
+    fireEvent.pointerUp(window, outside);
+    expect(controller.viewport.firstRow).toBe(2);
+    expect(editor).toHaveValue("=SUM($A$1:B" + (row + 3) + ")+C3");
+    act(
+      /** Checks that release stopped replay. @returns Nothing. */ () => vi.advanceTimersByTime(30),
+    );
+    expect(controller.viewport.firstRow).toBe(2);
+  } finally {
+    cleanup();
+    Close();
+    vi.useRealTimers();
+  }
+});

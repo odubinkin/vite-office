@@ -2,23 +2,22 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import type { ScRange } from "../../inc/address";
-import { SheetSplitMode } from "../../source/core/data/document.sheet-visibility";
 import type { ScRangeFindList } from "../../source/ui/app/rfindlst";
 import { HitRangeFinder, RFMouseMove, RfCorner } from "../../source/ui/view/gridwin.rangefinder";
-import { ScSplitPos, type ScViewData } from "../../source/ui/view/viewdata";
+import type { ScViewData } from "../../source/ui/view/viewdata";
 import {
-  calcGridScrollStep,
+  calcGridDrag,
+  type CalcDragPan,
   measureCalcGridPointer,
   type CalcGridClientPoint,
   type CalcGridPointerGeometry,
 } from "./calc-grid-pointer";
-import type { ScPageBreakDragBindings } from "./use-sc-page-break-drag";
 
 /** Active input owner and original worksheet scrolling callbacks. */
 export interface ScRangeFinderBindings {
   readonly list: ScRangeFindList;
   readonly update: (index: number, range: ScRange) => void;
-  readonly pan: ScPageBreakDragBindings["pan"];
+  readonly pan: CalcDragPan;
 }
 
 const SCROLL_INTERVAL = 10;
@@ -85,13 +84,7 @@ export function useScRangeFinder(
     const captured = entry;
     const origin = bindings;
     const element = client;
-    const start = measureCalcGridPointer(element, event, current.current.geometry, view, true);
-    const layout = view.GetPaneLayout();
-    const fixedX = layout?.horizontalMode === SheetSplitMode.FIX;
-    const fixedY = layout?.verticalMode === SheetSplitMode.FIX;
-    let leadingX = start.xBand.leading;
-    let leadingY = start.yBand.leading;
-    let pane = ((!leadingX && layout?.horizontalMode ? 1 : 0) | (!leadingY ? 2 : 0)) as ScSplitPos;
+    const drag = calcGridDrag(element, view, event, current.current.geometry, origin.pan);
     let pointer: CalcGridClientPoint = { clientX: event.clientX, clientY: event.clientY };
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -100,23 +93,7 @@ export function useScRangeFinder(
       clearTimeout(timer);
       const state = current.current;
       if (state.bindings?.list !== origin.list) return;
-      const { point, dx, dy, xBand, yBand } = measureCalcGridPointer(
-        element,
-        pointer,
-        state.geometry,
-        view,
-        true,
-      );
-      const right = fixedX && leadingX && !xBand.leading;
-      const down = fixedY && leadingY && !yBand.leading;
-      if (pane === view.GetActivePart() && (right || down)) {
-        pane = (pane |
-          (right ? ScSplitPos.SC_SPLIT_TOPRIGHT : 0) |
-          (down ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : 0)) as ScSplitPos;
-        view.SetActivePart(pane);
-      }
-      if (right) leadingX = false;
-      if (down) leadingY = false;
+      const { point, repeat } = drag.sample(pointer, state.geometry);
       const doc = view.GetDocument();
       const currentRange = captured.aRef;
       const range = RFMouseMove(
@@ -130,14 +107,7 @@ export function useScRangeFinder(
       );
       if (!range.aStart.equals(currentRange.aStart) || !range.aEnd.equals(currentRange.aEnd))
         origin.update(hit.index, range);
-      if (!release && (dx || dy)) {
-        origin.pan(
-          element,
-          calcGridScrollStep(state.geometry.xAxis, leadingX, fixedX && leadingX ? 0 : dx),
-          calcGridScrollStep(state.geometry.yAxis, leadingY, fixedY && leadingY ? 0 : dy),
-          leadingX,
-          leadingY,
-        );
+      if (!release && repeat) {
         timer = setTimeout(
           /** Continues native out-of-client drawing while the window owns the pointer. @returns Nothing. */
           () => move(false),
@@ -151,7 +121,7 @@ export function useScRangeFinder(
       onStart:
         /** Activates the reference pane without taking focus from the formula editor. @returns Nothing. */
         () => {
-          if (pane !== view.GetActivePart()) view.SetActivePart(pane);
+          if (drag.pane !== view.GetActivePart()) view.SetActivePart(drag.pane);
           // Repaint the active pane even if the pointer shape did not change.
           setHover({
             list: origin.list,

@@ -151,6 +151,18 @@ it("resizes an explicit print area while Escape and whole-sheet mode preserve th
 
     fireEvent.pointerDown(grid, { ...from, button: 0 });
     fireEvent.pointerMove(window, to);
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(sheet.GetPrintRange(0)?.aEnd.Col()).toBe(6);
+    fireEvent.pointerUp(window, from);
+    expect(sheet.GetPrintRange(0)?.aEnd.Col()).toBe(6);
+    act(
+      /** Restores the original print area through view history. @returns Nothing. */
+      () => dispatch.Execute(".uno:Undo"),
+    );
+    expect(sheet.GetPrintRange(0)?.aEnd.Col()).toBe(4);
+
+    fireEvent.pointerDown(grid, { ...from, button: 0 });
+    fireEvent.pointerMove(window, to);
     fireEvent.pointerUp(window, to);
     expect(sheet.GetPrintRange(0)?.aEnd.Col()).toBe(6);
     act(
@@ -201,7 +213,9 @@ it("repeats native out-of-pane scrolling until cancellation and keeps frozen row
     const start = point(1, 2);
     start.clientX += 12;
     fireEvent.pointerDown(grid, { ...start, button: 0 });
+    expect(controller.viewData.GetActivePart()).toBe(0);
     fireEvent.pointerMove(window, { ...start, clientY: 250 });
+    expect(controller.viewData.GetActivePart()).toBe(2);
     const first = controller.viewport.firstRow;
     act(
       /** Lets the source scroll timer deliver its next tick. @returns Nothing. */
@@ -290,6 +304,34 @@ it("hardens the previous automatic break and uses the native Adjust Scale slot f
       },
     );
     expect(GetPrintZoom(shell, 0)?.[0]).toBeLessThan(50);
+  } finally {
+    dispose(Close);
+  }
+});
+
+it("snaps a released page break after scrolling the final row", /** Checks a drag beyond the lower viewport edge. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  const { controller, Close, dispatch, grid, sheet, point } = setup(240);
+  try {
+    act(
+      /** Prepares a manual break inside a tall print area. @returns Nothing. */ () => {
+        sheet.AddPrintRange(new ScRange(0, 0, 0, 4, 100, 0));
+        sheet.SetRowBreak(2, false, true);
+        controller.Changed();
+        dispatch.Execute(".uno:PagebreakMode");
+      },
+    );
+    const from = point(1, 2);
+    from.clientX += 12;
+    let row = 3;
+    while (point(1, row).clientY < 240) row++;
+    const outside = { ...from, clientY: point(1, row).clientY };
+    fireEvent.pointerDown(grid, { ...from, button: 0 });
+    fireEvent.pointerMove(window, outside);
+    expect(controller.viewport.firstRow).toBe(1);
+    fireEvent.pointerUp(window, outside);
+    expect(sheet.HasRowManualBreak(row + 2)).toBe(true);
+    expect(sheet.HasRowManualBreak(2)).toBe(false);
   } finally {
     dispose(Close);
   }

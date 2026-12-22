@@ -155,6 +155,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     props.pageBreakDrag,
     !editing && !props.referenceMode && !props.paintbrush && !props.auditCell,
   );
+  const dragHandlers = props.rangeFinder ? rangeFinder.handlers : pageBreakDrag.handlers;
   const blockDrag = useScBlockDrag(
     grid,
     viewData,
@@ -417,8 +418,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           } as CSSProperties
         }
         tabIndex={0}
-        {...(props.rangeFinder ? rangeFinder.handlers : pageBreakDrag.handlers)}
-        onPointerDownCapture={noteOverlay.hide}
+        onPointerMove={dragHandlers.onPointerMove}
+        onPointerLeave={dragHandlers.onPointerLeave}
+        onPointerDownCapture={
+          /** Dismisses notes before the active overlay claims the press. @param event - Grid pointer. @returns Nothing. */ (
+            event,
+          ) => {
+            noteOverlay.hide();
+            dragHandlers.onPointerDownCapture(event);
+          }
+        }
         onWheelCapture={noteOverlay.hide}
         onScroll={(event) => {
           noteOverlay.hide();

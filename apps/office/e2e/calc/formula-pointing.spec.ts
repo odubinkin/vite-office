@@ -79,6 +79,8 @@ for (const width of [1280, 390])
     await page.mouse.move(mouseX, start.y + start.height / 2);
     await page.mouse.down();
     await page.mouse.move(mouseX, mouseY, { steps: 6 });
+    // The selection timer samples outside moves only while the button is held.
+    await expect(grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveCount(0);
     await page.mouse.up();
     await expect(grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveCount(0);
     await expect(inline).toBeFocused();
@@ -295,4 +297,35 @@ test("Calc distinguishes a signed number from an open signed formula", /** Check
   await page.keyboard.press("Home");
   await expect(editor).toHaveValue("=B2");
   await expect(editor).toBeFocused();
+});
+
+test("Calc scrolls a dragged formula range once per tick and on release", /** Tracks the reference at the bottom of the worksheet. @param fixtures - Browser fixture. @param fixtures.page - Calc frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid"),
+    line = page.getByRole("textbox", { name: "Input line" });
+  await grid.getByRole("gridcell", { name: "F6", exact: true }).click();
+  await line.fill("=SUM(A1:B2)");
+  await line.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await line.click();
+  await expect(page.locator('[data-calc-range-finder="0"]').first()).toBeVisible();
+  const b2 = await grid.getByRole("gridcell", { name: "B2", exact: true }).boundingBox();
+  const rect = await grid.boundingBox();
+  if (!b2 || !rect) throw Error("Missing worksheet geometry");
+  await page.mouse.move(b2.x + b2.width - 2, b2.y + b2.height - 2);
+  await expect(grid).toHaveCSS("cursor", "crosshair");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.down();
+  await page.mouse.move(b2.x + b2.width / 2, rect.y + rect.height + 3);
+  const row = Number((await line.inputValue()).match(/:B(\d+)/u)?.[1]);
+  expect(row).toBeGreaterThan(6);
+  await page.clock.runFor(10);
+  await expect(line).toHaveValue("=SUM(A1:B" + (row + 1) + ")");
+  await page.mouse.up();
+  await page.clock.runFor(50);
+  await expect(line).toHaveValue("=SUM(A1:B" + (row + 2) + ")");
+  await expect(line).toBeFocused();
 });

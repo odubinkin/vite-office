@@ -1,8 +1,6 @@
 /** @fileoverview Connects native Calc page-break tracking to measured browser pane coordinates. */
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
-import { SheetSplitMode } from "../../source/core/data/document.sheet-visibility";
-import { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScPageBreakData } from "../../source/ui/docshell/pagedata";
 import type { ScViewData } from "../../source/ui/view/viewdata";
 import {
@@ -13,7 +11,8 @@ import {
   type ScPageBreakHit,
 } from "../../source/ui/view/gridwin2.page-break";
 import {
-  calcGridScrollStep,
+  calcGridDrag,
+  type CalcDragPan,
   measureCalcGridPointer,
   type CalcGridClientPoint,
   type CalcGridPointerGeometry,
@@ -22,13 +21,7 @@ import {
 /** Supplies the real view's existing pane scrolling and release bindings. */
 export interface ScPageBreakDragBindings {
   readonly commit: (hit: ScPageBreakHit, drag: ScPageBreakDrag) => void;
-  readonly pan: (
-    grid: HTMLDivElement,
-    dx: number,
-    dy: number,
-    leadingX: boolean,
-    leadingY: boolean,
-  ) => void;
+  readonly pan: CalcDragPan;
 }
 
 const mode = ScPageBreakDragMode;
@@ -133,46 +126,14 @@ export function useScPageBreakDrag(
     const clientGrid = client;
     const actions = bindings;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const layout = view.GetPaneLayout();
-    const horizontalFixed = layout?.horizontalMode === SheetSplitMode.FIX;
-    const verticalFixed = layout?.verticalMode === SheetSplitMode.FIX;
-    const { xBand: sourceX, yBand: sourceY } = measureCalcGridPointer(
-      clientGrid,
-      event,
-      currentGeometry.current,
-      view,
-    );
-    let leadingX = sourceX.leading;
-    let leadingY = sourceY.leading;
-
-    /** Advances the matching fixed pane once tracking crosses its forward edge. @param trailingX - Pointer has reached the moving horizontal pane. @param trailingY - Pointer has reached the moving vertical pane. @returns Nothing. */
-    function promote(trailingX: boolean, trailingY: boolean) {
-      const active = view.GetActivePart();
-      const right = horizontalFixed && leadingX && trailingX;
-      const bottom = verticalFixed && leadingY && trailingY;
-      const startingPart = (!leadingX && layout?.horizontalMode ? 1 : 0) | (!leadingY ? 2 : 0);
-      if (startingPart === active && (right || bottom))
-        view.SetActivePart(
-          (active |
-            (right ? ScSplitPos.SC_SPLIT_TOPRIGHT : 0) |
-            (bottom ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : 0)) as ScSplitPos,
-        );
-      if (right) leadingX = false;
-      if (bottom) leadingY = false;
-    }
+    let lastPoint: CalcGridClientPoint = event;
+    const capture = calcGridDrag(clientGrid, view, event, currentGeometry.current, actions.pan);
 
     /** Updates the snap and viewport until the original pointer returns or releases. @param pointer - Tracked browser pointer. @returns Nothing. */
     function move(pointer: CalcGridClientPoint): void {
       clearTimeout(timer);
-      const geometry = currentGeometry.current;
-      const { point, dx, dy, xBand, yBand } = measureCalcGridPointer(
-        clientGrid,
-        pointer,
-        geometry,
-        view,
-        true,
-      );
-      promote(!xBand.leading, !yBand.leading);
+      lastPoint = pointer;
+      const { point, repeat } = capture.sample(pointer, currentGeometry.current);
       const next = PagebreakMove(hit, point);
       setDrag(
         /** Repaints only when the source boundary or visibility has changed. @param previous - Previous overlay. @returns Current overlay. */
@@ -183,14 +144,7 @@ export function useScPageBreakDrag(
             ? previous
             : next,
       );
-      if (dx || dy) {
-        actions.pan(
-          clientGrid,
-          calcGridScrollStep(geometry.xAxis, leadingX, horizontalFixed && leadingX ? 0 : dx),
-          calcGridScrollStep(geometry.yAxis, leadingY, verticalFixed && leadingY ? 0 : dy),
-          leadingX,
-          leadingY,
-        );
+      if (repeat) {
         timer = setTimeout(
           /** Repeats the original out-of-client scroll at the source timer interval. @returns Nothing. */
           () => move(pointer),
@@ -207,6 +161,7 @@ export function useScPageBreakDrag(
           isTracking.current = true;
           setHover(hit.mode);
           move(event);
+          if (capture.pane !== view.GetActivePart()) view.SetActivePart(capture.pane);
         },
       onMove: move,
       onEnd:
@@ -216,14 +171,8 @@ export function useScPageBreakDrag(
           isTracking.current = false;
           setDrag(undefined);
           setHover(mode.None);
-          if (cancelled || !pointer) return;
-          const { point } = measureCalcGridPointer(
-            clientGrid,
-            pointer,
-            currentGeometry.current,
-            view,
-            true,
-          );
+          if (cancelled) return;
+          const { point } = capture.sample(pointer ?? lastPoint, currentGeometry.current);
           actions.commit(hit, PagebreakMove(hit, point));
         },
     });

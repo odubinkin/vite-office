@@ -1,6 +1,7 @@
 /** @fileoverview Shared pane geometry for native Calc grid pointer tracking. */
 import { ScAddress } from "../../inc/address";
-import type { ScViewData } from "../../source/ui/view/viewdata";
+import { SheetSplitMode } from "../../source/core/data/document.sheet-visibility";
+import { ScSplitPos, type ScViewData } from "../../source/ui/view/viewdata";
 import { calcGridInlineOffset, getMergedCellRange, type CalcGridAxis } from "./calc-grid-axis";
 
 /** Current browser mapping of the native worksheet surface. */
@@ -177,6 +178,70 @@ export function calcSelectionWatchdog(
     stop() {
       clearTimeout(timer);
       pending = undefined;
+    },
+  };
+}
+
+/** One native ScTabView scroll followed by synchronous pane measurement. */
+export type CalcDragPan = (
+  grid: HTMLDivElement,
+  dx: number,
+  dy: number,
+  leadingX: boolean,
+  leadingY: boolean,
+) => Pick<CalcGridPointerGeometry, "xAxis" | "yAxis"> | undefined;
+
+/** Shares the scrolling and pane switch in ScGridWindow::RFMouseMove and PagebreakMove.
+ * @param grid - Capturing worksheet.
+ * @param view - Active Calc view.
+ * @param start - Initial pointer.
+ * @param geometry - Initial pane layout.
+ * @param pan - Scrolls by native cells.
+ * @returns Captured origin and a sampler for moves and release.
+ */
+export function calcGridDrag(
+  grid: HTMLDivElement,
+  view: ScViewData,
+  start: CalcGridClientPoint,
+  geometry: CalcGridPointerGeometry,
+  pan: CalcDragPan,
+) {
+  const layout = view.GetPaneLayout();
+  const fixedX = layout?.horizontalMode === SheetSplitMode.FIX;
+  const fixedY = layout?.verticalMode === SheetSplitMode.FIX;
+  const origin = calcGridBodyPoint(grid, start, geometry);
+  let leadingX = geometry.xAxis.BandAt(origin.x).leading;
+  let leadingY = geometry.yAxis.BandAt(origin.y).leading;
+  let pane = ((!leadingX && layout?.horizontalMode ? 1 : 0) | (!leadingY ? 2 : 0)) as ScSplitPos;
+  return {
+    pane,
+    /** Scroll before hit testing, including on mouse up. @param pointer - Current event. @param current - Latest rendered axes. @returns Snapped cell and repeat flag. */
+    sample(pointer: CalcGridClientPoint, current: CalcGridPointerGeometry) {
+      const { x, y, width, height } = calcGridBodyPoint(grid, pointer, current);
+      const right = fixedX && leadingX && !current.xAxis.BandAt(x).leading;
+      const down = fixedY && leadingY && !current.yAxis.BandAt(y).leading;
+      if (pane === view.GetActivePart() && (right || down)) {
+        pane = (pane |
+          (right ? ScSplitPos.SC_SPLIT_TOPRIGHT : 0) |
+          (down ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : 0)) as ScSplitPos;
+        view.SetActivePart(pane);
+      }
+      if (right) leadingX = false;
+      if (down) leadingY = false;
+      const dx = x < 0 ? -1 : x >= width ? 1 : 0;
+      const dy = y < 0 ? -1 : y >= height ? 1 : 0;
+      const repeat = !!(dx || dy);
+      const axes = repeat
+        ? pan(grid, fixedX && leadingX ? 0 : dx, fixedY && leadingY ? 0 : dy, leadingX, leadingY)
+        : undefined;
+      const { point } = measureCalcGridPointer(
+        grid,
+        pointer,
+        axes ? { ...current, ...axes } : current,
+        view,
+        true,
+      );
+      return { point, repeat };
     },
   };
 }
