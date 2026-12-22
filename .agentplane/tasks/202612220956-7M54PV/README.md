@@ -1,10 +1,11 @@
 ---
 id: "202612220956-7M54PV"
 title: "Audit Calc existing cell edit alignment and direction"
-status: "DOING"
+result_summary: "Aligned existing Calc cell editing with ScInputHandler."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/alignment.spec.ts"
   findings:
     - "Both F2 and double click preserve the original edit edge. Empty-cell and typed input remain distinct."
-commit: null
+commit:
+  hash: "e314568f69db682266d63fb431038955878fe0f6"
+  message: "🐛 7M54PV code: retain Calc edit alignment from the stored cell during F2 and double click"
 comments:
   -
     author: "CODER"
     body: "Start: compare active cell editing with upstream alignment and growth."
+  -
+    author: "CODER"
+    body: "Verified: 41 targeted tests, 18 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e314568f6 with 41 Calc tests, 18 Chrome scenarios, Vite build, typecheck, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T10:02:30.427Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 41 targeted tests, 18 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T10:01:17.200Z"
+doc_updated_at: "2026-12-22T10:02:30.428Z"
 doc_updated_by: "CODER"
 description: "Compare standard adjustment and editor growth when editing existing cells with ScInputHandler and ScViewData, including direction changes."
 sections:
