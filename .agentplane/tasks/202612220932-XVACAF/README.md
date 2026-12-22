@@ -1,10 +1,11 @@
 ---
 id: "202612220932-XVACAF"
 title: "Audit Writer arrow selection across table paragraphs"
-status: "DOING"
+result_summary: "Aligned Writer single-box downward travel with SwCursor."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.ts"
   findings:
     - "The nested merged row regression selected Left before the fix and Right after it."
-commit: null
+commit:
+  hash: "2ee999225cd24279f939c7ce851a1e3a1cf8de00"
+  message: "🐛 XVACAF code: use the final cell paragraph for Writer single-box downward travel"
 comments:
   -
     author: "CODER"
     body: "Start: compare table paragraph cursor travel and selection with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 80 targeted tests, 16 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2ee999225 with 80 targeted tests, 16 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:42:52.156Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 80 targeted tests, 16 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:41:35.922Z"
+doc_updated_at: "2026-12-22T09:42:52.156Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer cursor travel across multiple paragraphs in table cells with SwCursor and fix verified differences."
 sections:
