@@ -361,33 +361,16 @@ export function getLocaleMeasurementSystem(locale: LocaleConstReference): string
   return getLocaleDataField(locale, measurementResources);
 }
 
+// Currency initialization queries both separators for every locale.
+const numericResources = new Map(Object.entries(numeric));
+
 /** Original decimalSeparatorAlternative field through shared native lookup. @param locale - Prepared locale. @returns Alternate separator. */
 export function getLocaleDecimalSeparatorAlternate(locale: LocaleConstReference): string {
-  return getLocaleDataField(
-    locale,
-    new Map(
-      Object.entries(numeric).map(
-        /** Reads actual alternate field. @param entry - Resource. @returns Field. */ ([
-          name,
-          value,
-        ]) => [name, value.alternate],
-      ),
-    ),
-  );
+  return getLocaleDataField(locale, numericResources).alternate;
 }
 /** Original thousandSeparator field through shared native lookup. @param locale - Prepared locale. @returns Group separator. */
 export function getLocaleThousandSeparator(locale: LocaleConstReference): string {
-  return getLocaleDataField(
-    locale,
-    new Map(
-      Object.entries(numeric).map(
-        /** Reads actual grouping field. @param entry - Resource. @returns Field. */ ([
-          name,
-          value,
-        ]) => [name, value.thousand],
-      ),
-    ),
-  );
+  return getLocaleDataField(locale, numericResources).thousand;
 }
 
 /** Builds an owned source Sequence<OUString> from the original generated string array. @param names - Actual generated values. @returns Owned sequence. */
