@@ -156,3 +156,66 @@ for (const property of ["family", "size", "color", "highlight"] as const) {
     await expect(first).toHaveText("Alpha");
   });
 }
+
+for (const table of [false, true])
+  for (const name of ["Font name", "Font size"] as const)
+    test(`Writer clears only the mixed font field for ${name} in ${table ? "cells" : "text"}`, /** Exercises the actual toolbar and sidebar through a mixed selection, acceptance and history. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/writer");
+      const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+      const sidebar = page.getByRole("complementary", { name: "Writer properties sidebar" });
+      const field = toolbar.getByRole("combobox", { name, exact: true });
+      const peer = sidebar.getByRole("combobox", { name, exact: true });
+      const other = toolbar.getByRole("combobox", {
+        name: name === "Font name" ? "Font size" : "Font name",
+        exact: true,
+      });
+      if (table) {
+        await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+        await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+        await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+        await page.keyboard.insertText("Alpha");
+        await page.keyboard.press("Shift+Home");
+      } else {
+        await page
+          .getByLabel("Writer document body", { exact: true })
+          .click({ position: { x: 220, y: 130 } });
+        await page.keyboard.insertText("Alpha Bravo");
+        await page.keyboard.press("Control+Shift+ArrowLeft");
+      }
+      const retained = await other.inputValue();
+      expect(retained).not.toBe("");
+      const formatted = name === "Font name" ? "Liberation Mono" : "18 pt";
+      /** Sets the requested property through the current selector. @returns Completion. */
+      async function apply() {
+        if (name === "Font name") await pickComboBoxEntry(field, "Liberation Mono");
+        else {
+          await field.fill("18");
+          await field.press("Enter");
+        }
+      }
+      await apply();
+      await expect(field).toHaveValue(formatted, { timeout: 2500 });
+      if (table) {
+        await openBrowserMenu(page, "Table");
+        await hoverBrowserMenuItem(
+          page,
+          page.getByRole("menuitem", { name: "Select", exact: true }),
+        );
+        await page.getByRole("menuitem", { name: "Select Row", exact: true }).click();
+        await expect(page.locator('[data-writer-editor-selected="true"]')).toHaveCount(2);
+      } else await page.keyboard.press("Control+a");
+      await expect(field).toHaveValue("", { timeout: 2000 });
+      await expect(peer).toHaveValue("", { timeout: 2000 });
+      await expect(other).toHaveValue(retained);
+      await apply();
+      await expect(field).toHaveValue(formatted, { timeout: 2500 });
+      await expect(peer).toHaveValue(formatted, { timeout: 2500 });
+      await page.keyboard.press("Control+z");
+      await expect(field).toHaveValue("", { timeout: 2000 });
+      await expect(peer).toHaveValue("", { timeout: 2000 });
+      await page.keyboard.press("Control+y");
+      await expect(field).toHaveValue(formatted, { timeout: 2500 });
+      await expect(peer).toHaveValue(formatted, { timeout: 2500 });
+    });

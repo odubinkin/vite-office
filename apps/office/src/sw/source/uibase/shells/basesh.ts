@@ -1,4 +1,8 @@
 /** @fileoverview Consumed SwBaseShell::ExecTextCtrl/GetTextCtrlState character boundary from basesh.cxx; native layout/readonly/auto-update services remain unrepresented. */
+import { SvxScriptSetItem } from "../../../../editeng/source/items/textitem.scriptset";
+import { SvxFontItem } from "../../../../editeng/inc/fontitem";
+import { SvxFontHeightItem } from "../../../../editeng/inc/fhgtitem";
+import type { SID_ATTR_CHAR_FONT, SID_ATTR_CHAR_FONTHEIGHT } from "../../../../editeng/inc/editids";
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { SwPaM } from "../../core/crsr/pam";
 import type { SwTextShell, SwTextShellTarget } from "./textsh1";
@@ -40,6 +44,21 @@ export class SwBaseShell {
   /** Reads current native attribute state into the caller-owned set. @param state - Requested items. @returns Nothing. */
   public GetTextCtrlState(state: SfxItemSet): void {
     this.target.GetCurAttr(state);
+  }
+  /** Resolves GetTextFontCtrlState for the active scripts across all selected runs and cells. @param slot - Native font name or height slot. @returns Uniform family or height in points, or undefined for an indeterminate field. */
+  public GetTextFontCtrlState(
+    slot: typeof SID_ATTR_CHAR_FONT | typeof SID_ATTR_CHAR_FONTHEIGHT,
+  ): string | number | undefined {
+    const state = new SvxScriptSetItem(slot, this.target.GetDoc().GetAttrPool());
+    try {
+      if (!this.target.GetCurAttr(state.GetItemSet())) return undefined;
+      const item = state.GetItemOfScript(this.target.GetScriptType());
+      if (item instanceof SvxFontItem) return item.GetFamilyName();
+      if (item instanceof SvxFontHeightItem) return item.GetHeight() / 20;
+      return undefined;
+    } finally {
+      state.Dispose();
+    }
   }
   /** Executes complete native character arguments through the editing shell. @param items - Request set. @param range - Optional retained native selection. @returns Whether selected content changed. */
   public ExecTextCtrl(items: SfxItemSet, range?: SwPaM): boolean {

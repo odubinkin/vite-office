@@ -1,7 +1,11 @@
 /** @fileoverview Real Writer shared selection preserves native font metadata and unrelated attribute values. */
 import { expect, it } from "vitest";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
-import { SvxFontItem, SvxWeightItem } from "../../../../editeng/source/items/textitem";
+import {
+  SvxFontHeightItem,
+  SvxFontItem,
+  SvxWeightItem,
+} from "../../../../editeng/source/items/textitem";
 import { FontFamily, FontPitch, FontWeight } from "../../../../tools/inc/fontenum";
 import { RTL_TEXTENCODING_SYMBOL } from "../../../../sal/inc/rtl/textenc";
 import {
@@ -9,6 +13,8 @@ import {
   RES_CHRATR_CJK_FONT,
   RES_CHRATR_CTL_FONT,
   RES_CHRATR_WEIGHT,
+  RES_CHRATR_FONTSIZE,
+  RES_CHRATR_CJK_FONTSIZE,
 } from "../../../inc/hintids";
 import { SwPosition } from "../../core/crsr/pam";
 import { SwUndoResetAttr } from "../../core/undo/unattr";
@@ -17,6 +23,50 @@ import { SwDocShell } from "../app/docsh";
 import { createWriterDocument } from "../../core/doc/doc";
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 
+it("reports only the scripts present in the current font selection and caret", /** Uses native font items to distinguish Latin and Asian state from the active point. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  try {
+    shell.Insert("ab中文");
+    const node = shell.GetActiveParagraph();
+    for (const [which, family] of [
+      [RES_CHRATR_FONT, "Latin Face"],
+      [RES_CHRATR_CJK_FONT, "Asian Face"],
+    ] as const) {
+      const item = new SvxFontItem(node.GetAttr(which) as SvxFontItem);
+      item.SetFamilyName(family);
+      item.SetWhich(which);
+      node.SetAttr(item);
+    }
+    node.SetAttr(new SvxFontHeightItem(280, 100, RES_CHRATR_FONTSIZE));
+    node.SetAttr(new SvxFontHeightItem(360, 100, RES_CHRATR_CJK_FONTSIZE));
+    /** Reads resolved Sfx field values after an actual cursor transition. @param point - Moving point. @param mark - Optional fixed point. @returns Displayed family and height. */
+    function read(point: number, mark?: number) {
+      const p = new SwPosition(node, point);
+      const m = mark === undefined ? undefined : new SwPosition(node, mark);
+      try {
+        shell.SetPaM(p, m);
+      } finally {
+        p.Dispose();
+        m?.Dispose();
+      }
+      return [view.QueryState(".uno:CharFontName").value, view.QueryState(".uno:FontHeight").value];
+    }
+    expect(read(1)).toEqual(["Latin Face", 14]);
+    expect(read(3)).toEqual(["Asian Face", 18]);
+    expect(read(0, 2)).toEqual(["Latin Face", 14]);
+    expect(read(4, 2)).toEqual(["Asian Face", 18]);
+    expect(read(0, 4)).toEqual([undefined, undefined]);
+    expect(read(4, 0)).toEqual([undefined, undefined]);
+    shell.SetFontSize(20);
+    expect(read(0, 4)).toEqual([undefined, 20]);
+    shell.SetFontFamily("Liberation Mono");
+    expect(read(4, 0)).toEqual(["Liberation Mono", 20]);
+  } finally {
+    session.Close();
+  }
+});
 it("applies complete toolbox metadata without flattening existing direct weights and restores both histories", /** Applies complete toolbox metadata without flattening existing direct weights and restores both histories. @returns Operation result. */ () => {
   const session = createWriterDocumentSession(),
     shell = session.view.GetWrtShell();

@@ -30,8 +30,29 @@ for (const width of [1280, 390]) {
     await font.press("Escape");
     await expect(font).toHaveValue("Liberation Mono");
     await font.fill("Liberation Sans");
-    await font.press("Tab");
-    await expect(toolbar.getByRole("combobox", { name: "Font size", exact: true })).toBeFocused();
+    const size = toolbar.getByRole("combobox", { name: "Font size", exact: true });
+    if (width === 390) {
+      // ToolBox::ImplChangeHighlightUpDn selects the menu button when the next item is clipped.
+      const more = toolbar.getByRole("button", { name: "More Commands" });
+      await font.locator("..").evaluate(
+        /** Position the complete font combo at the right edge of the scroll strip. @param combo - Font placement. @returns Nothing. */
+        (combo) => combo.scrollIntoView({ inline: "end", block: "nearest" }),
+      );
+      await expect(size).not.toBeInViewport();
+      await font.press("Tab");
+      await expect(more).toBeFocused();
+      await more.press("Space");
+      const menu = toolbar.getByRole("menu", { name: "More Commands" });
+      await expect(menu.getByText("Show Font size", { exact: true })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(more).toBeFocused();
+      await more.press("Shift+Tab");
+      await expect(font).toBeFocused();
+    } else {
+      await expect(size).toBeInViewport();
+      await font.press("Tab");
+      await expect(size).toBeFocused();
+    }
     await expect(font).toHaveValue("Liberation Sans");
     await font.fill("Missing: & 字");
     await font.press("Enter");

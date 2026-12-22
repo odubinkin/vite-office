@@ -79,6 +79,8 @@ import { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
 
 import { SvxLRSpaceItem } from "../../../../editeng/inc/lrspitem";
 import {
+  SID_ATTR_CHAR_FONT,
+  SID_ATTR_CHAR_FONTHEIGHT,
   SID_ATTR_CHAR_WIDTH_FIT_TO_LINE,
   SID_ATTR_PARA_LINESPACE,
   SID_ATTR_PARA_LRSPACE,
@@ -845,9 +847,8 @@ export function createWriterTextCommandRegistry(
         const args = getWriterCommandArguments<WriterCharacterCommandArguments>(arguments_);
         return args?.fontFamily === undefined ? false : target.SetFontFamily(args.fontFamily);
       },
-      /** Reads the caret font. @returns Current family. */
-      getStateValue: (): string =>
-        target.GetPendingCharacterAttributes().fontFamily ?? target.GetDefaultFontFamily(),
+      /** Reads the uniform selection value. @returns Display value or undefined for mixed formatting. */
+      getStateValue: () => target.GetTextFontCtrlState(SID_ATTR_CHAR_FONT),
       id: WRITER_COMMAND_IDS.fontName,
     },
     {
@@ -857,10 +858,8 @@ export function createWriterTextCommandRegistry(
         const args = getWriterCommandArguments<WriterCharacterCommandArguments>(arguments_);
         return args?.fontSizePt === undefined ? false : target.SetFontSize(args.fontSizePt);
       },
-      /** Reads the caret font height. @returns Current height in points. */
-      getStateValue: (): number =>
-        (target.GetPendingCharacterAttributes().fontSizeTwips ??
-          target.GetDefaultFontSizePt() * 20) / 20,
+      /** Reads the uniform selection value. @returns Display value or undefined for mixed formatting. */
+      getStateValue: () => target.GetTextFontCtrlState(SID_ATTR_CHAR_FONTHEIGHT),
       id: WRITER_COMMAND_IDS.fontHeight,
     },
     ...(["color", "highlight"] as const).map(
