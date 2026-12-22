@@ -359,3 +359,30 @@ describe("native section navigation", /** Registers actual cursor contracts. @re
     }
   });
 });
+
+it.each([true, false])(
+  "skips nested content when targeting a table boundary start=%s",
+  /** Checks the point on a plain and a marked table move. @param start - Start or end direction. @returns Nothing. */ (
+    start,
+  ) => {
+    const f = fixture(),
+      target = start ? required(f.cells[0]) : f.lastTail,
+      source = required(f.cells[2]);
+    const nested = f.doc.nodes.MakeTableNodeBefore(
+      start ? target : target.StartOfSectionNode().EndOfSectionNode(),
+      "Nested",
+      { width: 1800 },
+    );
+    nested.AddColumnWidth(1800);
+    f.doc.nodes.AppendTableRow(nested, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Inside");
+    for (const select of [false, true]) {
+      place(f, source, start ? 0 : source.Len());
+      expect(f.edit.MoveSectionBoundary(start, select)).toBe(true);
+      expect(f.shell.getShellCursor().GetPoint().GetNodeIndex()).toBe(target.GetIndex());
+      point(f, target, start ? 0 : target.Len());
+      expect(f.shell.HasBoxSelection()).toBe(select);
+      if (select) expect(f.shell.getShellCursor().GetMark().GetNode()).toBe(source);
+    }
+    f.shell.Close();
+  },
+);

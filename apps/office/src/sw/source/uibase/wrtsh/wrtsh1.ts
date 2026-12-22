@@ -244,7 +244,7 @@ export class SwWrtShell extends SwFEShell {
   public SelectTable(): boolean {
     return this.SelTable();
   }
-  /** Implements the flat-cell GoStart/GoEnd decision order from move.cxx. @param start - Beginning direction. @param select - Extend selection. @returns Native movement result. */
+  /** Implements the cell and table GoStart/GoEnd decision order from move.cxx. @param start - Beginning direction. @param select - Extend selection. @returns Native movement result. */
   private MoveSectionBoundary(start: boolean, select: boolean): boolean {
     return this.RunNotificationTransaction(
       /** Brackets selection-mode changes and final cursor state. @returns Native movement result. */ () => {

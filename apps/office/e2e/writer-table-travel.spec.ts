@@ -2030,3 +2030,59 @@ test("Writer replaces only the selected inner cells in a leading nested table", 
   await expect(outer).toHaveText("LeftXYBeforeAfterRight");
   expect(await page.pageErrors()).toEqual([]);
 });
+
+for (const start of [true, false]) {
+  test(`Writer reaches the outer table boundary past a nested table start=${start}`, /** Checks the table step between cell and document travel. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc(),
+      table = doc.nodes.MakeTableNode("Outer", { width: 6000 }, doc.paragraphs[0]);
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    const boxes = doc.nodes.AppendTableRow(table, 2).GetTabBoxes(),
+      edge = boxes[start ? 0 : 1],
+      source = boxes[start ? 1 : 0];
+    const paragraph = edge?.GetParagraphs()[0];
+    if (!paragraph || !edge || !source) throw Error("Missing outer cells");
+    paragraph.SetText("Destination");
+    source.GetParagraphs()[0]?.SetText("Origin");
+    const inner = doc.nodes.MakeTableNodeBefore(
+      start ? paragraph : edge.GetStartNode().EndOfSectionNode(),
+      "Inner",
+      { width: 2000 },
+    );
+    inner.AddColumnWidth(2000);
+    doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Nested");
+    await openTables(page, doc);
+    await expect(page.getByText("Nested", { exact: true })).toBeVisible();
+    await page.getByText("Origin", { exact: true }).click();
+    await travel(page, start ? "Home" : "End", "Origin");
+    await travel(page, start ? "Control+Home" : "Control+End", "Destination");
+    await page.keyboard.type("X");
+    await expect(
+      page.getByText(start ? "XDestination" : "DestinationX", { exact: true }),
+    ).toBeVisible();
+  });
+}
+
+test("Writer Ctrl+End skips the last covered box in a vertical merge", /** Checks the last rendered cell and final text offset. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc(),
+    table = doc.nodes.MakeTableNode("Outer", { width: 6000 }, doc.paragraphs[0]);
+  table.AddColumnWidth(3000);
+  table.AddColumnWidth(3000);
+  for (const [row, span] of [2, -1].entries()) {
+    const [left, right] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    left?.GetParagraphs()[0]?.SetText(row === 0 ? "Origin" : "Destination");
+    right?.setRowSpan(span);
+    if (row === 0) right?.GetParagraphs()[0]?.SetText("Merged");
+  }
+  await openTables(page, doc);
+  await expect(page.locator('[data-writer-table-box][rowspan="2"]')).toHaveCount(1);
+  await page.getByText("Origin", { exact: true }).click();
+  await travel(page, "End", "Origin");
+  await travel(page, "Control+End", "Destination");
+  await page.keyboard.type("X");
+  await expect(page.getByText("DestinationX", { exact: true })).toBeVisible();
+});

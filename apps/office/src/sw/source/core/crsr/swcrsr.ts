@@ -346,16 +346,36 @@ export class SwCursor extends SwPaM {
   public MoveSection(start: boolean): boolean {
     return this.MoveToBoundary(this.GetPoint().GetNode().StartOfSectionNode(), start);
   }
-  /** Moves to a current flat table endpoint; ordinary marked cursors cannot move tables. @param start - Beginning direction. @returns Whether a table endpoint was accepted, even when unchanged. */
+  /** Moves to the first or last visible cell of this table; ordinary marked cursors cannot move tables. @param start - Beginning direction. @returns Whether a table endpoint was accepted, even when unchanged. */
   public MoveTable(start: boolean): boolean {
-    const section = this.GetPoint().GetNode().StartOfSectionNode();
-    if (
-      !(section instanceof SwTableBoxStartNode) ||
-      (this.HasMark() && !(this instanceof SwTableCursor))
-    )
-      return false;
-    this.MoveToBoundary(section.StartOfSectionNode(), start);
-    return true;
+    if (this.HasMark() && !(this instanceof SwTableCursor)) return false;
+    const point = this.GetPoint(),
+      table = point.GetNode().FindTableNode();
+    if (!table) return false;
+    const nodes = table.GetNodes(),
+      first = table.GetIndex(),
+      last = table.EndOfSectionIndex(),
+      step = start ? 1 : -1;
+    // GotoCurrTable requires a frame in the current table. Skip entire nested
+    // tables and covered boxes, which have no independent cursor position.
+    for (let i = (start ? first : last) + step; i > first && i < last; i += step) {
+      const node = nodes.at(i),
+        section = !start && node instanceof SwEndNode ? node.StartOfSectionNode() : node;
+      if (
+        section instanceof SwTableNode ||
+        (section instanceof SwTableBoxStartNode && (section.GetTableBox()?.getRowSpan() ?? 0) < 1)
+      ) {
+        i = start ? section.EndOfSectionIndex() : section.GetIndex();
+        continue;
+      }
+      const text = node.GetTextNode();
+      if (text) {
+        point.Assign(text, start ? 0 : text.Len());
+        this.rowSpanOffset = 0;
+        return true;
+      }
+    }
+    return false;
   }
   /** Moves within the actual content section, including table text at document edges. @param start - Beginning direction. @returns Native accepted movement result. */
   public SttEndDoc(start: boolean): boolean {
