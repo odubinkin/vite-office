@@ -4,7 +4,7 @@ title: "Check IME composition and mixed-script Calc editing"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -17,11 +17,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-22T06:57:51.609Z"
+  updated_by: "CODER"
+  note: "Verified 297410d37 with 44 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped lint, types and whitespace."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-22T06:57:52.107Z"
+  updated_by: "EVALUATOR"
+  note: "Calc in-cell IME updates the input line and completes only after confirmation."
+  evaluated_sha: "297410d37ef5cfe03bd7cfc8d20b4e5011c6488b"
+  blueprint_digest: "01e68333a4776af0b4e2684be968b85db80ee57faf4e0e29f0b9864dcdcb6fca"
+  evidence_refs:
+    - ".agentplane/tasks/202612220651-9KY225/README.md"
+    - ".agentplane/tasks/202612220651-9KY225/quality/20261222-065752107-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612220651-9KY225/quality/20261222-065752107-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612220651-9KY225/quality/20261222-065752107-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612220651-9KY225/blueprint/resolved-snapshot.json"
+    - "apps/office/e2e/calc/cell-text-fit.spec.ts"
+    - "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
+    - "apps/office/src/sc/browser/presentation/ScCellInput.tsx"
+  findings:
+    - "All six Chrome composition checks and adjacent editing scenarios passed."
 commit: null
 comments:
   -
@@ -35,8 +53,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: compare Calc IME composition and mixed script editing with upstream."
+  -
+    type: "verify"
+    at: "2026-12-22T06:57:51.609Z"
+    author: "CODER"
+    state: "ok"
+    note: "Verified 297410d37 with 44 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped lint, types and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:51:44.594Z"
+doc_updated_at: "2026-12-22T06:57:51.658Z"
 doc_updated_by: "CODER"
 description: "Compare Calc in-cell IME composition and mixed-script movement with upstream, including already connected vertical editing and input cancellation."
 sections:
@@ -51,11 +75,41 @@ sections:
   Verify Steps: "Trace native composition and Calc browser handlers. Check mixed text and IME updates, confirmation and cancellation in Chrome, targeted Calc tests, scoped lint, types and whitespace."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-22T06:57:51.609Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Verified 297410d37 with 44 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped lint, types and whitespace.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-22T06:57:50.953Z, excerpt_hash=sha256:64db54091e08241938a7ac3ef97cfb7321e20883b1b8c928a27a2daccbfb8393
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612220651-9KY225/blueprint/resolved-snapshot.json
+    - old_digest: 01e68333a4776af0b4e2684be968b85db80ee57faf4e0e29f0b9864dcdcb6fca
+    - current_digest: 01e68333a4776af0b4e2684be968b85db80ee57faf4e0e29f0b9864dcdcb6fca
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612220651-9KY225
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612220651-9KY225
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: "EditEngine updates the provisional range and ScInputHandler refreshes the model on each composition command, invoking AutoInput after EndExtTextInput. Chrome CDP reproduced stale input lines on wrapped and vertical surfaces and missing completion on confirmation. Active drafts now update without replacing the composing DOM or selecting the candidate. Tested cancellation, selected suffix replacement, mixed Latin and Japanese glyphs, direct font formatting, commit and Undo. Temporary Chrome configuration removed."
 id_source: "generated"
 ---
 ## Summary
@@ -80,6 +134,36 @@ Trace native composition and Calc browser handlers. Check mixed text and IME upd
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-22T06:57:51.609Z — VERIFY — ok
+
+By: CODER
+
+Note: Verified 297410d37 with 44 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped lint, types and whitespace.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-22T06:57:50.953Z, excerpt_hash=sha256:64db54091e08241938a7ac3ef97cfb7321e20883b1b8c928a27a2daccbfb8393
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612220651-9KY225/blueprint/resolved-snapshot.json
+- old_digest: 01e68333a4776af0b4e2684be968b85db80ee57faf4e0e29f0b9864dcdcb6fca
+- current_digest: 01e68333a4776af0b4e2684be968b85db80ee57faf4e0e29f0b9864dcdcb6fca
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612220651-9KY225
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612220651-9KY225
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -88,3 +172,5 @@ Trace native composition and Calc browser handlers. Check mixed text and IME upd
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+EditEngine updates the provisional range and ScInputHandler refreshes the model on each composition command, invoking AutoInput after EndExtTextInput. Chrome CDP reproduced stale input lines on wrapped and vertical surfaces and missing completion on confirmation. Active drafts now update without replacing the composing DOM or selecting the candidate. Tested cancellation, selected suffix replacement, mixed Latin and Japanese glyphs, direct font formatting, commit and Undo. Temporary Chrome configuration removed.

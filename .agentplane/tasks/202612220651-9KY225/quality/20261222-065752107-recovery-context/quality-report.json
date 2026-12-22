@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220651-9KY225",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:57:52.107Z",
+  "verdict": "pass",
+  "summary": "Calc in-cell IME updates the input line and completes only after confirmation.",
+  "evaluated_sha": "297410d37ef5cfe03bd7cfc8d20b4e5011c6488b",
+  "blueprint_digest": "01e68333a4776af0b4e2684be968b85db80ee57faf4e0e29f0b9864dcdcb6fca",
+  "findings": [
+    "All six Chrome composition checks and adjacent editing scenarios passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220651-9KY225/README.md",
+    "apps/office/e2e/calc/cell-text-fit.spec.ts",
+    "apps/office/src/sc/browser/presentation/cell-input-selection.ts",
+    "apps/office/src/sc/browser/presentation/ScCellInput.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome IME protocol covers composition but not OS candidate popups, hardware input or other browser engines."
+  ]
+}
