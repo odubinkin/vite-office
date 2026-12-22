@@ -92,12 +92,13 @@ export class WriterScreenTravel {
   reset(): void {
     this.stack.length = 0;
   }
-  /** Moves one screen, reversing a previous step when its saved point is still in the return viewport. @param host - Mounted body. @param point - Active selection focus. @param down - Direction. @param generation - Current document generation. @returns New point, null for a consumed scroll, or undefined without device geometry. */
+  /** Moves one screen, reversing a previous step when its saved point is still in the return viewport. @param host - Mounted body. @param point - Active selection focus. @param down - Direction. @param generation - Current document generation. @param constrain - Apply Writer selection limits to new and restored hits. @returns New point, null for a consumed scroll, or undefined without device geometry. */
   move(
     host: HTMLElement,
     point: WriterCursorPosition,
     down: boolean,
     generation: number,
+    constrain?: (hit: WriterCursorPosition) => WriterCursorPosition | undefined,
   ): WriterCursorPosition | null | undefined {
     const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
     const caret = getWriterCaretRect(host, !SwTextCursor.IsRightMargin());
@@ -123,7 +124,7 @@ export class WriterScreenTravel {
           oldX = saved.x - canvas.scrollLeft;
         if (oldY >= 0 && oldY <= height && oldX >= 0 && oldX <= canvas.clientWidth) {
           this.stack.pop();
-          return saved.before;
+          return constrain ? (constrain(saved.before) ?? null) : saved.before;
         }
         this.reset();
       }
@@ -135,9 +136,11 @@ export class WriterScreenTravel {
     const y = (visible ? center : top + height / 2) + offset;
     const frame = contentAt(host, x, y, down);
     const target = frame && screenTarget(frame, x, y);
+    const end = target && (constrain ? constrain(target.point) : target.point);
     if (
       !target ||
-      samePoint(point, target.point) ||
+      !end ||
+      samePoint(point, end) ||
       target.row < top + offset ||
       target.row > bottom + offset ||
       x < left ||
@@ -149,12 +152,12 @@ export class WriterScreenTravel {
     }
     this.stack.push({
       before: point,
-      after: target.point,
+      after: end,
       x: x - left + canvas.scrollLeft,
       y: center - top + canvas.scrollTop,
       offset,
       generation,
     });
-    return target.point;
+    return end;
   }
 }

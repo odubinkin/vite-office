@@ -371,11 +371,16 @@ export class BrowserWriterEditWindow {
       ) {
         const selection = this.selectionMapper.Read();
         if (selection) {
+          const mark = event.shiftKey ? (selection.mark ?? selection.point) : undefined;
           const result = this.screenTravel.move(
             this.root,
             selection.point,
             event.key === "PageDown",
             this.editWindow.GetView().GetDocShell().GetContentGeneration(),
+            mark
+              ? /** Validates the new point before it enters the reversible page stack. @param target - Raw screen hit. @returns Permitted selection endpoint. */
+                (target) => this.SelectionTravelEnd(selection.point, mark, target, "page")
+              : undefined,
           );
           if (result !== undefined) {
             event.preventDefault();
@@ -384,7 +389,7 @@ export class BrowserWriterEditWindow {
             if (result) {
               const destination = {
                 point: result,
-                ...(event.shiftKey ? { mark: selection.mark ?? selection.point } : {}),
+                ...(mark ? { mark } : {}),
               };
               if (!this.ApplySelection(destination)) {
                 this.screenTravel.reset();
@@ -521,7 +526,12 @@ export class BrowserWriterEditWindow {
           if (target) {
             const mark = event.shiftKey ? (selection.mark ?? point) : undefined;
             const end = mark
-              ? this.SelectionArrowEnd(point, mark, target.point, target.x !== undefined)
+              ? this.SelectionTravelEnd(
+                  point,
+                  mark,
+                  target.point,
+                  target.x !== undefined ? "line" : "arrow",
+                )
               : target.point;
             if (!end) return;
             const rightMargin =
@@ -1197,12 +1207,12 @@ export class BrowserWriterEditWindow {
     input.preventDefault();
   }
 
-  /** Applies SwCursor::IsSelOvr to an extending arrow before publishing either endpoint. @param old - Saved moving point. @param mark - Fixed anchor. @param target - Proposed destination. @param vertical - Unmodified line travel with a retained inline coordinate. @returns Adjusted point or no move. */
-  private SelectionArrowEnd(
+  /** Applies SwCursor::IsSelOvr to an extending move before publishing either endpoint. @param old - Saved moving point. @param mark - Fixed anchor. @param target - Proposed destination. @param mode - Page hit, vertical line step or other arrow command. @returns Adjusted point or no move. */
+  private SelectionTravelEnd(
     old: WriterCursorSelection["point"],
     mark: WriterCursorSelection["point"],
     target: WriterCursorSelection["point"],
-    vertical: boolean,
+    mode: "page" | "line" | "arrow",
   ): WriterCursorSelection["point"] | undefined {
     if (
       mark.nodeIndex === undefined ||
@@ -1213,13 +1223,24 @@ export class BrowserWriterEditWindow {
     const nodes = this.editWindow.GetDoc().GetNodes();
     const anchorTable = nodes.at(mark.nodeIndex)?.FindTableNode();
     const targetTable = nodes.at(target.nodeIndex)?.FindTableNode();
-    if (anchorTable === targetTable) return target;
+    if (anchorTable === targetTable) {
+      // SwCursorShell::SetCursor ignores a hit inside the active selected box.
+      if (
+        mode === "page" &&
+        this.editWindow.GetView().GetWrtShell().IsTableMode() &&
+        nodes.at(old.nodeIndex)?.StartOfSectionNode() ===
+          nodes.at(target.nodeIndex)?.StartOfSectionNode()
+      )
+        return;
+      return target;
+    }
 
-    // Toggle uses the saved point for direction, including after a reversal.
-    const forward = target.nodeIndex > old.nodeIndex;
+    // SetCursor uses ChangePos alone. Arrow travel adds Toggle and compares
+    // with the saved moving point instead of the fixed anchor.
+    const forward = target.nodeIndex > (mode === "page" ? mark.nodeIndex : old.nodeIndex);
     if (anchorTable) {
       // SwCursor::UpDown falls back to the text edge after rejected line travel.
-      if (!vertical) return;
+      if (mode !== "line") return;
       const offset = forward ? this.ParagraphText(old)?.length : 0;
       return offset === undefined || offset === old.offset
         ? undefined

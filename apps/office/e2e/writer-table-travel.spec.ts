@@ -1515,3 +1515,114 @@ test("Shift End and Home preserve the table cursor after reversing to one cell",
     timeout: 2000,
   });
 });
+
+/** Opens adjacent tables taller than a screen with text on either side. @param page - Writer page. @returns Completion. */
+async function openPageSelectionTables(page: Page) {
+  await page.setViewportSize({ width: 1100, height: 550 });
+  const doc = new SwDoc();
+  doc.paragraphs[0]?.SetText("Before blocks");
+  for (const name of ["First", "Second"]) {
+    const table = doc.nodes.MakeTableNode(name, { width: 5800 });
+    table.SetRowsToRepeat(0);
+    table.AddColumnWidth(2900);
+    table.AddColumnWidth(2900);
+    for (let row = 0; row < 38; row++) {
+      for (const [col, box] of doc.nodes.AppendTableRow(table, 2).GetTabBoxes().entries())
+        box.GetParagraphs()[0]?.SetText(name + row + "c" + col);
+    }
+  }
+  doc.nodes.MakeTextNode("After blocks");
+  await openTables(page, doc);
+}
+
+for (const down of [true, false]) {
+  test(
+    "Shift page selection from body skips adjacent tables " + (down ? "forward" : "backward"),
+    /** Checks selection overrun and caret reveal. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await openPageSelectionTables(page);
+      const before = "Before blocks",
+        after = "After blocks";
+      await page.getByText(down ? before : after, { exact: true }).click();
+      await page.keyboard.press(down ? "End" : "Home");
+      await travel(page, down ? "Shift+PageDown" : "Shift+PageUp", down ? after : before);
+      expect(await caretIndex(page)).toBe(down ? 0 : before.length);
+      await expect(page.getByText(down ? after : before, { exact: true })).toBeInViewport({
+        timeout: 2500,
+      });
+      await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+    },
+  );
+
+  test(
+    "Shift page selection in a table rejects the adjacent table " + (down ? "below" : "above"),
+    /** Checks that rejected travel scrolls while preserving selected cells. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await openPageSelectionTables(page);
+      const row = down ? "First37" : "Second0";
+      await page.getByText(row + "c0", { exact: true }).click();
+      await page.keyboard.press("End");
+      await travel(page, "Shift+ArrowRight", row + "c1");
+      const selected = page.locator("[data-writer-editor-selected]");
+      await expect(selected).toHaveCount(2);
+      const canvas = page.locator('[data-layout-mode="paged"]').first();
+      const top = /** Reads the active viewport. @returns Scroll offset. */ () =>
+        canvas.evaluate(
+          /** Reads scroll. @param node - Canvas. @returns Pixel position. */ (node) =>
+            node.scrollTop,
+        );
+      const start = await top();
+      await travel(page, down ? "Shift+PageDown" : "Shift+PageUp", row + "c1");
+      await expect(selected).toHaveCount(2);
+      await expect
+        .poll(async () => ((await top()) - start) * (down ? 1 : -1), { timeout: 2000 })
+        .toBeGreaterThan(0);
+    },
+  );
+}
+
+test("Shift page selection keeps the active point inside a tall selected box", /** Checks the same-section early return from SwCursorShell::SetCursor. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 550 });
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Tall", { width: 5800 });
+  table.AddColumnWidth(2900);
+  table.AddColumnWidth(2900);
+  const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+  if (!first || !second) throw Error("Missing cells");
+  first.GetParagraphs()[0]?.SetText("Start");
+  second.GetParagraphs()[0]?.SetText("Selected");
+  for (let i = 0; i < 32; i++) doc.nodes.AppendTableCellParagraph(second).SetText("Line " + i);
+  await openTables(page, doc);
+  await page.getByText("Start", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", "Selected");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(2);
+  await travel(page, "Shift+PageDown", "Selected");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(2);
+  await expect(page.getByText("Selected", { exact: true })).not.toBeInViewport({ timeout: 2500 });
+  await travel(page, "Escape", "Selected");
+  await expect(page.getByText("Selected", { exact: true })).toBeInViewport({ timeout: 2500 });
+});
+
+test("Shift page selection checks the saved return position against the new anchor", /** Checks a change from ordinary movement to selection on reversal. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await openPageSelectionTables(page);
+  await page.getByText("Before blocks", { exact: true }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("PageDown");
+  const focused = /** Reads the current text paragraph. @returns Text. */ () =>
+    page.evaluate(
+      /** Reads the focus text. @returns Text. */ () =>
+        window.getSelection()?.focusNode?.textContent,
+    );
+  const cell = await focused();
+  expect(cell).toMatch(/^First\d+c0$/u);
+  await page.keyboard.press("Shift+PageUp");
+  expect(await focused()).toBe(cell);
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+});
