@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220159-2GCG51",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T02:03:37.418Z",
+  "verdict": "pass",
+  "summary": "Block drag hit testing now follows local pane scrolling.",
+  "evaluated_sha": "56eef9d6eed8eebc685997287ac616d4e96fb3b2",
+  "blueprint_digest": "9b2fc62f0fcf0c671c2cabfb565a426a579bccfa01f44d87c90e397c211770b5",
+  "findings": [
+    "Frame and copied cell agree. Frozen and split pane boundaries honor local edge bands and Escape stops repetition."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220159-2GCG51/README.md",
+    "apps/office/e2e/calc/xlsx-split-grid.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+    "apps/office/e2e/calc/cell-selection.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests cover local worksheet transfers. Platform drag event cadence can vary."
+  ]
+}
