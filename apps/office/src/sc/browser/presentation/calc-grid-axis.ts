@@ -192,23 +192,33 @@ export class CalcGridAxis {
   ): readonly [number, number] {
     const left = Math.max(0, x - band.clipStart),
       right = Math.max(0, this.PaneEnd(band) - x - width);
-    const half = Math.min(left, right);
-    const maxBefore = direction === "both" ? half : direction === "before" ? left : 0;
-    const maxAfter = direction === "both" ? half : direction === "after" ? right : 0;
+    const centered = direction === "both";
+    const limit = centered ? 2 * Math.min(left, right) : direction === "before" ? left : right;
     let before = 0,
       after = 0;
-    while (width + before + after < required) {
-      const prev = first > band.first && before < maxBefore;
-      const next = last < band.last && after < maxAfter;
+    while (width + before + after < required && before + after < limit) {
+      const prev = first > band.first && direction !== "after";
+      const next = last < band.last && direction !== "before";
       if (!prev && !next) break;
       if (prev) {
         first--;
-        before = Math.min(maxBefore, before + this.Extent(first, first));
+        before += this.Extent(first, first);
       }
       if (next) {
         last++;
-        after = Math.min(maxAfter, after + this.Extent(last, last));
+        after += this.Extent(last, last);
       }
+    }
+    // EditGrowX clips the entire expanded rectangle around its new
+    // midpoint. Unequal adjacent columns can shift that midpoint.
+    if (centered) {
+      const extra = Math.min(limit, before + after);
+      const centeredBefore = (extra + before - after) / 2;
+      before = Math.max(0, extra - right, Math.min(left, extra, centeredBefore));
+      after = extra - before;
+    } else {
+      before = Math.min(left, before);
+      after = Math.min(right, after);
     }
     return [before, after];
   }

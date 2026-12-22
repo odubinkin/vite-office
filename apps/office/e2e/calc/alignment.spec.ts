@@ -152,3 +152,61 @@ test("Calc keeps horizontal draft bounds when replacing a wrapped numeric cell",
   await page.keyboard.press("Escape");
   await expect(cell).toHaveText("123");
 });
+
+for (const rtl of [false, true])
+  test(`Calc positions uneven drafts in physical columns rtl=${rtl}`, /** Checks actual edit bounds with adjacent columns of different widths. @param fixtures - Chrome fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    if (rtl) {
+      await page
+        .getByRole("tablist", { name: "Sheets" })
+        .getByRole("tab")
+        .first()
+        .click({ button: "right" });
+      await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+      await expect(grid).toHaveAttribute("dir", "rtl");
+    }
+    const header = grid.getByRole("columnheader", { name: "Column C", exact: true });
+    const rect = await header.boundingBox();
+    if (!rect) throw Error("Missing column");
+    await grid.getByRole("button", { name: "Resize column C", exact: true }).hover();
+    await page.mouse.down();
+    await page.mouse.move(Math.trunc(rtl ? rect.x + rect.width - 145 : rect.x + 144), rect.y + 6);
+    await page.mouse.up();
+    const wide = (await header.boundingBox())?.width;
+    if (!wide || wide <= rect.width) throw Error("Missing resized column");
+    for (const [address, alignment] of [
+      ["D1", "Left"],
+      ["D2", "Right"],
+      ["D3", "Center"],
+      ["B4", "Center"],
+    ] as const) {
+      const cell = grid.getByRole("gridcell", { name: address, exact: true });
+      await cell.click();
+      await page.getByRole("button", { name: `Align ${alignment}`, exact: true }).click();
+      await page.keyboard.press("F2");
+      const editor = page.getByRole("textbox", { name: `Edit cell ${address}` });
+      await expect(editor).toBeFocused();
+      const origin = await editor.boundingBox();
+      if (!origin) throw Error("Missing editor");
+      await page.keyboard.insertText("MMMMMMMMMMM");
+      const draft = await editor.boundingBox();
+      if (!draft) throw Error("Missing draft");
+      const narrow = rect.width;
+      // C is on the opposite side of B and D. Mirroring swaps those sides.
+      const left = (address === "B4") !== rtl ? narrow : wide;
+      const right = left === wide ? narrow : wide;
+      const before = alignment === "Left" ? 0 : left;
+      const after = alignment === "Right" ? 0 : right;
+      // The centered paper width is limited by the nearer pane edge.
+      const extra = address === "B4" ? 2 * (narrow + (narrow - origin.width) / 2) : before + after;
+      expect(draft.width).toBeCloseTo(origin.width + extra, 0);
+      const center = origin.x + origin.width / 2 + (after - before) / 2;
+      expect(draft.x + draft.width / 2).toBeCloseTo(center, 0);
+      await page.keyboard.type("Z");
+      expect(await editor.boundingBox()).toEqual(draft);
+      await page.keyboard.press("Escape");
+    }
+  });
