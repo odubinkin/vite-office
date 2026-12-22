@@ -740,3 +740,72 @@ test("Writer page wheel skips the automatic blank before a right page", /** Uses
     await expect(pages.nth(1)).not.toBeInViewport();
   }
 });
+
+for (const target of ["body", "table"] as const)
+  test(`Writer follows a stationary caret through list edits in the ${target}`, /** Checks same-point formatting after passive scroll and history on a later physical page. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    const body = page.getByLabel("Writer document body", { exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    await page.keyboard.insertText("Earlier page\n".repeat(115) + "Earlier line");
+    await page.keyboard.press("Control+End");
+    await page.keyboard.press("Enter");
+    if (target === "table") {
+      await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+      await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+    }
+    await page.keyboard.insertText("Current item");
+    const line =
+      target === "table"
+        ? page.getByLabel("Row 2 column 1 paragraph 1", { exact: true })
+        : body.locator("[data-writer-paragraph-id]").last();
+    await expect(line).toHaveText("Current item");
+    await page.keyboard.press("Home");
+    await expect(line).toBeInViewport();
+    /** Scrolls away without disturbing the insertion point. @returns Completion. */
+    async function scrollAway() {
+      await canvas.evaluate(
+        /** Move to the start of the document. @param element - Canvas. @returns Nothing. */ (
+          element,
+        ) => {
+          element.scrollTop = 0;
+        },
+      );
+      await expect(line).not.toBeInViewport();
+      await expect(body).toBeFocused();
+    }
+    await scrollAway();
+    await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Lists", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Ordered List", exact: true }).click();
+    await expect(line).toHaveAttribute("data-list-kind", "numbered");
+    await expect(body).toBeFocused();
+    await expect(line).toBeInViewport({ timeout: 2200 });
+    for (const [key, level] of [
+      ["Increase", "1"],
+      ["Undo", "0"],
+      ["Redo", "1"],
+    ] as const) {
+      await scrollAway();
+      const controls =
+        key === "Increase"
+          ? page.getByRole("toolbar", { name: "Writer formatting toolbar" })
+          : page;
+      await controls.getByRole("button", { name: key, exact: true }).click();
+      await expect(line).toHaveAttribute("data-list-level", level);
+      await expect(body).toBeFocused();
+      await expect(line).toBeInViewport({ timeout: 2200 });
+    }
+    await page.keyboard.type("X");
+    await expect(line).toHaveText("XCurrent item");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Next");
+    const next =
+      target === "table" ? page.getByLabel("Row 2 column 1 paragraph 2", { exact: true }) : line;
+    await expect(next).toHaveText("Next");
+    await expect(next).toBeInViewport();
+  });

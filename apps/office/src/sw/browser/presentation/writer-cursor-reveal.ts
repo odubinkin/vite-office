@@ -1,6 +1,7 @@
 /** @fileoverview Reveals Writer's projected native cursor after a browser paint. */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
+import type { WriterParagraphProjection } from "./writer-view-projection";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
 import type { SwDoc } from "../../source/core/doc/doc";
 import type { WriterSearchFeedback } from "../../source/uibase/uiview/viewsrch";
@@ -243,7 +244,7 @@ export function queueWriterCaretReveal(
     browser.cancelAnimationFrame(frame);
 }
 
-/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param selection - Projected point and optional mark. @param text - Current paragraph content. @returns Nothing. */
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param selection - Projected point and optional mark. @param text - Current paragraph content. @param paragraph - Active paragraph layout and numbering. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
   document: SwDoc,
@@ -251,24 +252,43 @@ export function useWriterEditReveal(
   history: number,
   selection: WriterCursorSelection,
   text: string,
+  paragraph: WriterParagraphProjection | undefined,
 ): void {
+  // EndAction requests SCROLLWIN for formatting too. Compare the active
+  // paragraph's layout inputs, since every projection recreates the objects.
+  const format =
+    paragraph &&
+    JSON.stringify([
+      paragraph.style,
+      paragraph.alignment,
+      paragraph.textLeftMargin,
+      paragraph.computedStyle,
+      paragraph.list,
+      paragraph.listLayout,
+      paragraph.uncountedListTextLeftPt,
+    ]);
   const { paragraphId, offset } = selection.point;
   const marked = selection.mark !== undefined;
-  const previous = useRef({ document, revision, history, paragraphId, offset, text });
+  const previous = useRef({ document, revision, history, paragraphId, offset, text, format });
   useLayoutEffect(
     /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
       const last = previous.current;
-      previous.current = { document, revision, history, paragraphId, offset, text };
+      previous.current = { document, revision, history, paragraphId, offset, text, format };
       if (last.document !== document) return;
       // SwWrtShell::Do reveals a restored selection even if its text and point
       // were unchanged. Keep a stationary caret out of table resize history.
       if (!marked || last.history === history) {
         if (last.revision === revision) return;
-        if (last.paragraphId === paragraphId && last.offset === offset && last.text === text)
+        if (
+          last.paragraphId === paragraphId &&
+          last.offset === offset &&
+          last.text === text &&
+          last.format === format
+        )
           return;
       }
       if (host.current) return queueWriterCaretReveal(host.current);
     },
-    [host, document, revision, history, marked, paragraphId, offset, text],
+    [host, document, revision, history, marked, paragraphId, offset, text, format],
   );
 }

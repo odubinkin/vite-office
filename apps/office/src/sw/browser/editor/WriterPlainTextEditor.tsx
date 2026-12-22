@@ -290,14 +290,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const graphics = CollectGraphicLayoutFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
-  useWriterEditReveal(
-    rootElement,
-    document,
-    modelRevision,
-    shell.GetHistoryRevision(),
-    props.cursorSelection,
-    shell.GetActiveParagraph().GetText(),
-  );
   const tableWidths = new Map(
     CollectSplitFlyTables(document, anchored).map(
       /** Resolves measured fly tables within their actual print borders. @param fly - Bound fly and table. @returns Device width by original table. */
@@ -381,6 +373,16 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       /** Indexes the common immutable native-node paragraph display. @param paragraph - Current text projection. @returns Actual node coordinate and projection. */
       (paragraph) => [paragraph.nodeIndex, paragraph],
     ),
+  );
+  const activeNode = shell.GetActiveParagraph();
+  useWriterEditReveal(
+    rootElement,
+    document,
+    modelRevision,
+    shell.GetHistoryRevision(),
+    props.cursorSelection,
+    activeNode.GetText(),
+    paragraphByNodeIndex.get(activeNode.GetIndex()),
   );
   const numberedFrames = layout.lineNumbers;
   const lastFrame = new Map<string, string>();
