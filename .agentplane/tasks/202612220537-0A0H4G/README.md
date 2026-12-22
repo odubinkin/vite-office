@@ -1,10 +1,11 @@
 ---
 id: "202612220537-0A0H4G"
 title: "Audit Calc multiline cell edit caret placement and travel"
-status: "DOING"
+result_summary: "Aligned Calc multiline cell editing and grid shortcut precedence."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
   findings:
     - "Confirmed real second-line double click, blank paragraphs, Shift selection, cancellation, manual sizing and undo/redo. Selection list and AutoFilter checks passed."
-commit: null
+commit:
+  hash: "6a24c17dce2834f48c67ad2476bb3aff288d22ca"
+  message: "🐛 0A0H4G code: preserve Calc multiline edits, measure committed rows and respect grid accelerators"
 comments:
   -
     author: "CODER"
     body: "Start: audit existing Calc multiline cell caret placement against native input handling."
+  -
+    author: "CODER"
+    body: "Verified: 46 targeted tests, 10 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6a24c17dc with 46 focused Calc tests, 10 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T05:48:24.100Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 46 targeted tests, 10 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:47:06.959Z"
+doc_updated_at: "2026-12-22T05:48:24.100Z"
 doc_updated_by: "CODER"
 description: "Compare active in-cell edit pointer placement and arrow movement for multiline content with Calc and EditEngine."
 sections:
