@@ -1,7 +1,7 @@
 /** @fileoverview Shared browser palette for suite color commands. */
 import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { type ReactNode, useState } from "react";
-import { addRecentColor, getRecentColors } from "./palette-manager";
+import { addRecentColor, getRecentColors, getPaletteName, setPaletteName } from "./palette-manager";
 import { Color } from "../../../tools/inc/color";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { movePopupFocus, useToolboxPopup, usePaletteButtons } from "./use-toolbox-popup";
@@ -18,6 +18,7 @@ export function ColorControl({
   disabled,
   onColor,
   shareRecentColors = false,
+  hideAutomatic = false,
   applyColor,
   onApply,
   icon,
@@ -30,6 +31,7 @@ export function ColorControl({
   disabled: boolean;
   onColor: (property: "color" | "highlight", value: string) => void;
   shareRecentColors?: boolean;
+  hideAutomatic?: boolean;
   applyColor?: string;
   onApply?: () => void;
 }>): React.JSX.Element {
@@ -43,7 +45,14 @@ export function ColorControl({
   const [localRecent, setRecent] = useState<readonly string[]>([]);
   const profile = open && shareRecentColors ? getRecentColors() : [];
   const recent = profile.length ? profile.map((entry) => entry.rgb) : localRecent;
-  const [palette, setPalette] = useState<keyof typeof PALETTES>("Standard");
+  // Another button may have changed the profile since this control last opened.
+  const [{ name: localPalette }, setPalette] = useState<{ name: keyof typeof PALETTES }>({
+    name: "Standard",
+  });
+  const preferred = shareRecentColors && open ? getPaletteName(localPalette) : localPalette;
+  const palette = Object.hasOwn(PALETTES, preferred)
+    ? (preferred as keyof typeof PALETTES)
+    : "Standard";
   const currentColor = value === "auto" || value === "transparent" ? fallback : value;
   const selectedIndex = PALETTES[palette].findIndex(
     /** Matches the applied RGB independently of its spelling. @param color - Palette entry. @returns Whether selected. */
@@ -130,25 +139,31 @@ export function ColorControl({
             className="absolute inset-auto m-0 left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-[22rem] overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
           >
             <p className="mb-2 text-xs font-semibold">{label}</p>
-            <button
-              data-initial-color={selectedIndex < 0}
-              className="mb-2 w-full rounded border px-2 py-1 text-left text-xs"
-              disabled={disabled}
-              onClick={
-                /** Applies the default color. @returns Nothing. */ () =>
-                  apply(property === "color" ? "auto" : "transparent")
-              }
-              type="button"
-            >
-              {property === "color" ? "Automatic" : "None"}
-            </button>
+            {!hideAutomatic && (
+              <button
+                data-initial-color={selectedIndex < 0}
+                className="mb-2 w-full rounded border px-2 py-1 text-left text-xs"
+                disabled={disabled}
+                onClick={
+                  /** Applies the default color. @returns Nothing. */ () =>
+                    apply(property === "color" ? "auto" : "transparent")
+                }
+                type="button"
+              >
+                {property === "color" ? "Automatic" : "None"}
+              </button>
+            )}
             <select
               aria-label={`${label} palette collection`}
               className="mb-2 w-full border border-slate-300 bg-white px-1 py-1 text-xs"
               onChange={
                 /** Changes the color collection. @param event - Selection event. @returns Nothing. */ (
                   event,
-                ) => setPalette(event.target.value as keyof typeof PALETTES)
+                ) => {
+                  const name = event.target.value as keyof typeof PALETTES;
+                  if (shareRecentColors) setPaletteName(name);
+                  setPalette({ name });
+                }
               }
               value={palette}
             >
@@ -178,7 +193,9 @@ export function ColorControl({
                     aria-label={`${label} ${swatch}`}
                     className="aspect-square w-full rounded border border-slate-400"
                     disabled={disabled}
-                    data-initial-color={selectedIndex === index}
+                    data-initial-color={
+                      (hideAutomatic ? Math.max(0, selectedIndex) : selectedIndex) === index
+                    }
                     tabIndex={index === Math.max(0, selectedIndex) ? 0 : -1}
                     key={`${swatch}-${index}`}
                     onClick={

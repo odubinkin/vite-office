@@ -1,5 +1,6 @@
 /** @fileoverview Shared palette binding for consumed native toolbox defaults and document-owned recent colors. */
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
+import { useToolboxColor } from "./use-toolbox-color";
 import { ColorControl } from "./ColorControl";
 import { SvxColorItem } from "../../../editeng/inc/colritem";
 import { createBrowserColorItem } from "./color-item";
@@ -36,35 +37,16 @@ export function ColorSelect({
       : slotId === 10202
         ? COL_DEFAULT_FRAMELINE
         : COL_DEFAULT_HIGHLIGHT;
-  useEffect(
-    /** Seeds the native non-persisted toolbox default without broadcasting. @returns Nothing. */ () => {
-      if (slotId === SID_TABLE_CELL_BACKGROUND_COLOR) {
-        const existing = objectShell.GetRecentColor(slotId);
-        if (existing) {
-          existing.Dispose();
-          return;
-        }
-      }
-      const name = unicode(slotId === 10017 ? "Dark Red 2" : slotId === 10202 ? "Blue" : "Yellow"),
-        color = new NamedColor(defaultColor, name);
-      try {
-        objectShell.SetRecentColor(slotId, color, false);
-      } finally {
-        color.Dispose();
-        name.dispose();
-      }
-    },
-    [objectShell, slotId, defaultColor],
+  const applyColor = useToolboxColor(
+    objectShell,
+    slotId,
+    defaultColor,
+    font ? "Dark Red 2" : slotId === 10202 ? "Blue" : "Yellow",
   );
-  const recent = objectShell.GetRecentColor(slotId);
-  let applyColor: string;
-  try {
-    applyColor = browserColor(recent?.m_aColor ?? defaultColor);
-  } finally {
-    recent?.Dispose();
-  }
   return (
     <ColorControl
+      shareRecentColors
+      hideAutomatic={slotId === 10202}
       label={label}
       property={background ? "highlight" : "color"}
       icon={icon}

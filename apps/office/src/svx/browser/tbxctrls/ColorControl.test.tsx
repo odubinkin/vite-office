@@ -1,13 +1,15 @@
 /** @fileoverview Shared palette recent-color/default/disabled contracts and native browser color binding. */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { getToolboxColor, setToolboxColor } from "./palette-manager";
 import { ColorControl } from "./ColorControl";
 import { ColorSelect } from "./ColorSelect";
 import { createBrowserColorItem } from "./color-item";
 import { SfxObjectShell, createDocument } from "../../../sfx2/source/doc/objsh";
 import { Color, ColorAlpha, COL_AUTO, COL_TRANSPARENT } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
-import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { NamedColor } from "../../../sfx2/inc/namedcolor";
+import { unicode, text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 it("retains the native twelve-entry recent bound and RGB equality in the actual Writer palette", /** Tests visible widget choices and resulting recent controls. @returns Nothing. */ () => {
   const onColor = vi.fn(),
     props = {
@@ -173,4 +175,74 @@ it("focuses the current color and travels by twelve swatches without applying on
   expect(main).toHaveFocus();
   expect(onColor).not.toHaveBeenCalled();
   mounted.unmount();
+});
+
+it("keeps document paint values through toolbar replacement and listens for external slot changes", /** Verifies document precedence, independent slots and live indicators. @returns Nothing. */ () => {
+  const shell = new SfxObjectShell(
+    createDocument({ id: "existing", suiteId: "calc", title: "Existing" }),
+    { kind: "untitled", name: "Existing" },
+  );
+  const name = unicode("Existing");
+  const saved = new NamedColor(new Color(0x123456), name);
+  const next = new NamedColor(new Color(0x765432), name);
+  const slots = [
+    [10017, "Font Color"],
+    [10186, "Background Color"],
+    [10202, "Border Color"],
+  ] as const;
+  try {
+    for (const [slot] of slots) shell.SetRecentColor(slot, saved, false);
+    for (const pass of [0, 1]) {
+      const mounted = render(
+        <>
+          {slots.map(([slot, label]) => (
+            <ColorSelect
+              key={slot}
+              objectShell={shell}
+              slotId={slot}
+              label={label}
+              value={undefined}
+              enabled
+              onSelect={vi.fn()}
+              onApply={vi.fn()}
+            />
+          ))}
+        </>,
+      );
+      try {
+        for (const [slot, label] of slots) {
+          const indicator = screen.getByRole("button", { name: label }).lastElementChild;
+          expect(indicator).toHaveStyle({ backgroundColor: pass === 0 ? "#123456" : "#765432" });
+          act(() => shell.SetRecentColor(slot, next));
+          expect(indicator).toHaveStyle({ backgroundColor: "#765432" });
+        }
+      } finally {
+        mounted.unmount();
+      }
+    }
+    expect(shell.IsModified()).toBe(false);
+  } finally {
+    saved.Dispose();
+    next.Dispose();
+    name.dispose();
+    shell.Dispose();
+  }
+});
+
+it("preserves automatic paint and rejects malformed saved colors", /** Checks the native packed value including the high transparency byte. @returns Nothing. */ () => {
+  const key = "ToolboxButtonColor/10017";
+  const previous = localStorage.getItem(key);
+  try {
+    setToolboxColor(10017, "Automatic", COL_AUTO);
+    const automatic = getToolboxColor(10017);
+    expect(automatic?.color.equals(COL_AUTO)).toBe(true);
+    expect(automatic?.name).toBe("Automatic");
+    for (const value of ["not a color", "red;-1", "red;4294967296", "red;"]) {
+      localStorage.setItem(key, value);
+      expect(getToolboxColor(10017)).toBeUndefined();
+    }
+  } finally {
+    if (previous === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, previous);
+  }
 });

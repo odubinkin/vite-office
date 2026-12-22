@@ -101,3 +101,63 @@ test("split toolbar keys enter the color grid, border presets and currency list"
   await page.keyboard.press("Escape");
   await expect(currency).toBeFocused();
 });
+
+test("Calc restores independent paint choices after reloading the toolbar", /** Verifies document slot defaults and actual primary actions. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const bar = page.getByRole("toolbar", { name: "Calc formatting toolbar" });
+  const choices = [
+    ["Font Color", "#ff0000", "rgb(255, 0, 0)"],
+    ["Background Color", "#00a933", "rgb(0, 169, 51)"],
+    ["Border Color", "#000000", "rgb(0, 0, 0)"],
+  ] as const;
+  for (const [label, rgb] of choices) {
+    await bar.getByLabel(label + " palette", { exact: true }).click();
+    await bar.getByRole("button", { name: label + " " + rgb, exact: true }).click();
+  }
+  await page.reload();
+  const cell = page.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+  await cell.click();
+  for (const [label, , css] of choices) {
+    const button = bar.getByRole("button", { name: label, exact: true });
+    await expect(button.locator("span").last()).toHaveCSS("background-color", css, {
+      timeout: 2500,
+    });
+    await button.click();
+  }
+  await expect(cell).toHaveCSS("color", "rgb(255, 0, 0)");
+  await expect(cell).toHaveCSS("background-color", "rgb(0, 169, 51)");
+});
+
+test("Calc offers shared swatches and the current palette across color buttons", /** Exercises recent color transfer and border palette focus. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const bar = page.getByRole("toolbar", { name: "Calc formatting toolbar" });
+  await bar.getByLabel("Font Color palette", { exact: true }).click();
+  await bar
+    .getByRole("combobox", { name: "Font Color palette collection" })
+    .selectOption("LibreOffice");
+  await bar.getByRole("button", { name: "Font Color #18a303", exact: true }).click();
+  await bar.getByLabel("Background Color palette", { exact: true }).click();
+  await expect(
+    bar.getByRole("combobox", { name: "Background Color palette collection" }),
+  ).toHaveValue("LibreOffice", { timeout: 2500 });
+  const collection = bar.getByRole("combobox", { name: "Background Color palette collection" });
+  await collection.selectOption("Standard");
+  await expect(
+    bar.getByRole("button", { name: "Background Color #ff0000", exact: true }),
+  ).toBeVisible();
+  await collection.selectOption("LibreOffice");
+  await bar.getByRole("button", { name: "Background Color recent #18a303" }).click();
+  await expect(page.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveCSS(
+    "background-color",
+    "rgb(24, 163, 3)",
+  );
+  await bar.getByRole("button", { name: "Border Color", exact: true }).press("ArrowDown");
+  const popup = bar.locator("[data-office-palette]");
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole("button", { name: "Automatic" })).toHaveCount(0);
+  await expect(popup.getByRole("button", { name: /^Border Color #/ }).first()).toBeFocused();
+});

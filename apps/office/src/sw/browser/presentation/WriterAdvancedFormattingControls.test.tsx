@@ -251,6 +251,9 @@ describe("Writer advanced formatting controls", /** Handles Writer formatting st
       />,
     );
     fireEvent.click(screen.getByLabelText("Font Color palette"));
+    fireEvent.change(screen.getByRole("combobox", { name: "Font Color palette collection" }), {
+      target: { value: "Standard" },
+    });
     fireEvent.click(screen.getByLabelText("Font Color #ff0000"));
     expect(onColor).toHaveBeenCalledWith("color", "#ff0000");
     expect(onColor).toHaveBeenCalledTimes(1);

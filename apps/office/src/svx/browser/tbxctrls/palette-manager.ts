@@ -8,7 +8,7 @@ import material from "../../../extras/source/palettes/material.soc?raw";
 import standard from "../../../extras/source/palettes/standard.soc?raw";
 import tonal from "../../../extras/source/palettes/tonal.soc?raw";
 
-import type { Color } from "../../../tools/inc/color";
+import { Color, ColorTransparency } from "../../../tools/inc/color";
 
 /** A palette entry stores its visible name and the browser RGB value. */
 export type NamedColor = Readonly<{ name: string; rgb: string }>;
@@ -52,10 +52,10 @@ export function getPaletteColors(palette: PaletteName): readonly NamedColor[] {
   return entries;
 }
 
-/** Resolves the UserColors palette preference or its native Standard default. @returns Installed palette. */
-export function getPaletteName(): PaletteName {
+/** Resolves the UserColors palette preference or its native Standard default. @param fallback - Last local choice when the browser denies storage. @returns Installed palette. */
+export function getPaletteName(fallback: PaletteName = "Standard"): PaletteName {
   const value = readPreference(palettePreference) as PaletteName | null;
-  return value && paletteNames.includes(value) ? value : "Standard";
+  return value && paletteNames.includes(value) ? value : fallback;
 }
 
 /** Records the palette preferred by the user. @param name - Installed palette. @returns Nothing. */
@@ -108,4 +108,22 @@ function writePreference(name: string, value: string): void {
   } catch {
     // Palette choices remain available for the open dialog when storage is disabled.
   }
+}
+
+/** Reads the saved ToolboxButtonColor user item for one native slot. @param slot - Toolbox slot. @returns Stored name and packed color when valid. */
+export function getToolboxColor(slot: number): { name: string; color: Color } | undefined {
+  const stored = readPreference("ToolboxButtonColor/" + slot);
+  if (!stored) return undefined;
+  const split = stored.lastIndexOf(";");
+  const packed = stored.slice(split + 1);
+  if (split < 0 || !/^\d{1,10}$/u.test(packed) || Number(packed) > 0xffffffff) return undefined;
+  return {
+    name: stored.slice(0, split),
+    color: new Color(ColorTransparency, Number(packed), "ColorTransparencyTag"),
+  };
+}
+
+/** Writes the slot's native name and packed color, including transparency. @param slot - Toolbox slot. @param name - Display name. @param color - Paint value. @returns Nothing. */
+export function setToolboxColor(slot: number, name: string, color: Readonly<Color>): void {
+  writePreference("ToolboxButtonColor/" + slot, name + ";" + color.toUInt32());
 }
