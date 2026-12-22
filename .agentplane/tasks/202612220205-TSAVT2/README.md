@@ -1,10 +1,11 @@
 ---
 id: "202612220205-TSAVT2"
 title: "Audit Writer keyboard travel after table selections"
-status: "DOING"
+result_summary: "Preserved Writer table cursor on Shift Home and End after reversing to the anchor cell."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/browser-writer-edit-window.ts"
   findings:
     - "The test continues through four selected boxes, plain End and typing with the destination still in view."
-commit: null
+commit:
+  hash: "019a3d556dadb9fe0b664a8abe405d014e4845de"
+  message: "🐛 TSAVT2 code: retain Writer box selections on Shift Home and End after arrow reversal"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer keyboard travel, collapse and reveal after table cell selections."
+  -
+    author: "CODER"
+    body: "Verified: Verified 53 targeted Writer tests, nine Chrome cases, build, typecheck, lint and whitespace."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 019a3d556 with 53 targeted Writer tests and 9 Chrome cases, build, types, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T02:10:54.769Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 53 targeted Writer tests, nine Chrome cases, build, typecheck, lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:09:57.217Z"
+doc_updated_at: "2026-12-22T02:10:54.770Z"
 doc_updated_by: "CODER"
 description: "Check connected Writer navigation after selecting table cells, including selection collapse, focus and reveal. Preserve file and dialog behavior."
 sections:
