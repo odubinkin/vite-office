@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220659-V294PS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T07:05:48.409Z",
+  "verdict": "pass",
+  "summary": "Writer structural edits reveal the active cell even when its text and caret are unchanged.",
+  "evaluated_sha": "5a000fe873aff7f196dd42a8be0bc0934273d396",
+  "blueprint_digest": "46d7cb5d501547fb875ed7cbe09d95435528e9679232114759c8a5223089377e",
+  "findings": [
+    "Four insertion baseline failures fixed. Delete, history, row drag and nearby viewport cases passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220659-V294PS/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Cell count changes cover ordinary structural edits. Tracked deletions retaining all boxes and formatting-only operations may need independent reveal signals."
+  ]
+}
