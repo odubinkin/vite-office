@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220932-XVACAF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T09:41:36.409Z",
+  "verdict": "pass",
+  "summary": "Single-box Shift Down resolves the correct nested column and paragraph edge.",
+  "evaluated_sha": "2ee999225cd24279f939c7ce851a1e3a1cf8de00",
+  "blueprint_digest": "75c575d1f15658af86dc00c4204215cf9a9c9315dee0082a9d2f4f708f9671ba",
+  "findings": [
+    "The nested merged row regression selected Left before the fix and Right after it."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220932-XVACAF/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "End of story without a following paragraph was verified with a geometry fixture."
+  ]
+}
