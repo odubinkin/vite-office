@@ -1,6 +1,8 @@
 /** @fileoverview Shared browser palette for suite color commands. */
 import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { type ReactNode, useState } from "react";
+import { addRecentColor, getRecentColors } from "./palette-manager";
+import { Color } from "../../../tools/inc/color";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { movePopupFocus, useToolboxPopup, usePaletteButtons } from "./use-toolbox-popup";
 import PALETTES from "./color-palettes.json" with { type: "json" };
@@ -15,6 +17,7 @@ export function ColorControl({
   fallback,
   disabled,
   onColor,
+  shareRecentColors = false,
   applyColor,
   onApply,
   icon,
@@ -26,6 +29,7 @@ export function ColorControl({
   fallback: string;
   disabled: boolean;
   onColor: (property: "color" | "highlight", value: string) => void;
+  shareRecentColors?: boolean;
   applyColor?: string;
   onApply?: () => void;
 }>): React.JSX.Element {
@@ -36,7 +40,9 @@ export function ColorControl({
     close,
     openOnArrow,
   } = useToolboxPopup("[data-initial-color=true]");
-  const [recent, setRecent] = useState<readonly string[]>([]);
+  const [localRecent, setRecent] = useState<readonly string[]>([]);
+  const profile = open && shareRecentColors ? getRecentColors() : [];
+  const recent = profile.length ? profile.map((entry) => entry.rgb) : localRecent;
   const [palette, setPalette] = useState<keyof typeof PALETTES>("Standard");
   const currentColor = value === "auto" || value === "transparent" ? fallback : value;
   const selectedIndex = PALETTES[palette].findIndex(
@@ -45,11 +51,13 @@ export function ColorControl({
   );
   const Marker = property === "color" ? icons[".uno:Color"] : icons[".uno:CharBackColor"];
   const apply =
-    /** Handles Writer formatting state. @param next - Input value. @returns Callback result. */ (
+    /** Applies a palette choice without reordering an existing recent swatch. @param next - Selected value. @param fromRecent - Whether the recent row was used. @returns Nothing. */ (
       next: string,
+      fromRecent = false,
     ): void => {
       onColor(property, next);
-      if (next.startsWith("#")) {
+      if (next.startsWith("#") && !(shareRecentColors && fromRecent)) {
+        if (shareRecentColors) addRecentColor(new Color(Number.parseInt(next.slice(1), 16)));
         const recentColor = next.toLowerCase();
         setRecent(
           /** Keeps the most recent distinct colors. @param previous - Previous colors. @returns Updated colors. */
@@ -105,8 +113,21 @@ export function ColorControl({
         </summary>
         {open && (
           <div
+            ref={
+              /** Keep a sidebar palette above the workspace header when it opens upward. @param panel - Mounted palette. @returns Nothing. */
+              (panel) => {
+                if (
+                  !panel?.showPopover ||
+                  !panel.closest("aside,[role=complementary]") ||
+                  panel.matches(":popover-open")
+                )
+                  return;
+                panel.popover = "manual";
+                panel.showPopover();
+              }
+            }
             data-office-palette="true"
-            className="absolute left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-[22rem] overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
+            className="absolute inset-auto m-0 left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-[22rem] overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
           >
             <p className="mb-2 text-xs font-semibold">{label}</p>
             <button
@@ -191,7 +212,8 @@ export function ColorControl({
                         tabIndex={color === recent[0] ? 0 : -1}
                         key={color}
                         onClick={
-                          /** Reapplies a recent color. @returns Nothing. */ () => apply(color)
+                          /** Reapplies a recent color. @returns Nothing. */ () =>
+                            apply(color, true)
                         }
                         style={{ backgroundColor: color }}
                         type="button"

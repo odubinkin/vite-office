@@ -872,9 +872,7 @@ export function createWriterTextCommandRegistry(
           return color === undefined ? false : target.SetCharacterColor(property, color);
         },
         /** Reads the current color slot value. @returns Color or automatic marker. */
-        getStateValue: (): string =>
-          target.GetPendingCharacterAttributes()[property] ??
-          (property === "color" ? "auto" : "transparent"),
+        getStateValue: (): string => target.GetCharacterColor(property),
         id: property === "color" ? WRITER_COMMAND_IDS.color : WRITER_COMMAND_IDS.charBackColor,
       }),
     ),

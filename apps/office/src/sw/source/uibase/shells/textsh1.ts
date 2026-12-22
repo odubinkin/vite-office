@@ -15,7 +15,17 @@ import { MID_FONTHEIGHT } from "../../../../editeng/inc/memberids";
 import { CONVERT_TWIPS } from "../../../../svl/inc/poolitem";
 import { ToggleCharBackground } from "../utlui/uitool";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
-import { RES_CHRATR_FONT, RES_CHRATR_CJK_FONT, RES_CHRATR_CTL_FONT } from "../../../inc/hintids";
+import type { SvxBrushItem } from "../../../../editeng/inc/brushitem";
+import type { SvxColorItem } from "../../../../editeng/inc/colritem";
+import { writerHighlightColorValue, writerTextColorValue } from "../../core/attr/swatrset";
+import {
+  RES_CHRATR_COLOR,
+  RES_CHRATR_BACKGROUND,
+  RES_CHRATR_HIGHLIGHT,
+  RES_CHRATR_FONT,
+  RES_CHRATR_CJK_FONT,
+  RES_CHRATR_CTL_FONT,
+} from "../../../inc/hintids";
 import { SID_ATTR_PARA_LINESPACE } from "../../../../editeng/inc/editids";
 import { SvxAdjust, SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
@@ -474,6 +484,33 @@ export class SwTextShell extends SwBaseShell {
   /** Original font-step execution. @param grow - Original grow slot. @returns Whether selected ranges changed. */
   public ChangeFontSize(grow: boolean): boolean {
     return changeWriterFontSize(this.target, grow);
+  }
+
+  /** Resolves the palette selection from GetCurAttr using the visible highlight before the background brush. @param property - Color slot. @returns Native default for mixed values or the selected color. */
+  public GetCharacterColor(property: "color" | "highlight"): string {
+    const state = new SfxItemSet(
+      this.target.GetDoc().GetAttrPool(),
+      property === "color"
+        ? [[RES_CHRATR_COLOR, RES_CHRATR_COLOR]]
+        : [
+            [RES_CHRATR_BACKGROUND, RES_CHRATR_BACKGROUND],
+            [RES_CHRATR_HIGHLIGHT, RES_CHRATR_HIGHLIGHT],
+          ],
+    );
+    try {
+      this.target.GetCurAttr(state);
+      if (property === "color") {
+        // SwDocShell sets COL_AUTO over the generic item pool's black default in docshini.cxx.
+        const item = state.GetItemIfSet(RES_CHRATR_COLOR);
+        return item ? writerTextColorValue(item as SvxColorItem) : "auto";
+      }
+      const highlight = writerHighlightColorValue(state.Get(RES_CHRATR_HIGHLIGHT) as SvxBrushItem);
+      return highlight === "transparent"
+        ? writerHighlightColorValue(state.Get(RES_CHRATR_BACKGROUND) as SvxBrushItem)
+        : highlight;
+    } finally {
+      state.Dispose();
+    }
   }
 
   /** Applies foreground or highlight color at the caret or over selected text. @param property - Color attribute. @param value - Hex color or automatic marker. @returns Whether selected text changed. */

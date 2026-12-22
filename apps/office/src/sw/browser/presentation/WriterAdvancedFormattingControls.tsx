@@ -1,4 +1,5 @@
 /** @fileoverview Writer-style color palettes and paragraph formatting controls. */
+import type { SfxObjectShell } from "../../../sfx2/source/doc/objsh";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import type { WriterParagraphComputedStyle } from "./writer-view-projection";
 import type {
@@ -16,6 +17,7 @@ import type { WriterCommandResource } from "../../uiconfig/swriter/writer-comman
 
 /** Renders Writer color palettes, line spacing, and the tabbed paragraph dialog. @param props - Current formatting and callbacks. @returns Formatting controls. */
 export function WriterAdvancedFormattingControls({
+  objectShell,
   commandSource,
   getCommandResource,
   paragraph,
@@ -24,6 +26,7 @@ export function WriterAdvancedFormattingControls({
   onDialogCancel,
   onDialogSubmit,
 }: Readonly<{
+  objectShell?: SfxObjectShell;
   commandSource: BrowserCommandSource;
   getCommandResource: (commandUrl: string) => WriterCommandResource;
   paragraph: WriterParagraphComputedStyle;
@@ -57,6 +60,7 @@ export function WriterAdvancedFormattingControls({
         aria-label="Character colors"
       >
         <WriterColorControl
+          objectShell={objectShell}
           label={colorCommand.resource.controlLabel}
           property="color"
           value={
@@ -67,6 +71,7 @@ export function WriterAdvancedFormattingControls({
           onColor={onColor}
         />
         <WriterColorControl
+          objectShell={objectShell}
           label={highlightCommand.resource.controlLabel}
           property="highlight"
           value={

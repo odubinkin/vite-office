@@ -618,6 +618,7 @@ export function WriterWorkbench({
             }
             advancedControls={
               <WriterAdvancedFormattingControls
+                objectShell={view.GetDocShell()}
                 key={dialogRequest?.request.kind === "paragraph" ? dialogRequest.id : "closed"}
                 commandSource={commandSource}
                 getCommandResource={getLocalizedCommandResource}

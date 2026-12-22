@@ -230,7 +230,7 @@ describe("Writer advanced formatting controls", /** Handles Writer formatting st
     );
     fireEvent.click(screen.getByRole("button", { name: "Font Color" }));
     fireEvent.click(screen.getByRole("button", { name: "Character Highlighting Color" }));
-    expect(onColor).toHaveBeenCalledWith("color", "#000000");
+    expect(onColor).toHaveBeenCalledWith("color", "#c9211e");
     expect(onColor).toHaveBeenCalledWith("highlight", "#ffff00");
   });
   it("applies palette colors and paragraph dialog values", /** Handles Writer formatting state.  @returns Callback result. */ () => {

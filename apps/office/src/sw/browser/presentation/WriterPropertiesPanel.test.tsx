@@ -148,7 +148,7 @@ it("shares actual style,font,size,effect and color state with the formatting too
   expect(shell.GetTextShell().GetPendingCharacterAttributes()).toMatchObject({
     fontFamily: "Liberation Sans",
     fontSizeTwips: 280,
-    color: "#000000",
+    color: "#c9211e",
     highlight: "#ffff00",
   });
   for (const name of ["Style", "Character"]) {

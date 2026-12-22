@@ -281,3 +281,58 @@ for (const table of [false, true]) {
       );
   });
 }
+
+for (const label of ["Font Color", "Character Highlighting Color"]) {
+  test(`Writer keeps the ${label} palette choice across cells and shares it with the sidebar`, /** Distinguishes the active selection from the next applied color. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    const sidebar = page.getByRole("complementary", { name: "Writer properties sidebar" });
+    const main = toolbar.getByRole("button", { name: label, exact: true });
+    const peer = sidebar.getByRole("button", { name: label, exact: true });
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    const first = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+    await first.click();
+    await page.keyboard.insertText("Alpha");
+    await page.keyboard.press("Shift+Home");
+    await toolbar.getByLabel(label + " palette", { exact: true }).click();
+    await toolbar.getByRole("button", { name: label + " #ff0000", exact: true }).click();
+    await second.click();
+    await page.keyboard.insertText("Bravo");
+    await page.keyboard.press("Shift+Home");
+    for (const button of [main, peer])
+      await expect(button.locator("span").last()).toHaveCSS("background-color", "rgb(255, 0, 0)", {
+        timeout: 2000,
+      });
+    await peer.click();
+    const property = label === "Font Color" ? "color" : "background-color";
+    const text = second.getByText("Bravo", { exact: true }).last();
+    await expect(text).toHaveCSS(property, "rgb(255, 0, 0)", { timeout: 2500 });
+    await page.keyboard.press("Control+z");
+    await expect(text).not.toHaveCSS(property, "rgb(255, 0, 0)", { timeout: 2500 });
+    await main.click();
+    await expect(text).toHaveCSS(property, "rgb(255, 0, 0)", { timeout: 2500 });
+    await sidebar.getByLabel(label + " palette", { exact: true }).click();
+    await expect(
+      sidebar.getByRole("button", { name: label + " recent #ff0000", exact: true }),
+    ).toBeVisible();
+    await sidebar
+      .getByRole("button", { name: label === "Font Color" ? "Automatic" : "None", exact: true })
+      .click();
+    await expect(main.locator("span").last()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)", {
+      timeout: 2000,
+    });
+    await first.click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Shift+Home");
+    await main.click();
+    await expect(first.getByText("Alpha", { exact: true }).last()).not.toHaveCSS(
+      property,
+      "rgb(255, 0, 0)",
+      { timeout: 2500 },
+    );
+  });
+}

@@ -315,3 +315,37 @@ it("retains complete font items when other character commands update the same se
     session.Close();
   }
 });
+
+it("resolves font and highlight palette selection independently across mixed runs", /** Checks the common color, native default for mixed state, and both cursor directions. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  try {
+    shell.Insert("Alpha Bravo");
+    const node = shell.GetActiveParagraph();
+    /** Reads selection-dependent palette colors through actual command bindings. @param point - Moving endpoint. @param mark - Fixed endpoint. @returns Font and highlight colors. */
+    function select(point: number, mark: number) {
+      const p = new SwPosition(node, point),
+        m = new SwPosition(node, mark);
+      try {
+        shell.SetPaM(p, m);
+      } finally {
+        p.Dispose();
+        m.Dispose();
+      }
+      return [view.QueryState(".uno:Color").value, view.QueryState(".uno:CharBackColor").value];
+    }
+    expect(select(0, 5)).toEqual(["auto", "transparent"]);
+    shell.SetCharacterColor("color", "#123456");
+    shell.SetCharacterColor("highlight", "#654321");
+    expect(select(5, 0)).toEqual(["#123456", "#654321"]);
+    expect(select(0, 11)).toEqual(["auto", "transparent"]);
+    expect(select(11, 0)).toEqual(["auto", "transparent"]);
+    shell.SetCharacterColor("color", "#123456");
+    expect(select(0, 11)).toEqual(["#123456", "transparent"]);
+    shell.SetCharacterColor("highlight", "#654321");
+    expect(select(11, 0)).toEqual(["#123456", "#654321"]);
+  } finally {
+    session.Close();
+  }
+});

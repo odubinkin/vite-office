@@ -10,10 +10,12 @@ import {
   type BrowserCommandPresentationResource,
 } from "../../../../framework/browser/presentation/command-surface";
 import { FontNameSelect, FontSizeSelect } from "../../tbxctrls/FontSelects";
-import { ColorControl } from "../../tbxctrls/ColorControl";
+import type { SfxObjectShell } from "../../../../sfx2/source/doc/objsh";
+import { CharacterColorControl } from "../../tbxctrls/CharacterColorControl";
 
 /** Supplies actual frame bindings and document font availability. */
 export interface TextPropertyPanelProps extends BrowserCommandSurfaceProps {
+  readonly objectShell?: SfxObjectShell;
   readonly title: string;
   readonly focusDocument?: () => void;
   readonly getCommandResource: (url: string) => BrowserCommandPresentationResource;
@@ -124,7 +126,8 @@ export function TextPropertyPanel(props: TextPropertyPanelProps): React.JSX.Elem
             /** Connects the native color toolbar placements. @param entry - Bound color slot. @returns Shared color widget. */ (
               entry,
             ) => (
-              <ColorControl
+              <CharacterColorControl
+                objectShell={props.objectShell}
                 key={entry.command}
                 label={getCommandResource(entry.command).controlLabel as string}
                 property={entry.property}
