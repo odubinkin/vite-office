@@ -71,6 +71,12 @@ it.each([false, true])(
       doc.GetUndoManager().Clear();
       expect(ItemSetToTableParam(shell, output)).toBe(true);
       expect(table.GetRowsToRepeat()).toBe(1);
+      // SwWrtShell::Do enters standard mode before undo and redo. The table
+      // property action keeps the active point without restoring a row selection.
+      const afterHistory = shell.CreateCollapsedCursorState(
+        node,
+        shell.GetCursor().GetPoint().GetContentIndex(),
+      );
       for (let cycle = 0; cycle < 3; cycle++) {
         expect(shell.Undo()).toBe(true);
         expect(table.GetRowsToRepeat()).toBe(2);
@@ -85,7 +91,7 @@ it.each([false, true])(
         expect(node.GetText()).toBe("Original headline capture and history");
         expect(doc.nodes.entries()).toHaveLength(count);
         expect(shell.GetCursor()).toBe(originalCursor);
-        expect(shell.CaptureCursorState()).toEqual(cursor);
+        expect(shell.CaptureCursorState()).toEqual(afterHistory);
         expect(shell.GetTableSel()).toEqual(selectedBoxes);
       }
       expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
