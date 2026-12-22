@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220943-DE7V57",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T09:54:25.894Z",
+  "verdict": "pass",
+  "summary": "Calc formula page motion aligns from the editing cursor across hidden rows and columns.",
+  "evaluated_sha": "9d1e6130d2964a68b159607eb51bfe08e267361c",
+  "blueprint_digest": "1e01e37ff336ef19209c8c94b3473cafef967f58e73c0badc1c90b32d5a48887",
+  "findings": [
+    "Endpoint position matches the screen origin of the editing cell."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220943-DE7V57/README.md",
+    "apps/office/src/sc/browser/controller/calc-reference-input.ts",
+    "apps/office/e2e/calc/formula-pointing.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tested with desktop keyboard shortcuts."
+  ]
+}

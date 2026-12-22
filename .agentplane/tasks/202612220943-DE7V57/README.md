@@ -4,7 +4,7 @@ title: "Audit Calc hidden row and column cursor travel"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -22,6 +22,23 @@ verification:
   updated_by: "CODER"
   note: "Verified af38e1aaf and adjacent 5f58427ea with 39 Calc tests, 10 formula scenarios in Chrome, build, types, scoped lint and whitespace."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-22T09:54:25.894Z"
+  updated_by: "EVALUATOR"
+  note: "Calc formula page motion aligns from the editing cursor across hidden rows and columns."
+  evaluated_sha: "9d1e6130d2964a68b159607eb51bfe08e267361c"
+  blueprint_digest: "1e01e37ff336ef19209c8c94b3473cafef967f58e73c0badc1c90b32d5a48887"
+  evidence_refs:
+    - ".agentplane/tasks/202612220943-DE7V57/README.md"
+    - ".agentplane/tasks/202612220943-DE7V57/quality/20261222-095425894-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612220943-DE7V57/quality/20261222-095425894-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612220943-DE7V57/quality/20261222-095425894-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612220943-DE7V57/blueprint/resolved-snapshot.json"
+    - "apps/office/src/sc/browser/controller/calc-reference-input.ts"
+    - "apps/office/e2e/calc/formula-pointing.spec.ts"
+  findings:
+    - "Endpoint position matches the screen origin of the editing cell."
 commit: null
 comments:
   -
