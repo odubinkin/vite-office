@@ -1,10 +1,11 @@
 ---
 id: "202612220024-TJPJ2P"
 title: "Align Writer row press and in-window reveal at vertical boundaries"
-status: "DOING"
+result_summary: "Aligned Writer row reveal on press and drag while preserving the viewport on reentry."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-table-selection-drag.ts"
   findings:
     - "Top, bottom, oversized and drag selection checks pass. Reentry retains the scrolled origin."
-commit: null
+commit:
+  hash: "aff1794fcfaf1c8e165dbcc40fea34414c75eef9"
+  message: "🐛 TJPJ2P code: reveal clipped Writer rows on press and selection changes"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer row selection and vertical clipping on press and in-window travel."
+  -
+    author: "CODER"
+    body: "Verified: Checked clipped rows and reentry with 110 focused tests and 14 Chrome cases, typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified aff1794fc with 110 focused tests, 14 Chrome checks, typecheck and lint."
+  -
+    type: "status"
+    at: "2026-12-22T00:32:14.461Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Checked clipped rows and reentry with 110 focused tests and 14 Chrome cases, typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:31:04.499Z"
+doc_updated_at: "2026-12-22T00:32:14.462Z"
 doc_updated_by: "CODER"
 description: "Verify enhanced Writer row selection in a clipped viewport against SwCursorShell and correct in-window scrolling for row frames."
 sections:
