@@ -175,3 +175,13 @@ it("registered Space adapter preserves enabled activation and HTML disabled prot
   expect(f.session.view.QueryState(ids.bold).checked).toBe(true);
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
+it("keeps the popup open on Space without a highlighted entry", /** Checks Return alone dismisses an unselected popup. @returns Nothing. */ () => {
+  const f = fixture();
+  fireEvent.click(f.trigger);
+  const menu = screen.getByRole("menu");
+  expect(fireEvent.keyDown(menu, { key: " " })).toBe(false);
+  expect(menu).toHaveFocus();
+  expect(menu).not.toHaveAttribute("aria-activedescendant");
+  fireEvent.keyDown(menu, { key: "Enter" });
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+});

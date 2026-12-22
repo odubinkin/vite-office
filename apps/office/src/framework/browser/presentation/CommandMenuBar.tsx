@@ -374,9 +374,9 @@ function CommandMenuBarContent({
     );
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      if (target === menu || (event.key === "Enter" && target.hasAttribute("disabled")))
-        closePopup(menu);
-      else if (target.getAttribute("aria-haspopup") === "menu") {
+      if (target === menu || target.hasAttribute("disabled")) {
+        if (event.key === "Enter") closePopup(menu);
+      } else if (target.getAttribute("aria-haspopup") === "menu") {
         if (child !== undefined) openSubmenu(child, true, target, Number(menu.dataset.menuDepth));
       } else target.click();
     } else if (
@@ -560,7 +560,8 @@ function CommandMenuBarContent({
         ) => {
           event.preventDefault();
           const button = (event.target as HTMLElement).closest("button");
-          if (!button?.hasAttribute("aria-haspopup")) button?.click();
+          // Physical triggers already toggle on press. Standalone activation has no click count.
+          if (event.detail === 0 || !button?.hasAttribute("aria-haspopup")) button?.click();
         }
       }
       onContextMenu={

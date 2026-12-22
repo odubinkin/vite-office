@@ -138,3 +138,18 @@ for (const suite of ["writer", "calc"] as const)
     await expect(content).toHaveText("7");
     expect(await page.pageErrors()).toEqual([]);
   });
+
+for (const suite of ["writer", "calc"] as const)
+  test(`${suite} auxiliary release keeps the press result`, /** Checks real auxiliary click counts on the root button. @param fixtures - Browser fixtures. @param fixtures.page - Editor frame. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto(`/${suite}`);
+    const trigger = page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true });
+    const menu = page.getByRole("menu", { name: "Edit menu", exact: true });
+    for (const button of ["middle", "right"] as const) {
+      await trigger.click({ button });
+      await expect(menu).toBeFocused({ timeout: 1500 });
+      await trigger.click({ button });
+      await expect(menu).toHaveCount(0, { timeout: 1500 });
+    }
+  });

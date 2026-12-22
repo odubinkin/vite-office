@@ -72,3 +72,19 @@ test("Calc sheet context menu scrolls disabled items into view", /** Checks a st
   await tab.click({ button: "right" });
   await travel(page, page.getByRole("menu", { name: "Calc sheet context menu" }));
 });
+
+for (const suite of ["writer", "calc"] as const)
+  test(`${suite} keeps an unselected popup on Space and closes it on Return`, /** Checks keyboard input before any pointer or cursor highlight. @param fixtures - Browser fixtures. @param fixtures.page - Editor frame. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto(`/${suite}`);
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+    const menu = page.getByRole("menu", { name: "Edit menu", exact: true });
+    await expect(menu).toBeFocused();
+    await expect(menu.locator('[data-popup-highlighted="true"]')).toHaveCount(0);
+    await page.keyboard.press("Space");
+    await expect(menu).toBeFocused({ timeout: 1500 });
+    await expect(menu.locator('[data-popup-highlighted="true"]')).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveCount(0);
+  });
