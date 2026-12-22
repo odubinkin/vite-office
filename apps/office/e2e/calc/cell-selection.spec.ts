@@ -594,3 +594,35 @@ test("Calc keeps the block drop frame under the pointer during edge scrolling", 
   await page.clock.resume();
   await expect(grid.getByRole("gridcell", { name: target + " 22", exact: true })).toBeVisible();
 });
+
+for (const subtract of [false, true])
+  test(`Calc shrinks the last ${subtract ? "subtracted" : "added"} rectangle without changing prior marks`, /** Checks extension and reversal after a physical release. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    /** Gets one cell in the active sheet. @param name - Cell reference. @returns Grid cell. */
+    const cell = (name: string) => grid.getByRole("gridcell", { name, exact: true });
+    await cell("A1").click();
+    await cell(subtract ? "H8" : "B2").click({ modifiers: ["Shift"] });
+    await page.keyboard.down("ControlOrMeta");
+    await cell("D4").hover();
+    await page.mouse.down();
+    await cell("G7").hover();
+    await page.mouse.up();
+    await page.keyboard.up("ControlOrMeta");
+    await expect(cell("G7")).toHaveAttribute("aria-selected", String(!subtract), { timeout: 2000 });
+    await cell("E5").click({ modifiers: ["ControlOrMeta", "Shift"] });
+    await expect(cell("D4")).toHaveAttribute("aria-selected", String(!subtract));
+    await expect(cell("E5")).toHaveAttribute("aria-selected", String(!subtract));
+    await expect(cell("G7")).toHaveAttribute("aria-selected", String(subtract), { timeout: 2000 });
+    await expect(cell("A1")).toHaveAttribute("aria-selected", "true");
+    await cell("C3").click({ modifiers: ["Shift"] });
+    await expect(cell("C3")).toHaveAttribute("aria-selected", String(!subtract));
+    await expect(cell("E5")).toHaveAttribute("aria-selected", String(subtract));
+    await expect(cell("B2")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(cell("C3")).toHaveAttribute("aria-selected", String(subtract), { timeout: 2000 });
+    await expect(cell("D4")).toHaveAttribute("aria-selected", String(!subtract));
+    await expect(cell("A1")).toHaveAttribute("aria-selected", "true");
+  });

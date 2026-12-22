@@ -128,7 +128,7 @@ export function EndPointer(this: CalcViewController): CalcPointerKind | null {
   const kind = this["pointerKind"];
   const mark = this.viewData.GetMarkData();
   mark.SetMarking(false);
-  if (kind && !this.inputHandler.IsFormulaMode()) mark.MarkToSimple();
+  if (kind && !this.inputHandler.IsFormulaMode()) this.GetViewShell().PublishBlock();
   this["pointerKind"] = null;
   this.viewData.SetSelCtrlMouseClick(false);
   if (kind && !this.inputHandler.IsFormulaMode()) this.SelectionChanged();

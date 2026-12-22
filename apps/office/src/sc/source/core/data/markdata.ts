@@ -41,6 +41,11 @@ export class ScMarkData implements Iterable<SCTAB> {
   private bMultiMarked = false;
   private bMarking = false;
   private bMarkIsNeg = false;
+  private markRevision = 0;
+  /** Identifies changes to selection geometry independently of pointer capture and selected sheets. @returns Local revision. */
+  public GetMarkRevision(): number {
+    return this.markRevision;
+  }
 
   /** Constructs original explicit bounds, optimized range-list initialization or a default value copy. @param source - Bounds or copied owner. @param list - Original range list. @returns Owner. */
   public constructor(source: ScSheetLimits | ScMarkData, list?: ScRangeList) {
@@ -68,6 +73,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Copies all original values while retaining receiver sheet limits. @param source - Original value. @returns Receiver. */
   public assign(source: ScMarkData): this {
+    ++this.markRevision;
     this.SetSelectedTabs(source.maTabMarked);
     this.aMarkRange.assign(source.aMarkRange);
     this.aMultiRange.assign(source.aMultiRange);
@@ -84,7 +90,9 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Moves original containers and copies range/scalar values; native source lifetime states remain runtime-dependent. @param source - Moved owner. @returns Receiver. */
   public moveAssign(source: ScMarkData): this {
+    ++this.markRevision;
     this.SetSelectedTabs(source.maTabMarked);
+    ++source.markRevision;
     source.maTabMarked.clear();
     this.aMarkRange.assign(source.aMarkRange);
     this.aMultiRange.assign(source.aMultiRange);
@@ -101,6 +109,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Resets mark flags/storage/envelopes while retaining selected sheets and range values. @returns Nothing. */
   public ResetMark(): void {
+    ++this.markRevision;
     this.aMultiSel.Clear();
     this.bMarked = this.bMultiMarked = false;
     this.bMarking = this.bMarkIsNeg = false;
@@ -111,6 +120,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Sets and orders the simple rectangle, selecting its first sheet only when previously unmarked with no selected sheets. @param range - Original rectangle. @returns Nothing. */
   public SetMarkArea(range: ScRange): void {
+    ++this.markRevision;
     this.aMarkRange.assign(range);
     this.aMarkRange.PutInOrder();
     if (!this.bMarked) {
@@ -120,6 +130,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Applies the original recursive simple-to-multi setup and expanding raw multi bounds. @param range - Rectangle. @param mark - Mark or clear. @param setupMulti - Original recursive-only setup flag. @returns Nothing. */
   public SetMultiMarkArea(range: ScRange, mark = true, setupMulti = false): void {
+    ++this.markRevision;
     if (this.aMultiSel.IsEmpty()) {
       if (this.bMarked && !this.bMarkIsNeg && !setupMulti) {
         this.bMarked = false;
@@ -158,6 +169,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Updates both rectangle sheet endpoints without changing sheet selection. @param tab - Sheet. @returns Nothing. */
   public SetAreaTab(tab: SCTAB): void {
+    ++this.markRevision;
     this.aMarkRange.aStart.SetTab(tab);
     this.aMarkRange.aEnd.SetTab(tab);
     this.aMultiRange.aStart.SetTab(tab);
@@ -219,6 +231,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Sets original negative marking. @param flag - Flag. @returns Nothing. */
   public SetMarkNegative(flag: boolean): void {
+    if (this.bMarkIsNeg !== flag) ++this.markRevision;
     this.bMarkIsNeg = flag;
   }
   /** Reads original negative marking. @returns Flag. */
@@ -522,6 +535,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Uses original range movement and multi column shift when flags admit them. @param document - Existing numerical document getter view. @param start - First column. @param offset - Signed32 shift. @returns Nothing. */
   public ShiftCols(document: ScAddressDocument, start: SCCOL, offset: number): void {
+    ++this.markRevision;
     start = (start << 16) >> 16;
     offset |= 0;
     if (this.bMarked) this.aMarkRange.IncColIfNotLessThan(document, start, offset);
@@ -532,6 +546,7 @@ export class ScMarkData implements Iterable<SCTAB> {
   }
   /** Uses original range movement and multi row shift when flags admit them. @param document - Existing numerical document getter view. @param start - First row. @param offset - Signed32 shift. @returns Nothing. */
   public ShiftRows(document: ScAddressDocument, start: SCROW, offset: number): void {
+    ++this.markRevision;
     start |= 0;
     offset |= 0;
     if (this.bMarked) this.aMarkRange.IncRowIfNotLessThan(document, start, offset);

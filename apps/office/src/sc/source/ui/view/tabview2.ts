@@ -365,6 +365,7 @@ export function ExpandBlock(this: ScTabView, dx: number, dy: number): boolean {
     doc = data.GetDocument(),
     mark = data.GetMarkData();
   const tab = data.CurrentTabForData();
+  this.ResumeBlock();
   // ResetMark retains the old rectangle even when there is no longer a selection.
   const active = this.IsBlockMode();
   const origin: [number, number] = [data.GetCurX(), data.GetCurY()];

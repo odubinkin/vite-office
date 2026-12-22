@@ -1,4 +1,5 @@
 /** @fileoverview ScTabView sheet navigation/selection subset from tabview3.cxx and tabview2.cxx over canonical ScViewData. The browser binds geometry and cursor painting to native view state. */
+import { ScMarkData } from "../../core/data/markdata";
 import type { ScPageBreakData } from "../docshell/pagedata";
 import { UpdatePageBreakData } from "./tabview2.page-break";
 import type { ScDocument } from "../../../inc/document";
@@ -93,6 +94,26 @@ export class ScTabView {
   }
 
   protected meBlockMode = 0;
+  private pendingBlock: { marks: ScMarkData; revision: number } | undefined;
+  /** Keeps the editable rectangle separate from earlier marks while publishing a simplified selection to command and paint clients. @returns Nothing. */
+  PublishBlock(): void {
+    const marks = this.aViewData.GetMarkData();
+    if (marks.GetMarkingFlag() || !marks.IsMultiMarked()) return;
+    const block = this.IsBlockMode() && marks.IsMarked() ? new ScMarkData(marks) : undefined;
+    marks.MarkToSimple();
+    if (block) this.pendingBlock = { marks: block, revision: marks.GetMarkRevision() };
+  }
+  /** Restores the live ScMarkData used by MarkCursor when extending the same block, preserving current sheet membership and pointer tracking. @returns Nothing. */
+  ResumeBlock(): void {
+    const pending = this.pendingBlock;
+    if (!pending) return;
+    this.pendingBlock = undefined;
+    const marks = this.aViewData.GetMarkData();
+    if (pending.revision !== marks.GetMarkRevision()) return;
+    pending.marks.SetSelectedTabs(marks.GetSelectedTabs());
+    pending.marks.SetMarking(marks.GetMarkingFlag());
+    marks.moveAssign(pending.marks);
+  }
   protected nBlockStartX = 0;
   protected nBlockStartXOrig = 0;
   protected nBlockEndX = 0;
@@ -147,6 +168,7 @@ export class ScTabView {
     continued = false,
   ): void {
     tabview2.DoneBlockMode.call(this, continued);
+    if (!this.IsBlockMode()) this.pendingBlock = undefined;
   }
   /** Original block endpoint update. @param col - Column. @param row - Row. @param tab - Sheet. @param cols - Full columns. @param rows - Full rows. @param cellSelection - Cell expansion profile. @returns Nothing. */
   MarkCursor(
@@ -157,6 +179,7 @@ export class ScTabView {
     rows = false,
     cellSelection = false,
   ): void {
+    this.ResumeBlock();
     tabview2.MarkCursor.call(this, col, row, tab, cols, rows, cellSelection);
   }
 

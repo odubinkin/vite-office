@@ -28,6 +28,7 @@ export function Navigate(
     const tab = this.viewData.CurrentTabForData();
     if (!view.IsBlockMode()) view.InitBlockMode(...old, tab, true);
     view.MarkCursor(...point, tab, false, false, true);
+    view.PublishBlock();
     this.SelectionChanged();
     target = point;
   } else if (extend || locked & KEY_SHIFT) {
@@ -35,6 +36,7 @@ export function Navigate(
     moved = view.ExpandBlock(columns, rows);
     // AlignToCursor follows the block even if the last visible cell did not change.
     if (!view.IsBlockMode()) return false;
+    view.PublishBlock();
     this.SelectionChanged();
     target = GetBlockEnd.call(view);
 
