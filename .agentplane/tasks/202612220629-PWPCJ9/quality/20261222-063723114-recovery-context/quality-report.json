@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220629-PWPCJ9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:37:23.114Z",
+  "verdict": "pass",
+  "summary": "Calc drafts expand to adjacent columns within the active pane.",
+  "evaluated_sha": "dba9528725743ccc04ddea4c0b8daec9f1353e6b",
+  "blueprint_digest": "6457ebb19fb26e115be1f13aa00ee64fbaf843060a06b3e14541674c6a91a05a",
+  "findings": [
+    "Five growth failures and one numeric wrap failure reproduced and corrected. Both split and frozen pane bounds checked."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220629-PWPCJ9/README.md",
+    "apps/office/e2e/calc/alignment.spec.ts",
+    "apps/office/e2e/calc/live-pane-edit.ts",
+    "apps/office/src/sc/browser/presentation/calc-grid-axis.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome covered RTL text in an LTR sheet. Fully mirrored sheets, vertical Asian text, and unequal centered columns were not separately exercised."
+  ]
+}
