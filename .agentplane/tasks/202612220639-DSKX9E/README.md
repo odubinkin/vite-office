@@ -1,10 +1,11 @@
 ---
 id: "202612220639-DSKX9E"
 title: "Check mirrored and uneven Calc edit growth"
-status: "DOING"
+result_summary: "Aligned centered Calc drafts across unequal columns."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-grid-axis.ts"
   findings:
     - "Both mirrored and ordinary browser baselines corrected and pane checks pass."
-commit: null
+commit:
+  hash: "6cb41bd5d4edc7e4dc041ef7e2a81c7792d7ca98"
+  message: "🐛 DSKX9E code: preserve the expanded Calc edit midpoint across unequal columns"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc mirrored and centered editor growth with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 20 targeted tests, 11 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6cb41bd5d with 20 targeted Calc tests, 11 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:44:05.426Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 20 targeted tests, 11 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:43:00.574Z"
+doc_updated_at: "2026-12-22T06:44:05.427Z"
 doc_updated_by: "CODER"
 description: "Verify live Calc draft alignment on RTL sheets and uneven columns, including pane edges, against upstream EditGrowX."
 sections:
