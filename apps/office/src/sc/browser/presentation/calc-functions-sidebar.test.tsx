@@ -152,3 +152,32 @@ it("replaces transient TYPE input when inserting a function into the worksheet",
   );
   expect(editor("Edit cell A1")).toHaveValue("=SUM(Number)");
 });
+
+it("navigates the tree model with End and search siblings with Up and Down", /** Checks collapsed ancestors and the search handler's parent-relative index. @returns Nothing. */ () => {
+  mount();
+  showFromView();
+  const panel = functions();
+  const search = panel.getByRole("textbox", { name: "Search all functions" });
+  const tree = panel.getByRole("tree", { name: "Function list" });
+  fireEvent.change(panel.getByRole("combobox", { name: "Category" }), { target: { value: "2" } });
+  const first = tree.firstElementChild;
+  const last = tree.lastElementChild;
+  fireEvent.keyDown(tree, { key: "End" });
+  expect(last).toHaveAttribute("aria-expanded", "true");
+  expect(last?.querySelector("ul")?.lastElementChild).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(tree, { key: "Home" });
+  expect(first).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(tree, { key: "+" });
+  expect(first).toHaveAttribute("aria-expanded", "true");
+  fireEvent.keyDown(tree, { key: "ArrowDown" });
+  fireEvent.keyDown(tree, { key: "ArrowDown" });
+  expect(first?.querySelector("ul")?.children[1]).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(search, { key: "ArrowDown" });
+  expect(tree.children[2]).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(search, { key: "ArrowUp" });
+  expect(tree.children[1]).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(tree, { key: "*", ctrlKey: true });
+  expect(tree.children[1]).toHaveAttribute("aria-expanded", "true");
+  fireEvent.keyDown(tree, { key: "*", ctrlKey: true });
+  expect(tree.children[1]).toHaveAttribute("aria-expanded", "false");
+});

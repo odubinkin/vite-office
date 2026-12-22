@@ -57,6 +57,7 @@ export function ScFunctionWin({
   const [selection, setSelection] = useState<string>();
   const [expansion, setExpansion] = useState<ReadonlyMap<string, boolean>>(new Map());
   const search = useRef<HTMLInputElement>(null);
+  const tree = useRef<HTMLUListElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const focusManager = useContext(SidebarFocusContext);
   const treeId = useId();
@@ -72,6 +73,7 @@ export function ScFunctionWin({
       /** Retrieves the chosen tree row whenever it stays visible. @param row - Function or group row. @returns Whether selected. */
       (row) => row.key === selection,
     ) ?? visible[0];
+  const selectedId = selected ? treeId + selected.key : undefined;
   const entry = selected && "function" in selected ? selected.function : undefined;
 
   useLayoutEffect(
@@ -98,12 +100,18 @@ export function ScFunctionWin({
   useLayoutEffect(
     /** Keeps the selected native row visible in the sidebar tree. @returns Nothing. */
     () => {
-      if (selection)
-        panel.current?.ownerDocument
-          .getElementById(treeId + selection)
-          ?.scrollIntoView?.({ block: "nearest" });
+      const listBox = tree.current;
+      if (!listBox || !selectedId) return;
+      const line = listBox.ownerDocument.getElementById(selectedId)?.firstElementChild;
+      if (!line) return;
+      // A category's li contains its entire subtree. Only reveal the label line.
+      const top = listBox.getBoundingClientRect().top + listBox.clientTop;
+      const bounds = line.getBoundingClientRect();
+      if (bounds.top < top) listBox.scrollTop += bounds.top - top;
+      else if (bounds.bottom > top + listBox.clientHeight)
+        listBox.scrollTop += bounds.bottom - top - listBox.clientHeight;
     },
-    [selection, treeId],
+    [selectedId, expansion],
   );
 
   /** Reads the current source category expansion, defaulting open during search. @param key - Category row. @returns Whether expanded. */
@@ -113,6 +121,7 @@ export function ScFunctionWin({
 
   /** Resets the source category tree after filtering or choosing a category. @returns Nothing. */
   function ResetRows(): void {
+    if (tree.current) tree.current.scrollTop = 0;
     setSelection(undefined);
     setExpansion(new Map());
   }
@@ -136,7 +145,15 @@ export function ScFunctionWin({
 
   /** Moves the original tree selection while keeping the search field focused when requested. @param event - Actual browser key. @param searchField - Whether the search entry owns key input. @returns Nothing. */
   function HandleKey(event: KeyboardEvent<HTMLElement>, searchField: boolean): void {
-    if (event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing || (!searchField && event.altKey)) return;
+    const modifier = event.ctrlKey || event.metaKey;
+    const parent =
+      selected && "function" in selected
+        ? rows.find(
+            /** Finds the selected leaf's expanded category. @param row - Root entry. @returns Matching category. */
+            (row) => "children" in row && row.children.includes(selected),
+          )
+        : undefined;
     switch (event.key) {
       case "Enter":
         Activate(selected);
@@ -147,10 +164,44 @@ export function ScFunctionWin({
           ResetRows();
         } else focusDocument();
         break;
+      case "Home":
+      case "End": {
+        if (searchField) return;
+        const target = event.key === "Home" ? rows[0] : rows.at(-1);
+        // SvImpLBox uses the last model entry, even under a collapsed parent.
+        if (target && "children" in target && event.key === "End") {
+          setExpansion(new Map(expansion).set(target.key, true));
+          setSelection(target.children.at(-1)?.key);
+        } else setSelection(target?.key);
+        break;
+      }
+      case "PageDown":
+      case "PageUp": {
+        const listBox = tree.current;
+        if (searchField || modifier || !listBox || !selected || !selectedId) return;
+        const line = listBox.ownerDocument.getElementById(selectedId)?.firstElementChild;
+        if (!line) return;
+        const height = Math.max(1, line.clientHeight);
+        // SvImpLBox sets the visible scrollbar size to complete rows minus one,
+        // then subtracts another row for the page increment.
+        const count = Math.floor(listBox.clientHeight / height);
+        const delta = Math.max(1, count - 2) * (event.key === "PageDown" ? 1 : -1);
+        const index = Math.min(visible.length - 1, Math.max(0, visible.indexOf(selected) + delta));
+        const first = Math.floor(listBox.scrollTop / height);
+        if (index < first || index >= first + count) listBox.scrollTop += delta * height;
+        setSelection(visible[index]?.key);
+        break;
+      }
       case "ArrowDown":
       case "ArrowUp": {
         const entries = searchField ? rows : visible;
-        const index = selected ? entries.indexOf(selected) : -1;
+        // weld::ItemView reports an index within the parent, but select(int) addresses roots.
+        const index =
+          searchField && parent && "children" in parent && selected && "function" in selected
+            ? parent.children.indexOf(selected)
+            : selected
+              ? entries.indexOf(selected)
+              : -1;
         const next = Math.max(
           0,
           Math.min(entries.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)),
@@ -158,18 +209,19 @@ export function ScFunctionWin({
         setSelection(entries[next]?.key);
         break;
       }
+      case "+":
+      case "-":
+      case "*":
       case "ArrowLeft":
       case "ArrowRight":
-        if (searchField || !selected) return;
+        if (searchField || !selected || (event.key === "*" && !modifier)) return;
         if ("children" in selected) {
-          setExpansion(new Map(expansion).set(selected.key, event.key === "ArrowRight"));
-        } else if (event.key === "ArrowLeft") {
-          const parent = rows.find(
-            /** Finds the selected leaf's expanded category. @param row - Root entry. @returns Matching category. */
-            (row) => "children" in row && row.children.includes(selected),
-          );
-          if (parent) setSelection(parent.key);
-        }
+          const expand =
+            event.key === "*"
+              ? !IsExpanded(selected.key)
+              : event.key === "ArrowRight" || event.key === "+";
+          setExpansion(new Map(expansion).set(selected.key, expand));
+        } else if (event.key === "ArrowLeft" && parent) setSelection(parent.key);
         break;
       default:
         return;
@@ -312,9 +364,10 @@ export function ScFunctionWin({
         </select>
       </div>
       <ul
+        ref={tree}
         role="tree"
         aria-label="Function list"
-        aria-activedescendant={selected ? treeId + selected.key : undefined}
+        aria-activedescendant={selectedId}
         tabIndex={rows.length ? 0 : -1}
         className="min-h-24 max-h-64 overflow-auto rounded border border-slate-300 p-1"
         onKeyDown={
