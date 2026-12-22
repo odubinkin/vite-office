@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220320-E0DRQR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T03:35:54.846Z",
+  "verdict": "pass",
+  "summary": "Toolbar popup triggers preserve editor focus on mouse activation and support native press timing.",
+  "evaluated_sha": "b07ba2d5561c9400a6c452d31eb10f91b1b51cf1",
+  "blueprint_digest": "634cf792adc06527869754646078aadb78612d02bccc6c9712e3966775d7ebc4",
+  "findings": [
+    "Chrome confirmed previously failing press gestures, including the 249/250 ms AutoSum boundary and drag choice."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220320-E0DRQR/README.md",
+    "apps/office/e2e/shared/toolbar-menu-press.spec.ts",
+    "apps/office/src/framework/browser/presentation/CommandPopupMenu.tsx",
+    "apps/office/src/sc/browser/presentation/ScAutoSumMenu.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome and mounted control checks do not establish full suite parity."
+  ]
+}
