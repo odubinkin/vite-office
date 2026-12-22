@@ -1,10 +1,11 @@
 ---
 id: "202612220348-P1D7B4"
 title: "Audit Calc modified cell selection and drag gestures"
-status: "DOING"
+result_summary: "Aligned Calc active block extension with native selection lifetime across mouse release and command replacement."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview3.ts"
   findings:
     - "Restoring the active rectangle preserves earlier marks and respects geometry replacements."
-commit: null
+commit:
+  hash: "7db6f3a690cde5d02d7841bf444a32365570b37b"
+  message: "🐛 P1D7B4 code: preserve the editable Calc block across Ctrl and Shift gestures"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Ctrl and Shift mouse selection, dragging and range subtraction."
+  -
+    author: "CODER"
+    body: "Verified: Both reproduced Ctrl block regressions and Shift keyboard reversal passed alongside 48 unit and 13 Chrome checks, lint, build and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 7db6f3a69 with 48 targeted unit and 13 Chrome checks including both formerly failing Ctrl rectangle cases, typecheck, build and scoped lint."
+  -
+    type: "status"
+    at: "2026-12-22T04:00:57.640Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Both reproduced Ctrl block regressions and Shift keyboard reversal passed alongside 48 unit and 13 Chrome checks, lint, build and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-22T03:59:46.137Z"
+doc_updated_at: "2026-12-22T04:00:57.641Z"
 doc_updated_by: "CODER"
 description: "Trace already connected Ctrl and Shift selection, range extension and subtraction against VCL and Calc. Reproduce and correct differences without new commands or dialog or file changes."
 sections:
