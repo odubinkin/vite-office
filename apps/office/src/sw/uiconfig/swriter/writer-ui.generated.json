@@ -371,6 +371,7 @@
       "capabilityId": "CAP-0111",
       "controlLabel": "Field",
       "label": "Field",
+      "tooltipLabel": "Insert Field",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
@@ -413,6 +414,7 @@
       "capabilityId": "CAP-0111",
       "controlLabel": "Cross-reference",
       "label": "Cross-reference",
+      "tooltipLabel": "Insert Cross-reference",
       "iconName": "lc_insertreferencefield.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -429,6 +431,7 @@
       "capabilityId": "CAP-0111",
       "controlLabel": "Fields",
       "label": "Fields",
+      "tooltipLabel": "Edit Fields",
       "popupLabel": "Edit Fields",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -462,6 +465,7 @@
       "capabilityId": "CAP-0111",
       "controlLabel": "Page Number Field",
       "label": "Page Number Field",
+      "tooltipLabel": "Insert Page Number",
       "iconName": "lc_insertpagenumberfield.svg",
       "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
       "semantics": "action",
@@ -589,6 +593,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Page Formatting",
       "label": "Page Formatting",
+      "tooltipLabel": "Update Page Formatting",
       "popupLabel": "Update Page Formatting",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "action",
@@ -840,6 +845,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Center",
       "label": "Center",
+      "tooltipLabel": "Align Center",
       "placements": ["sw/uiconfig/swriter/toolbar/textobjectbar.xml"],
       "semantics": "radio",
       "showsDialog": false,
@@ -864,6 +870,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Start",
       "label": "Start",
+      "tooltipLabel": "Align Start",
       "placements": ["sw/uiconfig/swriter/toolbar/textobjectbar.xml"],
       "semantics": "radio",
       "showsDialog": false,
@@ -876,6 +883,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "End",
       "label": "End",
+      "tooltipLabel": "Align End",
       "placements": ["sw/uiconfig/swriter/toolbar/textobjectbar.xml"],
       "semantics": "radio",
       "showsDialog": false,
@@ -990,6 +998,7 @@
       "capabilityId": "CAP-0107",
       "controlLabel": "Decrease",
       "label": "Decrease",
+      "tooltipLabel": "Decrease Indent",
       "iconName": "lc_decrementindent.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1018,6 +1027,7 @@
       "capabilityId": "CAP-0135",
       "controlLabel": "Hyperlink",
       "label": "Hyperlink",
+      "tooltipLabel": "Edit Hyperlink",
       "popupLabel": "Edit Hyperlink",
       "iconName": "lc_edithyperlink.svg",
       "placements": [
@@ -1080,6 +1090,7 @@
       "capabilityId": "CAP-0109",
       "controlLabel": "Increase",
       "label": "Increase",
+      "tooltipLabel": "Increase Font Size",
       "iconName": "lc_grow.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1096,6 +1107,7 @@
       "capabilityId": "CAP-0109",
       "controlLabel": "Decrease",
       "label": "Decrease",
+      "tooltipLabel": "Decrease Font Size",
       "iconName": "lc_shrink.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1112,6 +1124,7 @@
       "capabilityId": "CAP-0135",
       "controlLabel": "Hyperlink",
       "label": "Hyperlink",
+      "tooltipLabel": "Insert Hyperlink",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
@@ -1132,6 +1145,7 @@
       "capabilityId": "CAP-0111",
       "controlLabel": "Comment",
       "label": "Comment",
+      "tooltipLabel": "Insert Comment",
       "popupLabel": "Insert Comment",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1150,6 +1164,7 @@
       "capabilityId": "CAP-0113",
       "controlLabel": "Bookmark",
       "label": "Bookmark",
+      "tooltipLabel": "Insert Bookmark",
       "iconName": "lc_insertbookmark.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1197,6 +1212,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Page Break",
       "label": "Page Break",
+      "tooltipLabel": "Insert Page Break",
       "iconName": "lc_insertpagebreak.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1213,6 +1229,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Select Cell",
       "label": "Select Cell",
+      "tooltipLabel": "Select Cell",
       "iconName": "lc_entirecell.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1261,6 +1278,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Select Table",
       "label": "Select Table",
+      "tooltipLabel": "Select Table",
       "iconName": "lc_selecttable.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1346,6 +1364,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Edit Formula",
       "label": "Edit Formula",
+      "tooltipLabel": "Insert or Edit Formula",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml",
@@ -1375,6 +1394,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Caption",
       "label": "Caption",
+      "tooltipLabel": "Insert Caption",
       "popupLabel": "Insert Caption",
       "iconName": "lc_insertcaptiondialog.svg",
       "placements": [
@@ -1400,6 +1420,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Image",
       "label": "Image",
+      "tooltipLabel": "Insert Image",
       "popupLabel": "Insert Image",
       "iconName": "lc_insertgraphic.svg",
       "placements": [
@@ -1417,6 +1438,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Crop",
       "label": "Crop",
+      "tooltipLabel": "Crop Image",
       "iconName": "lc_crop.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1623,6 +1645,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Insert Rows Above",
       "label": "Insert Rows Above",
+      "tooltipLabel": "Insert rows above",
       "iconName": "lc_insertrowsbefore.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1640,6 +1663,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Insert Rows Below",
       "label": "Insert Rows Below",
+      "tooltipLabel": "Insert rows below",
       "iconName": "lc_insertrowsafter.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1657,6 +1681,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Insert Columns Before",
       "label": "Insert Columns Before",
+      "tooltipLabel": "Insert columns before",
       "iconName": "lc_insertcolumnsbefore.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1674,6 +1699,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Insert Columns After",
       "label": "Insert Columns After",
+      "tooltipLabel": "Insert columns after",
       "iconName": "lc_insertcolumnsafter.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1707,6 +1733,7 @@
       "capabilityId": "CAP-0125",
       "controlLabel": "Line Spacing",
       "label": "Line Spacing",
+      "tooltipLabel": "Set Line Spacing",
       "placements": ["sw/uiconfig/swriter/toolbar/textobjectbar.xml"],
       "semantics": "action",
       "showsDialog": false,
@@ -1798,6 +1825,7 @@
       "capabilityId": "CAP-0105",
       "controlLabel": "Ordered List",
       "label": "Ordered List",
+      "tooltipLabel": "Toggle Ordered List",
       "iconName": "lc_defaultnumbering.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1815,6 +1843,7 @@
       "capabilityId": "CAP-0105",
       "controlLabel": "Add to List",
       "label": "Add to List",
+      "tooltipLabel": "“Add to List” adds selected paragraphs to an immediately preceding list.",
       "iconName": "lc_continuenumbering.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -1896,6 +1925,7 @@
       "capabilityId": "CAP-0107",
       "controlLabel": "Increase",
       "label": "Increase",
+      "tooltipLabel": "Increase Indent",
       "iconName": "lc_incrementindent.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2147,6 +2177,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Display Baseline Grid",
       "label": "Display Baseline Grid",
+      "tooltipLabel": "Display the baseline grid for page line-spacing",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "check",
       "showsDialog": false,
@@ -2159,6 +2190,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Navigator",
       "label": "Navigator",
+      "tooltipLabel": "Show Navigator Window",
       "iconName": "lc_navigator.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2188,6 +2220,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "To Previous Page",
       "label": "To Previous Page",
+      "tooltipLabel": "To Previous Page",
       "placements": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"],
       "semantics": "action",
       "showsDialog": false,
@@ -2200,6 +2233,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "To Next Page",
       "label": "To Next Page",
+      "tooltipLabel": "To Next Page",
       "placements": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"],
       "semantics": "action",
       "showsDialog": false,
@@ -2295,6 +2329,7 @@
       "capabilityId": "CAP-0123",
       "controlLabel": "Columns",
       "label": "Columns",
+      "tooltipLabel": "Insert a section with columns",
       "popupLabel": "Section",
       "iconName": "lc_insertsection.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
@@ -2396,6 +2431,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Record",
       "label": "Record",
+      "tooltipLabel": "Record Tracked Changes",
       "iconName": "lc_trackchanges.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2412,6 +2448,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Show Tracked Changes",
       "label": "Show Tracked Changes",
+      "tooltipLabel": "Show tracked changes",
       "iconName": "lc_showtrackedchanges.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2428,6 +2465,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Manage",
       "label": "Manage",
+      "tooltipLabel": "Manage Tracked Changes",
       "iconName": "lc_accepttrackedchanges.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "check",
@@ -2441,6 +2479,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Accept",
       "label": "Accept",
+      "tooltipLabel": "Accept Tracked Change",
       "popupLabel": "Accept Change",
       "iconName": "lc_accepttrackedchange.svg",
       "placements": [
@@ -2459,6 +2498,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Reject",
       "label": "Reject",
+      "tooltipLabel": "Reject Tracked Change",
       "popupLabel": "Reject Change",
       "iconName": "lc_rejecttrackedchange.svg",
       "placements": [
@@ -2477,6 +2517,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Accept All",
       "label": "Accept All",
+      "tooltipLabel": "Accept All Tracked Changes",
       "popupLabel": "Accept All Changes",
       "iconName": "lc_acceptalltrackedchanges.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
@@ -2491,6 +2532,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Reject All",
       "label": "Reject All",
+      "tooltipLabel": "Reject All Tracked Changes",
       "popupLabel": "Reject All Changes",
       "iconName": "lc_rejectalltrackedchanges.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
@@ -2505,6 +2547,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Accept and Move to Next",
       "label": "Accept and Move to Next",
+      "tooltipLabel": "Accept Tracked Change and select the next one",
       "iconName": "lc_accepttrackedchangetonext.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "action",
@@ -2518,6 +2561,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Reject and Move to Next",
       "label": "Reject and Move to Next",
+      "tooltipLabel": "Reject Tracked Change and select the next one",
       "iconName": "lc_rejecttrackedchangetonext.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "action",
@@ -2531,6 +2575,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Next",
       "label": "Next",
+      "tooltipLabel": "Next Tracked Change",
       "iconName": "lc_nexttrackedchange.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2548,6 +2593,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Previous",
       "label": "Previous",
+      "tooltipLabel": "Previous Tracked Change",
       "iconName": "lc_previoustrackedchange.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2565,6 +2611,7 @@
       "capabilityId": "CAP-0104",
       "controlLabel": "Comment",
       "label": "Comment",
+      "tooltipLabel": "Insert Comment for Tracked Change",
       "iconName": "lc_commentchangetracking.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "action",
@@ -2700,6 +2747,7 @@
       "capabilityId": "CAP-0111",
       "controlLabel": "Format All Comments",
       "label": "Format All Comments",
+      "tooltipLabel": "Format All Comments",
       "popupLabel": "Format All Comments",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "action",
@@ -2772,6 +2820,7 @@
       ],
       "controlLabel": "Paragraph style",
       "label": "Apply Style",
+      "tooltipLabel": "Set Paragraph Style",
       "placements": [
         "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -2787,6 +2836,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Styles",
       "label": "Styles",
+      "tooltipLabel": "Show the Styles Sidebar",
       "popupLabel": "Manage Styles",
       "iconName": "lc_designerdialog.svg",
       "placements": [
@@ -2803,6 +2853,7 @@
       "argumentSchema": [],
       "controlLabel": "Clear",
       "label": "Clear",
+      "tooltipLabel": "Clear Direct Formatting",
       "iconName": "lc_resetattributes.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2891,6 +2942,7 @@
       "argumentSchema": ["PersistentCopy:SfxBoolItem"],
       "controlLabel": "Clone Formatting",
       "label": "Clone Formatting",
+      "tooltipLabel": "Clone Formatting (double click for multi-selection)",
       "iconName": "lc_formatpaintbrush.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -2909,6 +2961,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Table Properties",
       "label": "Table Properties",
+      "tooltipLabel": "Table Properties",
       "popupLabel": "Table Properties",
       "iconName": "lc_tabledialog.svg",
       "placements": [
@@ -3133,6 +3186,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Frame",
       "label": "Frame",
+      "tooltipLabel": "Insert Frame",
       "iconName": "lc_insertframe.svg",
       "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
       "semantics": "action",
@@ -3175,6 +3229,7 @@
       "capabilityId": "CAP-0112",
       "controlLabel": "Anchor Menu",
       "label": "Anchor Menu",
+      "tooltipLabel": "Select anchor for object",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/frame.xml",
@@ -3528,6 +3583,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Delete Table",
       "label": "Delete Table",
+      "tooltipLabel": "Delete table",
       "iconName": "lc_deletetable.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -3545,6 +3601,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Delete Rows",
       "label": "Delete Rows",
+      "tooltipLabel": "Delete selected rows",
       "iconName": "lc_deleterows.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -3562,6 +3619,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Delete Columns",
       "label": "Delete Columns",
+      "tooltipLabel": "Delete selected columns",
       "iconName": "lc_deletecolumns.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -3671,6 +3729,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Top",
       "label": "Top",
+      "tooltipLabel": "Align Top",
       "placements": [
         "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -3686,6 +3745,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Center",
       "label": "Center",
+      "tooltipLabel": "Center Vertically",
       "placements": [
         "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -3701,6 +3761,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Bottom",
       "label": "Bottom",
+      "tooltipLabel": "Align Bottom",
       "placements": [
         "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -3746,6 +3807,7 @@
       "capabilityId": "CAP-0137",
       "controlLabel": "Minimal Row Height",
       "label": "Minimal Row Height",
+      "tooltipLabel": "Minimal Row Height: Adjust height of selected rows to fit content",
       "iconName": "lc_setminimalrowheight.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -3886,6 +3948,7 @@
       "capabilityId": "CAP-0105",
       "controlLabel": "Unordered List",
       "label": "Unordered List",
+      "tooltipLabel": "Toggle Unordered List",
       "iconName": "lc_defaultbullet.svg",
       "placements": [
         "sw/uiconfig/swriter/menubar/menubar.xml",

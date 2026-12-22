@@ -12,9 +12,11 @@ const ROWS = 15;
 
 /** Presents the pinned 10 × 15 table picker. @param props - Grid callbacks. @returns Quick control. */
 export function WriterTableInsertControl({
+  quickHelp = "Insert Table",
   onInsert,
   onMoreOptions,
 }: Readonly<{
+  quickHelp?: string;
   onInsert: (columns: number, rows: number) => void;
   onMoreOptions: () => void;
 }>): React.JSX.Element {
@@ -93,7 +95,7 @@ export function WriterTableInsertControl({
         aria-expanded={open}
         onKeyDown={openToolbarDropdown}
         aria-label="Insert Table"
-        data-office-tooltip="Insert Table"
+        data-office-tooltip={quickHelp}
         className="flex h-7 shrink-0 cursor-pointer items-center gap-1 px-1.5 rounded-md hover:bg-indigo-50"
         type="button"
         onMouseDown={

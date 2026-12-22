@@ -13,6 +13,7 @@ import { useToolboxPopup } from "./use-toolbox-popup";
 const CurrencyIcon = formattingCommandIcons[".uno:NumberFormatCurrency"];
 /** Provides the native currency button with the active model's number formats. */
 export interface CurrencyToolBoxControlProps {
+  readonly quickHelp: string;
   readonly enabled: boolean;
   readonly checked: boolean;
   readonly buttonClassName: string;
@@ -23,6 +24,7 @@ export interface CurrencyToolBoxControlProps {
 
 /** Renders the usual currency action and opens the original currency selector shape.
  * @param props - Active binding and document number-format access.
+ * @param props.quickHelp - Localized label and accelerator.
  * @param props.enabled - Bound command admission.
  * @param props.checked - Bound command selection.
  * @param props.buttonClassName - Active toolbar styling.
@@ -32,6 +34,7 @@ export interface CurrencyToolBoxControlProps {
  * @returns Split button and its lazy popup.
  */
 export function CurrencyToolBoxControl({
+  quickHelp,
   enabled,
   checked,
   buttonClassName,
@@ -82,7 +85,7 @@ export function CurrencyToolBoxControl({
         aria-pressed={checked}
         className={buttonClassName + " rounded-r-none"}
         data-active={checked}
-        data-office-tooltip="Currency"
+        data-office-tooltip={quickHelp}
         disabled={!enabled}
         onClick={apply}
         onKeyDown={openOnArrow}

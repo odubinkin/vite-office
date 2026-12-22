@@ -20,15 +20,17 @@ export function SidebarMoreOptions(
   >,
 ) {
   const localization = useBrowserLocalization();
+  const label = localization.GetText("sidebar.panel.more-options", "More Options");
   return (
     <CommandButton
       {...props}
+      quickHelp={label}
       content={<MoreOptions size={11} />}
       getCommandResource={
         /** Preserves the original command semantics. @param url - Panel command. @returns Title bar resource. */
         (url) => ({
           ...props.getCommandResource(url),
-          label: localization.GetText("sidebar.panel.more-options", "More Options"),
+          label,
         })
       }
     />

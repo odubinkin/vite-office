@@ -785,6 +785,11 @@ const commands = Object.fromEntries(
         spec.browserLabel ??
         spec.internalLabel ??
         findEnglishLabel(spec.commandUrl, ...labelCatalogs);
+      const tooltipLabel =
+        spec.browserLabel === undefined
+          ? (findEnglishLabelProperty(spec.commandUrl, "TooltipLabel", ...labelCatalogs) ??
+            findEnglishLabelProperty(spec.commandUrl, "PopupLabel", ...labelCatalogs))
+          : undefined;
       const popupLabel =
         spec.browserLabel === undefined
           ? findEnglishLabelProperty(
@@ -832,6 +837,7 @@ const commands = Object.fromEntries(
           capabilityId: commandCapabilities[spec.commandUrl],
           controlLabel: spec.browserControlLabel ?? stripMnemonic(label),
           label: stripMnemonic(label),
+          ...(tooltipLabel ? { tooltipLabel: stripMnemonic(tooltipLabel) } : {}),
           ...(popupLabel === undefined ? {} : { popupLabel: stripMnemonic(popupLabel) }),
           ...(inlineLabel === undefined
             ? {}

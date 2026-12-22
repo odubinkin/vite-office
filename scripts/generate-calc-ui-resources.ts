@@ -142,11 +142,13 @@ const commands = Object.fromEntries(
       ) => {
         const label = findEnglishLabel(url, ...catalogs),
           popupLabel = findEnglishLabelProperty(url, "PopupLabel", ...catalogs);
+        const tooltipLabel = findEnglishLabelProperty(url, "TooltipLabel", ...catalogs);
         const targetUrl = findDispatchTarget(url);
         return [
           url,
           {
             label: stripMnemonic(label),
+            ...(tooltipLabel ? { tooltipLabel } : {}),
             showsDialog: label.endsWith("..."),
             ...(targetUrl ? { targetUrl } : {}),
             ...(popupLabel === undefined

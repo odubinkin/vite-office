@@ -1,4 +1,5 @@
 /** @fileoverview Actual shared Writer formatting controls over native Calc formatobjectbar and Sfx bindings. */
+import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { useCallback, useMemo, useState } from "react";
 import { BorderSelect, BorderLineStyleSelect } from "../../../svx/browser/tbxctrls/BorderSelect";
 import type { BorderDispatch } from "../../../svx/source/tbxctrls/tbcontrl";
@@ -49,6 +50,7 @@ export function CalcCurrencyControl({
   const state = useBrowserCommandState(commandSource, command);
   return (
     <CurrencyToolBoxControl
+      quickHelp={commandQuickHelp(getCalcCommandResource(command))}
       checked={state.checked ?? false}
       enabled={state.enabled}
       buttonClassName={officeToolbarButtonClassName}
@@ -325,7 +327,7 @@ function CalcConditionalToolbarMenu({
         aria-haspopup="menu"
         aria-expanded={position !== undefined}
         disabled={!state.enabled}
-        data-office-tooltip={resource.label}
+        data-office-tooltip={commandQuickHelp(resource)}
         onClick={
           /** Updates the position. @param event - Browser event. @returns Nothing. */ (event) => {
             const rect = event.currentTarget.getBoundingClientRect();

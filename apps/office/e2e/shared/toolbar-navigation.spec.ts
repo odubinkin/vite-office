@@ -317,7 +317,7 @@ for (const suite of ["Writer", "Calc"]) {
       const standard = page.getByRole("toolbar", { name: suite + " standard toolbar" });
       const undo = standard.getByRole("button", { name: "Undo", exact: true });
       const redo = standard.getByRole("button", { name: "Redo", exact: true });
-      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo");
+      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo (Ctrl+Z)");
       if (suite === "Writer") {
         await page.getByRole("textbox", { name: "Writer document text" }).click();
         await page.keyboard.type("alpha");
@@ -337,9 +337,9 @@ for (const suite of ["Writer", "Calc"]) {
       await page.keyboard.press("Escape");
       await undo.click();
       await expect(redo).toHaveAttribute("data-office-tooltip", "Redo: " + action);
-      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo");
+      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo (Ctrl+Z)");
       await redo.click();
-      await expect(redo).toHaveAttribute("data-office-tooltip", "Redo");
+      await expect(redo).toHaveAttribute("data-office-tooltip", "Redo (Ctrl+Shift+Z)");
       await expect(undo).toHaveAttribute("data-office-tooltip", "Undo: " + action);
     },
   );

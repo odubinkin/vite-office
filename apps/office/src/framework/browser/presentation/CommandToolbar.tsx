@@ -3,7 +3,7 @@
 import { useMemo, type ComponentType, type ReactNode } from "react";
 
 import { type BrowserCommandSurfaceProps, useBrowserCommandPresentation } from "./command-surface";
-import { normalizeToolbarItems } from "./toolbar-resource";
+import { commandQuickHelp, normalizeToolbarItems } from "./toolbar-resource";
 
 /** Minimal icon contract used by command buttons without coupling to an icon package. */
 export type CommandIcon = ComponentType<Readonly<{ "aria-hidden"?: boolean; size?: number }>>;
@@ -11,6 +11,7 @@ export type CommandIcon = ComponentType<Readonly<{ "aria-hidden"?: boolean; size
 /** Resource fields required by a toolbar control. */
 export interface ToolbarCommandResource {
   readonly label: string;
+  readonly tooltipLabel?: string;
   readonly semantics: "action" | "check" | "radio";
   readonly shortcuts?: readonly string[];
 }
@@ -28,6 +29,7 @@ export interface CommandButtonProps extends BrowserCommandSurfaceProps {
   readonly content?: ReactNode;
   readonly getCommandResource: (commandUrl: string) => ToolbarCommandResource;
   readonly icon?: CommandIcon;
+  readonly quickHelp?: string;
 }
 
 /** Renders one command whose execution and state both come from the active Sfx frame. @param props - Command control inputs. @returns Accessible command button retaining unavailable source placements. */
@@ -38,6 +40,7 @@ export function CommandButton({
   content,
   getCommandResource,
   icon: Icon,
+  quickHelp,
   resolveArguments,
 }: CommandButtonProps): React.JSX.Element {
   const presentation = useBrowserCommandPresentation(commandSource, commandId, getCommandResource);
@@ -63,7 +66,9 @@ export function CommandButton({
           commandSource.Execute(commandId, resolveArguments(commandId))
       }
       data-office-tooltip={
-        presentation.error ?? (presentation.historyComment ? presentation.label : resource.label)
+        presentation.error ??
+        quickHelp ??
+        (presentation.historyComment ? presentation.label : commandQuickHelp(resource))
       }
       type="button"
     >

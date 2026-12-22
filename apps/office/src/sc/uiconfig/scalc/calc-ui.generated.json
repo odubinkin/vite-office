@@ -93,6 +93,7 @@
     },
     ".uno:Accent1CellStyles": {
       "label": "Accent 1",
+      "tooltipLabel": "Accent 1 Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Accent 1&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -100,6 +101,7 @@
     },
     ".uno:Accent2CellStyles": {
       "label": "Accent 2",
+      "tooltipLabel": "Accent 2 Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Accent 2&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -107,6 +109,7 @@
     },
     ".uno:Accent3CellStyles": {
       "label": "Accent 3",
+      "tooltipLabel": "Accent 3 Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Accent 3&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -114,6 +117,7 @@
     },
     ".uno:AcceptChanges": {
       "label": "Manage",
+      "tooltipLabel": "Manage Track Changes",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -138,6 +142,7 @@
     },
     ".uno:AddPrintArea": {
       "label": "Add",
+      "tooltipLabel": "Add Print Range",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -192,12 +197,14 @@
     },
     ".uno:AnchorMenu": {
       "label": "Anchor Menu",
+      "tooltipLabel": "Select anchor for object",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:ArrowShapes": {
       "label": "Arrow Shapes",
+      "tooltipLabel": "Block Arrows (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -246,6 +253,7 @@
     },
     ".uno:AutoRedactDoc": {
       "label": "Auto-Redact",
+      "tooltipLabel": "Auto-Redact Document",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -276,6 +284,7 @@
     },
     ".uno:BadCellStyles": {
       "label": "Bad",
+      "tooltipLabel": "Bad Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Bad&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -289,6 +298,7 @@
     },
     ".uno:BasicShapes": {
       "label": "Basic Shapes",
+      "tooltipLabel": "Basic Shapes (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -331,6 +341,7 @@
     },
     ".uno:CalloutShapes": {
       "label": "Callout Shapes",
+      "tooltipLabel": "Callout Shapes (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -349,24 +360,28 @@
     },
     ".uno:CellVertBottom": {
       "label": "Bottom",
+      "tooltipLabel": "Align Bottom",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:CellVertCenter": {
       "label": "Center",
+      "tooltipLabel": "Center Vertically",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:CellVertTop": {
       "label": "Top",
+      "tooltipLabel": "Align Top",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:ChangeCaseRotateCase": {
       "label": "Cycle Case",
+      "tooltipLabel": "Cycle Case (Title Case, Sentence case, UPPERCASE, lowercase)",
       "showsDialog": false,
       "shortcuts": ["Shift+F3"],
       "semantics": "action"
@@ -445,6 +460,7 @@
     },
     ".uno:CharmapControl": {
       "label": "Symbol",
+      "tooltipLabel": "Insert Special Characters",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -567,6 +583,7 @@
     },
     ".uno:CommentChange": {
       "label": "Comment",
+      "tooltipLabel": "Insert Track Change Comment",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -615,6 +632,7 @@
     },
     ".uno:CompareDocuments": {
       "label": "Compare",
+      "tooltipLabel": "Compare Non-Track Changed Document",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -693,6 +711,7 @@
     },
     ".uno:ConnectorToolbox": {
       "label": "Connectors",
+      "tooltipLabel": "Connectors (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -739,7 +758,13 @@
       "shortcuts": [],
       "semantics": "action"
     },
-    ".uno:Crop": { "label": "Crop", "showsDialog": false, "shortcuts": [], "semantics": "action" },
+    ".uno:Crop": {
+      "label": "Crop",
+      "tooltipLabel": "Crop Image",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:CurrencyField": {
       "label": "Currency Field",
       "showsDialog": false,
@@ -790,6 +815,7 @@
     },
     ".uno:DataDataPilotRun": {
       "label": "Pivot Table",
+      "tooltipLabel": "Insert or Edit Pivot Table",
       "showsDialog": false,
       "popupLabel": "Properties",
       "popupShowsDialog": true,
@@ -876,12 +902,14 @@
     },
     ".uno:DecrementIndent": {
       "label": "Decrease",
+      "tooltipLabel": "Decrease Indent",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:DefaultCellStyles": {
       "label": "Default",
+      "tooltipLabel": "Default Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Default&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -913,6 +941,7 @@
     },
     ".uno:DefinePrintArea": {
       "label": "Print Area",
+      "tooltipLabel": "Define Print Area",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -953,6 +982,7 @@
     },
     ".uno:DeleteColumns": {
       "label": "Delete Columns",
+      "tooltipLabel": "Delete selected columns",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -971,6 +1001,7 @@
     },
     ".uno:DeletePrintArea": {
       "label": "Clear",
+      "tooltipLabel": "Clear Print Ranges",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1001,6 +1032,7 @@
     },
     ".uno:DesignerDialog": {
       "label": "Styles",
+      "tooltipLabel": "Show the Styles Sidebar",
       "showsDialog": false,
       "shortcuts": ["F11"],
       "semantics": "action"
@@ -1025,6 +1057,7 @@
     },
     ".uno:DrawText": {
       "label": "Text Box",
+      "tooltipLabel": "Insert Text Box",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1049,6 +1082,7 @@
     },
     ".uno:EditDoc": {
       "label": "Edit Mode",
+      "tooltipLabel": "Toggle Edit Mode",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+M", "Meta+Shift+M"],
       "semantics": "check"
@@ -1075,6 +1109,7 @@
     },
     ".uno:EditPrintArea": {
       "label": "Edit",
+      "tooltipLabel": "Edit Print Ranges",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1093,6 +1128,7 @@
     },
     ".uno:ErrorCellStyles": {
       "label": "Error",
+      "tooltipLabel": "Error Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Error&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1112,6 +1148,7 @@
     },
     ".uno:ExportDirectToPDF": {
       "label": "Export Directly as PDF",
+      "tooltipLabel": "Export Directly as PDF",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1124,6 +1161,7 @@
     },
     ".uno:ExportToPDF": {
       "label": "Export as PDF",
+      "tooltipLabel": "Export as PDF",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1232,6 +1270,7 @@
     },
     ".uno:FlowChartShapes": {
       "label": "Flowchart Shapes",
+      "tooltipLabel": "Flowchart (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1256,12 +1295,14 @@
     },
     ".uno:FontworkGalleryFloater": {
       "label": "Insert Fontwork",
+      "tooltipLabel": "Insert Fontwork Text",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
     },
     ".uno:FootnoteCellStyles": {
       "label": "Footnote",
+      "tooltipLabel": "Footnote Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Footnote&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1301,6 +1342,7 @@
     },
     ".uno:FormatPaintbrush": {
       "label": "Clone Formatting",
+      "tooltipLabel": "Clone Formatting (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
@@ -1343,6 +1385,7 @@
     },
     ".uno:FreezePanes": {
       "label": "Freeze Panes",
+      "tooltipLabel": "Freeze Rows and Columns",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1379,6 +1422,7 @@
     },
     ".uno:Gallery": {
       "label": "Gallery",
+      "tooltipLabel": "Open Clip Art and Media Gallery",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1397,6 +1441,7 @@
     },
     ".uno:GoodCellStyles": {
       "label": "Good",
+      "tooltipLabel": "Good Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Good&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1416,6 +1461,7 @@
     },
     ".uno:GridVisible": {
       "label": "Grid",
+      "tooltipLabel": "Display Grid",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
@@ -1434,12 +1480,14 @@
     },
     ".uno:Grow": {
       "label": "Increase",
+      "tooltipLabel": "Increase Font Size",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:HandleDuplicateRecords": {
       "label": "Duplicates",
+      "tooltipLabel": "Remove or select duplicate records from the selection",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -1452,6 +1500,7 @@
     },
     ".uno:Heading1CellStyles": {
       "label": "Heading 1",
+      "tooltipLabel": "Heading 1 Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Heading 1&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1459,6 +1508,7 @@
     },
     ".uno:Heading2CellStyles": {
       "label": "Heading 2",
+      "tooltipLabel": "Heading 2 Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Heading 2&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1512,6 +1562,7 @@
     },
     ".uno:HyperlinkDialog": {
       "label": "Hyperlink",
+      "tooltipLabel": "Insert Hyperlink",
       "showsDialog": true,
       "shortcuts": ["Ctrl+K", "Meta+K"],
       "semantics": "check"
@@ -1548,6 +1599,7 @@
     },
     ".uno:IncrementIndent": {
       "label": "Increase",
+      "tooltipLabel": "Increase Indent",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1566,12 +1618,14 @@
     },
     ".uno:InsertAVMedia": {
       "label": "Media",
+      "tooltipLabel": "Insert Audio or Video",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:InsertAnnotation": {
       "label": "Comment",
+      "tooltipLabel": "Insert Comment",
       "showsDialog": false,
       "popupLabel": "Insert Comment",
       "popupShowsDialog": false,
@@ -1580,6 +1634,7 @@
     },
     ".uno:InsertCalcTable": {
       "label": "Table",
+      "tooltipLabel": "Insert Table",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -1634,6 +1689,7 @@
     },
     ".uno:InsertDraw": {
       "label": "Draw Functions",
+      "tooltipLabel": "Show Draw Functions",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1710,18 +1766,21 @@
     },
     ".uno:InsertObject": {
       "label": "Insert OLE Object",
+      "tooltipLabel": "Open dialog to insert OLE object",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:InsertObjectChart": {
       "label": "Chart",
+      "tooltipLabel": "Insert Chart",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:InsertObjectStarMath": {
       "label": "Formula Object",
+      "tooltipLabel": "Insert Formula Object",
       "showsDialog": true,
       "shortcuts": ["Alt+Shift+E"],
       "semantics": "action"
@@ -1792,6 +1851,7 @@
     },
     ".uno:InsertSymbol": {
       "label": "Symbol",
+      "tooltipLabel": "Insert Special Character",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1851,9 +1911,16 @@
       "shortcuts": [],
       "semantics": "action"
     },
-    ".uno:Line": { "label": "Line", "showsDialog": false, "shortcuts": [], "semantics": "action" },
+    ".uno:Line": {
+      "label": "Line",
+      "tooltipLabel": "Insert Line (double click for multi-selection)",
+      "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:LineSpacing": {
       "label": "Line Spacing",
+      "tooltipLabel": "Set Line Spacing",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
@@ -1908,6 +1975,7 @@
     },
     ".uno:MergeDocuments": {
       "label": "Merge",
+      "tooltipLabel": "Merge Track Changed Document",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -1938,12 +2006,14 @@
     },
     ".uno:Navigator": {
       "label": "Navigator",
+      "tooltipLabel": "Show Navigator Window",
       "showsDialog": false,
       "shortcuts": ["F5"],
       "semantics": "check"
     },
     ".uno:NeutralCellStyles": {
       "label": "Neutral",
+      "tooltipLabel": "Neutral Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Neutral&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1951,6 +2021,7 @@
     },
     ".uno:NewDoc": {
       "label": "Templates",
+      "tooltipLabel": "Open Templates Manager",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+N", "Meta+Shift+N"],
       "semantics": "action"
@@ -1969,6 +2040,7 @@
     },
     ".uno:NoteCellStyles": {
       "label": "Note",
+      "tooltipLabel": "Note Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Note&FamilyName:string=CellStyles",
       "shortcuts": [],
@@ -1976,12 +2048,14 @@
     },
     ".uno:NumberFormatCurrency": {
       "label": "Currency",
+      "tooltipLabel": "Format as Currency",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+4", "Meta+Shift+4"],
       "semantics": "action"
     },
     ".uno:NumberFormatDate": {
       "label": "Date",
+      "tooltipLabel": "Format as Date",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+3", "Meta+Shift+3"],
       "semantics": "action"
@@ -1994,6 +2068,7 @@
     },
     ".uno:NumberFormatDecimal": {
       "label": "Number",
+      "tooltipLabel": "Format as Number",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+1", "Meta+Shift+1"],
       "semantics": "action"
@@ -2006,18 +2081,21 @@
     },
     ".uno:NumberFormatPercent": {
       "label": "Percent",
+      "tooltipLabel": "Format as Percent",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+5", "Meta+Shift+5"],
       "semantics": "action"
     },
     ".uno:NumberFormatScientific": {
       "label": "Scientific",
+      "tooltipLabel": "Format as Scientific",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+2", "Meta+Shift+2"],
       "semantics": "action"
     },
     ".uno:NumberFormatStandard": {
       "label": "General",
+      "tooltipLabel": "Format as General",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+6", "Meta+Shift+6"],
       "semantics": "action"
@@ -2030,6 +2108,7 @@
     },
     ".uno:NumberFormatTime": {
       "label": "Time",
+      "tooltipLabel": "Format as Time",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2054,6 +2133,7 @@
     },
     ".uno:ObjectMenue": {
       "label": "OLE Object",
+      "tooltipLabel": "Menu for editing or saving OLE objects",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2072,6 +2152,7 @@
     },
     ".uno:ObjectTitleDescription": {
       "label": "Alt Text",
+      "tooltipLabel": "Add descriptions of non-text content (for accessibility)",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -2126,6 +2207,7 @@
     },
     ".uno:OutlineFont": {
       "label": "Outline Font Effect",
+      "tooltipLabel": "Apply outline attribute to font. Not all fonts implement this attribute.",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
@@ -2170,12 +2252,14 @@
     },
     ".uno:ParaspaceDecrease": {
       "label": "Decrease",
+      "tooltipLabel": "Decrease Paragraph Spacing",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
     },
     ".uno:ParaspaceIncrease": {
       "label": "Increase",
+      "tooltipLabel": "Increase Paragraph Spacing",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2270,6 +2354,7 @@
     },
     ".uno:PrintPreview": {
       "label": "Print Preview",
+      "tooltipLabel": "Toggle Print Preview",
       "showsDialog": false,
       "shortcuts": ["Ctrl+Shift+O", "Meta+Shift+O"],
       "semantics": "check"
@@ -2294,6 +2379,7 @@
     },
     ".uno:ProtectTraceChangeMode": {
       "label": "Protect",
+      "tooltipLabel": "Protect Track Changes",
       "showsDialog": true,
       "popupLabel": "Protect Track Changes",
       "popupShowsDialog": false,
@@ -2332,6 +2418,7 @@
     },
     ".uno:RedactDoc": {
       "label": "Redact",
+      "tooltipLabel": "Redact Document",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2386,6 +2473,7 @@
     },
     ".uno:ResetAttributes": {
       "label": "Clear",
+      "tooltipLabel": "Clear Direct Formatting",
       "showsDialog": false,
       "shortcuts": ["Ctrl+M", "Meta+M"],
       "semantics": "action"
@@ -2538,6 +2626,7 @@
     },
     ".uno:SendMail": {
       "label": "Email",
+      "tooltipLabel": "Attach to Email",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2632,6 +2721,7 @@
     },
     ".uno:Shadowed": {
       "label": "Shadow",
+      "tooltipLabel": "Toggle Shadow",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
@@ -2671,6 +2761,7 @@
     },
     ".uno:ShowChanges": {
       "label": "Show",
+      "tooltipLabel": "Show Track Changes",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -2741,6 +2832,7 @@
     },
     ".uno:Shrink": {
       "label": "Decrease",
+      "tooltipLabel": "Decrease Font Size",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2795,6 +2887,7 @@
     },
     ".uno:Spacing": {
       "label": "Character Spacing",
+      "tooltipLabel": "Set Character Spacing",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2807,6 +2900,7 @@
     },
     ".uno:SpellOnline": {
       "label": "Auto Spellcheck",
+      "tooltipLabel": "Toggle Automatic Spell Checking",
       "showsDialog": false,
       "shortcuts": ["Shift+F7"],
       "semantics": "check"
@@ -2831,6 +2925,7 @@
     },
     ".uno:StarShapes": {
       "label": "Star Shapes",
+      "tooltipLabel": "Stars and Banners (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -2939,6 +3034,7 @@
     },
     ".uno:SymbolShapes": {
       "label": "Symbol Shapes",
+      "tooltipLabel": "Symbol Shapes (double click for multi-selection)",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -3029,6 +3125,7 @@
     },
     ".uno:TipOfTheDay": {
       "label": "Tip of the day",
+      "tooltipLabel": "Show the Tip of the Day dialog",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -3041,6 +3138,7 @@
     },
     ".uno:ToggleMergeCells": {
       "label": "Merge and Center Cells",
+      "tooltipLabel": "Merge and center or unmerge cells depending on the current toggle state",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -3071,6 +3169,7 @@
     },
     ".uno:TraceChangeMode": {
       "label": "Record",
+      "tooltipLabel": "Record Track Changes",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -3095,6 +3194,7 @@
     },
     ".uno:UIPicker": {
       "label": "User Interface",
+      "tooltipLabel": "Shows a dialog to select the user interface",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -3131,6 +3231,7 @@
     },
     ".uno:UseWizards": {
       "label": "Form Control Wizards",
+      "tooltipLabel": "Toggle Form Control Wizards",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
@@ -3155,6 +3256,7 @@
     },
     ".uno:ViewHiddenColRow": {
       "label": "Show Hidden Row/Column Indicator",
+      "tooltipLabel": "Show the indicator for hidden rows and columns",
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "action"
@@ -3179,6 +3281,7 @@
     },
     ".uno:WarningCellStyles": {
       "label": "Warning",
+      "tooltipLabel": "Warning Cell Style",
       "showsDialog": false,
       "targetUrl": ".uno:StyleApply?Style:string=Warning&FamilyName:string=CellStyles",
       "shortcuts": [],

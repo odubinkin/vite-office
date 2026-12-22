@@ -1,4 +1,5 @@
 /** @fileoverview Writer frame binding and popup lifecycle for the original eight-mode native line-spacing control. */
+import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { openToolbarDropdown } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { createPortal } from "react-dom";
@@ -98,7 +99,7 @@ export function WriterLineSpacingControl({
         aria-label={presentation.resource.label}
         disabled={!presentation.enabled}
         className="grid size-7 cursor-pointer list-none place-items-center rounded-md border border-slate-300 bg-white text-sm hover:border-indigo-400"
-        data-office-tooltip={presentation.resource.label}
+        data-office-tooltip={commandQuickHelp(presentation.resource)}
         type="button"
         onClick={/** Toggles the control. @returns Nothing. */ () => setOpen(!open)}
       >

@@ -11,6 +11,7 @@ export interface WriterCommandResource {
   readonly capabilityId?: `CAP-${string}`;
   readonly controlLabel: string;
   readonly label: string;
+  readonly tooltipLabel?: string;
   readonly popupLabel?: string;
   readonly iconName?: string;
   readonly inlineLabel?: string;

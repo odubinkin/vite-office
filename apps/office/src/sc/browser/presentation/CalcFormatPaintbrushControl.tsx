@@ -1,4 +1,5 @@
 /** @fileoverview Original single- and double-click dispatch for the Calc format paintbrush. */
+import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { useEffect, useRef } from "react";
 
@@ -38,7 +39,7 @@ export function CalcFormatPaintbrushControl({
       aria-label={resource.label}
       aria-pressed={checked}
       data-active={checked}
-      data-office-tooltip={resource.label}
+      data-office-tooltip={commandQuickHelp(resource)}
       disabled={!enabled}
       className="grid size-7 shrink-0 place-items-center rounded-md text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-800 disabled:cursor-not-allowed disabled:opacity-50 data-[active=true]:bg-indigo-100 data-[active=true]:text-indigo-900"
       onClick={

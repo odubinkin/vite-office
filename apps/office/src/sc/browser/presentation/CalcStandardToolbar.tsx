@@ -1,4 +1,5 @@
 /** @fileoverview Source Calc standard toolbar and its special-character popup. */
+import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { positionToolboxPanel } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
@@ -136,7 +137,7 @@ function CalcCharacterMapControl({
         type="button"
         ref={button}
         disabled={!enabled}
-        data-office-tooltip="Symbol"
+        data-office-tooltip={commandQuickHelp(getCalcCommandResource(".uno:CharmapControl"))}
         aria-label="Symbol"
         aria-haspopup="dialog"
         aria-expanded={open && enabled}

@@ -99,11 +99,15 @@ export function getCalcPopupCommandResource(url: string): MenuCommandResource {
 function selectCalcResource(url: string, popup: boolean): MenuCommandResource {
   const resource = calcCommandResources[url] ?? calcTargetResources.get(url);
   if (resource === undefined) throw new Error(`Unknown Calc command resource: ${url}`);
+  const tooltipLabel = resource.tooltipLabel ?? resource.popupLabel;
   return {
     label: (popup ? (resource.popupLabel ?? resource.label) : resource.label).replaceAll(
       "%PRODUCTNAME",
       "Vite Office",
     ),
+    ...(tooltipLabel
+      ? { tooltipLabel: tooltipLabel.replaceAll("%PRODUCTNAME", "Vite Office") }
+      : {}),
     semantics: resource.semantics as MenuCommandResource["semantics"],
     shortcuts: resource.shortcuts,
   };

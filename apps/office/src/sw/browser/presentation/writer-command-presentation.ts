@@ -24,6 +24,14 @@ export function selectWriterCommandResource(
       : undefined;
   return {
     ...resource,
+    ...(resource.tooltipLabel
+      ? {
+          tooltipLabel: localization.GetText(
+            `writer.command.${commandUrl}.tooltip`,
+            resource.tooltipLabel,
+          ),
+        }
+      : {}),
     controlLabel: localization.GetText(
       `writer.command.${commandUrl}.control-label`,
       resource.controlLabel,

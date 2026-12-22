@@ -29,6 +29,7 @@ import {
 /** Command resource fields consumed by an accessible menu item. */
 export interface MenuCommandResource {
   readonly label: string;
+  readonly tooltipLabel?: string;
   readonly semantics: "action" | "check" | "radio";
   readonly shortcuts: readonly string[];
 }

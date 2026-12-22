@@ -1,4 +1,5 @@
 /** @fileoverview Renders the pinned standard toolbar subset from declarative command placements. */
+import { commandQuickHelp } from "../../../framework/browser/presentation/toolbar-resource";
 import { WriterTableInsertControl } from "./WriterTableInsertControl";
 import {
   getWriterPopupMenuPlacements,
@@ -44,7 +45,8 @@ function WriterFieldToolbarControl({
 }): React.JSX.Element {
   const [position, setPosition] = useState<{ x: number; y: number }>();
   const state = useBrowserCommandState(commandSource, WRITER_COMMAND_IDS.insertDateField);
-  const label = getCommandResource(WRITER_COMMAND_IDS.insertFieldCtrl).label;
+  const field = getCommandResource(WRITER_COMMAND_IDS.insertFieldCtrl);
+  const label = field.label;
   return (
     <>
       <button
@@ -53,7 +55,7 @@ function WriterFieldToolbarControl({
         aria-haspopup="menu"
         aria-expanded={position !== undefined}
         disabled={!state.enabled}
-        data-office-tooltip={label}
+        data-office-tooltip={commandQuickHelp(field)}
         className="flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-50"
         onClick={
           /** Places the resource popup below its controlling tool. @param event - Button activation. @returns Nothing. */ (
@@ -107,7 +109,11 @@ export function WriterCommandToolbar({
   return (
     <>
       <CommandToolbarItems {...common} items={beforeTable} />
-      <WriterTableInsertControl onInsert={onInsertTable} onMoreOptions={onTableMoreOptions} />
+      <WriterTableInsertControl
+        quickHelp={commandQuickHelp(getCommandResource(WRITER_COMMAND_IDS.insertTable))}
+        onInsert={onInsertTable}
+        onMoreOptions={onTableMoreOptions}
+      />
       <CommandToolbarItems
         {...common}
         items={afterTable}
