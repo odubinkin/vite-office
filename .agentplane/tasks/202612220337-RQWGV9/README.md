@@ -1,10 +1,11 @@
 ---
 id: "202612220337-RQWGV9"
 title: "Align shared formatting palette split button tracking"
-status: "DOING"
+result_summary: "Aligned Writer and Calc split palettes, border style activation, width and anchoring with upstream toolbar handlers."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/calc/borders.spec.ts"
   findings:
     - "The 249 and 250 ms samples, release without reapplying, disabled state, border drag and editor focus checks pass."
-commit: null
+commit:
+  hash: "66a97f173c55654fab6667f0433821cd49e14f36"
+  message: "🐛 RQWGV9 code: track split palette presses and Calc border style releases"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc formatting palette mouse activation, hold and focus."
+  -
+    author: "CODER"
+    body: "Verified: Verified split palette activation with 15 focused unit tests and 17 Chrome cases including keyboard focus, cancellation and drag choice."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 66a97f173 with 15 focused unit checks and 17 targeted Chrome cases plus scoped lint, build, typecheck and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-22T03:47:53.699Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified split palette activation with 15 focused unit tests and 17 Chrome cases including keyboard focus, cancellation and drag choice."
 doc_version: 3
-doc_updated_at: "2026-12-22T03:46:42.536Z"
+doc_updated_at: "2026-12-22T03:47:53.699Z"
 doc_updated_by: "CODER"
 description: "Audit existing color, currency and border controls in Writer and Calc against VCL split and dropdown-only toolbar gestures. Preserve command coverage, dialogs and file I/O."
 sections:
