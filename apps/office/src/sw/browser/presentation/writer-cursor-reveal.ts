@@ -75,14 +75,15 @@ function revealFindMatch(host: HTMLElement): boolean {
   if (!canvas || !active?.closest("[data-writer-find-bar], [data-writer-find-entry]")) return false;
   const selection = host.ownerDocument.getSelection();
   if (selection?.rangeCount && !selection.isCollapsed && host.contains(selection.focusNode)) {
-    revealWriterRect(canvas, selection.getRangeAt(0).getBoundingClientRect());
+    const range = selection.getRangeAt(0);
+    revealWriterRect(canvas, range.getBoundingClientRect(), range.startContainer);
     return true;
   }
   const highlights = globalThis.CSS?.highlights?.get("writer-additional-selection");
   if (highlights) {
     for (const range of highlights.values()) {
       if (range instanceof Range && host.contains(range.startContainer)) {
-        revealWriterRect(canvas, range.getBoundingClientRect());
+        revealWriterRect(canvas, range.getBoundingClientRect(), range.startContainer);
         return true;
       }
     }
@@ -164,25 +165,57 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
   return caret?.height ? caret : undefined;
 }
 
+/** Converts SwView::CalcPt horizontal travel to a canvas origin, including its left print-area limit.
+ * @param canvas - Current scroll port.
+ * @param caret - Current painted selection rectangle.
+ * @param origin - Scroll position before temporarily exposing an offscreen hit.
+ * @param node - Text on the destination page.
+ * @returns Desired horizontal scroll origin.
+ */
+export function writerHorizontalOrigin(
+  canvas: HTMLElement,
+  caret: DOMRect,
+  origin = canvas.scrollLeft,
+  node = canvas.ownerDocument.getSelection()?.focusNode,
+): number {
+  const offset = canvas.scrollLeft - canvas.getBoundingClientRect().left - canvas.clientLeft;
+  const left = caret.left + offset;
+  const start = left - origin;
+  const destination = origin + writerRevealDelta(start, caret.width, canvas.clientWidth);
+  if (start >= 0 || !canvas.clientWidth) return destination;
+  const element = node instanceof Element ? node : node?.parentElement;
+  const page = element?.closest<HTMLElement>("[data-writer-page]");
+  if (!page || !canvas.contains(page)) return destination;
+  const bounds = page.getBoundingClientRect();
+  const scale = bounds.width / parseFloat(page.style.width);
+  const margin = parseFloat(page.style.paddingLeft);
+  if (!Number.isFinite(scale) || scale <= 0 || !Number.isFinite(margin)) return destination;
+  // The mounted page origin already includes the space occupied by DOCUMENTBORDER.
+  // view.hxx defines nLeftOfst in twips. CalcPt also uses nScrollX as a
+  // minimum gap in twips when the text itself protrudes into the margin.
+  const print = bounds.left + offset + margin * scale;
+  return Math.max(
+    0,
+    Math.min(left - (30 * scale) / 15, Math.max(print - (370 * scale) / 15, destination)),
+  );
+}
+
 /** Scrolls only the Writer canvas by the distance needed to show a selection or caret.
  * @param canvas - Scroll port.
  * @param caret - Painted rectangle in client coordinates.
+ * @param node - Range start when search owns the selection.
  * @returns Nothing.
  */
-function revealWriterRect(canvas: HTMLElement, caret: DOMRect): void {
+function revealWriterRect(canvas: HTMLElement, caret: DOMRect, node?: Node): void {
   const clip = canvas.getBoundingClientRect();
   const dy = writerRevealDelta(
     caret.top - clip.top - canvas.clientTop,
     caret.height,
     canvas.clientHeight,
   );
-  const dx = writerRevealDelta(
-    caret.left - clip.left - canvas.clientLeft,
-    caret.width,
-    canvas.clientWidth,
-  );
+  const left = writerHorizontalOrigin(canvas, caret, canvas.scrollLeft, node);
   if (dy) canvas.scrollTop += dy;
-  if (dx) canvas.scrollLeft += dx;
+  if (left !== canvas.scrollLeft) canvas.scrollLeft = left;
 }
 
 /** Follows the projected focus after a keyboard move or edit has reached the DOM.

@@ -1,5 +1,5 @@
 /** @fileoverview Shares SwEditWin LeaveArea, EnterArea and JustifyAreaTimer between selection modes. */
-import { getWriterCaretRect, writerRevealDelta } from "../presentation/writer-cursor-reveal";
+import { getWriterCaretRect, writerHorizontalOrigin } from "../presentation/writer-cursor-reveal";
 import type { SwTableMousePoint } from "../../inc/fesh";
 
 /** Keeps one physical pointer and one timer per gesture. */
@@ -132,8 +132,7 @@ export class WriterTextSelectionDrag extends WriterSelectionDrag {
         canvas.scrollTop =
           old + direction * (overrun + Math.min(margin, Math.max(0, height - caret.height)));
       }
-      canvas.scrollLeft =
-        left + writerRevealDelta(caret.left - x + canvas.scrollLeft - left, caret.width, width);
+      canvas.scrollLeft = writerHorizontalOrigin(canvas, caret, left);
     }
     if ((canvas.scrollTop === old && canvas.scrollLeft === left) || !distance) return;
     const page = this.host.querySelector<HTMLElement>("[data-writer-page]");
