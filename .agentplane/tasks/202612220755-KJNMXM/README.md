@@ -1,10 +1,11 @@
 ---
 id: "202612220755-KJNMXM"
 title: "Align Writer font controls on mixed selections"
-status: "DOING"
+result_summary: "Aligned Writer font fields for mixed text and table selections."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-font-selection.test.ts"
   findings:
     - "All four mixed selection Chrome failures fixed. Narrow focus expectation follows VCL clipping."
-commit: null
+commit:
+  hash: "f8ac02ec0d777f1585dc40604d82613a6b754049"
+  message: "🐛 KJNMXM code: reflect mixed Writer font selections in toolbar and sidebar"
 comments:
   -
     author: "CODER"
     body: "Start: trace Writer selection font state and native field updates."
+  -
+    author: "CODER"
+    body: "Verified: 176 targeted tests, 23 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f8ac02ec0 with 176 targeted Writer tests, 23 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T08:07:27.673Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 176 targeted tests, 23 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T08:06:16.627Z"
+doc_updated_at: "2026-12-22T08:07:27.674Z"
 doc_updated_by: "CODER"
 description: "Compare existing font name and height state in Writer toolbar and sidebar with upstream for mixed text, cells, history and caret transitions."
 sections:
