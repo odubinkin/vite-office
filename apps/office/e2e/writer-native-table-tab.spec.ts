@@ -156,6 +156,8 @@ test("Writer protected comment follows its cell through undo", /** Checks input 
   await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
   await expect(note).toHaveAttribute("aria-readonly", "true", { timeout: 2000 });
   await note.click();
+  await page.keyboard.press("Tab");
+  await expect(note).toBeFocused({ timeout: 1500 });
   await page.keyboard.type("x");
   await expect(note).toHaveText("Original");
   await page.getByLabel("Actions", { exact: true }).click();
@@ -163,6 +165,12 @@ test("Writer protected comment follows its cell through undo", /** Checks input 
   await expect(page.getByRole("menuitem", { name: "Delete Comment", exact: true })).toHaveCount(0);
   await expect(page.getByRole("menuitem", { name: "Resolve", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
+  await note.focus();
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveAttribute("aria-readonly", "false", { timeout: 1500 });
+  await note.focus();
+  await page.keyboard.press("Control+y");
+  await expect(note).toHaveAttribute("aria-readonly", "true", { timeout: 1500 });
   await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
   await page.keyboard.press("Control+z");
   await expect(note).toHaveAttribute("aria-readonly", "false");

@@ -188,6 +188,13 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
   /** Focuses and reveals the annotation selected by the native comment manager. @returns Nothing. */
   MakeVisible(): void {
     this.input.focus({ preventScroll: true });
+    this.ShowCursor();
+    this.RevealActiveNote();
+  }
+
+  /** Reveals the edited note after layout without stealing focus back from another window. @returns Nothing. */
+  private RevealActiveNote(): void {
+    if (this.input.ownerDocument.activeElement !== this.input) return;
     // A newly mounted thread receives its document position in the parent layout effect.
     this.input.ownerDocument.defaultView?.requestAnimationFrame?.(
       /** Reveals only a still active note after layout. @returns Nothing. */ () => {
@@ -195,8 +202,6 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
           this.input.scrollIntoView?.({ block: "nearest", inline: "nearest" });
       },
     );
-
-    this.ShowCursor();
   }
 
   /** Prepares the original reply quotation with the copied EditEngine content. @param label - Localized Reply to author label. @returns Owned text object and its plain text. */
@@ -307,14 +312,25 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     return null;
   }
 
-  /** Delivers annotation undo and redo to Writer before browser history can mutate the DOM. @param event - Keyboard event. @returns Nothing. */
+  /** Keeps tab insertion in EditEngine and routes shortcuts through the Writer shell. @param event - Keyboard event. @returns Nothing. */
   HandleKeyDown(event: KeyboardEvent): void {
-    if (event.isComposing || event.altKey || (!event.ctrlKey && !event.metaKey)) return;
+    if (event.isComposing || this.compositionSelection || event.altKey) return;
+    if (!event.ctrlKey && !event.metaKey) {
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      event.stopPropagation();
+      // EditEngine consumes Shift+Tab without modifying the note.
+      if (event.shiftKey || this.input.getAttribute("aria-readonly") === "true") return;
+      this.ReadSelection();
+      this.InsertString("\t");
+      return;
+    }
     const key = event.key.toLowerCase();
     if (!["z", "y", "b", "i", "u"].includes(key)) return;
     event.preventDefault();
     event.stopPropagation();
-    if (this.input.getAttribute("aria-readonly") === "true") return;
+    // Undo and redo belong to the document, even when the note's anchor is protected.
+    if (key !== "z" && key !== "y" && this.input.getAttribute("aria-readonly") === "true") return;
     this.ReadSelection();
     const command =
       key === "b"
@@ -492,6 +508,7 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
       : engine.InsertText(selection, value);
     this.selection.assign(end);
     this.CommitEdit(before, beforeObject);
+    this.RevealActiveNote();
   }
 
   /** Applies prepared native attributes through the annotation's history owner. @param items - Native character or paragraph items. @param wholeNote - Whether to apply across the comment without changing selection. @returns Whether changed. */

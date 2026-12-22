@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import {
   EE_CHAR_BKGCOLOR,
+  EE_FEATURE_TAB,
   EE_CHAR_COLOR,
   EE_CHAR_ESCAPEMENT,
   EE_CHAR_FONTHEIGHT_CJK,
@@ -1035,6 +1036,42 @@ it("protects a displayed deletion at the comment anchor while leaving resolution
     expect(screen.queryByRole("menuitem", { name: "Delete Comment" })).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Resolve" }));
     expect(format.GetField().IsResolved()).toBe(true);
+  } finally {
+    workbench.unmount();
+    view.Close();
+  }
+});
+
+it("inserts one native tab over a note selection without leaving the annotation", /** Verifies EditEngine features, keyboard ownership and document history. @returns Nothing. */ () => {
+  const { session, format } = openAnnotatedDocument("one two");
+  const view = session.view;
+  const workbench = render(<WriterWorkbench isActive view={view} />);
+  try {
+    const comment = screen.getByRole("textbox", { name: "Comment — Ada" });
+    act(
+      /** Marks the separator inside the comment. @returns Nothing. */ () => {
+        comment.focus();
+        selectNote(comment, 3, 4);
+      },
+    );
+    expect(fireEvent.keyDown(comment, { key: "Tab", shiftKey: true })).toBe(false);
+    expect(format.GetField().GetPar2()).toBe("one two");
+    expect(fireEvent.keyDown(comment, { key: "Tab" })).toBe(false);
+    expect(format.GetField().GetPar2()).toBe("one\ttwo");
+    const attributes: EECharAttrib[] = [];
+    format.GetField().GetTextObject()?.GetCharAttribs(0, attributes);
+    expect(
+      attributes.some(
+        /** Checks the native tab feature. @param span - Annotation run. @returns Whether this is a tab. */ (
+          span,
+        ) => span.pAttr?.Which() === EE_FEATURE_TAB,
+      ),
+    ).toBe(true);
+    fireEvent.keyDown(comment, { key: "z", ctrlKey: true });
+    expect(noteText(comment)).toBe("one two");
+    fireEvent.keyDown(comment, { key: "y", ctrlKey: true });
+    expect(noteText(comment)).toBe("one\ttwo");
+    expect(comment).toHaveFocus();
   } finally {
     workbench.unmount();
     view.Close();

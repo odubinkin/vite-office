@@ -115,3 +115,45 @@ test("A crowded Writer margin keeps the active comment accessible", /** Exercise
   await expect(notes.first()).toBeInViewport();
   await expect(notes.last()).not.toBeInViewport();
 });
+
+test("Writer keeps Tab inside a distant comment and returns to its anchor", /** Exercises annotation typing after manual canvas scrolling. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Review paragraph\n".repeat(105));
+  const last = body.locator("[data-writer-paragraph-id]").last();
+  await last.click();
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  const note = page.locator('[data-writer-editing-host="annotation"]');
+  await expect(note).toBeFocused();
+  await page.keyboard.insertText("one");
+  await page.keyboard.press("Shift+Tab");
+  await expect(note).toBeFocused({ timeout: 1500 });
+  await canvas.evaluate(
+    /** Moves the visible document away from the active annotation. @param element - Canvas. @returns Nothing. */ (
+      element,
+    ) => {
+      element.scrollTop = 0;
+    },
+  );
+  await expect(note).not.toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(note).toBeFocused({ timeout: 1500 });
+  await expect(note).toBeInViewport({ timeout: 2000 });
+  await page.keyboard.insertText("two");
+  await expect(note).toHaveJSProperty("textContent", "one\ttwo");
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveJSProperty("textContent", "one\t");
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveJSProperty("textContent", "one");
+  await page.keyboard.press("Control+y");
+  await expect(note).toHaveJSProperty("textContent", "one\t");
+  await page.keyboard.press("Escape");
+  await expect(body).toBeFocused();
+  await expect(last).toBeInViewport();
+  await page.keyboard.insertText("after");
+  await expect(last).toContainText("after");
+});
