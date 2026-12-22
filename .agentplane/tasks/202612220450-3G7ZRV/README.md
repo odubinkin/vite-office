@@ -1,10 +1,11 @@
 ---
 id: "202612220450-3G7ZRV"
 title: "Audit Writer deletion keys on selected table cells"
-status: "DOING"
+result_summary: "Fixed Writer selection deletion across nested table cell boundaries and verified grouped history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/core/edit/eddel.ts"
   findings:
     - "Both keys clear the outer selection without an invalid cross-section undo action. Undo restores selected boxes, content and neighboring columns."
-commit: null
+commit:
+  hash: "a015f98ee9ba2e59f0bf6e74ee255f3c1a45fcf8"
+  message: "🐛 3G7ZRV code: split Writer deletion at nested table cell boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Delete and Backspace in selected table cells and axes."
+  -
+    author: "CODER"
+    body: "Verified: 70 focused Writer tests, ten Chrome scenarios, Vite build, typecheck, scoped lint and whitespace validation passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a015f98ee with 70 targeted Writer tests, ten selected Chrome tests, build, typecheck, scoped lint and git diff --cached --check."
+  -
+    type: "status"
+    at: "2026-12-22T04:57:25.029Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 70 focused Writer tests, ten Chrome scenarios, Vite build, typecheck, scoped lint and whitespace validation passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:56:29.939Z"
+doc_updated_at: "2026-12-22T04:57:25.030Z"
 doc_updated_by: "CODER"
 description: "Compare Delete and Backspace on existing Writer table selections, row and column marks and undo with upstream. Fix demonstrated interaction mismatches without adding commands."
 sections:
