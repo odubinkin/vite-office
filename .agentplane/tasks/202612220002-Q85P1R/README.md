@@ -1,10 +1,11 @@
 ---
 id: "202612220002-Q85P1R"
 title: "Match Writer text selection beyond viewport edges"
-status: "DOING"
+result_summary: "Aligned Writer text selection outside the viewport and shared the native drag timer with tables."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-selection-drag.test.ts"
   findings:
     - "Shared selection timer preserves table behavior and follows the active text range in both directions."
-commit: null
+commit:
+  hash: "e64d87989ba08a00e3e5293444e1e82c54a91f12"
+  message: "🐛 Q85P1R code: continue Writer text selection outside the viewport"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer character and repeated click selection beyond viewport edges."
+  -
+    author: "CODER"
+    body: "Verified: Verified stationary drag, reversal and capture release in 75 focused tests and 19 Chrome cases, typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e64d87989 with 75 focused unit tests, 19 Chrome scenarios, lint, typecheck and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T00:12:17.061Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified stationary drag, reversal and capture release in 75 focused tests and 19 Chrome cases, typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:11:08.046Z"
+doc_updated_at: "2026-12-22T00:12:17.062Z"
 doc_updated_by: "CODER"
 description: "Compare existing pointer drag for character and repeated clicks to SwEditWin and correct selection and scrolling across viewport boundaries."
 sections:
