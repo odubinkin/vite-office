@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220108-DH9VEE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:16:39.777Z",
+  "verdict": "pass",
+  "summary": "Calc header activation and hidden geometry now follow native press timing and boundary hit tests.",
+  "evaluated_sha": "fdd805ef55ed2e046c4812058b75a43513f93dfe",
+  "blueprint_digest": "75274ea8b96baa6cdf0207e1e6c8c0994c2bcf2c6a9ba67205c0840d3d828b7d",
+  "findings": [
+    "Disjoint selected axes fit before release with one undo. Hidden rows and both column directions resize the last hidden entry."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220108-DH9VEE/README.md",
+    "apps/office/e2e/calc/header-gestures.spec.ts",
+    "apps/office/src/sc/browser/presentation/ScHeaderResizeHandle.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome mouse checks do not cover physical stylus or touch devices."
+  ]
+}
