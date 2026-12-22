@@ -1,10 +1,11 @@
 ---
 id: "202612220103-SWMADV"
 title: "Audit Writer annotation keyboard travel and viewport"
-status: "DOING"
+result_summary: "Aligned Writer annotation Tab input, document history and active note visibility."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
   findings:
     - "The selected text becomes one native tab feature. Editing reveals the active note and Escape restores the distant body anchor. Protected comments forward history."
-commit: null
+commit:
+  hash: "f33842085a3b66e7675ad89b8a609e8717cc0a8e"
+  message: "🐛 SWMADV code: keep Writer comment tab input, history and viewport in sync"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer annotation keyboard travel, focus and return to anchor."
+  -
+    author: "CODER"
+    body: "Verified: 35 focused Writer tests, five Chrome workflows, scoped lint, typecheck, build and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f33842085 with 35 targeted Writer cases, 5 Chrome workflows, scoped lint, typecheck, whitespace and build."
+  -
+    type: "status"
+    at: "2026-12-22T01:08:40.263Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 35 focused Writer tests, five Chrome workflows, scoped lint, typecheck, build and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:07:31.911Z"
+doc_updated_at: "2026-12-22T01:08:40.263Z"
 doc_updated_by: "CODER"
 description: "Compare mounted Writer comment traversal and return to document with native sidebar controls, preserving dialogs and file workflows."
 sections:
