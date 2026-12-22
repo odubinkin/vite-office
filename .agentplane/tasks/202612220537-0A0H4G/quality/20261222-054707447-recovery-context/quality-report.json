@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220537-0A0H4G",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T05:47:07.447Z",
+  "verdict": "pass",
+  "summary": "Calc retains multiline edit positions and respects grid shortcut ownership.",
+  "evaluated_sha": "6a24c17dce2834f48c67ad2476bb3aff288d22ca",
+  "blueprint_digest": "8cebdbc10bd030360c50885854cba15a449dfe90ecafbbadd8358b52aa66cfaa",
+  "findings": [
+    "Confirmed real second-line double click, blank paragraphs, Shift selection, cancellation, manual sizing and undo/redo. Selection list and AutoFilter checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220537-0A0H4G/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+    "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser coverage uses Chrome and explicit paragraph breaks. Bulk range height calculation was left unchanged."
+  ]
+}
