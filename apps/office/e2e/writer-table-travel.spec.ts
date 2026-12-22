@@ -1258,6 +1258,7 @@ test("a stationary row drag outside the canvas scrolls until reentry or release"
   await expect.poll(scroll, { timeout: 3200 }).toBeGreaterThan(moved);
   await page.mouse.move(x + 30, box.y + box.height - 40);
   const inside = await scroll();
+  expect(inside).toBeGreaterThan(moved);
   await page.waitForTimeout(900);
   expect(await scroll()).toBe(inside);
   await page.mouse.move(x + 30, box.y + box.height + 15);
@@ -1315,6 +1316,24 @@ test("Writer aligns an oversized row at its top during a captured edge drag", /*
   await expect(selected).toHaveCount(4, { timeout: 2500 });
   await page.mouse.up();
   await expect(selected.first()).toHaveText("Start0");
+  // A direct press midway through the tall row must expose its start too.
+  await rows.nth(1).evaluate(
+    /** Clips only the document canvas, leaving ancestor scroll positions alone. @param el - Tall row. @returns Nothing. */
+    (el) => {
+      const port = el.closest<HTMLElement>('[data-layout-mode="paged"]');
+      if (!port) throw Error("Missing viewport");
+      const row = el.getBoundingClientRect();
+      port.scrollTop +=
+        row.top - port.getBoundingClientRect().top + (row.height - port.clientHeight) / 2;
+    },
+  );
+  const viewport = await canvas.boundingBox();
+  if (!viewport) throw Error("Missing viewport");
+  await page.mouse.move(start.x - 7, viewport.y + viewport.height / 2);
+  await page.mouse.down();
+  await expect(selected).toHaveCount(2);
+  expect(Math.abs(((await rows.nth(1).boundingBox())?.y ?? 0) - viewport.y)).toBeLessThan(3);
+  await page.mouse.up();
 });
 
 for (const mode of ["press", "inside", "outside", "right press"] as const) {
@@ -1387,5 +1406,74 @@ for (const mode of ["press", "inside", "outside", "right press"] as const) {
     await page.mouse.move(restored.x + restored.width / 2, y);
     await page.mouse.up();
     await expect(selected).toHaveText(["R0C" + origin, "R1C" + origin]);
+  });
+}
+
+for (const mode of ["top press", "bottom press", "drag up"] as const) {
+  test(`Writer reveals a clipped row on ${mode}`, /** Checks the selected cell frame against SwView's default margin. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 550 });
+    const doc = new SwDoc();
+    doc.GetPageDesc().SetValue({ ...doc.GetPageDesc().GetValue(), height: 26000 });
+    const table = doc.nodes.MakeTableNode("Clipped", { width: 6000 }, doc.paragraphs[0]);
+    table.SetRowsToRepeat(0);
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    for (let r = 0; r < 48; r++) {
+      for (const [c, box] of doc.nodes.AppendTableRow(table, 2).GetTabBoxes().entries())
+        box.GetParagraphs()[0]?.SetText("R" + r + "C" + c);
+    }
+    await openTables(page, doc);
+    const grid = page.getByRole("table", { name: "Clipped", exact: true });
+    const rows = grid.locator("tr");
+    const row = rows.nth(22);
+    await expect(row).toContainText("R22C0");
+    const bottom = mode === "bottom press";
+    const clip = await row.evaluate(
+      /** Leaves part of the requested row inside the viewport. @param tr - Target. @param bottom - Clip at bottom. @returns Device clip. */ (
+        tr,
+        bottom,
+      ) => {
+        const port = tr.closest<HTMLElement>('[data-layout-mode="paged"]');
+        if (!port) throw Error("Missing Writer canvas");
+        const rect = tr.getBoundingClientRect();
+        const y = port.getBoundingClientRect().top + port.clientTop;
+        port.scrollTop += bottom
+          ? rect.bottom - y - port.clientHeight - 0.3 * rect.height
+          : rect.top - y + 0.3 * rect.height;
+        return { y, height: port.clientHeight, x: port.scrollLeft };
+      },
+      bottom,
+    );
+    const target = await row.boundingBox();
+    const start = await rows.nth(mode === "drag up" ? 24 : 22).boundingBox();
+    if (!target || !start) throw Error("Missing row");
+    const selected = grid.locator('[data-writer-editor-selected="true"]');
+    await page.mouse.move(start.x - 7, start.y + start.height / 2);
+    await page.mouse.down();
+    await expect(selected).toHaveCount(2);
+    // The press opens the table toolbar, so the subsequent move has a smaller viewport.
+    let height = clip.height;
+    if (mode === "drag up") {
+      height = await page.getByRole("region", { name: "Writer document canvas" }).evaluate(
+        /** Reads the viewport at the time of the next gesture. @param el - Canvas. @returns Clip height. */
+        (el) => el.clientHeight,
+      );
+      await page.mouse.move(target.x + 10, target.y + target.height / 2);
+      await expect(selected).toHaveCount(6);
+    }
+    await expect(selected.first()).toHaveText("R22C0");
+    const rect = await row.boundingBox();
+    if (!rect) throw Error("Missing selected row");
+    const gap = bottom ? clip.y + height - rect.y - rect.height : rect.y - clip.y;
+    expect(Math.abs(gap - 0.3 * height)).toBeLessThan(3);
+    await page.mouse.up();
+    expect(
+      await grid.evaluate(
+        /** Reads the horizontal scroll. @param el - Table. @returns Canvas left. */ (el) =>
+          el.closest('[data-layout-mode="paged"]')?.scrollLeft,
+      ),
+    ).toBe(clip.x);
   });
 }

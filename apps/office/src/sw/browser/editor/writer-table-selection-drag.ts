@@ -37,8 +37,8 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
   }
 
   /** Reveals the first selected box as SwCursorShell::SelTableRowOrCol does for the table cursor point. @param frames - Measured table elements. @returns Nothing. */
-  revealColumn(frames: TableFrames): void {
-    if (this.vertical || !this.canvas.clientWidth) return;
+  revealSelection(frames: TableFrames): void {
+    if (!(this.vertical ? this.canvas.clientHeight : this.canvas.clientWidth)) return;
     const first = this.edit.GetView().GetWrtShell().GetTableSel()[0];
     if (!first) return;
     for (const [element, frame] of frames) {
@@ -47,7 +47,12 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
         (candidate) => candidate.box === first && !candidate.repeatedHeadline,
       );
       if (!box) continue;
-      this.canvas.scrollLeft = this.columnOrigin(element, box);
+      if (this.vertical) {
+        const { top, bottom } = box.rect;
+        const origin = this.canvas.getBoundingClientRect().top + this.canvas.clientTop;
+        const delta = writerRevealDelta(top - origin, bottom - top, this.canvas.clientHeight);
+        if (delta) this.canvas.scrollTop += delta;
+      } else this.canvas.scrollLeft = this.columnOrigin(element, box);
       return;
     }
   }
@@ -66,8 +71,12 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
   /** Restores the start in the current frame before projecting the destination. @param point - Mouse or adjacent content point. @returns Whether capture can continue. */
   protected extend(point = this.pointer): boolean {
     const frames = this.refresh();
+    const shell = this.edit.GetView().GetWrtShell();
+    const previous = shell.GetTableCrs()?.GetSelectedBoxes()[0];
     if (!this.project(point, frames)) return false;
-    this.revealColumn(frames);
+    // On reentry the timer may have moved the anchor offscreen. Only follow
+    // a new cursor box, otherwise the viewport snaps back to the original row.
+    if (previous !== shell.GetTableCrs()?.GetSelectedBoxes()[0]) this.revealSelection(frames);
     return true;
   }
 

@@ -863,7 +863,7 @@ export class BrowserWriterEditWindow {
               hit.cell,
               hit.row !== Boolean(hit.frame.mouseGeometry?.vertical),
             );
-            this.selectionDrag.revealColumn(this.tableFrames);
+            this.selectionDrag.revealSelection(this.tableFrames);
           }
         }
         event.preventDefault();
