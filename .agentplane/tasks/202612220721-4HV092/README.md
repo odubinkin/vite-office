@@ -1,10 +1,11 @@
 ---
 id: "202612220721-4HV092"
 title: "Audit Writer viewport after inline and border formatting"
-status: "DOING"
+result_summary: "Aligned Writer viewport after inline formatting."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts"
   findings:
     - "The four Chrome failures now pass, including subsequent input, selection and history checks."
-commit: null
+commit:
+  hash: "b5ed19818bde9e3ed64e372897816828eeaae155"
+  message: "🐛 4HV092 code: reveal Writer selections and carets after character formatting"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer inline formatting and borders with upstream cursor updates."
+  -
+    author: "CODER"
+    body: "Verified: 33 targeted tests, 15 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b5ed19818 with 33 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T07:27:42.720Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 33 targeted tests, 15 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T07:26:28.627Z"
+doc_updated_at: "2026-12-22T07:27:42.721Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer formatting with upstream cursor reveal for stationary text and table selections and fix confirmed discrepancies."
 sections:
