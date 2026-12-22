@@ -1,10 +1,11 @@
 ---
 id: "202612220050-DVRVKC"
 title: "Match Writer comment protection and tracked deletion behavior"
-status: "DOING"
+result_summary: "Aligned Writer note editing and menu actions with protected and deleted anchors."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
   findings:
     - "Undo unlocks the same mounted note. A displayed deletion blocks reply and delete."
-commit: null
+commit:
+  hash: "ba963a30d6c65c4d5690cf18186390a3669bf745"
+  message: "🐛 DVRVKC code: respect Writer comment anchor protection in editing and menus"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer annotation editing and menu protection in locked and deleted text."
+  -
+    author: "CODER"
+    body: "Verified: Verified 34 focused Writer cases, three Chrome workflows, typecheck, scoped lint and build."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified ba963a30d with 34 focused Writer tests and 3 Chrome cases including undo and retyping, scoped lint, build and typecheck."
+  -
+    type: "status"
+    at: "2026-12-22T00:56:42.668Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 34 focused Writer cases, three Chrome workflows, typecheck, scoped lint and build."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:55:33.153Z"
+doc_updated_at: "2026-12-22T00:56:42.669Z"
 doc_updated_by: "CODER"
 description: "Audit existing annotation menu and editing paths when an anchor is protected or its deletion is tracked. Align connected controls and input with Writer."
 sections:
