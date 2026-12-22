@@ -1,10 +1,11 @@
 ---
 id: "202612220950-5F6TGA"
 title: "Align Calc replacement input and reference hit positions"
-status: "DOING"
+result_summary: "Aligned Calc replacement input with the first typed character."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/alignment.spec.ts"
   findings:
     - "Both original double-click cases pass with unchanged expectations."
-commit: null
+commit:
+  hash: "5f58427ea111aad881080cb239e370bf33224323"
+  message: "🐛 5F6TGA code: derive Calc replacement alignment from the initial keystroke"
 comments:
   -
     author: "CODER"
     body: "Start: align existing editor with ScInputHandler::UpdateAdjust."
+  -
+    author: "CODER"
+    body: "Verified: 39 targeted tests, 20 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 5f58427ea with 39 Calc tests, 20 Chrome scenarios, build, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:55:44.090Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 39 targeted tests, 20 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:53:45.496Z"
+doc_updated_at: "2026-12-22T09:55:44.091Z"
 doc_updated_by: "CODER"
 description: "Resolve the numeric-cell replacement alignment mismatch uncovered by DE7V57. Verify existing formula reference and editor selection gestures."
 sections:
