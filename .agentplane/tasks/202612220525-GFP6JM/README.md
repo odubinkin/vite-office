@@ -1,10 +1,11 @@
 ---
 id: "202612220525-GFP6JM"
 title: "Check Space handling in Writer and Calc menus"
-status: "DOING"
+result_summary: "Preserved menu focus on Space and restored auxiliary activation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-disabled-menubar.test.tsx"
   findings:
     - "Disabled and empty children, standalone and physical auxiliary activation passed."
-commit: null
+commit:
+  hash: "7c7ca428b8d631a1572a1693f484aa01015fe54d"
+  message: "🐛 GFP6JM code: preserve unselected menu focus and auxiliary activation"
 comments:
   -
     author: "CODER"
     body: "Start: compare Space activation in Writer and Calc menus with upstream VCL."
+  -
+    author: "CODER"
+    body: "Verified: 158 targeted tests, 9 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 7c7ca428b with 98 shared and 60 Writer tests, 9 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T05:30:44.261Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 158 targeted tests, 9 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:29:43.927Z"
+doc_updated_at: "2026-12-22T05:30:44.261Z"
 doc_updated_by: "CODER"
 description: "Compare VCL menu keyboard handling with top-level triggers and open menus, including browser click synthesis."
 sections:
