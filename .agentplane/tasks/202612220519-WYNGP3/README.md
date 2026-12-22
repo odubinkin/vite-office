@@ -1,10 +1,11 @@
 ---
 id: "202612220519-WYNGP3"
 title: "Audit Writer and Calc popup drag release"
-status: "DOING"
+result_summary: "Aligned Writer and Calc popup drag release with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-popup-mouse.test.tsx"
   findings:
     - "Both baseline regressions passed after sharing release handling across menu types."
-commit: null
+commit:
+  hash: "03f530512c17e35120c11a8aff0bea0c8a0f5d5d"
+  message: "🐛 WYNGP3 code: share drag release handling across Writer and Calc command menus"
 comments:
   -
     author: "CODER"
     body: "Start: compare context menu drag gestures and release with VCL."
+  -
+    author: "CODER"
+    body: "Verified: 157 targeted tests, 10 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 03f530512 with 98 shared and 59 Writer tests, 10 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T05:25:44.021Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 157 targeted tests, 10 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T05:24:28.981Z"
+doc_updated_at: "2026-12-22T05:25:44.021Z"
 doc_updated_by: "CODER"
 description: "Compare existing context popup and toolbar submenu press, release, cancellation, modifiers and focus with upstream. Fix verified differences without expanding commands or changing dialogs and file actions."
 sections:
