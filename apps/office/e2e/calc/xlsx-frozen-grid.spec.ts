@@ -1,4 +1,5 @@
 /** @fileoverview Browser regression for frozen pane rendering and file view state. */
+import { checkPaneDraft } from "./live-pane-edit";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
@@ -240,4 +241,11 @@ test("Calc wheel moves only the unfrozen axes under the pointer", /** Checks the
     .poll(async () => (await fixedColumn.boundingBox({ timeout: 1500 }))?.y, { timeout: 2500 })
     .toBe(left.y - 25);
   await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("F11");
+});
+
+test("Calc scrolls the live editor inside frozen rows", /** Checks frozen view bounds. @param fixtures - Chrome fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, corner } = await openFrozenGrid(page);
+  await checkPaneDraft(page, corner, grid.locator('[data-calc-column="0"][data-calc-row="10"]'));
 });

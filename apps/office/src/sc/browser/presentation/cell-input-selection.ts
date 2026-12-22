@@ -73,6 +73,28 @@ export function setCellInputSelection(
       range.startOffset,
     );
   else selection.addRange(range);
+
+  // ImpEditView::ShowCursor follows the moving endpoint. Scroll only the
+  // edit surface, never the worksheet or another pane containing this cell.
+  if (editor.clientHeight && editor.scrollHeight > editor.clientHeight && selection.focusNode) {
+    if (focus === 0) editor.scrollTop = 0;
+    else if (
+      focus === editor.textContent?.length &&
+      editor.querySelector("br[data-edit-placeholder]")
+    )
+      editor.scrollTop = editor.scrollHeight;
+    else {
+      const caret = doc.createRange();
+      caret.setStart(selection.focusNode, selection.focusOffset);
+      caret.collapse(true);
+      const rect = caret.getBoundingClientRect();
+      if (!rect.height) return;
+      const top = editor.getBoundingClientRect().top + editor.clientTop;
+      if (rect.top < top) editor.scrollTop -= Math.ceil(top - rect.top);
+      else if (rect.bottom > top + editor.clientHeight)
+        editor.scrollTop += Math.ceil(rect.bottom - top - editor.clientHeight);
+    }
+  }
 }
 
 /** Maps the synthetic single click from ScGridWindow::MouseButtonUp to a UTF-16 offset after rendering the actual editor. @param editor - Focused edit view. @param x - Client X. @param y - Client Y. @returns Insertion point if the browser resolved a hit in this editor. */

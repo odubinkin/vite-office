@@ -1,4 +1,5 @@
 /** @fileoverview Production Chromium coverage of normal split windows loaded from XLSX. */
+import { checkPaneDraft } from "./live-pane-edit";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
@@ -311,3 +312,10 @@ for (const columns of [true, false])
     );
     await expect(firstCell(grid, 0)).toHaveAttribute("aria-label", "B3");
   });
+
+test("Calc scrolls the live editor inside a normal split", /** Checks split view bounds. @param fixtures - Chrome fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid } = await openSplitSheet(page);
+  await checkPaneDraft(page, firstCell(grid, 0), firstCell(grid, 2));
+});
