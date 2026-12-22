@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220150-X2C7YH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:58:24.780Z",
+  "verdict": "pass",
+  "summary": "Restored gesture capture alongside comment dismissal and measured the reference and page break after scrolling.",
+  "evaluated_sha": "a1ba35565f4672f95a87a7912397d78a95a9b7c1",
+  "blueprint_digest": "a1d9b67ca60ffb5b8dd198fb3243b513da5b299528a4208a09bce3556d42b3ed",
+  "findings": [
+    "The shared sampler advances on outside release. Return commits the tracked print boundary and Escape cancels it."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220150-X2C7YH/README.md",
+    "apps/office/e2e/calc/formula-pointing.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+    "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Manual print boundaries verified in mounted worksheet tests. Chrome covered live formula gestures and note dismissal."
+  ]
+}
