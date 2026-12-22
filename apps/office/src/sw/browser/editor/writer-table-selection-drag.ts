@@ -48,9 +48,15 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
       );
       if (!box) continue;
       if (this.vertical) {
-        const { top, bottom } = box.rect;
+        const { top, bottom, left, right } = box.rect;
         const origin = this.canvas.getBoundingClientRect().top + this.canvas.clientTop;
-        const delta = writerRevealDelta(top - origin, bottom - top, this.canvas.clientHeight);
+        const delta = writerRevealDelta(
+          top - origin,
+          bottom - top,
+          this.canvas.clientHeight,
+          right - left,
+          this.canvas.clientWidth,
+        );
         if (delta) this.canvas.scrollTop += delta;
       } else this.canvas.scrollLeft = this.columnOrigin(element, box);
       return;
@@ -62,7 +68,7 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
     const { left, right } = cell.rect;
     return writerHorizontalOrigin(
       this.canvas,
-      { left, width: right - left },
+      { left, width: right - left, height: cell.rect.bottom - cell.rect.top },
       this.canvas.scrollLeft,
       element,
     );
@@ -128,7 +134,13 @@ export class WriterTableSelectionDrag extends WriterSelectionDrag {
         if (best !== undefined && (best >= 0 ? gap < 0 || gap >= best : gap < 0 && gap <= best))
           continue;
         const step = this.vertical
-          ? writerRevealDelta(rect.top - start, rect.bottom - rect.top, size)
+          ? writerRevealDelta(
+              rect.top - start,
+              rect.bottom - rect.top,
+              size,
+              rect.right - rect.left,
+              this.canvas.clientWidth,
+            )
           : this.columnOrigin(element, candidate) - this.canvas.scrollLeft;
         // TimerHandler falls through to Up/Down when the same box cannot
         // scroll any farther. Avoid bouncing back to the head of a tall row.

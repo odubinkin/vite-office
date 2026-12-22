@@ -1973,10 +1973,12 @@ test("Shift vertical travel skips the remaining paragraphs of a tall selected bo
   });
   await travel(page, "Shift+ArrowUp", "Tall23");
   await expect(selected).toHaveCount(2);
-  await expect(page.getByText("Tall23", { exact: true })).toBeInViewport({
+  // Point is in the last paragraph, but SwView::Scroll aligns the oversized frame.
+  await expect(page.getByText("Left1", { exact: true })).toBeInViewport({
     ratio: 0.95,
     timeout: 2000,
   });
+  await expect(page.getByText("Tall23", { exact: true })).not.toBeInViewport();
   await travel(page, "Shift+ArrowUp", "Left0");
   await expect(selected).toHaveCount(1);
   await expect(page.getByText("Left0", { exact: true })).toBeInViewport({
@@ -2020,7 +2022,7 @@ test("Shift vertical travel resumes from the ordered end after a single box reve
   await expect(selected).toHaveCount(2);
 });
 
-test("Shift vertical travel reveals the wrapped endpoint on a rejected move into body text", /** Checks the last selected paragraph below the viewport and reverse travel. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+test("Shift vertical travel aligns an oversized selected cell while moving to its wrapped endpoint", /** Checks the last selected paragraph below the viewport and reverse travel. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1050, height: 480 });
@@ -2041,37 +2043,32 @@ test("Shift vertical travel reveals the wrapped endpoint on a rejected move into
   await page.keyboard.press("Home");
   await travel(page, "Shift+ArrowDown", text);
   await expect(selected).toHaveCount(2);
-  const start = await canvas.evaluate(
-    /** Reads initial scroll. @param node - Canvas. @returns Offset. */ (node) => node.scrollTop,
+  const topGap =
+    /** Checks the cell frame independently of the text endpoint. @returns Distance from the canvas top. */ () =>
+      selected.last().evaluate(
+        /** Measures the projected frame. @param cell - Selected box. @returns Absolute offset. */ (
+          cell,
+        ) => {
+          const port = cell.closest<HTMLElement>('[data-layout-mode="paged"]');
+          if (!port || cell.getBoundingClientRect().height <= port.clientHeight)
+            throw Error("Expected an oversized cell");
+          return Math.abs(
+            cell.getBoundingClientRect().top - port.getBoundingClientRect().top - port.clientTop,
+          );
+        },
+      );
+  await expect.poll(topGap, { timeout: 2500 }).toBeLessThan(2);
+  await canvas.evaluate(
+    /** Move away from the frame origin before extending. @param el - Canvas. @returns Nothing. */ (
+      el,
+    ) => {
+      el.scrollTop += 100;
+    },
   );
+  expect(await topGap()).toBeGreaterThan(50);
   await travel(page, "Shift+ArrowDown", text);
   expect(await caretIndex(page)).toBe(text.length);
-  await expect
-    .poll(
-      /** Measures the collapsed selection focus inside its real viewport. @returns Whether visible. */ () =>
-        canvas.evaluate(
-          /** Reads the viewport and focus rectangle. @param node - Canvas. @returns End visible. */ (
-            node,
-          ) => {
-            const s = getSelection();
-            if (!s?.focusNode) return false;
-            const range = document.createRange();
-            range.setStart(s.focusNode, s.focusOffset);
-            range.collapse(true);
-            const rect = range.getBoundingClientRect(),
-              view = node.getBoundingClientRect();
-            return rect.height > 0 && rect.top >= view.top && rect.bottom <= view.bottom;
-          },
-        ),
-      { timeout: 2500 },
-    )
-    .toBe(true);
-  expect(
-    await canvas.evaluate(
-      /** Reads resulting scroll. @param node - Canvas. @returns Offset. */ (node) =>
-        node.scrollTop,
-    ),
-  ).toBeGreaterThan(start);
+  await expect.poll(topGap, { timeout: 2500 }).toBeLessThan(2);
   await expect(selected).toHaveCount(2);
   await travel(page, "Shift+ArrowUp", "Anchor");
   await expect(selected).toHaveCount(1);

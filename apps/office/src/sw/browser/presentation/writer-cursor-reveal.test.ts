@@ -1,6 +1,10 @@
 /** @fileoverview Checks SwView::CalcPt left clipping at device scale. */
 import { expect, it } from "vitest";
-import { getWriterCaretRect, writerHorizontalOrigin } from "./writer-cursor-reveal";
+import {
+  getWriterCaretRect,
+  writerHorizontalOrigin,
+  writerRevealDelta,
+} from "./writer-cursor-reveal";
 
 it("limits leftward travel to the zoomed print margin and allows protruding text", /** Checks a 150 percent page after a provisional scroll for pointer hit testing. @returns Nothing. */ () => {
   const canvas = document.createElement("div");
@@ -58,3 +62,15 @@ it.each([
     }
   },
 );
+
+it("uses both frame dimensions when calculating SwView scroll margins", /** Checks clipped, visible and oversized axes at the native 30 percent boundary. @returns Nothing. */ () => {
+  expect(writerRevealDelta(380, 40, 400, 210, 300)).toBe(140);
+  expect(writerRevealDelta(380, 40, 400, 211, 300)).toBe(200);
+  expect(writerRevealDelta(-10, 40, 400, 450, 300)).toBe(-190);
+  expect(writerRevealDelta(20, 40, 400, 450, 300)).toBe(0);
+  expect(writerRevealDelta(-90, 500, 400, 40, 300)).toBe(-90);
+  expect(writerRevealDelta(60, 500, 400, 40, 300)).toBe(60);
+  const canvas = document.createElement("div");
+  Object.defineProperties(canvas, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+  expect(writerHorizontalOrigin(canvas, new DOMRect(380, 0, 40, 450))).toBe(200);
+});

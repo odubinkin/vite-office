@@ -115,12 +115,21 @@ export function useWriterSearchCursorReveal(
   );
 }
 
-/** Mirrors SwView::CalcPt for default cursor movement in a clipped browser canvas. @param start - Cursor start relative to the viewport. @param extent - Cursor size. @param size - Visible axis length. @returns Delta on this axis. */
-export function writerRevealDelta(start: number, extent: number, size: number): number {
+/** Mirrors SwView::CalcPt for default cursor movement in a clipped browser canvas. @param start - Cursor start relative to the viewport. @param extent - Cursor size. @param size - Visible axis length. @param crossExtent - Rectangle length along the other axis. @param crossSize - Viewport length along the other axis. @returns Delta on this axis. */
+export function writerRevealDelta(
+  start: number,
+  extent: number,
+  size: number,
+  crossExtent = 0,
+  crossSize = 0,
+): number {
   if (size <= 0 || (start >= 0 && start + extent <= size)) return 0;
   // sw/inc/view.hxx specifies 30 percent for nScrollX and nScrollY.
   const margin = size * 0.3;
-  if (extent + margin > size) return start - Math.max(0, (size - extent) / 2);
+  // SwView::Scroll selects half of the remaining space on both axes
+  // when either dimension cannot accommodate the normal scroll margin.
+  if (extent + margin > size || (crossSize > 0 && crossExtent + crossSize * 0.3 > crossSize))
+    return start - Math.max(0, (size - extent) / 2);
   return start < 0 ? Math.floor(start - margin) : Math.ceil(start + extent - size + margin);
 }
 
@@ -135,22 +144,7 @@ function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
   const cell = element?.closest("[data-writer-table-box]");
   if (cell && host.contains(cell) && cell.getAttribute("data-writer-editor-selected") === "true") {
     const frame = cell.getBoundingClientRect();
-    if (frame.width && frame.height) {
-      const fitsX = frame.width <= canvas.clientWidth;
-      const fitsY = frame.height <= canvas.clientHeight;
-      if (fitsX && fitsY) return revealWriterRect(canvas, frame);
-      // Keep the moving text endpoint reachable along an oversized axis.
-      const point = getWriterCaretRect(host, downstream) ?? frame;
-      return revealWriterRect(
-        canvas,
-        new DOMRect(
-          fitsX ? frame.left : point.left,
-          fitsY ? frame.top : point.top,
-          fitsX ? frame.width : point.width,
-          fitsY ? frame.height : point.height,
-        ),
-      );
-    }
+    if (frame.width && frame.height) return revealWriterRect(canvas, frame);
   }
   const caret = getWriterCaretRect(host, downstream);
   if (caret) revealWriterRect(canvas, caret);
@@ -226,14 +220,16 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
  */
 export function writerHorizontalOrigin(
   canvas: HTMLElement,
-  caret: Pick<DOMRect, "left" | "width">,
+  caret: Pick<DOMRect, "left" | "width" | "height">,
   origin = canvas.scrollLeft,
   node = canvas.ownerDocument.getSelection()?.focusNode,
 ): number {
   const offset = canvas.scrollLeft - canvas.getBoundingClientRect().left - canvas.clientLeft;
   const left = caret.left + offset;
   const start = left - origin;
-  const destination = origin + writerRevealDelta(start, caret.width, canvas.clientWidth);
+  const destination =
+    origin +
+    writerRevealDelta(start, caret.width, canvas.clientWidth, caret.height, canvas.clientHeight);
   if (start >= 0 || !canvas.clientWidth) return destination;
   const element = node instanceof Element ? node : node?.parentElement;
   const page = element?.closest<HTMLElement>("[data-writer-page]");
@@ -264,6 +260,8 @@ function revealWriterRect(canvas: HTMLElement, caret: DOMRect, node?: Node): voi
     caret.top - clip.top - canvas.clientTop,
     caret.height,
     canvas.clientHeight,
+    caret.width,
+    canvas.clientWidth,
   );
   const left = writerHorizontalOrigin(canvas, caret, canvas.scrollLeft, node);
   if (dy) canvas.scrollTop += dy;
