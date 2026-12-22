@@ -1,4 +1,5 @@
 /** @fileoverview Resolves Writer pointer and table cursor positions using mounted text frames. */
+import { browserTextLineRect } from "../../../vcl/browser/text-line-measurement";
 import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwCursor } from "../../source/core/crsr/swcrsr";
 import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
@@ -342,7 +343,10 @@ export function writerLineTarget(
     const end = getWriterTextCaretPoint(frame, line.end - start);
     range.setStart(anchor.node, anchor.offset);
     range.setEnd(end.node, end.offset);
-    const rect = range.getClientRects()[0];
+    const rect = browserTextLineRect(
+      range,
+      anchor.node instanceof Text ? anchor.node.data[anchor.offset - 1] : undefined,
+    );
     if (rect) {
       const hit = frame.ownerDocument.caretRangeFromPoint?.(
         targetVertical ? rect.left + rect.width / 2 : inline,

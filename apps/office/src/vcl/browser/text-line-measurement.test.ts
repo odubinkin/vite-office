@@ -135,3 +135,28 @@ it("groups downward glyphs by column when measuring a vertical Writer frame", /*
     else Reflect.deleteProperty(Range.prototype, "getClientRects");
   }
 });
+
+it("assigns the painted soft hyphen only to the preceding line", /** Exercises the duplicate rectangle returned for the following character across inline runs. @returns Nothing. */ () => {
+  const element = document.createElement("p");
+  element.innerHTML = "<span>a\u00ad</span><span>b</span>";
+  const original = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects");
+  const hyphen = new DOMRect(9, 0, 5, 14);
+  Object.defineProperty(Range.prototype, "getClientRects", {
+    configurable: true,
+    value:
+      /** Supplies the painted hyphen and the real glyph on separate lines. @param this - Device range. @returns Glyph boxes. */ function (
+        this: Range,
+      ) {
+        return this.toString() === "b" ? [hyphen, new DOMRect(0, 18, 9, 14)] : [hyphen];
+      },
+  });
+  try {
+    expect(measureBrowserTextLines(element, "a\u00adb", 240, 7)).toEqual([
+      { start: 7, end: 9, height: 270 },
+      { start: 9, end: 10, height: 240 },
+    ]);
+  } finally {
+    if (original) Object.defineProperty(Range.prototype, "getClientRects", original);
+    else Reflect.deleteProperty(Range.prototype, "getClientRects");
+  }
+});

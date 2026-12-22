@@ -665,3 +665,89 @@ for (const extend of [false, true]) {
     });
   });
 }
+
+for (const extend of [false, true]) {
+  test(`Writer steps horizontally across a soft wrap from both sides (Shift=${extend})`, /** Checks ordinary and extending travel across the two visual carets of one offset. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    await cell.click();
+    const word = "W".repeat(32);
+    await page.keyboard.insertText(word);
+    const offset = /** Reads the moving endpoint. @returns DOM offset. */ () =>
+      page.evaluate(
+        /** Reads focus in one text run. @returns Offset. */ () =>
+          window.getSelection()?.focusOffset ?? -1,
+      );
+    await cell.click({ position: { x: 8, y: 6 } });
+    await page.keyboard.press("End");
+    const boundary = await offset();
+    expect(boundary).toBeGreaterThan(0);
+    expect(boundary).toBeLessThan(word.length);
+    const modifier = extend ? "Shift+" : "";
+    await page.keyboard.press(modifier + "ArrowRight");
+    expect(await offset()).toBe(boundary + 1);
+    await page.keyboard.press(modifier + "ArrowLeft");
+    expect(await offset()).toBe(boundary);
+    await page.keyboard.press(modifier + "ArrowLeft");
+    expect(await offset()).toBe(boundary - 1);
+    await page.keyboard.press(modifier + "ArrowRight");
+    expect(await offset()).toBe(boundary);
+    await page.keyboard.press("Home");
+    expect(await offset()).toBe(boundary);
+    await page.keyboard.press(modifier + "ArrowLeft");
+    expect(await offset()).toBe(boundary - 1);
+    await page.keyboard.insertText("!");
+    await expect(cell).toHaveText(
+      word.slice(0, boundary - 1) + "!" + word.slice(extend ? boundary : boundary - 1),
+    );
+  });
+}
+
+for (const [kind, separator] of [
+  ["zero width space", "\u200b"],
+  ["soft hyphen", "\u00ad"],
+  ["line break", "\n"],
+] as const) {
+  test(`Writer steps across a ${kind} at a cell wrap`, /** Checks edit offsets for an invisible character on a wrapped line. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const first = "W".repeat(14),
+      last = "M".repeat(14);
+    await cell.click();
+    await page.keyboard.insertText(first);
+    if (separator === "\n") await page.keyboard.press("Shift+Enter");
+    else await page.keyboard.insertText(separator);
+    await page.keyboard.insertText(last);
+    await expect(cell).toHaveJSProperty("textContent", first + separator + last, { timeout: 1800 });
+    const offset = /** Counts actual paragraph text before the caret. @returns UTF16 units. */ () =>
+      cell.evaluate(
+        /** Reads a native range. @param element - Paragraph. @returns Offset. */ (element) => {
+          const selection = window.getSelection();
+          if (!selection?.focusNode || !element.contains(selection.focusNode)) return -1;
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          range.setEnd(selection.focusNode, selection.focusOffset);
+          return range.toString().length;
+        },
+      );
+    await cell.click({ position: { x: 8, y: 6 } });
+    await page.keyboard.press("End");
+    expect(await offset()).toBe(first.length + Number(separator !== "\n"));
+    await page.keyboard.press("ArrowDown");
+    expect(await offset()).toBeGreaterThan(first.length + 1);
+    await page.keyboard.press("Home");
+    expect(await offset()).toBe(first.length + 1);
+    await page.keyboard.press("ArrowLeft");
+    expect(await offset()).toBe(first.length);
+    await page.keyboard.press("ArrowRight");
+    expect(await offset()).toBe(first.length + 1);
+    await page.keyboard.press("Shift+ArrowLeft");
+    expect(await offset()).toBe(first.length);
+    await page.keyboard.insertText("!");
+    await expect(cell).toHaveJSProperty("textContent", first + "!" + last, { timeout: 1800 });
+  });
+}

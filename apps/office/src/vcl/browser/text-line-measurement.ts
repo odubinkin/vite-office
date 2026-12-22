@@ -6,6 +6,20 @@ export interface BrowserTextLine {
   readonly height: number;
 }
 
+/** Gets a rectangle on the requested line. Chromium may prefix a range after
+ * U+00AD with the painted hyphen from the preceding line.
+ * @param range - One glyph or a single shaped line.
+ * @param previous - Character immediately before the range.
+ * @returns A rectangle on this line when the range has geometry.
+ */
+export function browserTextLineRect(
+  range: Range,
+  previous: string | undefined,
+): DOMRect | undefined {
+  const rects = range.getClientRects();
+  return previous === "\u00ad" && rects.length > 1 ? rects[1] : rects[0];
+}
+
 /** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @param textNodes - Optional owner-filtered text traversal. @param lineLimit - Optional bounded device pass. @param vertical - Whether lines progress across the horizontal axis. @returns Measured native lines. */
 export function measureBrowserTextLines(
   element: HTMLElement,
@@ -33,7 +47,8 @@ export function measureBrowserTextLines(
       const size = String.fromCodePoint(textNode.data.codePointAt(index) as number).length;
       range.setStart(textNode, index);
       range.setEnd(textNode, index + size);
-      const rect = measurePortion?.(textNode) ?? range.getClientRects()[0];
+      const rect =
+        measurePortion?.(textNode) ?? browserTextLineRect(range, text[offset - base - 1]);
       const extent = rect && (vertical ? rect.width : rect.height);
       if (rect && extent && extent > 0) {
         const top = vertical ? rect.left : rect.top;
