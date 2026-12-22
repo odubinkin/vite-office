@@ -279,3 +279,34 @@ describe("native list Enter", /** Registers actual-node behavior. @returns Nothi
     expect(f.first.GetNumRule()).toBeUndefined();
   });
 });
+
+it.each(["bullet", "numbered"] as const)(
+  "carries the outer margin into every level of a new %s list",
+  /** Tests a hanging first line and history in a table cell. @param kind - List family. @returns Nothing. */ (
+    kind,
+  ) => {
+    const { shell, first, second } = fixture();
+    first.SetText("Item");
+    first.SetParagraphTextLeftMargin(840);
+    first.SetParagraphFirstLineIndent(-240);
+    shell.FocusNode(first);
+    expect(shell.SetParagraphListKind(kind)).toBe(true);
+    expect(first.GetParagraphTextLeftMargin()).toBe(0);
+    const rule = first.GetNumRule();
+    expect(first.GetListId()).toBe(rule?.GetDefaultListId());
+    for (const level of [0, 1, 9]) {
+      expect(rule?.Get(level).GetIndentAt()).toBe(720 + 360 * level + 600);
+      expect(rule?.Get(level).GetListtabPos()).toBe(720 + 360 * level + 600);
+    }
+    expect(second.GetNumRule()).toBeUndefined();
+    expect(shell.Undo()).toBe(true);
+    expect(first.GetParagraphTextLeftMargin()).toBe(840);
+    expect(first.GetParagraphFirstLineIndent()).toBe(-240);
+    expect(first.GetNumRule()).toBeUndefined();
+    expect(shell.Redo()).toBe(true);
+    expect(first.GetNumRule()?.Get(0).GetIndentAt()).toBe(1320);
+    shell.SetInFrontOfLabel(true);
+    expect(shell.SetParagraphListKind("none")).toBe(true);
+    expect(shell.IsInFrontOfLabel()).toBe(false);
+  },
+);

@@ -69,3 +69,40 @@ test("Writer bullets and numbering" /** Verifies Format submenu and persistent f
   await expect(secondMarker).toHaveCount(0);
   await expect(secondParagraph).toHaveText("Second list item");
 });
+
+test("Writer keeps the paragraph indent when starting and switching a list", /** Exercises the live indentation and list commands. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text" });
+  await editor.fill("Indented");
+  const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+  await toolbar.getByRole("button", { name: "Increase", exact: true }).click();
+  const indent = await editor.evaluate(
+    /** Reads the paragraph margin in points. @param element - Editable paragraph. @returns Margin. */ (
+      element: HTMLElement,
+    ) => parseFloat(element.style.marginInlineStart),
+  );
+  expect(indent).toBeGreaterThan(0);
+  for (const name of ["Ordered List", "Unordered List"]) {
+    await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Lists", exact: true }).click();
+    await page.getByRole("menuitemradio", { name, exact: true }).click();
+    await expect(editor).toHaveAttribute(
+      "data-list-kind",
+      name === "Ordered List" ? "numbered" : "bullet",
+    );
+    expect(
+      await editor.evaluate(
+        /** Reads the marker offset in points. @param element - Editable paragraph. @returns Outer list indent. */ (
+          element,
+        ) => parseFloat(element.parentElement?.style.marginInlineStart ?? ""),
+      ),
+    ).toBeCloseTo(indent + 18, 2);
+  }
+  await page.keyboard.press("Control+z");
+  await expect(editor).toHaveAttribute("data-list-kind", "numbered");
+  await page.keyboard.press("Control+z");
+  await expect(editor).toHaveAttribute("data-list-kind", "none");
+  await expect(editor).toHaveText("Indented");
+});

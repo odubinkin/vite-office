@@ -99,6 +99,7 @@ export interface SwTextShellTarget extends Pick<
   | "GetScalingOfSelectedText"
   | "SetCurNumRule"
   | "DelNumRules"
+  | "SetInFrontOfLabel"
   | "GetLayout"
   | "GetTableSel"
   | "SelectionHasNumber"
@@ -924,13 +925,31 @@ export class SwTextShell extends SwBaseShell {
       throw new Error("Unsupported Writer paragraph list kind: " + kind);
     const doc = this.target.GetDoc(),
       range = this.target.GetCursor();
-    if (kind === "none") return this.target.DelNumRules();
+    if (kind === "none") {
+      const changed = this.target.DelNumRules();
+      if (changed) this.target.SetInFrontOfLabel(false);
+      return changed;
+    }
     if (this.GetListKind() === kind) return false;
     const listId = { value: "" },
-      rule =
-        doc.SearchNumRule(range.GetPoint(), false, kind === "numbered", false, 0, listId) ??
-        doc.GetDocumentListsManager().CreateAutomaticNumRule(kind);
-    return this.target.SetCurNumRule(rule, false, listId.value, true);
+      point = range.GetPoint(),
+      previous = doc.SearchNumRule(point, false, kind === "numbered", false, 0, listId);
+    if (previous) return this.target.SetCurNumRule(previous, false, listId.value, true);
+    const rule = doc.GetDocumentListsManager().CreateAutomaticNumRule(kind);
+    const node = point.GetNode();
+    if (node instanceof SwTextNode) {
+      let delta = node.GetAdditionalIndentForStartingNewList();
+      if (delta !== 0) {
+        // Switching list families already includes the old marker's offset.
+        if (node.GetNumRule()) {
+          const format = rule.Get(Math.max(0, Math.min(9, node.GetActualListLevel())));
+          delta -= format.GetIndentAt() + format.GetFirstLineIndent();
+        }
+        rule.ChangeIndent(delta);
+      }
+    }
+    // CreateAutomaticNumRule has already registered the fresh rule and its default list.
+    return this.target.SetCurNumRule(rule, false, rule.GetDefaultListId(), true);
   }
 
   /** Continues the nearest native list through the inherited core rule command and rule-sensitive restart actions. @returns Whether selected list state changed. */

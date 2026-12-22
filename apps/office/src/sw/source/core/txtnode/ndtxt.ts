@@ -71,7 +71,7 @@ import {
 } from "./ndtxt.attributes";
 
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
-import { SwNumRuleItem, type ListLevelIndents } from "../para/paratr";
+import { SwNumRuleItem, ListLevelIndents } from "../para/paratr";
 import { SwpHints, type TextNodeAttribute } from "./ndhints";
 import {
   AppendTextNodeHints,
@@ -578,6 +578,28 @@ export class SwTextNode extends SwContentNode {
   /** Reads the native numbering margin delta. @param textLeft - Whether to use text-left rather than outer-left. @returns Margin delta in twips. */
   public GetLeftMarginWithNum(textLeft = false): number {
     return resolveSwLeftMarginWithNum(this, textLeft);
+  }
+  /** Resolves the outer margin transferred to a new list, respecting independent first-line and text-left overrides. @returns Signed twips. */
+  public GetAdditionalIndentForStartingNewList(): number {
+    const format = this.GetActualNumFormat();
+    const mask =
+      format?.GetPositionAndSpaceMode() === "label-alignment"
+        ? this.AreListLevelIndentsApplicable()
+        : ListLevelIndents.No;
+    const left =
+      format && mask & ListLevelIndents.LeftMargin
+        ? format.GetIndentAt()
+        : this.GetParagraphTextLeftMargin();
+    const first =
+      format && mask & ListLevelIndents.FirstLine
+        ? format.GetFirstLineIndent()
+        : this.GetParagraphFirstLineIndent();
+    const outer = left + Math.min(0, first);
+    return format &&
+      !(mask & ListLevelIndents.FirstLine) &&
+      this.GetDoc().GetDocumentSettingManager().get("IGNORE_FIRST_LINE_INDENT_IN_NUMBERING")
+      ? outer - first
+      : outer;
   }
   /** Reads the native tab-calculation margin. @returns Left margin in twips. */
   public GetLeftMarginForTabCalculation(): number {
