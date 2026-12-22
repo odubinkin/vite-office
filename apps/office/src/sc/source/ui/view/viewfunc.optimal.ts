@@ -238,19 +238,13 @@ function CountWrappedLines(
   return count;
 }
 
-/** Recomputes row geometry and follows the original filtered-row show rule. @param shell - Workbook owner. @param tab - Sheet. @param first - First row. @param last - Last row. @param extra - Extra twips. @returns Nothing. */
-export function SetOptimalRowHeight(
-  shell: ScDocShell,
-  tab: number,
-  first: number,
-  last: number,
-  extra: number,
-): void {
+/** Shares cell measurement between automatic input adjustments and explicit optimal sizing. @param shell - Workbook owner. @param tab - Sheet. @returns A fresh context that respects manually sized rows by default. */
+export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeightContext {
   const doc = shell.GetDocument();
   const device = shell.GetSizeDevice();
   const pixelsPerTwip = 1 / (device?.screenPixelTwips ?? 15);
   const font = new Font();
-  const context = new RowHeightContext(
+  return new RowHeightContext(
     doc.MaxRow(),
     pixelsPerTwip,
     pixelsPerTwip,
@@ -316,6 +310,18 @@ export function SetOptimalRowHeight(
       }
     },
   );
+}
+
+/** Recomputes row geometry and follows the original filtered-row show rule. @param shell - Workbook owner. @param tab - Sheet. @param first - First row. @param last - Last row. @param extra - Extra twips. @returns Nothing. */
+export function SetOptimalRowHeight(
+  shell: ScDocShell,
+  tab: number,
+  first: number,
+  last: number,
+  extra: number,
+): void {
+  const doc = shell.GetDocument();
+  const context = createRowHeightContext(shell, tab);
   context.setForceAutoSize(true);
   context.setExtraHeight(extra);
   doc.FetchTable(tab)?.SetOptimalHeight(context, first, last, true);

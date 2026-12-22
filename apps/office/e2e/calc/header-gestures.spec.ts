@@ -182,7 +182,14 @@ test("Calc Alt arrows size the cursor axes and measure pending input without com
       /** Reads restored width. @returns Pixels. */ async () => (await col.boundingBox())?.width,
     )
     .toBe(initial.width);
+  // The grid accelerator consumes Alt+Down even when there are no values.
   await page.keyboard.press("Alt+ArrowDown");
+  expect((await row.boundingBox())?.height).toBe(base.height);
+  await grid.getByRole("button", { name: "Resize row 1", exact: true }).hover();
+  await page.mouse.down();
+  await page.mouse.move(base.x + 5, base.y + base.height + 25);
+  await page.mouse.up();
+  await grid.focus();
   await expect
     .poll(
       /** Reads actual height. @returns Pixels. */ async () => (await row.boundingBox())?.height,

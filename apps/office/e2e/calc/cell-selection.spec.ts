@@ -783,3 +783,103 @@ test("Calc wraps marked travel across the viewport past a merged corner and hidd
     await expect(name).toHaveValue("B2:AB100");
   }
 });
+
+for (const multiline of [false, true])
+  test(`Calc preserves the caret at edit line boundaries multiline=${multiline}`, /** Checks the edge of the first and last paragraphs in EditView. @param fixtures - Browser fixtures. @param fixtures.page - Sheet frame. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }),
+      editor = page.getByRole("textbox", { name: "Edit cell A1" }),
+      line = page.getByRole("textbox", { name: "Input line" });
+    await cell.click();
+    await page.keyboard.press("F2");
+    await page.keyboard.type("123456");
+    if (multiline) {
+      await page.keyboard.press("Control+Enter");
+      await page.keyboard.type("123XYZ");
+    }
+    await expect(line).toHaveValue(multiline ? "123456\n123XYZ" : "123456");
+    for (const key of ["Home", "ArrowRight", "ArrowRight", "ArrowDown"])
+      await page.keyboard.press(key);
+    await page.keyboard.type("7");
+    await expect(line).toHaveValue(multiline ? "123456\n1273XYZ" : "1273456", { timeout: 1500 });
+    if (multiline) await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.type("8");
+    await expect(editor).toBeFocused();
+    await expect(line).toHaveValue(multiline ? "1238456\n1273XYZ" : "12783456", { timeout: 1500 });
+    await page.keyboard.press("Escape");
+  });
+
+test("Calc double click edits the second line of a committed cell", /** Checks insertion at the hit line, selection replacement, and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Sheet frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }),
+    editor = page.getByRole("textbox", { name: "Edit cell A1" }),
+    line = page.getByRole("textbox", { name: "Input line" });
+  await cell.click();
+  await page.keyboard.press("F2");
+  await page.keyboard.type("first");
+  await page.keyboard.press("Control+Enter");
+  await page.keyboard.type("second");
+  await page.keyboard.press("Enter");
+  const box = await cell.boundingBox();
+  if (!box) throw Error("Missing multiline cell");
+  expect(box.height).toBeGreaterThan(25);
+  await page.mouse.dblclick(box.x + 4, box.y + box.height * 0.75);
+  await expect(editor).toBeFocused();
+  await page.keyboard.type("X");
+  await expect(line).toHaveValue("first\nXsecond", { timeout: 1800 });
+  await page.keyboard.press("Shift+End");
+  await page.keyboard.type("Y");
+  await expect(line).toHaveValue("first\nXY", { timeout: 1800 });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("F2");
+  await expect(line).toHaveValue("first\nsecond", { timeout: 1800 });
+});
+
+test("Calc keeps blank paragraphs and a backward edit selection", /** Checks insertion after consecutive breaks and editing across the final line. @param fixtures - Browser fixtures. @param fixtures.page - Sheet frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+  const line = page.getByRole("textbox", { name: "Input line" });
+  await page.keyboard.press("F2");
+  await page.keyboard.type("one");
+  await page.keyboard.press("Control+Enter");
+  await page.keyboard.press("Control+Enter");
+  await page.keyboard.type("three");
+  await expect(line).toHaveValue("one\n\nthree", { timeout: 1800 });
+  await page.keyboard.press("Shift+Home");
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.type("X");
+  await expect(line).toHaveValue("one\n\nX", { timeout: 1800 });
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Delete");
+  await expect(line).toHaveValue("one\nX", { timeout: 1800 });
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("Y");
+  await expect(line).toHaveValue("one\nXY", { timeout: 1800 });
+});
+
+test("Calc Alt+Down opens the data selection list before row sizing", /** Checks the original grid accelerator after committing an edited cell. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await page.keyboard.type("Apple");
+  await page.keyboard.press("Enter");
+  const row = grid.getByRole("rowheader", { name: "Row 2", exact: true });
+  const before = await row.boundingBox();
+  await page.keyboard.press("Alt+ArrowDown");
+  const list = page.getByRole("listbox", { name: "Selection list values" });
+  await expect(list.getByRole("option", { name: "Apple" })).toBeVisible({ timeout: 2500 });
+  expect((await row.boundingBox())?.height).toBe(before?.height);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(grid.getByRole("gridcell", { name: "A2 Apple" })).toBeVisible({ timeout: 2500 });
+});

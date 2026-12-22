@@ -266,3 +266,43 @@ it("uses native paragraphs for modifier Enter and keeps multiline formulas as fo
   expect(doc.GetRefCellValue(new ScAddress(0, 2, 0)).getEditText()).toBeTruthy();
   s.Close();
 });
+
+it.each([false, true])(
+  "respects manual row height across multiline input and history manual=%s",
+  /** Checks automatic paragraph measurement without forcing manual sizing. @param manual - Fixed row. @returns Nothing. */ (
+    manual,
+  ) => {
+    const s = fixture(),
+      c = s.controller,
+      sheet = c.shell.GetDocument().FetchTable(0);
+    if (!sheet) throw Error("Missing sheet");
+    if (manual) {
+      sheet.SetRowHeightOnly(0, 0, 350);
+      sheet.SetManualHeight(0, 0, true);
+    }
+    const before = sheet.GetRowHeight(0);
+    act(
+      /** Edits one cell with three paragraphs. @returns Nothing. */ () => {
+        c.StartInput(ScInputMode.SC_INPUT_TABLE);
+        c.ChangeInput("first\nsecond\nthird");
+        expect(c.Commit()).toBe(true);
+      },
+    );
+    const after = sheet.GetRowHeight(0);
+    if (manual) expect(after).toBe(before);
+    else expect(after).toBeGreaterThan(2 * before);
+    act(
+      /** Restores the initial row. @returns Nothing. */ () => {
+        expect(c.Undo()).toBe(true);
+      },
+    );
+    expect(sheet.GetRowHeight(0)).toBe(before);
+    act(
+      /** Restores the multiline content. @returns Nothing. */ () => {
+        expect(c.Redo()).toBe(true);
+      },
+    );
+    expect(sheet.GetRowHeight(0)).toBe(after);
+    s.Close();
+  },
+);

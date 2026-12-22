@@ -82,6 +82,13 @@ function paintText(
         content.append(paintRun(doc, segment, points, script, defaults, zoom, portion));
       pos = end;
     }
+    // A terminal LF alone has no following line box in contenteditable.
+    // Give the empty paragraph a caret without adding a model character.
+    if (value.endsWith("\n")) {
+      const br = doc.createElement("br");
+      br.dataset.editPlaceholder = "";
+      content.append(br);
+    }
     editor.replaceChildren(content);
     const subscriptions: (() => void)[] = [];
     for (const run of editor.querySelectorAll<HTMLElement>("[data-font-width]")) {
@@ -262,7 +269,9 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   );
   /** Reads native browser input after the DOM has handled composition, deletion or insertion. @param editor - Actual control. @param typing - Optional native key classification. @returns Nothing. */
   function applyInput(editor: HTMLElement, typing: ReturnType<typeof GetInputTyping> = []): void {
-    const value = editor.innerText ?? editor.textContent ?? "";
+    const value = editor.querySelector("br[data-edit-placeholder]")
+      ? (editor.textContent ?? "")
+      : (editor.innerText ?? editor.textContent ?? "");
     lastPaint.current = "";
     props.onInput(value, readSelection(editor) ?? [value.length, value.length], ...typing);
   }

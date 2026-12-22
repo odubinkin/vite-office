@@ -136,6 +136,47 @@ export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
   return event.inputType === "insertText" ? [true] : [];
 }
 
+/** Applies EditEngine line and document boundaries to the unwrapped in-cell view. @param controller - Active Calc editor. @param event - Browser key. @returns Whether the key was handled. */
+export function handleCellLineBoundary(
+  controller: CalcViewController,
+  event: KeyboardEvent<HTMLElement>,
+): boolean {
+  const key = event.key;
+  if (
+    controller.mode !== ScInputMode.SC_INPUT_TABLE ||
+    event.altKey ||
+    !["Home", "End", "ArrowUp", "ArrowDown"].includes(key)
+  )
+    return false;
+  const selection = readSelection(event.currentTarget, true);
+  if (!selection) return false;
+  const [anchor, focus] = selection;
+  const text = controller.inputText;
+  const whole = event.ctrlKey || event.metaKey;
+  let next = focus;
+  if (key === "Home") next = whole || !focus ? 0 : text.lastIndexOf("\n", focus - 1) + 1;
+  else if (key === "End") {
+    const end = whole ? -1 : text.indexOf("\n", focus);
+    next = end < 0 ? text.length : end;
+  } else {
+    // Let the browser retain the physical X position between adjacent lines.
+    // At the first and last lines EditEngine leaves the moving endpoint in place.
+    if (
+      key === "ArrowUp"
+        ? focus > 0 && text.lastIndexOf("\n", focus - 1) >= 0
+        : text.includes("\n", focus)
+    )
+      return false;
+  }
+  event.preventDefault();
+  const fixed = event.shiftKey ? anchor : next;
+  if (fixed !== anchor || next !== focus) {
+    setCellInputSelection(event.currentTarget, [fixed, next]);
+    controller.SetInputSelection(fixed, next);
+  }
+  return true;
+}
+
 /** Inserts a native edit paragraph for the modifier combination selected by the active view. @param controller - Calc edit owner. @param event - Browser editor key. @returns Whether it inserted a paragraph. */
 export function InsertCalcInputParagraph(
   controller: CalcViewController,

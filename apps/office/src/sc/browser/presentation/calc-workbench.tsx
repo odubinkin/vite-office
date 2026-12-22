@@ -22,6 +22,7 @@ import {
   focusCellInput,
   cellEditOffsetAtPoint,
   InsertCalcInputParagraph,
+  handleCellLineBoundary,
   focusCellFormattingTarget,
   readSelection,
   setCellInputSelection,
@@ -363,6 +364,7 @@ export function CalcWorkbench({
     }
     if (event.key !== "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey)
       inputCommand(event);
+    if (handleCellLineBoundary(controller, event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       controller.Cancel();
@@ -406,7 +408,6 @@ export function CalcWorkbench({
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
-    if (sizeKey(event)) return;
     if (HandleKeepSelectionKey(event, frame)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
       event.preventDefault();
@@ -437,6 +438,8 @@ export function CalcWorkbench({
         return;
       }
     }
+    // TabKeyInput checks registered grid accelerators (including DataSelect) before Alt sizing.
+    if (sizeKey(event)) return;
     if ((event.key === " " || event.code === "Space") && !event.metaKey) {
       const rowSelection = event.shiftKey && !event.ctrlKey && !event.altKey;
       const columnSelection =
