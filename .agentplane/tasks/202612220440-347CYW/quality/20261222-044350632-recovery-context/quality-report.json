@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220440-347CYW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T04:43:50.632Z",
+  "verdict": "pass",
+  "summary": "Calc now removes destination merges after packing filtered source rows.",
+  "evaluated_sha": "2bff55f1c8050cb250c7cfc5cd4147048696d2a9",
+  "blueprint_digest": "26e471372c574cb3f7618379b2ed1300a000987afa0b01a1d5498998fd22994d",
+  "findings": [
+    "Right reaches the adjacent cell after filtered paste and skips the merged cell after manually hidden row paste."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220440-347CYW/README.md",
+    "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+    "apps/office/src/sc/source/ui/view/viewfun3.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Filter and keyboard comparison uses the mounted Calc workbench. Chrome tests cover clipboard and paste integration."
+  ]
+}
