@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220313-KFN958",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T03:18:54.881Z",
+  "verdict": "pass",
+  "summary": "Both header axes now track the source pane and switch only on frozen crossings.",
+  "evaluated_sha": "57e63ab0bf8c4938cc9c97179b1dcf565fcdb78c",
+  "blueprint_digest": "11efd44b8901e7ed5f741ef5ea8252bc6e4fd5e3af01e54529a1421773d3c1d6",
+  "findings": [
+    "Both failing split gestures pass with a controlled Chrome clock and explicit selection checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220313-KFN958/README.md",
+    "apps/office/e2e/calc/xlsx-split-grid.spec.ts",
+    "apps/office/src/sc/browser/presentation/ScGridWindow.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks used Chrome and the split fixture. Frozen cases used the mounted Calc workbench."
+  ]
+}
