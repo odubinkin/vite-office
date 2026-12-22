@@ -1,10 +1,11 @@
 ---
 id: "202612220907-P0JRT1"
 title: "Audit Calc cursor and range travel across hidden and merged cells"
-status: "DOING"
+result_summary: "Aligned Calc screen navigation through merged cells and formula references."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "All three screen command regressions passed along with hidden-origin arrow and selection cases."
-commit: null
+commit:
+  hash: "d1f903ae0dfe2e137cb86fa2fd2266eae4898c04"
+  message: "🐛 P0JRT1 code: preserve Calc screen endpoints through merges and formula input"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc cursor and selection travel over hidden and merged cells with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 55 targeted tests, 8 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d1f903ae0 with npm run test:calc -- calc-page-cursor.test tabview2-protection.test tabview3.test calc-presenters.test viewdata.page.test --maxWorkers=1 (55 passed), eight Chrome cell-selection cases, Vite build, typecheck, scoped Prettier, ESLint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:14:59.873Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 55 targeted tests, 8 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:13:47.836Z"
+doc_updated_at: "2026-12-22T09:14:59.874Z"
 doc_updated_by: "CODER"
 description: "Match existing arrow and selection navigation against the native Calc view for hidden columns, rows and merged cells."
 sections:
