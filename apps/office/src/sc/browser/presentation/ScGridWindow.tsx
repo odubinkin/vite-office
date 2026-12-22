@@ -255,53 +255,58 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     kind: "cell" | "column" | "row",
     start: () => void,
   ): void {
+    /** Pointer coordinates and optional live hit target for this gesture. */
+    type MovePoint = Pick<globalThis.PointerEvent, "clientX" | "clientY" | "target">;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    /** Releases only this gesture's repeat timer. @returns Nothing. */
-    function stopRepeat(): void {
-      clearTimeout(timer);
+    let pending: MovePoint | undefined;
+    /** Mirrors SelectionEngine::ImpWatchDog. Replay the latest outside coordinates against the current viewport. @returns Nothing. */
+    function repeat(): void {
       timer = undefined;
+      if (pending) move(pending);
     }
-    /** Maps real client geometry before revealing the endpoint,then repeats only while the pointer is outside the client. @param pointer - Current pointer coordinates. @returns Nothing. */
-    function move(pointer: Pick<globalThis.PointerEvent, "clientX" | "clientY" | "target">): void {
-      stopRepeat();
-      const client = grid.current as HTMLDivElement;
-      const body = calcGridBodyPoint(client, pointer, geometry, kind === "cell");
-      const position = pointerCell(pointer.target, body);
-      props.onDrag?.(position, kind);
-      props.onReveal?.(position, kind);
+    /** In-client moves take effect immediately. Outside moves share the active VCL deadline. @param pointer - Current client coordinates. @returns Nothing. */
+    function move(pointer: MovePoint): void {
+      const client = grid.current;
+      if (!client) return;
+      // The selection engine checks the unadjusted window point before Calc maps zero to -1.
+      const body = calcGridBodyPoint(client, pointer, geometry);
       const { x, y, width, height } = body;
       const outside =
         client.clientHeight > 0 &&
         client.clientWidth > 0 &&
         ((kind !== "row" && (x < 0 || x >= width)) ||
           (kind !== "column" && (y < 0 || y >= height)));
-      if (outside)
-        timer = setTimeout(
-          /** Repeats actual pointer hit testing after viewport movement. @returns Nothing. */ () =>
-            move({ clientX: pointer.clientX, clientY: pointer.clientY, target: null }),
-          kind === "cell" ? calcSelectionDelay(client, pointer, geometry) : 50,
-        );
+      pending = outside
+        ? { clientX: pointer.clientX, clientY: pointer.clientY, target: null }
+        : undefined;
+      if (outside && timer !== undefined) return;
+      clearTimeout(timer);
+      timer = setTimeout(
+        repeat,
+        outside && kind === "cell" ? calcSelectionDelay(client, pointer, geometry) : 50,
+      );
+      const position = pointerCell(
+        pointer.target,
+        kind === "cell" && (x === 0 || y === 0)
+          ? calcGridBodyPoint(client, pointer, geometry, true)
+          : body,
+      );
+      props.onDrag?.(position, kind);
+      props.onReveal?.(position, kind);
     }
     tracking.StartTracking(event, {
-      onStart: start,
+      /** A header press also starts a selection move in ScHeaderControl. @returns Nothing. */
+      onStart: () => {
+        start();
+        if (kind !== "cell") timer = setTimeout(repeat, 50);
+      },
       onMove: move,
-      /** Releases capture/repeat on mouseup,cancel,blur and unmount. @param cancelled - Capture cancellation. @param pointer - Final accepted pointer. @returns Nothing. */ onEnd:
-        (cancelled, pointer) => {
-          stopRepeat();
-          if (
-            !cancelled &&
-            pointer &&
-            (pointer.clientX !== event.clientX || pointer.clientY !== event.clientY)
-          ) {
-            const position = pointerCell(
-              pointer.target,
-              calcGridBodyPoint(grid.current as HTMLDivElement, pointer, geometry, kind === "cell"),
-            );
-            props.onDrag?.(position, kind);
-            props.onReveal?.(position, kind);
-          }
-          props.onPointerEnd?.(cancelled);
-        },
+      /** SelMouseButtonUp stops the timer without advancing the endpoint again. @param cancelled - Whether tracking was cancelled. @returns Nothing. */
+      onEnd: (cancelled) => {
+        clearTimeout(timer);
+        pending = undefined;
+        props.onPointerEnd?.(cancelled);
+      },
     });
   }
   /** Uses the shared Writer/VCL window tracking owner for actual cell selection and formula pointing. @param position - Initial cell. @param pane - Hit pane. @param event - Initial pointer. @returns Nothing. */

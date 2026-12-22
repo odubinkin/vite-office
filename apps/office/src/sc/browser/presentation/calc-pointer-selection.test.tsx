@@ -149,8 +149,9 @@ it("repeats out-of-client pointing with actual native geometry and stops on poin
     button: 0,
     pointerId: 9,
   });
-  fireEvent.pointerMove(window, { pointerId: 9, clientX: 10, clientY: 260 });
   const headerStart = c.viewport.firstRow;
+  fireEvent.pointerMove(window, { pointerId: 9, clientX: 10, clientY: 260 });
+  expect(c.viewport.firstRow).toBe(headerStart);
   act(
     /** Header selection retains the default VCL interval. @returns Nothing. */ () =>
       vi.advanceTimersByTime(50),
@@ -314,4 +315,44 @@ it("treats a manually selected reference word as ordinary text rather than point
   expect(c.Input()).toBe("=7");
   expect(c.shell.GetUndoManager().GetUndoActionCount()).toBe(0);
   fireEvent.keyDown(input, { key: "Escape" });
+});
+
+it("samples the latest outside move at the original deadline and never scrolls on release", /** Mirrors the VCL selection watchdog with a changing pointer and actual worksheet geometry. @returns Nothing. */ () => {
+  vi.useFakeTimers();
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(240);
+  const c = fixture();
+  const grid = screen.getByRole("grid");
+  vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 400, 240));
+  const point = { pointerId: 71, clientX: 70, clientY: (window.innerHeight + 240) / 2 };
+  fireEvent.pointerDown(cell("A1"), { ...point, button: 0, clientY: 35 });
+  fireEvent.pointerMove(window, point);
+  const first = c.viewport.firstRow;
+  expect(first).toBeGreaterThan(0);
+  const latest = { ...point, clientX: 560, clientY: 290 };
+  fireEvent.pointerMove(window, latest);
+  expect(c.viewport.firstRow).toBe(first);
+  expect(c.viewport.firstColumn).toBe(0);
+  act(
+    /** Advances just short of the half-margin deadline. @returns Nothing. */ () => {
+      vi.advanceTimersByTime(149);
+    },
+  );
+  expect(c.viewport.firstRow).toBe(first);
+  act(
+    /** Resolves the pending move at its original deadline. @returns Nothing. */ () => {
+      vi.advanceTimersByTime(1);
+    },
+  );
+  expect(c.viewport.firstRow).toBeGreaterThan(first);
+  expect(c.viewport.firstColumn).toBeGreaterThan(0);
+  const end = c.viewport.firstRow;
+  fireEvent.pointerUp(window, latest);
+  expect(c.viewport.firstRow).toBe(end);
+  act(
+    /** Checks that no delayed selection survives release. @returns Nothing. */ () => {
+      vi.advanceTimersByTime(500);
+    },
+  );
+  expect(c.viewport.firstRow).toBe(end);
 });

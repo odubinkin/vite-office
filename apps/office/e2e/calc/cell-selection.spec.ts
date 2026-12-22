@@ -502,3 +502,42 @@ test("Calc cycles a marked merge past hidden rows and columns in both directions
   await expect(name).toHaveValue("C3:D12");
   await expect(last).toHaveAttribute("aria-selected", "false");
 });
+
+test("Calc drag scrolling samples outside moves and stops at release", /** Checks the selection watchdog, reentry and mouseup against a real scroll viewport. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const cell = grid.getByRole("gridcell", { name: "B2", exact: true });
+  await cell.hover();
+  const rect = await grid.boundingBox();
+  if (!rect) throw Error("Missing Calc grid");
+  const x = rect.x + 155,
+    y = rect.y + rect.height + 4;
+  const scroll = /** Reads the current native scroll projection. @returns Grid top offset. */ () =>
+    grid.evaluate(
+      /** Reads the element. @param element - Worksheet. @returns Pixels. */ (element) =>
+        element.scrollTop,
+    );
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.down();
+  await page.mouse.move(x, y);
+  const first = await scroll();
+  expect(first).toBeGreaterThan(0);
+  await page.mouse.move(x + 2, y + 1);
+  await page.mouse.move(x + 4, y + 2);
+  expect(await scroll()).toBe(first);
+  await page.clock.runFor(300);
+  expect(await scroll()).toBeGreaterThan(first);
+  await page.mouse.move(x, rect.y + 80);
+  const inside = await scroll();
+  await page.clock.runFor(400);
+  expect(await scroll()).toBe(inside);
+  await page.mouse.move(x, y);
+  const beforeRelease = await scroll();
+  expect(beforeRelease).toBeGreaterThan(inside);
+  await page.mouse.up();
+  await page.clock.runFor(400);
+  expect(await scroll()).toBe(beforeRelease);
+});
