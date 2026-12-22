@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220252-BYJPH8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T03:02:39.424Z",
+  "verdict": "pass",
+  "summary": "Toolbar quick help follows VCL timing, pointer placement and accelerator text.",
+  "evaluated_sha": "641d85a24bc8893a132a289cd9867e233d461b74",
+  "blueprint_digest": "3b342f7e76163ba3c8154c4c065a2191b8a87436b54574068750682acc11bdf6",
+  "findings": [
+    "Clock tests reproduce both original mismatches and verify the correction. Explicit panel text and dynamic history comments retain priority."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220252-BYJPH8/README.md",
+    "apps/office/e2e/shared/icon-tooltips.spec.ts",
+    "apps/office/src/framework/browser/presentation/OfficeTooltips.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Checks use the pinned default help settings and Chrome. Browser-specific file and dialog actions were excluded."
+  ]
+}
