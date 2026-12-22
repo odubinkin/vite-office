@@ -1,10 +1,11 @@
 ---
 id: "202612220651-9KY225"
 title: "Check IME composition and mixed-script Calc editing"
-status: "DOING"
+result_summary: "Aligned Calc IME composition and completion."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScCellInput.tsx"
   findings:
     - "All six Chrome composition checks and adjacent editing scenarios passed."
-commit: null
+commit:
+  hash: "297410d37ef5cfe03bd7cfc8d20b4e5011c6488b"
+  message: "🐛 9KY225 code: mirror live Calc IME drafts and complete on confirmation"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc IME composition and mixed script editing with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 44 targeted tests, 13 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 297410d37 with 44 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:59:17.857Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 44 targeted tests, 13 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:57:51.658Z"
+doc_updated_at: "2026-12-22T06:59:17.858Z"
 doc_updated_by: "CODER"
 description: "Compare Calc in-cell IME composition and mixed-script movement with upstream, including already connected vertical editing and input cancellation."
 sections:
