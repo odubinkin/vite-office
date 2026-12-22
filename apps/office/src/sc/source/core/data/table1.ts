@@ -510,6 +510,8 @@ export function SetOptimalHeight(
     const row: [number] = [first];
     let cell;
     while ((cell = cells.GetNext(col, row))) {
+      if (!context.isForceAutoSize() && this.GetRowFlagsRange(row[0]).maValue & CRFlags.ManualSize)
+        continue;
       const address = new ScAddress(col[0], row[0], tab);
       const pattern = doc.GetPattern(address);
       if (!pattern) continue;

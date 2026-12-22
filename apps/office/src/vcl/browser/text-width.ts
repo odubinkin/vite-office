@@ -30,6 +30,27 @@ export function tryMeasureBrowserTextWidth(
   length: number,
 ): number | undefined {
   if (!length) return 0;
+  const context = browserFontContext(document, font);
+  if (!context) return undefined;
+  const width = context.measureText(text.slice(start, start + length)).width;
+  if (!Number.isFinite(width) || width < 0)
+    throw new Error("Writer output device could not measure text width.");
+  return Math.round(width * 15);
+}
+
+/** Reads a line box from the same device and font used for text advances. @param document - Browser document. @param font - VCL font. @returns Height in twips if font metrics are available. */
+export function browserFontLineHeight(document: Document, font: ConstFont): number | undefined {
+  const metrics = browserFontContext(document, font)?.measureText("Mg");
+  if (!metrics) return undefined;
+  const height = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent;
+  return height > 0 ? Math.round(height * 15) : undefined;
+}
+
+/** Selects a VCL font on the per-document device. @param document - Browser document. @param font - VCL font. @returns Configured canvas context if available. */
+function browserFontContext(
+  document: Document,
+  font: ConstFont,
+): CanvasRenderingContext2D | undefined {
   if (font.GetFontHeight() <= 0) return undefined;
   let context = contexts.get(document);
   if (context === undefined) {
@@ -57,8 +78,5 @@ export function tryMeasureBrowserTextWidth(
         ? "oblique"
         : "italic";
   context.font = `${style} ${cssWeight(font.GetWeight())} ${font.GetFontHeight() / 15}px ${names}`;
-  const width = context.measureText(text.slice(start, start + length)).width;
-  if (!Number.isFinite(width) || width < 0)
-    throw new Error("Writer output device could not measure text width.");
-  return Math.round(width * 15);
+  return context;
 }

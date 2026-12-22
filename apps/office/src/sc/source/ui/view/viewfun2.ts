@@ -1,7 +1,9 @@
-/** @fileoverview Consumed AdjustBlockHeight standard attribute path from viewfun2.cxx; device-based script and EditEngine layout remain unported. */
+/** @fileoverview Calc view operations and selected-sheet row measurement from viewfun2.cxx. */
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { ScUndoPrintRange, ScUndoShowHideTab } from "../undo/undotab";
-import type { ScDocShell } from "../docshell/docsh";
+import { GetDocumentShell } from "../../core/data/documen2";
+import { createRowHeightContext } from "./viewfunc.optimal";
+import { ScDocShell } from "../docshell/docsh";
 import type { ScTabView } from "./tabview3";
 import { ScFormulaCell } from "../../../inc/formulacell";
 import type { ScViewFunc } from "./viewfunc";
@@ -176,18 +178,35 @@ export function RemoveMerge(view: ScViewFunc, shell: ScDocShell): boolean {
   view.SetCursor(selected.aStart.Col(), selected.aStart.Row());
   return true;
 }
-/** Recalculates affected whole rows on original selected sheets, retaining source shared-context ordering. @param doc - Actual document. @param marks - Selected sheets. @param first - First row. @param last - Last row. @returns Whether geometry changed. */
+/** Measures only the original marked row spans for formatting and its history. @param doc - Worksheet document. @param marks - Active or restored marks. @param cursorRow - Fallback when no range is selected. @returns Nothing. */
+export function AdjustMarkedRowHeights(
+  doc: ScDocument,
+  marks: ScMarkData,
+  cursorRow: number,
+): void {
+  const spans = marks.GetMarkedRowSpans();
+  if (!spans.length) AdjustBlockHeight(doc, marks, cursorRow, cursorRow);
+  for (const span of spans) AdjustBlockHeight(doc, marks, span.mnStart, span.mnEnd);
+}
+
+/** Recalculates affected whole rows on original selected sheets, using the current sheet widths. @param doc - Actual document. @param marks - Selected sheets. @param first - First row. @param last - Last row. @returns Whether geometry changed. */
 export function AdjustBlockHeight(
   doc: ScDocument,
   marks: ScMarkData,
   first: number,
   last: number,
 ): boolean {
-  const context = new RowHeightContext(doc.MaxRow(), 1 / 15, 1 / 15, 1, 1, null);
+  const shell = GetDocumentShell.call(doc);
   let changed = false;
-  for (const tab of marks.GetSelectedTabs())
+  for (const tab of marks.GetSelectedTabs()) {
+    // Do not carry a measured maximum from a wider or narrower grouped sheet.
+    const context =
+      shell instanceof ScDocShell
+        ? createRowHeightContext(shell, tab)
+        : new RowHeightContext(doc.MaxRow(), 1 / 15, 1 / 15, 1, 1, null);
     changed =
       (doc.FetchTable(tab) as ScTable).SetOptimalHeight(context, first, last, true) || changed;
+  }
   return changed;
 }
 

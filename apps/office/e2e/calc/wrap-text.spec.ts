@@ -195,3 +195,90 @@ test("retains native wrap request,history and ODS behavior in a DOM-free Worker"
   const expected = { on: true, undo: false, redo: true, done: true, which: 139, saved: true };
   expect(result).toEqual({ main: expected, other: { value: expected, dom: "undefined" } });
 });
+
+for (const paste of [false, true])
+  test(`Calc restores automatic heights across range edits and history paste=${paste}`, /** Checks rendered text against the real row after formatting and paste. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet frame. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    /** Reads a worksheet cell even after changes to its displayed value. @param address - A1 address. @returns Cell locator. */
+    function cell(address: string) {
+      return grid.getByRole("gridcell", { name: new RegExp("^" + address + "(?:\\s|$)") });
+    }
+    const first = cell("A1");
+    await first.click();
+    const base = (await first.boundingBox())?.height;
+    if (!base) throw Error("Missing row");
+    await page.keyboard.type(
+      paste ? "line one" : "A long text that needs several lines to fit in the column",
+    );
+    if (paste) {
+      await page.keyboard.press("Control+Enter");
+      await page.keyboard.type("line two");
+    }
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("short");
+    await page.keyboard.press("Enter");
+    await first.click();
+    await page.keyboard.press("Shift+ArrowDown");
+    if (paste) {
+      const transfer = await grid.evaluateHandle(
+        /** Copies the active selection into a page-local clipboard. @param el - Worksheet. @returns Native clipboard payload. */ (
+          el,
+        ) => {
+          const clipboardData = new DataTransfer();
+          el.dispatchEvent(
+            new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }),
+          );
+          return clipboardData;
+        },
+      );
+      await cell("B4").click();
+      await grid.evaluate(
+        /** Pastes the original range. @param el - Worksheet. @param clipboardData - Page-local transfer. @returns Nothing. */ (
+          el,
+          clipboardData,
+        ) => {
+          el.dispatchEvent(
+            new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+          );
+        },
+        transfer,
+      );
+      await transfer.dispose();
+    } else await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+    const target = paste ? cell("B4") : first,
+      short = cell(paste ? "B5" : "A2");
+    await expect(target).toContainText(paste ? "line two" : "column", { timeout: 2200 });
+    /** Reads the actual cell height. @returns CSS pixels. */
+    async function height() {
+      return (await target.boundingBox())?.height ?? 0;
+    }
+    await expect.poll(height, { timeout: 2000 }).toBeGreaterThan(base);
+    const measured = await height();
+    expect((await short.boundingBox())?.height).toBe(base);
+    expect((await target.locator("div.shrink-0").boundingBox())?.height).toBeLessThanOrEqual(
+      measured,
+    );
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect.poll(height, { timeout: 2000 }).toBe(base);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    await expect.poll(height, { timeout: 2000 }).toBe(measured);
+  });
+
+test("Calc keeps ordinary numbers on one line when wrapping a range", /** Verifies the numeric exception in the grid and row measurement. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await cell.click();
+  const base = await cell.boundingBox();
+  await page.keyboard.type("123456789012345");
+  await page.keyboard.press("Enter");
+  await cell.click();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+  await expect(cell).toHaveCSS("white-space", "nowrap", { timeout: 2000 });
+  expect((await cell.boundingBox())?.height).toBe(base?.height);
+});

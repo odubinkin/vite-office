@@ -57,7 +57,7 @@ import {
   AutoSum,
   GetAutoSumArea,
   GetAutoSumFormula,
-  AdjustBlockHeight,
+  AdjustMarkedRowHeights,
   MergeCells,
   RemoveMerge,
   type RunMergeCellsDialog,
@@ -432,7 +432,7 @@ export class ScViewFunc extends ScTabView {
       );
     if (marked) doc.ApplySelectionStyle(style, marks);
     else for (const selected of marks) doc.ApplyStyleAreaTab(col, row, col, row, selected, style);
-    AdjustBlockHeight(doc, marks, range.aStart.Row(), range.aEnd.Row());
+    AdjustMarkedRowHeights(doc, marks, row);
     this.shell.SetDocumentModified();
     return true;
   }
@@ -688,17 +688,7 @@ export class ScViewFunc extends ScTabView {
           newInner.isStaticDefault() ? oldInner : newInner,
         );
       else this.ApplySelectionPattern(next);
-      if (adjustHeight) {
-        const marks = this.data.GetMarkData(),
-          range = marks.IsMultiMarked()
-            ? marks.GetMultiMarkArea()
-            : marks.IsMarked()
-              ? marks.GetMarkArea()
-              : new ScRange(
-                  new ScAddress(this.data.GetCurX(), this.data.GetCurY(), this.data.GetTabNumber()),
-                );
-        AdjustBlockHeight(doc, marks, range.aStart.Row(), range.aEnd.Row());
-      }
+      if (adjustHeight) AdjustMarkedRowHeights(doc, this.data.GetMarkData(), this.data.GetCurY());
     } finally {
       next.Dispose();
       old.Dispose();

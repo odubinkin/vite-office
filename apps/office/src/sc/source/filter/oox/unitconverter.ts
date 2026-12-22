@@ -24,6 +24,8 @@ function getDays(date: Pick<Date, "Year" | "Month" | "Day">): number {
 export interface XlsxReferenceDevice {
   readonly screenPixelTwips: number;
   measureTextWidth(font: ConstFont, text: string): number;
+  /** Reads a font line box for worksheet layout. @param font - Display font. @returns Twips when available. */
+  measureLineHeight?(font: ConstFont): number | undefined;
 }
 
 /** Returns the maximum digit advance measured with the workbook's actual font. @param font - Workbook font. @param device - Optional reference device. @returns Twips or zero when unavailable. */

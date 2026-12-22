@@ -9,12 +9,15 @@ import { Font } from "../../../../vcl/source/font/font";
 import type { ScDocument } from "../../../inc/document";
 import { ScAddress, ScRange } from "../../../inc/address";
 import {
+  CellType,
   ScSizeMode,
   MAX_COL_WIDTH,
   MAX_ROW_HEIGHT,
   STD_COL_WIDTH,
   STD_EXTRA_WIDTH,
 } from "../../../inc/global";
+import { getCellTextLayout } from "./output2";
+import { ScStringUtil } from "../../../inc/stringutil";
 import { ScMarkData } from "../../../inc/markdata";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
 import {
@@ -32,7 +35,7 @@ import {
 } from "../../../inc/scitems";
 import type { ScIndentItem } from "../../core/data/attrib.values";
 import type { ScLineBreakCell, ScMergeAttr, ScMergeFlagAttr } from "../../core/data/attrib";
-import { lcl_GetAttribHeight } from "../../core/data/column2";
+import { lcl_GetAttribHeight, supportsStandardRowHeight } from "../../core/data/column2";
 import { ScHorizontalCellIterator } from "../../core/data/dociter";
 import { ScCellFormat } from "../../core/tool/cellform";
 import type { XlsxReferenceDevice } from "../../filter/oox/unitconverter";
@@ -254,20 +257,35 @@ export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeigh
     /** Uses source display text and the workbook font device for lines requiring layout. @param address - Cell address. @param cell - Borrowed contents. @param pattern - Cell formatting. @returns Required row height. */
     (address, cell, pattern) => {
       if (
-        (pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr).IsVerOverlapped() ||
+        (pattern.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr).IsOverlapped() ||
         (pattern.GetItem(ATTR_MERGE) as ScMergeAttr).GetRowMerge() > 1
       )
         return 0;
-      const margin = pattern.GetItem(ATTR_MARGIN) as SvxMarginItem;
-      const alignment = (pattern.GetItem(ATTR_HOR_JUSTIFY) as SvxHorJustifyItem).GetValue();
-      const wraps =
-        alignment === SvxCellHorJustify.Block ||
-        (pattern.GetItem(ATTR_LINEBREAK) as ScLineBreakCell).GetValue();
-      const stacked = (pattern.GetItem(ATTR_STACKED) as SfxBoolItem).GetValue();
+      // The attribute pass covers plain single-line values. Imported strings
+      // and formula results can contain hard breaks without an EditTextObject.
+      const condition = doc.GetCondResult(address);
+      if (
+        !condition &&
+        cell.getType() !== CellType.CELLTYPE_EDIT &&
+        supportsStandardRowHeight(pattern)
+      ) {
+        const value = cell.getSharedString();
+        if (
+          !(value && ScStringUtil.isMultiline(value.getString())) &&
+          !cell.getFormula()?.IsMultilineResult()
+        )
+          return 0;
+      }
+      const margin = pattern.GetItem(ATTR_MARGIN, condition) as SvxMarginItem;
+      const layout = getCellTextLayout(doc, address, pattern, condition);
+      const wraps = layout.lineBreak && !layout.asianVertical;
+      const stacked = (pattern.GetItem(ATTR_STACKED, condition) as SfxBoolItem).GetValue();
       const angle =
-        ((pattern.GetItem(ATTR_ROTATE_VALUE) as ScRotateValueItem).GetValue() * Math.PI) / 18000;
+        ((pattern.GetItem(ATTR_ROTATE_VALUE, condition) as ScRotateValueItem).GetValue() *
+          Math.PI) /
+        18000;
       const script = doc.GetScriptType(address);
-      pattern.fillFontOnly(font, null, null, doc.GetCondResult(address) ?? null, null, script);
+      pattern.fillFontOnly(font, null, null, condition ?? null, null, script);
       const baseline = Math.max(
         lcl_GetAttribHeight(pattern, ATTR_FONT_HEIGHT, 0),
         lcl_GetAttribHeight(pattern, ATTR_CJK_FONT_HEIGHT, 0),
@@ -277,7 +295,7 @@ export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeigh
       try {
         const value = text(output);
         if (!value) return 0;
-        const lines = value.split("\n");
+        const lines = value.split(/\r\n|[\r\n]/u);
         const horizontalMargin = margin.GetLeftMargin() + margin.GetRightMargin();
         const merge = pattern.GetItem(ATTR_MERGE) as ScMergeAttr;
         let available = -horizontalMargin;
@@ -296,7 +314,8 @@ export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeigh
               : 1;
         }
         const verticalMargin = margin.GetTopMargin() + margin.GetBottomMargin();
-        const natural = (baseline - verticalMargin) * count;
+        const lineHeight = device?.measureLineHeight?.(font) ?? baseline - verticalMargin;
+        const natural = lineHeight * count;
         return Math.min(
           MAX_ROW_HEIGHT,
           Math.ceil(

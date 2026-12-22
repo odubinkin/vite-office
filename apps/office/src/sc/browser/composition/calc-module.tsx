@@ -43,7 +43,7 @@ import { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { createCalcStatusBarShell } from "../workflows/calc-status-bar";
 import { CalcWorkbench } from "../presentation/calc-workbench";
-import { measureBrowserTextWidth } from "../../../vcl/browser/text-width";
+import { browserFontLineHeight, measureBrowserTextWidth } from "../../../vcl/browser/text-width";
 import type { XlsxReferenceDevice } from "../../source/filter/oox/unitconverter";
 /** Creates one actual production session and connects shared Sfx state invalidation. @param store - Injected primary store;defaults to browser IndexedDB when available. @returns Session. */
 export function createCalcSession(
@@ -56,6 +56,10 @@ export function createCalcSession(
       ? undefined
       : {
           screenPixelTwips: 15,
+          /** Uses the browser font metrics for multiline cells. @param font - Cell font. @returns Line height in twips. */
+          measureLineHeight(font) {
+            return browserFontLineHeight(globalThis.document, font);
+          },
           /** Supplies the existing VCL Canvas measurement in document twips. @param font - Source workbook font. @param text - Digit. @returns Advance. */
           measureTextWidth(font, text) {
             return measureBrowserTextWidth(globalThis.document, font, text, 0, text.length);

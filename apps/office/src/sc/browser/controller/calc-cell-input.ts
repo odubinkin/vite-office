@@ -20,7 +20,7 @@ import {
 } from "../../source/ui/view/editsh";
 import { cellInputText } from "../editor/cell-input";
 import { BindReferenceInput } from "./calc-reference-input";
-import { AdjustBlockHeight } from "../../source/ui/view/viewfun2";
+import { AdjustMarkedRowHeights } from "../../source/ui/view/viewfun2";
 import { CheckInputValidation } from "../../source/ui/app/inputhdl.validation";
 
 /** Completes one draft after the native validation decision. @param controller - Active view controller. @param pos - Original input cell. @param value - Edited text. @param accepted - Whether the value reaches Calc. @param mode - Native input mode. @returns Whether editing finished. */
@@ -56,10 +56,7 @@ function EnterHandler2(
           if (data?.pattern) {
             view.ApplySelectionPattern(data.pattern, true);
             const marks = controller.viewData.GetMarkData();
-            const spans = marks.GetMarkedRowSpans();
-            if (spans.length)
-              for (const span of spans) AdjustBlockHeight(doc, marks, span.mnStart, span.mnEnd);
-            else AdjustBlockHeight(doc, marks, pos.Row(), pos.Row());
+            AdjustMarkedRowHeights(doc, marks, pos.Row());
           }
           return true;
         },

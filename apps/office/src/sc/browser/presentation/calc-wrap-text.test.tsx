@@ -163,3 +163,39 @@ it("commits genuine pending input, refuses unsupported input and retains origina
     s.Close();
   }
 });
+
+it("measures only marked rows and keeps each grouped sheet independent", /** Checks disjoint row gaps and multiline history without a canvas. @returns Nothing. */ () => {
+  const s = createCalcSession(),
+    c = s.controller,
+    doc = c.shell.GetDocument(),
+    name = unicode("Second");
+  try {
+    doc.InsertTab(1, name);
+    const sheet = doc.FetchTable(0);
+    if (!sheet) throw Error("Missing sheet");
+    const base = sheet.GetRowHeight(0);
+    c.StartInput(ScInputMode.SC_INPUT_TABLE);
+    c.ChangeInput("first\nsecond\nthird");
+    expect(c.Commit()).toBe(true);
+    sheet.SetRowHeightOnly(0, 0, base);
+    sheet.SetRowHeightOnly(1, 1, 720);
+    sheet.SetRowHeightOnly(2, 2, 600);
+    sheet.SetManualHeight(2, 2, true);
+    const marks = c.viewData.GetMarkData();
+    marks.SelectTable(1, true);
+    marks.SetMultiMarkArea(new ScRange(0, 0, 0));
+    marks.SetMultiMarkArea(new ScRange(0, 2, 0));
+    s.frame.GetDispatcher().Execute(".uno:WrapText");
+    for (const step of ["apply", "undo", "redo"]) {
+      if (step === "undo") expect(c.Undo()).toBe(true);
+      if (step === "redo") expect(c.Redo()).toBe(true);
+      expect(sheet.GetRowHeight(0)).toBeGreaterThan(base * 2);
+      expect(doc.GetRowHeight(0, 1, false)).toBe(base);
+      expect(sheet.GetRowHeight(1)).toBe(720);
+      expect(sheet.GetRowHeight(2)).toBe(600);
+    }
+  } finally {
+    name.dispose();
+    s.Close();
+  }
+});

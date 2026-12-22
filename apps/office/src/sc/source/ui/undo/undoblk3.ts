@@ -2,7 +2,7 @@
 import type { ScDocumentPool } from "../../core/data/docpool";
 import { SfxPoolItemHolder } from "../../../../svl/source/items/itemset";
 import type { SvxBoxItem, SvxBoxInfoItem } from "../../../../editeng/source/items/frmitems";
-import { AdjustBlockHeight } from "../view/viewfun2";
+import { AdjustBlockHeight, AdjustMarkedRowHeights } from "../view/viewfun2";
 import { ScSimpleUndo } from "./undobase";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScDocument } from "../../../inc/document";
@@ -134,17 +134,10 @@ export class ScUndoSelectionAttr extends ScSimpleUndo {
       this.shell.GetDocument(),
       this.aMarkData,
     );
-    AdjustBlockHeight(
-      this.shell.GetDocument(),
-      this.aMarkData,
-      this.aRange.aStart.Row(),
-      this.aRange.aEnd.Row(),
-    );
+    AdjustMarkedRowHeights(this.shell.GetDocument(), this.aMarkData, this.aRange.aStart.Row());
   }
   /** Reapplies the source delta while retaining unrelated values and attributes. @returns Nothing. */
   protected override RedoAction(): void {
-    const start = this.aRange.aStart,
-      end = this.aRange.aEnd;
     const doc = this.shell.GetDocument();
     this.aMarkData.MarkToMulti();
     doc.ApplySelectionPattern(
@@ -158,7 +151,7 @@ export class ScUndoSelectionAttr extends ScSimpleUndo {
         this.maLineOuter.getItem() as SvxBoxItem,
         this.maLineInner.getItem() as SvxBoxInfoItem,
       );
-    AdjustBlockHeight(this.shell.GetDocument(), this.aMarkData, start.Row(), end.Row());
+    AdjustMarkedRowHeights(this.shell.GetDocument(), this.aMarkData, this.aRange.aStart.Row());
   }
   /** Borrows the original native mark data for the browser view restoration. @returns Marks. */
   GetMarkData(): ScMarkData {

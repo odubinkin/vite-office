@@ -35,7 +35,7 @@ import { FontWeight, FontItalic, FontLineStyle } from "../../../../tools/inc/fon
 import { createAttributeToggleItem } from "../../../../sfx2/source/control/bindings";
 import { GetSelectionPattern, ScViewFunc } from "./viewfunc";
 import { ScLineBreakCell, ScProtectionAttr } from "../../../inc/attrib";
-import { AdjustBlockHeight } from "./viewfun2";
+import { AdjustMarkedRowHeights } from "./viewfun2";
 import { ScPatternAttr } from "../../../inc/patattr";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { SID_SCATTR_CELLPROTECTION } from "../../../sdi/tabvwsh";
@@ -43,7 +43,6 @@ import { ATTR_FONT_HEIGHT, ATTR_PROTECTION } from "../../../inc/scitems";
 import { SvxFontHeightItem } from "../../../../editeng/inc/fhgtitem";
 import { SvxScriptSetItem } from "../../../../editeng/inc/scriptsetitem";
 import { SfxItemState } from "../../../../svl/inc/itemset";
-import { ScRange } from "../../../inc/address";
 import type { ScViewData } from "../inc/viewdata";
 import type { ScDocShell } from "../docshell/docsh";
 /** Native cell-alignment axes. */
@@ -417,23 +416,6 @@ export class ScFormatShell {
     if (!Number.isFinite(points) || points <= 0 || !Number.isInteger(twips) || twips > 0xffffffff)
       throw new TypeError("Calc font size must be positive and representable in twips");
   }
-  /** Gets the actual simple selection or cursor rectangle over all selected sheets. @returns Independent rectangle. */
-  private AttributeRange(): ScRange {
-    const marks = this.viewData.GetMarkData(),
-      range = marks.IsMultiMarked()
-        ? new ScRange(marks.GetMultiMarkArea())
-        : marks.IsMarked()
-          ? new ScRange(marks.GetMarkArea())
-          : new ScRange(
-              this.viewData.GetCurX(),
-              this.viewData.GetCurY(),
-              this.viewData.GetTabNumber(),
-              this.viewData.GetCurX(),
-              this.viewData.GetCurY(),
-              this.viewData.GetTabNumber(),
-            );
-    return range;
-  }
   /** Queries native uniform height for the actual selected scripts;explicit font-size execution still writes all three. @param script - Actual selected script flags. @returns Uniform points or undefined for mixed selection. */
   GetFontSize(script: SvtScriptType): number | undefined {
     const item = SvxScriptSetItem.GetItemOfScript(
@@ -622,15 +604,12 @@ export class ScFormatShell {
       const result = (
         this.viewData.GetViewShell() ?? new ScViewFunc(this.viewData, this.shell)
       ).ApplySelectionPattern(delta);
-      if (adjustBlockHeight) {
-        const range = this.AttributeRange();
-        AdjustBlockHeight(
+      if (adjustBlockHeight)
+        AdjustMarkedRowHeights(
           this.shell.GetDocument(),
           this.viewData.GetMarkData(),
-          range.aStart.Row(),
-          range.aEnd.Row(),
+          this.viewData.GetCurY(),
         );
-      }
       return result;
     } finally {
       delta.Dispose();

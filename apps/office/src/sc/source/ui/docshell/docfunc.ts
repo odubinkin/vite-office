@@ -52,7 +52,6 @@ import { SetTextCellOperation } from "../operation/SetTextCellOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { createRowHeightContext } from "../view/viewfunc.optimal";
-import { RowHeightContext } from "../../../inc/rowheightcontext";
 import type { ScTokenArray } from "../../../inc/tokenarray";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ChangeIndentOperation } from "../operation/ChangeIndentOperation";
@@ -870,9 +869,7 @@ export class ScDocFunc {
   AdjustRowHeight(range: ScRange, paint: boolean, api: boolean): boolean {
     void paint;
     const doc = this.shell.GetDocument(),
-      context = range.aStart.equals(range.aEnd)
-        ? createRowHeightContext(this.shell, range.aStart.Tab())
-        : new RowHeightContext(doc.MaxRow(), 1 / 15, 1 / 15, 1, 1, null);
+      context = createRowHeightContext(this.shell, range.aStart.Tab());
     return (
       doc
         .FetchTable(range.aStart.Tab())

@@ -311,6 +311,8 @@ export class ScUndoPaste extends ScSimpleUndo {
           this.undo.UndoToDocument(range, flags, false, doc);
         }
     this.refData?.Restore(doc, backward);
+    for (const range of this.maBlockRanges)
+      AdjustBlockHeight(doc, this.aMarkData, range.aStart.Row(), range.aEnd.Row());
   }
   /** Original native Undo data restoration. @returns Nothing. */
   Undo(): void {
