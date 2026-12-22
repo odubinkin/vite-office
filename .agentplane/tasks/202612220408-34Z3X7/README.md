@@ -1,10 +1,11 @@
 ---
 id: "202612220408-34Z3X7"
 title: "Align connected Writer list controls and selection state"
-status: "DOING"
+result_summary: "Aligned Writer list paragraph margin transfer and label affinity on removal with the upstream shell."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/docvw/native-list-enter.test.ts"
   findings:
     - "Browser and table cell checks cover marker geometry, continuation, neighboring cell isolation, history and label affinity."
-commit: null
+commit:
+  hash: "9819e7ec9c8019371fb2b43521a075c55b3d990d"
+  message: "🐛 34Z3X7 code: carry Writer paragraph indentation into new lists"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer list toggle state and selected paragraph behavior."
+  -
+    author: "CODER"
+    body: "Verified: The reproduced margin losses passed for both list families in cells and in Chrome. All 90 targeted unit and 8 browser checks, lint, build and typecheck passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9819e7ec9 with 90 focused Writer checks, 8 Chrome cases, scoped lint, typecheck, build and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-22T04:15:06.894Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: The reproduced margin losses passed for both list families in cells and in Chrome. All 90 targeted unit and 8 browser checks, lint, build and typecheck passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:13:55.999Z"
+doc_updated_at: "2026-12-22T04:15:06.894Z"
 doc_updated_by: "CODER"
 description: "Trace existing Writer list toggles and paragraph selection, fix differences in command behavior and presentation with focused tests, preserving the connected UI scope."
 sections:
