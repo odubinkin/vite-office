@@ -140,3 +140,34 @@ test("Writer Tab leaves the red negative number color in the original row", /** 
     timeout: 2000,
   });
 });
+
+test("Writer protected comment follows its cell through undo", /** Checks input and popup actions after a cell protection change. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await cell.click();
+  await page.keyboard.insertText("Here");
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  const note = page.locator('[data-writer-editing-host="annotation"]');
+  await expect(note).toBeFocused();
+  await page.keyboard.insertText("Original");
+  await cell.click();
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await expect(note).toHaveAttribute("aria-readonly", "true", { timeout: 2000 });
+  await note.click();
+  await page.keyboard.type("x");
+  await expect(note).toHaveText("Original");
+  await page.getByLabel("Actions", { exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Reply", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Delete Comment", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Resolve", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveAttribute("aria-readonly", "false");
+  await note.click();
+  await page.keyboard.press("End");
+  await page.keyboard.insertText("!");
+  await expect(note).toHaveText("Original!");
+});

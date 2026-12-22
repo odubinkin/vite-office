@@ -79,9 +79,10 @@ function WriterCommentCard({
   );
   const field = format.GetField();
   const data = field.GetData();
-  const readOnly = view.GetWrtShell().GetViewOptions().IsReadonly();
+  const documentReadOnly = view.GetWrtShell().GetViewOptions().IsReadonly();
   const noteLabel = localization.GetText("writer.comments.comment", "Comment");
   const manager = view.GetPostItMgr();
+  const readOnly = manager.IsReadOnlyOrProtected(format);
   /** Lets the view's manager activate this anchored comment. @returns Nothing. */
   function activate(): void {
     manager.SetActiveSidebarWin(format);
@@ -185,7 +186,7 @@ function WriterCommentCard({
             </div>
           )}
         </div>
-        {!readOnly && (
+        {!documentReadOnly && (
           <details ref={menu}>
             <summary
               aria-label={localization.GetText("writer.comments.actions", "Actions")}
@@ -294,19 +295,23 @@ function WriterCommentCard({
                 }
                 className="inset-auto z-50 m-0 min-w-32 rounded border border-slate-300 bg-white p-1 shadow-lg"
               >
-                <button
-                  role="menuitem"
-                  tabIndex={-1}
-                  type="button"
-                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
-                  onClick={
-                    /** Opens a reply to this comment. @returns Nothing. */
-                    () => execute(WRITER_COMMAND_IDS.replyComment)
-                  }
-                >
-                  {localization.GetText("writer.comments.reply", "Reply")}
-                </button>
-                <hr className="my-1 border-slate-200" />
+                {!readOnly && (
+                  <>
+                    <button
+                      role="menuitem"
+                      tabIndex={-1}
+                      type="button"
+                      className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
+                      onClick={
+                        /** Opens a reply to this comment. @returns Nothing. */
+                        () => execute(WRITER_COMMAND_IDS.replyComment)
+                      }
+                    >
+                      {localization.GetText("writer.comments.reply", "Reply")}
+                    </button>
+                    <hr className="my-1 border-slate-200" />
+                  </>
+                )}
                 <button
                   role="menuitem"
                   tabIndex={-1}
@@ -335,7 +340,7 @@ function WriterCommentCard({
                     ? localization.GetText("writer.comments.unresolveThread", "Unresolve Thread")
                     : localization.GetText("writer.comments.resolveThread", "Resolve Thread")}
                 </button>
-                {!manager.IsRootNote(format) && (
+                {!readOnly && !manager.IsRootNote(format) && (
                   <button
                     role="menuitem"
                     tabIndex={-1}
@@ -370,21 +375,22 @@ function WriterCommentCard({
                   ] as const
                 ).map(
                   /** Renders native deletion actions in popup order. @param action - Command and its localized label. @returns Menu button. */
-                  ([command, label]) => (
-                    <button
-                      role="menuitem"
-                      tabIndex={-1}
-                      key={command}
-                      type="button"
-                      className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
-                      onClick={
-                        /** Dispatches this deletion command. @returns Nothing. */
-                        () => execute(command)
-                      }
-                    >
-                      {label}
-                    </button>
-                  ),
+                  ([command, label]) =>
+                    readOnly && command === WRITER_COMMAND_IDS.deleteComment ? null : (
+                      <button
+                        role="menuitem"
+                        tabIndex={-1}
+                        key={command}
+                        type="button"
+                        className="w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
+                        onClick={
+                          /** Dispatches this deletion command. @returns Nothing. */
+                          () => execute(command)
+                        }
+                      >
+                        {label}
+                      </button>
+                    ),
                 )}
                 <button
                   role="menuitem"

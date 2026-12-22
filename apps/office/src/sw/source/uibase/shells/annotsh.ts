@@ -181,7 +181,7 @@ export class SwAnnotationShell {
         /** Toggles resolution in the original active annotation window. @returns Whether changed. */
         execute: () => this.manager.ToggleResolved(),
         /** Enables the command in an editable annotation. @returns Whether enabled. */
-        isEnabled: () => this.CanEdit(),
+        isEnabled: () => this.CanManage(),
         /** Checks the model field's resolution. @returns Whether resolved. */
         isChecked: () => this.manager.GetActiveField()?.GetField().IsResolved() === true,
       },
@@ -190,7 +190,7 @@ export class SwAnnotationShell {
         /** Toggles resolution through the active comment's complete sidebar thread. @returns Whether changed. */
         execute: () => this.manager.ToggleResolvedForThread(),
         /** Enables the command in an editable annotation. @returns Whether enabled. */
-        isEnabled: () => this.CanEdit(),
+        isEnabled: () => this.CanManage(),
         /** Checks the resolution state of the whole thread. @returns Whether the thread is resolved. */
         isChecked: () => this.manager.IsThreadResolved(),
       },
@@ -206,7 +206,7 @@ export class SwAnnotationShell {
         /** Deletes the active annotation thread in sidebar order. @returns Whether deleted. */
         execute: () => this.manager.Delete(undefined, true),
         /** Enables deletion in the editable annotation. @returns Whether enabled. */
-        isEnabled: () => this.CanEdit(),
+        isEnabled: () => this.CanManage(),
       },
       ...(
         [
@@ -238,14 +238,14 @@ export class SwAnnotationShell {
         /** Opens the actual annotation-mode Character dialog. @returns Whether formatting was applied. */
         execute: () => this.manager.ExecuteFormatAllDialog(),
         /** Enabled when an editable annotation owns dispatch. @returns Whether enabled. */
-        isEnabled: () => this.CanEdit(),
+        isEnabled: () => this.CanManage(),
       },
       {
         id: CMD.deleteAllNotes,
         /** Removes all comments through the shared query and history. @returns Whether changed. */
         execute: () => this.manager.DeleteNotes(),
         /** Enables deletion from an editable comment. @returns Whether enabled. */
-        isEnabled: () => this.CanEdit(),
+        isEnabled: () => this.CanManage(),
       },
       {
         id: CMD.deleteAuthor,
@@ -256,7 +256,7 @@ export class SwAnnotationShell {
           return author === undefined ? false : this.manager.DeleteNotes(author);
         },
         /** Enables deletion from an editable comment. @returns Whether enabled. */
-        isEnabled: () => this.CanEdit(),
+        isEnabled: () => this.CanManage(),
         /** Returns the original active-author menu state. @returns The native menu label, if active. */
         getStateValue: () => {
           const author = this.manager.GetActiveField()?.GetField().GetData().author;
@@ -273,14 +273,14 @@ export class SwAnnotationShell {
         /** Executes Writer history. @returns Whether handled. */
         execute: () => this.writer.Undo(),
         /** Queries Writer history in an editable note. @returns Enabled. */
-        isEnabled: () => this.CanEdit() && this.writer.GetTextShell().CanUndo(),
+        isEnabled: () => this.CanManage() && this.writer.GetTextShell().CanUndo(),
       },
       {
         id: CMD.redo,
         /** Executes Writer history. @returns Whether handled. */
         execute: () => this.writer.Redo(),
         /** Queries Writer history in an editable note. @returns Enabled. */
-        isEnabled: () => this.CanEdit() && this.writer.GetTextShell().CanRedo(),
+        isEnabled: () => this.CanManage() && this.writer.GetTextShell().CanRedo(),
       },
     ];
     for (const [id, adjust] of alignments) {
@@ -308,6 +308,12 @@ export class SwAnnotationShell {
 
   /** Checks for a writable annotation editor. @returns Whether note edit commands are available. */
   private CanEdit(): boolean {
+    const field = this.manager.GetActiveField();
+    return !!field && !this.manager.IsReadOnlyOrProtected(field) && this.CanManage();
+  }
+
+  /** Checks actions still available for a protected comment in a writable document. @returns Whether the annotation shell is live. */
+  private CanManage(): boolean {
     return (
       !this.writer.GetViewOptions().IsReadonly() &&
       this.manager.GetActiveSidebarWin()?.ApplyAttributes !== undefined

@@ -12,6 +12,9 @@ import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwFormatField } from "../../../inc/fmtfld";
 import type { SwViewOption } from "../../../inc/viewopt";
+import { IsProtectedContent } from "../../core/crsr/trvltbl";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { InsertPostIt } from "../wrtsh/wrtsh-editing";
@@ -74,12 +77,27 @@ export class SwPostItMgr {
     );
   }
 
+  /** Checks the annotation's own anchor, independently of the body cursor. @param field - Mounted comment. @returns Whether local edits are blocked. */
+  IsReadOnlyOrProtected(field: SwFormatField): boolean {
+    const hint = field.GetTextField();
+    const node = hint?.GetTextNode();
+    if (this.options.IsReadonly() || !hint || !node || IsProtectedContent(node)) return true;
+    const changes = node.GetDoc().GetIDocumentRedlineAccess();
+    if ((changes.GetRedlineFlags() & RedlineFlags.ShowMask) !== RedlineFlags.ShowMask) return false;
+    const anchor = new SwPosition(node, hint.GetStart());
+    try {
+      return changes.GetRedline(anchor)?.GetRedlineData().GetType() === RedlineType.Delete;
+    } finally {
+      anchor.Dispose();
+    }
+  }
+
   /** Inserts a native reply immediately after the parent field. @param id - Optional annotation ID supplied by the body command. @returns Whether inserted. */
   Reply(id?: number): boolean {
     const format = this.GetFieldForCommand(id);
     const hint = format?.GetTextField();
     const node = hint?.GetTextNode();
-    if (!format || !hint || !node || this.options.IsReadonly()) return false;
+    if (!format || !hint || !node || this.IsReadOnlyOrProtected(format)) return false;
     const parent = format.GetField();
     const parentPostItId = parent.GetPostItId();
     const parentId =
@@ -115,7 +133,8 @@ export class SwPostItMgr {
   /** Deletes an annotation or its consecutive thread through the Writer cursor. @param id - Optional document annotation ID. @param thread - Whether to delete the thread. @returns Whether anything was deleted. */
   Delete(id?: number, thread = false): boolean {
     const field = this.GetFieldForCommand(id);
-    if (!field || this.options.IsReadonly()) return false;
+    if (!field || this.options.IsReadonly() || (!thread && this.IsReadOnlyOrProtected(field)))
+      return false;
     const notes = thread ? this.GetThread(field) : [field];
     return this.writer.GetDoc().RunModelTransaction(
       /** Deletes each anchored dummy with its own native delete history. @returns Whether changed. */ () => {
@@ -134,7 +153,7 @@ export class SwPostItMgr {
   ): Promise<boolean> {
     const field = this.GetActiveField();
     const window = field && this.windows.get(field);
-    if (!field || !window?.ApplyAttributes || this.options.IsReadonly()) return false;
+    if (!field || !window?.ApplyAttributes || this.IsReadOnlyOrProtected(field)) return false;
     if (items.length > 0) {
       const output = new SfxItemSet(window.editor.GetEmptyItemSet());
       try {
@@ -161,7 +180,7 @@ export class SwPostItMgr {
         if (
           document !== this.writer.GetDoc() ||
           this.windows.get(field) !== window ||
-          this.options.IsReadonly() ||
+          this.IsReadOnlyOrProtected(field) ||
           output.Count() === 0
         )
           return false;
@@ -317,7 +336,7 @@ export class SwPostItMgr {
   /** Promotes a reply field to a root, retaining the live window's original follow flag. @param id - Optional annotation ID from the body request. @returns Whether promoted. */
   PromoteToRoot(id?: number): boolean {
     const field = this.GetFieldForCommand(id);
-    if (!field || this.options.IsReadonly() || this.IsRootNote(field)) return false;
+    if (!field || this.IsReadOnlyOrProtected(field) || this.IsRootNote(field)) return false;
     const window = this.windows.get(field);
     if (window) this.followWindows.add(window);
     field.GetField().ClearParent();
@@ -562,6 +581,8 @@ export class SwPostItMgr {
   private RunActive(options: SearchOptions2, backward: boolean, command: SvxSearchCmd): boolean {
     const field = this.GetActiveField();
     const window = field === undefined ? undefined : this.windows.get(field);
+    if (field && command === SvxSearchCmd.REPLACE && this.IsReadOnlyOrProtected(field))
+      return false;
     if (window && this.Run(window, options, backward, command)) {
       if (command === SvxSearchCmd.FIND) window.SearchHighlight?.();
       return true;

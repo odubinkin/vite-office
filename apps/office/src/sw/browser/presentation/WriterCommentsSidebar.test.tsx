@@ -29,6 +29,8 @@ import { SID_ATTR_POSTIT_ID } from "../../../svx/inc/svxids";
 import { SwFormatField } from "../../inc/fmtfld";
 import { SwTextField } from "../../inc/txtfld";
 import { SwPosition } from "../../source/core/crsr/pam";
+import { RedlineType } from "../../../svx/inc/ctredlin";
+import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import { SwPostItField, SwPostItFieldType } from "../../source/core/fields/docufld";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { getWriterSlotId } from "../../sdi/swriter";
@@ -988,6 +990,51 @@ it("applies annotation font sizes and weights to the selected script", /** Verif
       ),
     ).toEqual(expect.arrayContaining([EE_CHAR_WEIGHT_CJK, EE_CHAR_FONTHEIGHT_CJK]));
     expect(within(note).getByText("abc").style.fontWeight).toBe("");
+  } finally {
+    workbench.unmount();
+    view.Close();
+  }
+});
+
+it("protects a displayed deletion at the comment anchor while leaving resolution available", /** Checks the field position independently of the current cursor. @returns Nothing. */ () => {
+  const { session, shell, format } = openAnnotatedDocument("Removed");
+  const view = session.view;
+  const node = shell.GetActiveParagraph();
+  const start = new SwPosition(node, 4);
+  const end = new SwPosition(node, 5);
+  try {
+    node
+      .GetDoc()
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .Insert(
+        new SwRangeRedline(
+          new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, ""),
+          end,
+          start,
+        ),
+      );
+  } finally {
+    start.Dispose();
+    end.Dispose();
+  }
+  const workbench = render(<WriterWorkbench isActive view={view} />);
+  try {
+    const comment = screen.getByRole("textbox", { name: "Comment — Ada" });
+    expect(comment).toHaveAttribute("aria-readonly", "true");
+    act(
+      /** Activates the annotation shell. @returns Nothing. */ () => {
+        comment.focus();
+      },
+    );
+    expect(view.QueryState(WRITER_COMMAND_IDS.replyComment)?.enabled).toBe(false);
+    expect(view.GetPostItMgr().Reply(format.GetField().GetPostItId())).toBe(false);
+    expect(view.GetPostItMgr().Delete()).toBe(false);
+    fireEvent.click(screen.getByLabelText("Actions"));
+    expect(screen.queryByRole("menuitem", { name: "Reply" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Delete Comment" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Resolve" }));
+    expect(format.GetField().IsResolved()).toBe(true);
   } finally {
     workbench.unmount();
     view.Close();

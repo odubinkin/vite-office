@@ -360,7 +360,8 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
       const selection = this.compositionSelection;
       this.compositionSelection = undefined;
       if (!selection) return;
-      if (event.data) this.InsertString(event.data, selection);
+      if (event.data && this.input.getAttribute("aria-readonly") !== "true")
+        this.InsertString(event.data, selection);
       else {
         this.Render();
         this.ShowCursor();
