@@ -57,7 +57,72 @@ function contentAt(host: HTMLElement, x: number, y: number, down: boolean) {
   return fallback;
 }
 
-/** Resolves the nearest measured line and reuses arrow navigation for the visual column. @param frame - Body or table paragraph. @param x - Client column. @param y - Target row. @returns Writer point and actual content ordinate. */
+/** Reapplies the original X after GetNextPrevContentPos found a content ordinate.
+ * SwCellFrame resolves empty space inside the hit cell against that cell's own text.
+ * @param candidate - Frame supplying the vertical coordinate.
+ * @param x - Original document column projected to the client.
+ * @param row - Admitted screen ordinate.
+ * @returns Text frame and inline hit coordinate.
+ */
+function tableHit(candidate: HTMLElement, x: number, row: number) {
+  const fallback = { frame: candidate, x };
+  let table = candidate.closest("[data-writer-table-node]");
+  if (!table) return fallback;
+  const bounds = candidate.getBoundingClientRect();
+  if (x >= bounds.left && x < bounds.right) return fallback;
+  // The ordinate may come from a nested table in the adjacent column.
+  for (
+    let parent = table.parentElement?.closest("[data-writer-table-node]");
+    parent;
+    parent = parent.parentElement?.closest("[data-writer-table-node]")
+  )
+    table = parent;
+  let cell: HTMLElement | undefined;
+  for (const box of table.querySelectorAll<HTMLElement>("[data-writer-table-box]")) {
+    if (
+      box.closest(
+        '[data-writer-page-story],[data-writer-fly-frame],[data-writer-repeated-headline="true"]',
+      )
+    )
+      continue;
+    const rect = box.getBoundingClientRect();
+    if (
+      x >= rect.left &&
+      x < rect.right &&
+      row >= rect.top &&
+      row < rect.bottom &&
+      (!cell || cell.contains(box))
+    )
+      cell = box;
+  }
+  if (!cell) return fallback;
+  let best: HTMLElement | undefined;
+  let distance = Infinity;
+  for (const text of cell.querySelectorAll<HTMLElement>("[data-writer-paragraph-id]")) {
+    if (text.closest("[data-writer-table-box]") !== cell) continue;
+    const rect = text.getBoundingClientRect();
+    if (!rect.height) continue;
+    const delta = Math.max(0, rect.top - row, row - rect.bottom);
+    if (delta < distance) {
+      best = text;
+      distance = delta;
+    }
+  }
+  if (!best) return fallback;
+  const box = best.getBoundingClientRect();
+  // SwLayoutFrame::GetContentPos snaps above and below text to the
+  // first and last printable positions, respectively.
+  if (
+    distance &&
+    best.ownerDocument.defaultView?.getComputedStyle(best).writingMode === "horizontal-tb"
+  ) {
+    const atEnd = row > box.bottom;
+    x = atEnd !== (best.dir === "rtl") ? box.right : box.left;
+  }
+  return { frame: best, x };
+}
+
+/** Resolves the nearest measured line and reuses arrow navigation for the visual column. @param frame - Body or table paragraph. @param x - Client column. @param y - Target row. @returns Writer position in the hit paragraph. */
 function screenTarget(frame: HTMLElement, x: number, y: number) {
   const box = frame.getBoundingClientRect();
   const row = Math.min(box.bottom, Math.max(box.top, y));
@@ -82,7 +147,7 @@ function screenTarget(frame: HTMLElement, x: number, y: number) {
     else low = mid;
   }
   const point = writerLineTarget(frame, lines[low], vertical ? row - box.top : x - box.left)?.point;
-  return point && { point, row };
+  return point;
 }
 
 /** Retains only the active sequence of screen moves. */
@@ -135,14 +200,16 @@ export class WriterScreenTravel {
       center = caret.top + caret.height / 2;
     const y = (visible ? center : top + height / 2) + offset;
     const frame = contentAt(host, x, y, down);
-    const target = frame && screenTarget(frame, x, y);
-    const end = target && (constrain ? constrain(target.point) : target.point);
+    const bounds = frame?.getBoundingClientRect();
+    const row = bounds ? Math.min(bounds.bottom, Math.max(bounds.top, y)) : y;
+    const hit = frame && tableHit(frame, x, row);
+    const target = hit && screenTarget(hit.frame, hit.x, row);
+    const end = target && (constrain ? constrain(target) : target);
     if (
-      !target ||
       !end ||
       samePoint(point, end) ||
-      target.row < top + offset ||
-      target.row > bottom + offset ||
+      row < top + offset ||
+      row > bottom + offset ||
       x < left ||
       x > right
     ) {

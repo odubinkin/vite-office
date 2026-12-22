@@ -1626,3 +1626,58 @@ test("Shift page selection checks the saved return position against the new anch
   expect(await focused()).toBe(cell);
   await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
 });
+
+for (const [column, merged] of [
+  [0, false],
+  [1, false],
+  [0, true],
+  [1, true],
+] as const) {
+  test(
+    "Screen travel hits the short cell beside tall paragraphs " +
+      (merged ? "across a row span" : "within one row") +
+      " in column " +
+      (column + 1),
+    /** Checks original horizontal position after finding a page-step ordinate. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1100, height: 540 });
+      const doc = new SwDoc();
+      const table = doc.nodes.MakeTableNode("ScreenHit", { width: 6200 });
+      table.AddColumnWidth(3100);
+      table.AddColumnWidth(3100);
+      table.SetRowsToRepeat(0);
+      const first = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+      first[column]?.GetParagraphs()[0]?.SetText("Above");
+      first[1 - column]?.GetParagraphs()[0]?.SetText("Other");
+      for (let r = 0; r < (merged ? 2 : 1); r++) {
+        const cells = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+        const short = cells[column],
+          tall = cells[1 - column];
+        if (!short || !tall) throw Error("Missing row");
+        if (merged) short.setRowSpan(r === 0 ? 2 : -1);
+        if (r === 0) short.GetParagraphs()[0]?.SetText("Short");
+        tall.GetParagraphs()[0]?.SetText("Long " + r);
+        for (let i = 1; i < (merged ? 16 : 32); i++)
+          doc.nodes.AppendTableCellParagraph(tall).SetText("Extra " + r + "-" + i);
+      }
+      const last = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+      last[column]?.GetParagraphs()[0]?.SetText("Below");
+      last[1 - column]?.GetParagraphs()[0]?.SetText("Last");
+      await openTables(page, doc);
+      for (const down of [true, false]) {
+        await page.getByText(down ? "Above" : "Below", { exact: true }).click();
+        await page.keyboard.press("Home");
+        await travel(page, down ? "PageDown" : "PageUp", "Short");
+        expect(await caretIndex(page)).toBe("Short".length);
+        await expect(page.getByText("Short", { exact: true })).toBeInViewport({ timeout: 2500 });
+      }
+      await page.getByText("Above", { exact: true }).click();
+      await page.keyboard.press("Home");
+      await travel(page, "Shift+PageDown", "Short");
+      const selected = page.locator('[data-writer-editor-selected="true"]');
+      await expect(selected).toHaveCount(2, { timeout: 2000 });
+      await expect(selected).toHaveText(["Above", "Short"]);
+    },
+  );
+}
