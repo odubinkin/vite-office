@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220018-32C2A7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:23:20.503Z",
+  "verdict": "pass",
+  "summary": "Writer reveals clipped columns using measured print margins.",
+  "evaluated_sha": "d1ecf6d3cb5d6cdc8b000897cb993aa8a2e4e942",
+  "blueprint_digest": "56ab96f10cb1c0d394fe6b2ac760b57b2ff76fe7a118b4b671fa3b8f4f2ff5cd",
+  "findings": [
+    "Press, both drag paths, right edge, reversal and RTL and vertical selection scenarios pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220018-32C2A7/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-table-selection-drag.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Horizontal clipping checks use a single-page eight-column ODT in Chrome."
+  ]
+}
