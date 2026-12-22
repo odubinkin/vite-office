@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220503-M4JZFJ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T05:09:56.237Z",
+  "verdict": "pass",
+  "summary": "Keyboard focus survives pointer closure of a shared command submenu.",
+  "evaluated_sha": "2f19a984ca4c4280940fbe9fb23b162f546d29e4",
+  "blueprint_digest": "9c3e5e34d053942846b08e89f334521e51db5611f8b498e0a48e7480deaad193",
+  "findings": [
+    "Home navigates the parent after hover dismissal. Escape and typing reach the original Writer or Calc cell."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220503-M4JZFJ/README.md",
+    "apps/office/e2e/shared/context-menu-position.spec.ts",
+    "apps/office/src/framework/browser/presentation/CommandPopupMenu.tsx",
+    "apps/office/src/sw/browser/presentation/native-popup-highlight.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused live-browser checks use Chrome."
+  ]
+}
