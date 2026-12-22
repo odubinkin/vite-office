@@ -1,10 +1,11 @@
 ---
 id: "202612220736-B755BC"
 title: "Align Writer mixed selection character toggles"
-status: "DOING"
+result_summary: "Aligned Writer character toggles for mixed text and table selections."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-cursor-rings.test.ts"
   findings:
     - "Mixed toggles and history pass for bold, italic and underline. Chrome confirms first typed character formatting and repeated headlines."
-commit: null
+commit:
+  hash: "70897cdbf3a7cddb85ee6706b3b2b42bc67fec68"
+  message: "🐛 B755BC code: apply one character toggle across mixed Writer selections"
 comments:
   -
     author: "CODER"
     body: "Start: compare mixed selection character formatting and history with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 178 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 70897cdbf with 178 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T07:46:02.782Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 178 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T07:44:51.840Z"
+doc_updated_at: "2026-12-22T07:46:02.783Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer formatting toolbar and shortcuts across mixed paragraphs and table cells with upstream. Correct action and state mismatches and check history."
 sections:
