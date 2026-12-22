@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220511-5FNEMR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T05:17:27.404Z",
+  "verdict": "pass",
+  "summary": "Writer and Calc menu gestures execute on drag release.",
+  "evaluated_sha": "f04e688f7ddd7d0058a44794b40b7677e5a88a1a",
+  "blueprint_digest": "91d56c3832a4a93c37dc703c1a1ec7e9704ec27c22e036f1b952c869d7aecd73",
+  "findings": [
+    "Both suites support single-gesture Undo with focus restored. Nested ruler toggle dispatches once."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220511-5FNEMR/README.md",
+    "apps/office/src/framework/browser/presentation/CommandMenuBar.tsx",
+    "apps/office/e2e/shared/menubar-pointer.spec.ts",
+    "apps/office/e2e/writer-submenu-preselection.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Live browser coverage uses desktop Chrome mouse input."
+  ]
+}
