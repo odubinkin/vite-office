@@ -39,6 +39,30 @@ function createShell(text: string): SwWrtShell {
 }
 
 describe("Writer paragraph dialog and ruler shell", /** Registers command-boundary tests. @returns Nothing. */ () => {
+  for (const reverse of [false, true]) {
+    it(`aligns both endpoints and restores the original items in one step, reverse=${reverse}`, /** Checks inclusive offset zero, no-op detection and undo grouping. @returns Nothing. */ () => {
+      const shell = createShell("firstsecond");
+      const secondId = fixtureSplitParagraph(shell, "p-1", 5);
+      const [first, second] = shell.GetDoc().paragraphs;
+      second?.SetParagraphAlignment("right");
+      const a = { paragraphId: "p-1", offset: 2 };
+      const b = { paragraphId: secondId, offset: 0 };
+      setTestSelection(shell, reverse ? { mark: b, point: a } : { mark: a, point: b });
+      const manager = shell.GetDocShell().GetUndoManager();
+      const count = manager.GetUndoActionCount();
+      expect(shell.SetParagraphAlignment("justify")).toBe(true);
+      expect(first?.GetParagraphAlignment()).toBe("justify");
+      expect(second?.GetParagraphAlignment()).toBe("justify");
+      expect(shell.SetParagraphAlignment("justify")).toBe(false);
+      expect(manager.GetUndoActionCount()).toBe(count + 1);
+      expect(shell.Undo()).toBe(true);
+      expect(first?.GetParagraphAlignment()).toBe("left");
+      expect(second?.GetParagraphAlignment()).toBe("right");
+      expect(shell.Redo()).toBe(true);
+      expect(first?.GetParagraphAlignment()).toBe("justify");
+      expect(second?.GetParagraphAlignment()).toBe("justify");
+    });
+  }
   it("applies paragraph drafts across a mixed selection while preserving each tab's metadata", /** Verifies per-paragraph tab metadata and one undo group. @returns Nothing. */ () => {
     const shell = createShell("firstsecond");
     const secondId = fixtureSplitParagraph(shell, "p-1", 5);

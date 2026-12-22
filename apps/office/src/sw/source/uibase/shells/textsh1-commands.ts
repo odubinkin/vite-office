@@ -919,8 +919,10 @@ export function createWriterTextCommandRegistry(
           left: WRITER_COMMAND_IDS.alignLeft,
           right: WRITER_COMMAND_IDS.alignRight,
         }[alignment],
-        /** Compares the active alignment with this command. @returns Checked state. */
-        isChecked: (): boolean => active().GetParagraphAlignment() === alignment,
+        /** Compares the uniform alignment with this command. @returns Checked state. */
+        isChecked: (): boolean => target.IsParagraphAlignment(alignment) === true,
+        /** Reports the invalid adjustment state for a heterogeneous selection. @returns Whether mixed. */
+        isMixed: (): boolean => target.IsParagraphAlignment(alignment) === undefined,
       }),
     ),
     ...([true, false] as const).map(

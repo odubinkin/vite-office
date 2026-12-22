@@ -17,7 +17,12 @@ import { SwUndoDelete, SwUndoJoinParagraphs } from "./undel";
 import { SwUndoFormatColl } from "./unfmco";
 import { SfxListUndoAction } from "../../../../svl/source/undo/undo";
 import { SwUndoInsert, SwUndoReplace } from "./unins";
-import { SwUndoAttr, SwUndoMoveLeftMargin, SwUndoParagraphFormat } from "./unattr";
+import {
+  SwUndoAttr,
+  SwUndoMoveLeftMargin,
+  SwUndoParagraphFormat,
+  SwUndoParagraphItem,
+} from "./unattr";
 import { SwUndoInsNum, SwUndoNumUpDown } from "./unnum";
 import { SwUndoSplitNode } from "./unspnd";
 import {
@@ -344,10 +349,10 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     expect(shell.GetCursor().HasMark()).toBe(true);
     expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(1);
     expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(3);
-    expect(projectWriterCharacterAttributes(shell.GetPendingCharacterItems()).bold).toBe(false);
+    expect(projectWriterCharacterAttributes(shell.GetPendingCharacterItems()).bold).toBe(true);
 
     shell.SetParagraphAlignment("center");
-    expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SwUndoParagraphFormat);
+    expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SwUndoParagraphItem);
     shell.SetParagraphStyle("heading-1");
     expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SfxListUndoAction);
     const outline = document.GetOutlineNumRule();
@@ -657,7 +662,13 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
       /** Formats an invalid paragraph range. @returns Invalid range operation that never returns. */
       () => toggleTestFormat(shell, "bold", { paragraphId: "p-1", start: -1, end: 1 }),
     ).toThrow("outside the paragraph");
-    expect(toggleTestFormat(shell, "bold", { paragraphId: "p-1", start: 1, end: 1 })).toBe(false);
+    // An explicit empty mark stores a typing hint without changing the surrounding text.
+    expect(toggleTestFormat(shell, "bold", { paragraphId: "p-1", start: 1, end: 1 })).toBe(true);
+    expect(projectWriterTextRuns(paragraph)).toEqual([run("abc")]);
+    expect(projectWriterCharacterAttributes(shell.GetPendingCharacterItems()).bold).toBe(true);
+    expect(shell.Undo()).toBe(true);
+    expect(projectWriterCharacterAttributes(shell.GetPendingCharacterItems()).bold).toBe(false);
+    expect(projectWriterTextRuns(paragraph)).toEqual([run("abc")]);
     expect(
       /** Passes a runtime-invalid list kind through the public command boundary. @returns Invalid command that never returns. */
       () => shell.SetParagraphListKind("invalid" as never),

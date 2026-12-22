@@ -17,7 +17,7 @@ import { ToggleCharBackground } from "../utlui/uitool";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
 import { RES_CHRATR_FONT, RES_CHRATR_CJK_FONT, RES_CHRATR_CTL_FONT } from "../../../inc/hintids";
 import { SID_ATTR_PARA_LINESPACE } from "../../../../editeng/inc/editids";
-import { SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
+import { SvxAdjust, SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
@@ -49,6 +49,7 @@ import {
   RES_MARGIN_TEXTLEFT,
   RES_MARGIN_RIGHT,
   RES_BREAK,
+  RES_PARATR_ADJUST,
   RES_PARATR_SPLIT,
   RES_PARATR_ORPHANS,
   RES_PARATR_WIDOWS,
@@ -56,6 +57,7 @@ import {
   RES_PARATR_TABSTOP,
   RES_UL_SPACE,
 } from "../../../inc/hintids";
+import { SvxAdjustItem } from "../../../../editeng/inc/adjustitem";
 import { GetMarkedCharacterRanges } from "../../core/edit/edatmisc";
 import { SwPosition, getWriterSelectedTextRange, type WriterTextRange } from "../../core/crsr/pam";
 import type { WriterCharacterFormat, WriterParagraphAlignment } from "../../core/txtnode/ndtxt";
@@ -71,7 +73,6 @@ import {
   CreateWriterFontUndo,
   MakeCharacterFormattingUndo,
   SwUndoAttr,
-  SwUndoParagraphFormat,
   SwUndoParagraphItem,
 } from "../../core/undo/unattr";
 import { SwUndoDelete } from "../../core/undo/undel";
@@ -166,6 +167,14 @@ export interface SwTextShellTarget extends Pick<
   readonly SetPendingCharacterItems: (items: SfxItemSet) => void;
   readonly Undo: () => boolean;
 }
+// The connected StartPara and EndPara commands use logical paragraph edges.
+const paragraphAdjustments = {
+  left: SvxAdjust.ParaStart,
+  right: SvxAdjust.ParaEnd,
+  center: SvxAdjust.Center,
+  justify: SvxAdjust.Block,
+} as const;
+
 /** Dedicated text context shell owning its execute/state registration. */
 export class SwTextShell extends SwBaseShell {
   /** Applies a single native character request to the current cursor or selection ring. @param items - Requested attributes only. @returns Whether existing text changed. */
@@ -863,19 +872,19 @@ export class SwTextShell extends SwBaseShell {
     return this.target.ApplyAction(action);
   }
 
-  /** Applies paragraph alignment through the text shell. @param alignment - Next alignment. @returns Whether changed. */
+  /** Compares the full selection with a native adjustment slot. @param alignment - Connected toolbar command. @returns Checked state or undefined for a mixed selection. */
+  public IsParagraphAlignment(alignment: WriterParagraphAlignment): boolean | undefined {
+    const item = this.GetUniformParagraphItem(
+      /** Reads the full adjustment including last-line settings. @param paragraph - Selected text node. @returns Effective item. */
+      (paragraph) => paragraph.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem,
+    );
+    return item && item.GetAdjust() === paragraphAdjustments[alignment];
+  }
+
+  /** Applies paragraph alignment to all selected paragraphs in one history entry. @param alignment - Next alignment. @returns Whether changed. */
   public SetParagraphAlignment(alignment: WriterParagraphAlignment): boolean {
-    const paragraph = this.target.GetActiveParagraph();
-    if (paragraph.GetParagraphAlignment() === alignment) return false;
-    const cursor = this.target.CaptureCursorState();
-    return this.target.ApplyAction(
-      new SwUndoParagraphFormat(
-        paragraph,
-        paragraph.GetParagraphAlignment(),
-        alignment,
-        cursor,
-        cursor,
-      ),
+    return this.SetParagraphItem(
+      new SvxAdjustItem(paragraphAdjustments[alignment], RES_PARATR_ADJUST),
     );
   }
 

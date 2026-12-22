@@ -19,6 +19,7 @@ test("Writer cell paragraph alignment and native list display survive history an
     neighbor = page.getByRole("textbox", { name: "Row 1 column 2 paragraph 1", exact: true });
   await cell.click();
   await page.keyboard.type("ListCell");
+  await expect(cell).toHaveCSS("text-align", "start");
   await page
     .getByRole("toolbar", { name: "Writer formatting toolbar" })
     .getByRole("button", { name: "Center", exact: true })
@@ -36,7 +37,7 @@ test("Writer cell paragraph alignment and native list display survive history an
   await expect(marker).toHaveCount(0);
   await expect(cell).toHaveCSS("text-align", "center");
   await cell.press("Control+z");
-  await expect(cell).toHaveCSS("text-align", "left");
+  await expect(cell).toHaveCSS("text-align", "start");
   await cell.press("Control+y");
   await cell.press("Control+y");
   await expect(cell).toHaveCSS("text-align", "center");

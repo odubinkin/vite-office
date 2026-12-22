@@ -1,4 +1,4 @@
-/** @fileoverview Checks one character request across mixed Writer paragraphs and table cursor rings. */
+/** @fileoverview Checks formatting requests across mixed Writer paragraphs and table cursor rings. */
 import { expect, test } from "@playwright/test";
 import { pickComboBoxEntry } from "./shared/combo-box";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
@@ -219,3 +219,65 @@ for (const table of [false, true])
       await expect(field).toHaveValue(formatted, { timeout: 2500 });
       await expect(peer).toHaveValue(formatted, { timeout: 2500 });
     });
+
+for (const table of [false, true]) {
+  test(`Writer applies alignment across ${table ? "a row with a blank cell" : "paragraphs"}`, /** Checks the alignment toolbar and both ends of a grouped history change. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const body = page.getByLabel("Writer document body", { exact: true });
+    const center = page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Center", exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    if (table) {
+      await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+      await page.getByRole("button", { name: "2 columns, 3 rows", exact: true }).click();
+      await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+    }
+    await page.keyboard.insertText("Alpha");
+    await page.keyboard.press(table ? "Tab" : "Enter");
+    if (!table) await page.keyboard.insertText("Bravo");
+    const first = body.locator("[data-writer-paragraph-id]").filter({ hasText: "Alpha" });
+    const last = table
+      ? page.getByLabel("Row 2 column 2 paragraph 1", { exact: true })
+      : body.locator("[data-writer-paragraph-id]").filter({ hasText: "Bravo" });
+    await center.click();
+    await expect(last).toHaveCSS("text-align", "center", { timeout: 2500 });
+    if (table) {
+      await openBrowserMenu(page, "Table");
+      await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
+      await page.getByRole("menuitem", { name: "Select Row", exact: true }).click();
+      await expect(page.locator('[data-writer-editor-selected="true"]')).toHaveCount(2);
+    } else await page.keyboard.press("Control+a");
+    await expect(center).toHaveAttribute("aria-pressed", "mixed", { timeout: 2500 });
+    await center.click();
+    await expect(first).toHaveCSS("text-align", "center", { timeout: 2500 });
+    await expect(last).toHaveCSS("text-align", "center");
+    await expect(center).toHaveAttribute("aria-pressed", "true");
+    const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    for (const name of ["End", "Start"]) {
+      const button = toolbar.getByRole("button", { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(first).toHaveCSS("text-align", name.toLowerCase(), { timeout: 2500 });
+      await expect(last).toHaveCSS("text-align", name.toLowerCase(), { timeout: 2500 });
+    }
+    await page.keyboard.press("Control+z");
+    await expect(first).toHaveCSS("text-align", "end");
+    await expect(last).toHaveCSS("text-align", "end");
+    await page.keyboard.press("Control+z");
+    await expect(first).toHaveCSS("text-align", "center");
+    await expect(last).toHaveCSS("text-align", "center");
+    await page.keyboard.press("Control+z");
+    await expect(first).not.toHaveCSS("text-align", "center", { timeout: 2500 });
+    await expect(last).toHaveCSS("text-align", "center");
+    await page.keyboard.press("Control+y");
+    await expect(first).toHaveCSS("text-align", "center", { timeout: 2500 });
+    if (table)
+      await expect(page.getByLabel("Row 3 column 1 paragraph 1", { exact: true })).not.toHaveCSS(
+        "text-align",
+        "center",
+      );
+  });
+}
