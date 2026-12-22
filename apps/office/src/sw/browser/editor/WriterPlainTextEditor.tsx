@@ -381,7 +381,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     modelRevision,
     shell.GetHistoryRevision(),
     props.cursorSelection,
-    activeNode.GetText(),
+    activeNode,
     paragraphByNodeIndex.get(activeNode.GetIndex()),
   );
   const numberedFrames = layout.lineNumbers;

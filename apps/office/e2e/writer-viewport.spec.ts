@@ -809,3 +809,60 @@ for (const target of ["body", "table"] as const)
     await expect(next).toHaveText("Next");
     await expect(next).toBeInViewport();
   });
+
+for (const [operation, edge] of [
+  ["Delete Rows", "Row 2 column 1 paragraph 1"],
+  ["Delete Columns", "Row 1 column 2 paragraph 1"],
+  ["Insert Rows Below", "Row 3 column 1 paragraph 1"],
+  ["Insert Columns After", "Row 1 column 3 paragraph 1"],
+  ["Insert Rows Above", "Row 3 column 1 paragraph 1"],
+  ["Insert Columns Before", "Row 1 column 3 paragraph 1"],
+] as const)
+  test(`Writer reveals the active cell on later pages after structural table edits with ${operation}`, /** Checks physical caret visibility after scrolling away, changing shape and replaying history. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    const body = page.getByLabel("Writer document body", { exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    await page.keyboard.insertText("Earlier page\n".repeat(115) + "Earlier line");
+    await page.keyboard.press("Control+End");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+    await page.keyboard.insertText("Anchor");
+    const anchor = page.getByText("Anchor", { exact: true });
+    await expect(anchor).toBeInViewport();
+    const deleting = operation.startsWith("Delete");
+    const survivor = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    let active = anchor;
+    const toolbar = page.getByRole("toolbar", { name: "Writer table toolbar" });
+    for (const action of [operation, "Undo", "Redo"]) {
+      await canvas.evaluate(
+        /** Scrolls without changing the model selection. @param el - Canvas. @returns Nothing. */ (
+          el,
+        ) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(active).not.toBeInViewport();
+      await expect(body).toBeFocused();
+      await (action === operation ? toolbar : page)
+        .getByRole("button", { name: action, exact: true })
+        .click({ timeout: 2500 });
+      await expect(page.getByLabel(edge, { exact: true })).toHaveCount(
+        (action === "Undo") === deleting ? 1 : 0,
+        {
+          timeout: 2500,
+        },
+      );
+      await expect(body).toBeFocused();
+      active = deleting && action !== "Undo" ? survivor : anchor;
+      await expect(active).toBeInViewport({ timeout: 2000 });
+    }
+    await page.keyboard.type("X");
+    await expect(page.getByText(deleting ? "X" : "AnchorX", { exact: true })).toBeInViewport({
+      timeout: 2000,
+    });
+  });

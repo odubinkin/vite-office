@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import type { WriterParagraphProjection } from "./writer-view-projection";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
+import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { SwDoc } from "../../source/core/doc/doc";
 import type { WriterSearchFeedback } from "../../source/uibase/uiview/viewsrch";
 
@@ -244,16 +245,20 @@ export function queueWriterCaretReveal(
     browser.cancelAnimationFrame(frame);
 }
 
-/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param selection - Projected point and optional mark. @param text - Current paragraph content. @param paragraph - Active paragraph layout and numbering. @returns Nothing. */
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
   document: SwDoc,
   revision: number,
   history: number,
   selection: WriterCursorSelection,
-  text: string,
+  node: SwTextNode,
   paragraph: WriterParagraphProjection | undefined,
 ): void {
+  const text = node.GetText();
+  // SwFEShell::InsertRow and InsertCol retain the point, but EndAction
+  // still reveals it. Compare cell counts so a resize alone stays passive.
+  const cells = node.FindTableNode()?.GetTable().GetTabSortBoxes().size();
   // EndAction requests SCROLLWIN for formatting too. Compare the active
   // paragraph's layout inputs, since every projection recreates the objects.
   const format =
@@ -269,11 +274,20 @@ export function useWriterEditReveal(
     ]);
   const { paragraphId, offset } = selection.point;
   const marked = selection.mark !== undefined;
-  const previous = useRef({ document, revision, history, paragraphId, offset, text, format });
+  const previous = useRef({
+    document,
+    revision,
+    history,
+    paragraphId,
+    offset,
+    text,
+    format,
+    cells,
+  });
   useLayoutEffect(
     /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
       const last = previous.current;
-      previous.current = { document, revision, history, paragraphId, offset, text, format };
+      previous.current = { document, revision, history, paragraphId, offset, text, format, cells };
       if (last.document !== document) return;
       // SwWrtShell::Do reveals a restored selection even if its text and point
       // were unchanged. Keep a stationary caret out of table resize history.
@@ -283,12 +297,13 @@ export function useWriterEditReveal(
           last.paragraphId === paragraphId &&
           last.offset === offset &&
           last.text === text &&
-          last.format === format
+          last.format === format &&
+          last.cells === cells
         )
           return;
       }
       if (host.current) return queueWriterCaretReveal(host.current);
     },
-    [host, document, revision, history, marked, paragraphId, offset, text, format],
+    [host, document, revision, history, marked, paragraphId, offset, text, format, cells],
   );
 }
