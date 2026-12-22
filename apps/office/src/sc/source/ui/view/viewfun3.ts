@@ -310,6 +310,9 @@ function PasteIntoSingleRange(
       keepEmpty && !transposedLink,
       asLink ? null : destinations,
     );
+    // ScViewFunc::PasteFromClip removes merges after skipping filtered source
+    // rows. The paste action already owns the destination's undo snapshot.
+    if (!cut && clip.HasClipFilteredRows()) shell.GetDocFunc().UnmergeCells(user, false);
     if (mix) MixDocument(doc, user, operation, keepEmpty, mix);
     referenceUndo?.CaptureMovedReferences(doc);
     const refreshedCol: [number] = [endCol],

@@ -146,3 +146,52 @@ it("unmerges an overlapping destination even when Paste Only Numbers excludes at
   );
   expect(mergeSize(doc, 3, 1)).toEqual([2, 2]);
 });
+
+for (const filtered of [true, false]) {
+  it(`pastes merged rows with a ${filtered ? "filtered" : "manually hidden"} source row`, /** Exercises packed and physical row mapping, merge flags and grouped history. @returns Completion. */ async () => {
+    const controller = mount();
+    const doc = controller.shell.GetDocument();
+    for (let row = 0; row < 3; ++row) doc.SetValue(new ScAddress(0, row), row + 1);
+    doc.DoMerge(0, 2, 1, 2, 0);
+    doc.SetRowHidden(1, 1, 0, true);
+    if (filtered) doc.SetRowFiltered(1, 1, 0, true);
+    select("A1:B3");
+    const clipboard = copy();
+    select("D6");
+    const before = controller.shell.GetUndoManager().GetUndoActionCount();
+    await paste(clipboard);
+    const last = filtered ? 6 : 7;
+    expect(controller.viewData.GetMarkData().GetMarkArea().GetVars()).toEqual([
+      3,
+      5,
+      0,
+      4,
+      last,
+      0,
+    ]);
+    expect([controller.viewData.GetCurX(), controller.viewData.GetCurY()]).toEqual([3, 5]);
+    /** Checks the last pasted row and its adjacent cell. @returns Nothing. */
+    function checkPaste() {
+      expect(doc.GetValue(new ScAddress(3, 5))).toBe(1);
+      expect(doc.GetValue(new ScAddress(3, last))).toBe(3);
+      expect(mergeSize(doc, 3, last)).toEqual(filtered ? [0, 0] : [2, 1]);
+      expect(GetMergeFlags.call(doc, 4, last, 0)?.IsHorOverlapped()).toBe(!filtered);
+      expect(mergeSize(doc, 0, 2)).toEqual([2, 1]);
+    }
+    checkPaste();
+    expect(controller.shell.GetUndoManager().GetUndoActionCount()).toBe(before + 1);
+    act(
+      /** Replays the complete paste. @returns Nothing. */ () => {
+        expect(controller.Undo()).toBe(true);
+        expect(doc.GetValue(new ScAddress(3, last))).toBe(0);
+        expect(mergeSize(doc, 3, last)).toEqual([0, 0]);
+        expect(controller.Redo()).toBe(true);
+      },
+    );
+    checkPaste();
+    select(`D${last + 1}`);
+    fireEvent.keyDown(grid(), { key: "ArrowRight" });
+    expect(controller.viewData.GetCurX()).toBe(filtered ? 4 : 5);
+    expect(controller.viewData.GetCurY()).toBe(last);
+  });
+}
