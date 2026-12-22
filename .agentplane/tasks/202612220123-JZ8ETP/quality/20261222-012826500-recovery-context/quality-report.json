@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220123-JZ8ETP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:28:26.500Z",
+  "verdict": "pass",
+  "summary": "Writer keeps terminal line ownership in body and cell paragraphs.",
+  "evaluated_sha": "ec72fe5ac7657a23dec6f03d08a6adbb8d302f02",
+  "blueprint_digest": "a3cb286748d23d66262db17b542ac2f0ef77fa583d764d95380ae4a487899abb",
+  "findings": [
+    "Verified Home End, selection, vertical travel and continued typing after single and repeated breaks, including a wrapped cell."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220123-JZ8ETP/README.md",
+    "apps/office/src/sw/browser/editor/native-line-margin.test.tsx",
+    "apps/office/e2e/writer-table-navigation.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome workflows exercise horizontal writing. Split ownership was also checked at the measurement boundary."
+  ]
+}
