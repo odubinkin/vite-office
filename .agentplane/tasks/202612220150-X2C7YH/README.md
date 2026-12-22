@@ -1,10 +1,11 @@
 ---
 id: "202612220150-X2C7YH"
 title: "Audit Calc reference and page break drag tracking"
-status: "DOING"
+result_summary: "Restored Calc formula reference and print boundary drag tracking, scrolling and release."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
   findings:
     - "The shared sampler advances on outside release. Return commits the tracked print boundary and Escape cancels it."
-commit: null
+commit:
+  hash: "a1ba35565f4672f95a87a7912397d78a95a9b7c1"
+  message: "🐛 X2C7YH code: restore Calc reference and page break dragging and snap after scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc formula reference and page break drag scrolling, pane transitions and release."
+  -
+    author: "CODER"
+    body: "Verified: Verified 20 focused Calc tests, 13 Chrome cases, build, typecheck, scoped lint and whitespace."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a1ba35565 with 20 focused tests and 13 Chrome scenarios, typecheck, build, ESLint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T01:59:33.334Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 20 focused Calc tests, 13 Chrome cases, build, typecheck, scoped lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:58:24.329Z"
+doc_updated_at: "2026-12-22T01:59:33.334Z"
 doc_updated_by: "CODER"
 description: "Compare the existing reference and page break drag gestures, scrolling across panes and release with Calc upstream. Preserve file and dialog behavior."
 sections:
