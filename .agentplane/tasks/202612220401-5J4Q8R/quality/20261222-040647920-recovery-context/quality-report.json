@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220401-5J4Q8R",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T04:06:47.920Z",
+  "verdict": "pass",
+  "summary": "Calc double click now matches the insertion point of a physical single click in the open editor.",
+  "evaluated_sha": "46cbe6e0e21e55a0eb1a30b1af6201e49f471bad",
+  "blueprint_digest": "09fee5b6408244002a82795d4c9595d890e7d1281657921d34685c6dbc757552",
+  "findings": [
+    "Preserved F2 and reference entry, checked Ctrl selection, Shift and arrows."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220401-5J4Q8R/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Real browser tests used Chrome. If the host cannot resolve a caret hit the default selection is retained."
+  ]
+}
