@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220950-5F6TGA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T09:53:45.944Z",
+  "verdict": "pass",
+  "summary": "Calc direct input follows initial key alignment across formula pointing.",
+  "evaluated_sha": "5f58427ea111aad881080cb239e370bf33224323",
+  "blueprint_digest": "016d41ef61049933a6b944d46361866575c52f017e3c826cc5cadfa9d0d63555",
+  "findings": [
+    "Both original double-click cases pass with unchanged expectations."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220950-5F6TGA/README.md",
+    "apps/office/src/sc/source/ui/app/inputhdl.ts",
+    "apps/office/e2e/calc/alignment.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "RTL initial character handling tested at controller level. Chrome exercised visual alignment."
+  ]
+}
