@@ -506,3 +506,109 @@ test("Writer Ctrl Shift End boundary sequence keeps cells selected until Shift i
   await expect(last).toHaveText("Last");
   await expect(page.getByLabel("Writer document text", { exact: true }).last()).toHaveText("After");
 });
+
+for (const table of [true, false]) {
+  test(`Writer preserves the empty line after a trailing break in a ${table ? "cell" : "body paragraph"}`, /** Verifies visual-line affinity while editing and extending the selection. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    if (table) await insertTable(page);
+    else await page.goto("/writer");
+    const paragraph = table
+      ? page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })
+      : page.getByRole("textbox", { name: "Writer document text", exact: true });
+    await paragraph.click();
+    await page.keyboard.insertText("first");
+    await page.keyboard.press("Shift+Enter");
+    await expect(paragraph).toHaveJSProperty("textContent", "first\n", { timeout: 1800 });
+    await page.keyboard.press("Shift+Home");
+    expect(
+      await page.evaluate(
+        /** Reads the actual DOM selection. @returns Selection state. */ () =>
+          window.getSelection()?.isCollapsed,
+      ),
+    ).toBe(true);
+    await page.keyboard.press("Home");
+    await page.keyboard.press("End");
+    await page.keyboard.insertText("second");
+    await expect(paragraph).toHaveJSProperty("textContent", "first\nsecond", { timeout: 1800 });
+    await page.keyboard.press("Shift+Home");
+    expect(
+      await page.evaluate(
+        /** Reads selected characters. @returns Selected string. */ () =>
+          window.getSelection()?.toString(),
+      ),
+    ).toBe("second");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Shift+Enter");
+    await page.keyboard.press("Shift+Enter");
+    await page.keyboard.press("Shift+End");
+    expect(
+      await page.evaluate(
+        /** Reads the final empty selection. @returns Selection state. */ () =>
+          window.getSelection()?.isCollapsed,
+      ),
+    ).toBe(true);
+    await page.keyboard.insertText("last");
+    await expect(paragraph).toHaveJSProperty("textContent", "first\nsecond\n\nlast", {
+      timeout: 1800,
+    });
+  });
+}
+
+test("Writer moves between a wrapped cell line and the empty line after a break", /** Uses device line widths instead of assuming a font or cell size. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await cell.click();
+  const words = "alpha beta gamma delta ".repeat(6) + "omega";
+  await page.keyboard.insertText(words);
+  const tail = await cell.evaluate(
+    /** Measures the last soft line of the actual cell. @param element - Cell text. @returns Last line text. */ (
+      element,
+    ) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let last = "",
+        top = 0;
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        const value = text.textContent ?? "";
+        for (let i = 0; i < value.length; i++) {
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const y = range.getBoundingClientRect().top;
+          if (y !== top) {
+            last = "";
+            top = y;
+          }
+          last += value[i];
+        }
+      }
+      return last;
+    },
+  );
+  expect(tail.length).toBeLessThan(words.length);
+  expect(tail).toMatch(/omega$/);
+  await page.keyboard.press("Shift+Home");
+  expect(
+    await page.evaluate(
+      /** Reads selected line. @returns Selection. */ () => window.getSelection()?.toString(),
+    ),
+  ).toBe(tail);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  expect(
+    await page.evaluate(
+      /** Reads selected text before the break. @returns Selection. */ () =>
+        window.getSelection()?.toString(),
+    ),
+  ).toBe(tail);
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.insertText("new");
+  await expect(cell).toHaveJSProperty("textContent", words + "\nnew", { timeout: 2000 });
+});

@@ -443,7 +443,10 @@ export function WriterEditableParagraph({
           tabIndex={-1}
         >
           {paintWriterFlyLines(deviceLines, fragmentStart, fragmentEnd, renderPortions)}
-          {cellPosition !== undefined && paragraph.text.length === 0 ? <br /> : null}
+          {(cellPosition !== undefined && paragraph.text.length === 0) ||
+          (fragmentEnd === paragraph.text.length && paragraph.text.endsWith("\n")) ? (
+            <br />
+          ) : null}
         </ParagraphTag>
       </div>
     </div>

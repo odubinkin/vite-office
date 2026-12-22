@@ -36,7 +36,7 @@ export function measureWriterTextLines(
   element: HTMLElement,
 ): readonly SwTextLine[] {
   const height = paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20;
-  return measureBrowserTextLines(
+  const lines = measureBrowserTextLines(
     element,
     paragraph.text,
     height,
@@ -44,6 +44,7 @@ export function measureWriterTextLines(
     measureDevicePortion,
     getWriterParagraphTextNodes(element),
   );
+  return withParagraphMark(lines, paragraph.text, height);
 }
 
 /** Measures a mounted master/follow paragraph for native cursor movement. @param element - Actual editing projection. @returns UTF16 device lines in source-node coordinates. */
@@ -51,14 +52,15 @@ export function measureWriterCursorTextLines(element: HTMLElement): readonly SwT
   const style = element.ownerDocument.defaultView?.getComputedStyle(element),
     height = (Number.parseFloat(style?.lineHeight ?? "") || 16) * 15;
   const textNodes = [...getWriterParagraphTextNodes(element)];
-  return measureBrowserTextLines(
+  const text = textNodes
+    .map(
+      /** Gets owned UTF-16 text. @param node - Actual text node. @returns Native fragment units. */
+      (node) => node.data,
+    )
+    .join("");
+  const lines = measureBrowserTextLines(
     element,
-    textNodes
-      .map(
-        /** Gets owned UTF-16 text. @param text - Actual text node. @returns Native fragment units. */
-        (text) => text.data,
-      )
-      .join(""),
+    text,
     height,
     Number(element.dataset.writerFragmentStart ?? 0),
     measureDevicePortion,
@@ -66,6 +68,25 @@ export function measureWriterCursorTextLines(element: HTMLElement): readonly SwT
     Infinity,
     /^(vertical|sideways)-/.test(style?.writingMode ?? ""),
   );
+  return element.dataset.writerHasFollow === "true"
+    ? lines
+    : withParagraphMark(lines, text, height);
+}
+
+/** Keeps the paragraph mark after a final CH_BREAK, which has no following glyph for Range to measure.
+ * @param lines - Shaped lines in model coordinates.
+ * @param text - Text of the final fragment.
+ * @param height - Default line height in twips.
+ * @returns Lines including the final empty line when present.
+ */
+function withParagraphMark(
+  lines: readonly SwTextLine[],
+  text: string,
+  height: number,
+): readonly SwTextLine[] {
+  const last = lines.at(-1);
+  if (!last || last.start === last.end || !text.endsWith("\n")) return lines;
+  return Object.freeze([...lines, Object.freeze({ start: last.end, end: last.end, height })]);
 }
 
 /** Measures one frame-level portion, including the full box shared by the characters of rotated text. @param text - Rendered text node for the source position. @returns Actual inline box, if any. */

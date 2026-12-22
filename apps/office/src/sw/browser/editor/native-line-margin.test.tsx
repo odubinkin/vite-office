@@ -218,3 +218,16 @@ it("selection publication replacing the graph rejects stale cursor geometry", /*
   expect(f.shell.getShellCursor().GetPoint().GetNodeIndex()).not.toBe(oldIndex);
   expect(f.session.docShell.GetDoc().GetUndoManager().GetUndoActionCount()).toBe(0);
 });
+
+it("reserves the empty line after CH_BREAK only in the paragraph's final frame", /** Checks master and follow offsets without relying on a glyph after the break. @returns Nothing. */ () => {
+  const paragraph = document.createElement("p");
+  paragraph.dataset.writerFragmentStart = "9";
+  paragraph.textContent = "abc\n";
+  const first = { start: 9, end: 13, height: 240 };
+  expect(measureWriterCursorTextLines(paragraph)).toEqual([
+    first,
+    { start: 13, end: 13, height: 240 },
+  ]);
+  paragraph.dataset.writerHasFollow = "true";
+  expect(measureWriterCursorTextLines(paragraph)).toEqual([first]);
+});
