@@ -1,10 +1,11 @@
 ---
 id: "202612220659-V294PS"
 title: "Audit Writer table edit visibility and structural undo on later pages"
-status: "DOING"
+result_summary: "Aligned Writer viewport after structural table changes."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "Four insertion baseline failures fixed. Delete, history, row drag and nearby viewport cases passed."
-commit: null
+commit:
+  hash: "5a000fe873aff7f196dd42a8be0bc0934273d396"
+  message: "🐛 V294PS code: reveal the Writer caret after table structure changes"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer table edits and cursor visibility with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 46 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 5a000fe87 with 46 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T07:07:23.353Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 46 targeted tests, 12 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T07:05:47.961Z"
+doc_updated_at: "2026-12-22T07:07:23.354Z"
 doc_updated_by: "CODER"
 description: "Match existing table row and column editing, caret placement, scrolling and history on multi-page Writer documents against upstream."
 sections:
