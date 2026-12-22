@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220103-SWMADV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:07:32.352Z",
+  "verdict": "pass",
+  "summary": "Tab, viewport and history now follow Writer annotation key handling.",
+  "evaluated_sha": "f33842085a3b66e7675ad89b8a609e8717cc0a8e",
+  "blueprint_digest": "aee45eed18cc8945fa80f83abd1a17a25acac4d2fc3b4aaad5db82df9d6866a2",
+  "findings": [
+    "The selected text becomes one native tab feature. Editing reveals the active note and Escape restores the distant body anchor. Protected comments forward history."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220103-SWMADV/README.md",
+    "apps/office/e2e/writer-comment-travel.spec.ts",
+    "apps/office/e2e/writer-native-table-tab.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome coverage with no new shell commands."
+  ]
+}
