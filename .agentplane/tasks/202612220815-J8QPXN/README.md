@@ -1,10 +1,11 @@
 ---
 id: "202612220815-J8QPXN"
 title: "Check Writer color controls for mixed selections"
-status: "DOING"
+result_summary: "Aligned Writer document colors and sidebar palette behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/shared/toolbar-popup-focus.spec.ts"
   findings:
     - "Both Chrome color travel failures and intercepted sidebar resets are fixed."
-commit: null
+commit:
+  hash: "a763b8139f0ab9e6f913ca78db30e0110c7aec3c"
+  message: "🐛 J8QPXN code: synchronize Writer color buttons and keep sidebar palettes clickable"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer color state and actions with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 125 targeted tests, 16 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a763b8139 with 125 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T08:27:16.059Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 125 targeted tests, 16 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T08:26:03.657Z"
+doc_updated_at: "2026-12-22T08:27:16.059Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer font color and highlighting state and actions across runs and table cells with upstream."
 sections:
