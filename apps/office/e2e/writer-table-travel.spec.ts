@@ -1744,3 +1744,194 @@ for (const [direction, mode] of [
     },
   );
 }
+
+test("Shift vertical travel reaches the text edge of the last selected box", /** Verifies the SwCursor::UpDown boundary fallback on a multi-cell table cursor. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSelectionBoundaries(page);
+  const selected = page.locator("[data-writer-editor-selected]");
+  await page.getByText("Alpha00", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowRight", "Alpha00");
+  await travel(page, "Shift+ArrowDown", "Alpha10");
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowDown", "Alpha10");
+  expect(await caretIndex(page)).toBe("Alpha10".length);
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowDown", "Alpha10");
+  expect(await caretIndex(page)).toBe("Alpha10".length);
+  await page.keyboard.press("Escape");
+  await page.getByText("Alpha10", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowUp", "Alpha00");
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowUp", "Alpha00");
+  expect(await caretIndex(page)).toBe(0);
+  await expect(selected).toHaveCount(2);
+});
+
+test("Shift vertical travel skips the remaining paragraphs of a tall selected box", /** Checks entry, movement and return into a tall column. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("TallSelection", { width: 6000 });
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(3000);
+  table.AddColumnWidth(3000);
+  for (let r = 0; r < 3; r++) {
+    const [left, right] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    if (!left || !right) throw Error("Missing row");
+    left.GetParagraphs()[0]?.SetText("Left" + r);
+    right.GetParagraphs()[0]?.SetText("Right" + r);
+    if (r === 1)
+      for (let i = 0; i < 24; i++) doc.nodes.AppendTableCellParagraph(left).SetText("Tall" + i);
+  }
+  doc.nodes.MakeTextNode("After table");
+  await page.setViewportSize({ width: 1100, height: 490 });
+  await openTables(page, doc);
+  const selected = page.locator("[data-writer-editor-selected]");
+  await page.getByText("Left0", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowDown", "Left1");
+  await travel(page, "Shift+ArrowDown", "Left2");
+  await expect(selected).toHaveCount(3);
+  await expect(page.getByText("Left2", { exact: true })).toBeInViewport({
+    ratio: 0.95,
+    timeout: 2000,
+  });
+  await travel(page, "Shift+ArrowUp", "Tall23");
+  await expect(selected).toHaveCount(2);
+  await expect(page.getByText("Tall23", { exact: true })).toBeInViewport({
+    ratio: 0.95,
+    timeout: 2000,
+  });
+  await travel(page, "Shift+ArrowUp", "Left0");
+  await expect(selected).toHaveCount(1);
+  await expect(page.getByText("Left0", { exact: true })).toBeInViewport({
+    ratio: 0.95,
+    timeout: 2000,
+  });
+  await travel(page, "Shift+ArrowDown", "Left1");
+  await expect(selected).toHaveCount(2);
+});
+
+test("Shift vertical travel resumes from the ordered end after a single box reversal", /** Checks SwCursor::UpDown point exchange in a multi-paragraph cell. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("BoxReversal", { width: 6000 });
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(6000);
+  for (const text of ["Before", "First", "After"]) {
+    const box = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0];
+    if (!box) throw Error("Missing row");
+    box.GetParagraphs()[0]?.SetText(text);
+    if (text === "First") {
+      doc.nodes.AppendTableCellParagraph(box).SetText("Second");
+      doc.nodes.AppendTableCellParagraph(box).SetText("Third");
+    }
+  }
+  await openTables(page, doc);
+  const selected = page.locator("[data-writer-editor-selected]");
+  await page.getByText("Third", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowUp", "Second");
+  await travel(page, "Shift+ArrowUp", "First");
+  await travel(page, "Shift+ArrowUp", "Before");
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowDown", "First");
+  await expect(selected).toHaveCount(1);
+  await travel(page, "Shift+ArrowUp", "Second");
+  expect(await caretIndex(page)).toBe("Second".length);
+  await expect(selected).toHaveCount(1);
+  await travel(page, "Shift+ArrowDown", "After");
+  await expect(selected).toHaveCount(2);
+});
+
+test("Shift vertical travel reveals the wrapped endpoint on a rejected move into body text", /** Checks the last selected paragraph below the viewport and reverse travel. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1050, height: 480 });
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("WrappedEdge", { width: 3600 });
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(3600);
+  const text = "Wide text ".repeat(140) + "Finish";
+  for (const value of ["Anchor", text]) {
+    const box = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0];
+    box?.GetParagraphs()[0]?.SetText(value);
+  }
+  doc.nodes.MakeTextNode("Outside");
+  await openTables(page, doc);
+  const canvas = page.locator('[data-layout-mode="paged"]').first();
+  const selected = page.locator("[data-writer-editor-selected]");
+  await page.getByText("Anchor", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowDown", text);
+  await expect(selected).toHaveCount(2);
+  const start = await canvas.evaluate(
+    /** Reads initial scroll. @param node - Canvas. @returns Offset. */ (node) => node.scrollTop,
+  );
+  await travel(page, "Shift+ArrowDown", text);
+  expect(await caretIndex(page)).toBe(text.length);
+  await expect
+    .poll(
+      /** Measures the collapsed selection focus inside its real viewport. @returns Whether visible. */ () =>
+        canvas.evaluate(
+          /** Reads the viewport and focus rectangle. @param node - Canvas. @returns End visible. */ (
+            node,
+          ) => {
+            const s = getSelection();
+            if (!s?.focusNode) return false;
+            const range = document.createRange();
+            range.setStart(s.focusNode, s.focusOffset);
+            range.collapse(true);
+            const rect = range.getBoundingClientRect(),
+              view = node.getBoundingClientRect();
+            return rect.height > 0 && rect.top >= view.top && rect.bottom <= view.bottom;
+          },
+        ),
+      { timeout: 2500 },
+    )
+    .toBe(true);
+  expect(
+    await canvas.evaluate(
+      /** Reads resulting scroll. @param node - Canvas. @returns Offset. */ (node) =>
+        node.scrollTop,
+    ),
+  ).toBeGreaterThan(start);
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowUp", "Anchor");
+  await expect(selected).toHaveCount(1);
+  await expect(page.getByText("Anchor", { exact: true })).toBeInViewport({ timeout: 2500 });
+});
+
+test("Shift vertical travel steps one wrapped line up in a single selected cell", /** Checks table cursor affinity within the only marked paragraph. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("WrappedSingle", { width: 6000 });
+  for (let i = 0; i < 2; i++) table.AddColumnWidth(3000);
+  const [first, last] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+  const text = "Wrapped line ".repeat(12) + "Finish";
+  first?.GetParagraphs()[0]?.SetText("Start");
+  last?.GetParagraphs()[0]?.SetText(text);
+  doc.nodes.MakeTextNode("Following");
+  await openTables(page, doc);
+  const selected = page.locator("[data-writer-editor-selected]");
+  await page.getByText("Start", { exact: true }).click();
+  await travel(page, "Tab", text);
+  await travel(page, "Shift+ArrowLeft", "Start");
+  await travel(page, "Shift+ArrowRight", text);
+  await expect(selected).toHaveCount(1);
+  await travel(page, "Shift+ArrowDown", text);
+  expect(await caretIndex(page)).toBe(text.length);
+  await travel(page, "Shift+ArrowUp", text);
+  const previous = await caretIndex(page);
+  if (previous === undefined) throw Error("Missing focus");
+  expect(previous).toBeGreaterThan(0);
+  expect(previous).toBeLessThan(text.length);
+  await travel(page, "Shift+ArrowUp", text);
+  expect(await caretIndex(page)).toBeLessThan(previous);
+  await expect(selected).toHaveCount(1);
+});

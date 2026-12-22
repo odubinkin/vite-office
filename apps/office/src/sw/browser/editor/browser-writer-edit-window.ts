@@ -490,25 +490,49 @@ export class BrowserWriterEditWindow {
         const source =
           point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
         if (selection && point && source) {
-          const travel = shell.IsTableMode()
-            ? event.shiftKey
-              ? "extendBoxes"
-              : "releaseBoxes"
-            : !event.shiftKey && selection.mark
-              ? "releaseText"
-              : false;
+          const cursor = shell.getShellCursor();
+          const modified = event.ctrlKey || event.metaKey || macParagraph;
+          const singleBox =
+            shell.IsTableMode() &&
+            event.shiftKey &&
+            cursor.HasMark() &&
+            cursor.GetPoint().GetNode().StartOfSectionNode() ===
+              cursor.GetMark().GetNode().StartOfSectionNode();
+          const travel = singleBox
+            ? "extendSingleBox"
+            : shell.IsTableMode()
+              ? event.shiftKey
+                ? "extendBoxes"
+                : "releaseBoxes"
+              : !event.shiftKey && selection.mark
+                ? "releaseText"
+                : false;
+          // SwCursor::UpDown exchanges reversed endpoints when the table
+          // cursor returns to one cell. Horizontal travel keeps its direction.
+          const logical =
+            singleBox && !modified ? writerTextArrow(source, event.key, true) : undefined;
+          const exchange =
+            (logical === "ArrowUp" || logical === "ArrowDown") &&
+            cursor.GetPoint().compare(cursor.GetMark()) < 0;
+          const origin = exchange ? (selection.mark ?? point) : point;
+          const mark = event.shiftKey ? (exchange ? point : (selection.mark ?? point)) : undefined;
+          const frame = exchange
+            ? this.resolveParagraph(origin.paragraphId, origin.offset)
+            : source;
+          if (!frame) {
+            event.preventDefault();
+            return;
+          }
           const target = writerArrowTarget(
-            source,
-            point,
+            frame,
+            origin,
             event.key,
-            previous?.paragraphId === point.paragraphId && previous.offset === point.offset
+            previous?.paragraphId === origin.paragraphId && previous.offset === origin.offset
               ? previous.x
               : undefined,
             travel,
-            event.ctrlKey || event.metaKey || macParagraph
-              ? { extend: event.shiftKey, text: this.ParagraphText.bind(this) }
-              : undefined,
-            shell.getShellCursor(),
+            modified ? { extend: event.shiftKey, text: this.ParagraphText.bind(this) } : undefined,
+            cursor,
           );
           if (!target && (travel === "releaseBoxes" || travel === "releaseText")) {
             event.preventDefault();
@@ -524,13 +548,12 @@ export class BrowserWriterEditWindow {
             return;
           }
           if (target) {
-            const mark = event.shiftKey ? (selection.mark ?? point) : undefined;
             const end = mark
               ? this.SelectionTravelEnd(
-                  point,
+                  origin,
                   mark,
                   target.point,
-                  target.x !== undefined ? "line" : "arrow",
+                  "lineTravel" in target ? "line" : "arrow",
                 )
               : target.point;
             if (!end) return;

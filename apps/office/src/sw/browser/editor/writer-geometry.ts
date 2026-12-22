@@ -267,13 +267,14 @@ function softBoundary(frame: HTMLElement, offset: number): boolean {
   return !(caret.node instanceof Text && caret.node.data[caret.offset - 1] === "\n");
 }
 
-/** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted text frame. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether a box selection spans multiple cells. @returns Device target and native endpoint, or no move at the document edge. */
+/** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted text frame. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether the table cursor is active. @param sameBox - Whether both endpoints are in one box. @returns Device target and native endpoint, or no move at the document edge. */
 function verticalTarget(
   source: HTMLElement,
   point: WriterCursorPosition,
   down: boolean,
   retainedX?: number,
   selecting = false,
+  sameBox = false,
 ) {
   const vertical = writingMode(source) !== "horizontal-tb";
   const origin = source.getBoundingClientRect()[vertical ? "top" : "left"];
@@ -300,17 +301,20 @@ function verticalTarget(
     trailing,
   );
   const x = retainedX ?? caretInline - origin;
-  let line = selecting ? undefined : lines[index + (down ? 1 : -1)];
-  const frame = line ? source : adjacentFrame(source, down, caretInline, selecting);
+  // SwTextFrame::UnitUp_ still visits lines inside a single selected box.
+  // UnitDown starts from the last content of that box (SwCursor::UpDown).
+  const skipBox = selecting && (down || !sameBox);
+  let line = skipBox ? undefined : lines[index + (down ? 1 : -1)];
+  const frame = line ? source : adjacentFrame(source, down, caretInline, skipBox);
   // SwCursor::UpDown falls back to the paragraph boundary at document edges.
-  if (!frame || selecting) {
+  if (!frame || (selecting && !line)) {
     const destination = frame ?? source;
     const edge = frame ? !down : down;
     const caret = getWriterTextCaretPoint(destination, edge ? Number.MAX_SAFE_INTEGER : 0);
     const position = getWriterDomPosition(caret.node, caret.offset);
     if (!position || (!frame && position.offset === point.offset && !point.inFrontOfLabel)) return;
     // SwCursorShell retains UpDownX on a successful boundary move and resets it on a second press.
-    return { point: position, x: selecting ? undefined : x };
+    return { point: position, x };
   }
   const targetLines = frame === source ? lines : measureWriterCursorTextLines(frame);
   line ??= targetLines.at(down ? 0 : -1);
@@ -478,18 +482,28 @@ export function writerArrowTarget(
   point: WriterCursorPosition,
   key: string,
   retainedX: number | undefined,
-  selection: false | "extendBoxes" | "releaseBoxes" | "releaseText",
+  selection: false | "extendSingleBox" | "extendBoxes" | "releaseBoxes" | "releaseText",
   modified?: ModifiedTravel,
   cursor?: SwCursor,
 ) {
   const mode = writingMode(source);
   // SwEditWin maps the key before ShellMoveCursor releases the table cursor.
-  const selecting = selection === "extendBoxes";
+  const selecting = selection === "extendBoxes" || selection === "extendSingleBox";
   const releasing = selection === "releaseBoxes" || selection === "releaseText";
   key = writerTextArrow(source, key, selecting || selection === "releaseBoxes");
   if (modified) return modifiedTarget(source, point, key, modified);
   if (key === "ArrowUp" || key === "ArrowDown") {
-    return verticalTarget(source, point, key === "ArrowDown", retainedX, selecting) ?? null;
+    const target = verticalTarget(
+      source,
+      point,
+      key === "ArrowDown",
+      retainedX,
+      selecting,
+      selection === "extendSingleBox",
+    );
+    // Box travel has no retained inline offset but still uses the vertical
+    // paragraph-edge fallback when IsSelOvr rejects a different table.
+    return target ? { ...target, x: selecting ? undefined : target.x, lineTravel: true } : null;
   }
   if (key !== "ArrowLeft" && key !== "ArrowRight") return;
   const forward = (key === "ArrowRight") !== (source.dir === "rtl");
