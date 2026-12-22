@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220639-DSKX9E",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:43:01.109Z",
+  "verdict": "pass",
+  "summary": "Centered drafts retain the expanded midpoint on unequal columns.",
+  "evaluated_sha": "6cb41bd5d4edc7e4dc041ef7e2a81c7792d7ca98",
+  "blueprint_digest": "fe369888f8450af6d90d2e9278cf2b7209e6bc0c2e5126e731b9b48db5b65471",
+  "findings": [
+    "Both mirrored and ordinary browser baselines corrected and pane checks pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220639-DSKX9E/README.md",
+    "apps/office/e2e/calc/alignment.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-grid-axis.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Checks cover horizontal text on mirrored sheets. Vertical text editing remains a separate audit."
+  ]
+}
