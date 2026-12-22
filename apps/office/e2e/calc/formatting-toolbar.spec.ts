@@ -228,3 +228,46 @@ for (const editor of ["Edit cell A1", "Input line"]) {
     });
   });
 }
+
+for (const layout of ["single", "multiple", "wrapped"])
+  test(`Calc fits mixed font height after editing and history (${layout})`, /** Checks actual glyph and row geometry after formatting one character. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+    await cell.click();
+    const base = await cell.boundingBox();
+    if (!base) throw Error("Missing A1");
+    if (layout === "wrapped")
+      await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+    await page.keyboard.press("F2");
+    if (layout === "multiple") {
+      await page.keyboard.type("top");
+      await page.keyboard.press("Control+Enter");
+    }
+    await page.keyboard.type(layout === "wrapped" ? "abc def ghi Z" : "abZ");
+    await page.keyboard.press("Shift+ArrowLeft");
+    const size = page.getByRole("combobox", { name: "Font Size", exact: true });
+    await size.fill("32");
+    await size.press("Enter");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused({ timeout: 2000 });
+    await page.keyboard.press("Enter");
+    const run = cell.getByText("Z", { exact: true });
+    await expect(run).toBeVisible({ timeout: 2000 });
+    const glyph = await run.boundingBox();
+    if (!glyph) throw Error("Missing formatted glyph");
+    expect(glyph.height).toBeGreaterThan(32);
+    const content = await cell.locator("div.shrink-0").boundingBox();
+    if (!content) throw Error("Missing cell text");
+    if (layout !== "single") expect(content.height).toBeGreaterThan(glyph.height);
+    const height = (await cell.boundingBox())?.height ?? 0;
+    expect(height).toBeGreaterThanOrEqual(content.height);
+    expect(height).toBeLessThan(content.height + base.height);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(cell).toHaveText("", { timeout: 2000 });
+    expect((await cell.boundingBox())?.height).toBe(base.height);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    await expect(run).toBeVisible({ timeout: 2000 });
+    expect((await cell.boundingBox())?.height).toBe(height);
+  });

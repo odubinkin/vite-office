@@ -302,6 +302,18 @@ export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeigh
         for (let col = address.Col(); col < address.Col() + Math.max(1, merge.GetColMerge()); col++)
           available += doc.GetColWidth(col, tab);
         const width = Math.max(1, available);
+        const verticalMargin = margin.GetTopMargin() + margin.GetBottomMargin();
+        const edit = cell.getEditText();
+        if (edit && !stacked && !angle) {
+          const height = device?.measureEditHeight?.(
+            doc,
+            pattern,
+            edit,
+            value,
+            wraps ? width : undefined,
+          );
+          if (height !== undefined) return Math.min(MAX_ROW_HEIGHT, height + verticalMargin);
+        }
         let longest = 0;
         let count = 0;
         for (const line of lines) {
@@ -313,7 +325,6 @@ export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeigh
               ? CountWrappedLines(line, width, font, device)
               : 1;
         }
-        const verticalMargin = margin.GetTopMargin() + margin.GetBottomMargin();
         const lineHeight = device?.measureLineHeight?.(font) ?? baseline - verticalMargin;
         const natural = lineHeight * count;
         return Math.min(

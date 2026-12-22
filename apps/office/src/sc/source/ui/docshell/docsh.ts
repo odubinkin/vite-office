@@ -72,6 +72,21 @@ import { ExcelFilter } from "../../filter/oox/excelfilter";
 import { exportXlsx } from "../../filter/excel/xetable";
 import type { ScExtDocOptions } from "../view/scextopt";
 import type { XlsxReferenceDevice } from "../../filter/oox/unitconverter";
+import type { EditTextObject } from "../../../../editeng/inc/editobj";
+import type { ScPatternAttr } from "../../../inc/patattr";
+
+/** Workbook device with optional formatted cell layout in document twips. */
+export interface ScSizeDevice extends XlsxReferenceDevice {
+  /** Measures the actual paragraphs with direct character attributes. @param doc - Workbook. @param pattern - Cell defaults. @param edit - Borrowed rich content. @param value - Expanded text. @param width - Available wrapped width or undefined for unwrapped text. @returns Text height before margins when available. */
+  measureEditHeight?(
+    doc: ScDocument,
+    pattern: ScPatternAttr,
+    edit: EditTextObject,
+    value: string,
+    width: number | undefined,
+  ): number | undefined;
+}
+
 /** Confirmed write belongs to the generation captured before persistence begins. */
 export interface ScPrimarySaveEvidence {
   readonly generation: number;
@@ -176,7 +191,7 @@ export class ScDocShell extends SfxObjectShell {
   constructor(
     private document: ScDocument = new ScDocument(),
     private readonly odsFilter: OdsFilterService = createInlineOdsFilterService(),
-    private readonly xlsxReferenceDevice?: XlsxReferenceDevice,
+    private readonly xlsxReferenceDevice?: ScSizeDevice,
   ) {
     super(
       createDocument({ id: crypto.randomUUID(), suiteId: "calc", title: "Untitled Calc Document" }),
@@ -191,7 +206,7 @@ export class ScDocShell extends SfxObjectShell {
     document.GetStyleSheetPool()?.LoadStandardCellStyles();
   }
   /** Borrows the workbook font device used for worksheet sizes. @returns Device when supplied by the platform. */
-  GetSizeDevice(): XlsxReferenceDevice | undefined {
+  GetSizeDevice(): ScSizeDevice | undefined {
     return this.xlsxReferenceDevice;
   }
   /** Creates an accessor for the actual current document. @returns Document model accessor. */

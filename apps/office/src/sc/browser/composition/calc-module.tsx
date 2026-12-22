@@ -1,5 +1,5 @@
 /** @fileoverview Lazy production Calc module with one document/controller/frame ownership chain per mounted workspace. */
-import { ScDocShell } from "../../source/ui/docshell/docsh";
+import { ScDocShell, type ScSizeDevice } from "../../source/ui/docshell/docsh";
 import { ScDocument } from "../../inc/document";
 import { createBrowserRegexMatcher } from "../../../i18npool/browser/regex-matcher";
 import { OdsWorkerClient } from "../filter/xml/ods-worker-client";
@@ -44,18 +44,19 @@ import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { createCalcStatusBarShell } from "../workflows/calc-status-bar";
 import { CalcWorkbench } from "../presentation/calc-workbench";
 import { browserFontLineHeight, measureBrowserTextWidth } from "../../../vcl/browser/text-width";
-import type { XlsxReferenceDevice } from "../../source/filter/oox/unitconverter";
+import { measureCellEditHeight } from "../presentation/calc-cell-edit-paint";
 /** Creates one actual production session and connects shared Sfx state invalidation. @param store - Injected primary store;defaults to browser IndexedDB when available. @returns Session. */
 export function createCalcSession(
   store: BrowserDocumentStore | undefined = globalThis.indexedDB === undefined
     ? undefined
     : createCalcDocumentStore(),
 ) {
-  const device: XlsxReferenceDevice | undefined =
+  const device: ScSizeDevice | undefined =
     typeof globalThis.CanvasRenderingContext2D === "undefined"
       ? undefined
       : {
           screenPixelTwips: 15,
+          measureEditHeight: measureCellEditHeight,
           /** Uses the browser font metrics for multiline cells. @param font - Cell font. @returns Line height in twips. */
           measureLineHeight(font) {
             return browserFontLineHeight(globalThis.document, font);
