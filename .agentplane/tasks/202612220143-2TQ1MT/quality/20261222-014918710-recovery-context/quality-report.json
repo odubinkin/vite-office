@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220143-2TQ1MT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T01:49:18.710Z",
+  "verdict": "pass",
+  "summary": "AutoFill uses VCL selection timing and commits the displayed range.",
+  "evaluated_sha": "d032a16e02c3186d710c1f17337a66e4f298a39a",
+  "blueprint_digest": "7fabc282b2ab823c7a89c2cdc1d2257ca195793cf1cd0ba5d3bd78bc19e83256",
+  "findings": [
+    "Mouse jitter and modifier replay no longer advance outside the timer. Frozen pane activation defers scrolling."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220143-2TQ1MT/README.md",
+    "apps/office/e2e/calc/auto-fill.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused browser validation used installed Chrome."
+  ]
+}
