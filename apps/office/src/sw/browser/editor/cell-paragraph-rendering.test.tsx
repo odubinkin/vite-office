@@ -162,7 +162,7 @@ describe("shared native cell paragraph display", /** Registers actual node-to-di
         owner.shell.Undo();
       },
     );
-    expect(cell).toHaveStyle({ textAlign: "left" });
+    expect(cell).toHaveStyle({ textAlign: "start" });
     act(
       /** Replays the same native owners. @returns Nothing. */ () => {
         owner.shell.Redo();

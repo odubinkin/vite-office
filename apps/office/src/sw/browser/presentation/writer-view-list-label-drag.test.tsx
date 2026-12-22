@@ -115,9 +115,10 @@ it("retains current cursor and list-rule identity while accepted copied geometry
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
   expect(encodeWriterDocument(f.doc)).toEqual(before);
   fireEvent.keyDown(window, { key: "Enter" });
-  expect(apply).toHaveBeenCalledExactlyOnceWith({ left: 1077, firstLine: -120, right: 0 });
+  // At 152 px the label snaps to 2 cm from the text margin (1134 twips).
+  expect(apply).toHaveBeenCalledExactlyOnceWith({ left: 1134, firstLine: -120, right: 0 });
   expect(ruleApply).not.toHaveBeenCalled();
-  expect(f.current.GetParagraphTextLeftMargin()).toBe(1077);
+  expect(f.current.GetParagraphTextLeftMargin()).toBe(1134);
   expect(f.target.GetParagraphTextLeftMargin()).toBe(0);
   expect(f.rule.Equals(rule)).toBe(true);
   expect(f.target.GetNum()).toBe(record);
@@ -140,7 +141,7 @@ it("retains current cursor and list-rule identity while accepted copied geometry
       expect(f.shell.Redo()).toBe(true);
     },
   );
-  expect(f.current.GetParagraphTextLeftMargin()).toBe(1077);
+  expect(f.current.GetParagraphTextLeftMargin()).toBe(1134);
   expect([f.current.GetText(), f.target.GetText()]).toEqual(["Current", "Target"]);
 });
 for (const legacy of [false, true])
