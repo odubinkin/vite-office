@@ -1,10 +1,11 @@
 ---
 id: "202612220622-FG709K"
 title: "Match Calc soft-wrapped in-cell keyboard navigation"
-status: "DOING"
+result_summary: "Aligned Calc navigation on soft-wrapped edit lines."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
   findings:
     - "Ten wrapped line checks and nine adjacent Chrome cases pass."
-commit: null
+commit:
+  hash: "b58a98d4481dae23f2abe838da940c3469b32509"
+  message: "🐛 FG709K code: navigate wrapped Calc edit lines by visual position"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc soft-wrap caret movement with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 36 targeted tests, 19 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b58a98d44 with 36 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T06:29:08.200Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 36 targeted tests, 19 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T06:27:57.263Z"
+doc_updated_at: "2026-12-22T06:29:08.201Z"
 doc_updated_by: "CODER"
 description: "Audit Home, End and vertical arrow behavior on wrapped visual lines within the existing table edit surface."
 sections:
