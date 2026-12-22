@@ -1,7 +1,7 @@
 /** @fileoverview Original Strict and Transitional WordprocessingML packages through the actual native Writer mapper. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { importOOXML, ThrowWrongFormat } from "./WriterFilter";
 import {
   WrongFormatException,
@@ -37,6 +37,9 @@ import { SwXTextDocument } from "../../uibase/uno/unotxdoc";
 import { SwXParagraph } from "../../core/unocore/unoparagraph";
 import { SwXNumberingRules } from "../../core/unocore/unosett";
 import { ThrowFilterLoadError } from "../../../../sfx2/source/doc/objstor";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 it("retains genuine UNO SAX exception messages in their original order", /** Exercises actual UNO targets at the WriterFilter and SfxObjectShell boundary. @returns Nothing. */ () => {
   const context = new Reference();

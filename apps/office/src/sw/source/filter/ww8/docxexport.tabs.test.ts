@@ -1,6 +1,6 @@
 /** @fileoverview Native DOCX paragraph tab deltas, ODT offsets and Writer model roundtrips. */
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { SvxTabAdjust, SvxTabStop, SvxTabStopItem } from "../../../../editeng/inc/tstpitem";
 import {
   DocumentArchive,
@@ -16,6 +16,9 @@ import { importOOXML } from "../../writerfilter/filter/WriterFilter";
 import { readOdtDocument } from "../xml/swxml";
 import { writeOdtDocument } from "../xml/wrtxml";
 import { DocxExport } from "./docxexport";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 const upstream = "../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/";
 /** Reads a fixture unchanged. @param name - Pinned fixture filename. @returns Package bytes. */

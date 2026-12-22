@@ -1,6 +1,6 @@
 /** @fileoverview Original Writer page-border QA through DOCX, ODF and the Worker graph. */
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
 import { SvxBoxItemLine as Edge } from "../../../../editeng/source/items/frmitems";
 import { SvxShadowLocation } from "../../../../editeng/inc/svxenum";
@@ -34,6 +34,9 @@ import { importWriterXml } from "../xml/xmlimp";
 import { readOdtDocument } from "../xml/swxml";
 import { writeOdtDocument } from "../xml/wrtxml";
 import { DocxExport } from "./docxexport";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Reads an unchanged pinned upstream export fixture. @param name - Original DOCX filename. @returns Fixture. */
 function fixture(name: string): Uint8Array {

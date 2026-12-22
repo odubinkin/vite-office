@@ -311,7 +311,7 @@ it("ports pinned tdf146171 invalid change dates across a DOCX save and reload", 
   } finally {
     input.Dispose();
   }
-});
+}, 120_000);
 
 it("ports pinned tdf143911 and restores the previous bold run from Manage Changes", /** Verifies the original tdf126206.docx fixture through the live view and Word export. @returns Completion. */ async () => {
   const file = "tdf126206.docx";

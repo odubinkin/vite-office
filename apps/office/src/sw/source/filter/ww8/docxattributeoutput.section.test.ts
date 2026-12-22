@@ -1,6 +1,6 @@
 /** @fileoverview Native Word sections through the Writer graph and both package filters. */
 import { readFileSync } from "node:fs";
-import { assert, expect, it } from "vitest";
+import { assert, expect, it, vi } from "vitest";
 import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import {
   DocumentArchive,
@@ -14,6 +14,9 @@ import { importOOXML } from "../../writerfilter/filter/WriterFilter";
 import { readOdtDocument } from "../xml/swxml";
 import { writeOdtDocument } from "../xml/wrtxml";
 import { DocxExport } from "./docxexport";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Opens the exported body using the shared package reader. @param doc - Writer document. @returns Main part XML. */
 async function documentXml(doc: SwDoc): Promise<string> {

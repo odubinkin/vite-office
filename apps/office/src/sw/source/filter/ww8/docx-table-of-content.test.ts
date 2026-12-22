@@ -1,6 +1,6 @@
 /** @fileoverview The native DOCX contents field, cached section and tracked moves. */
 import { readFileSync } from "node:fs";
-import { assert, expect, it } from "vitest";
+import { assert, expect, it, vi } from "vitest";
 import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
 import {
   decodeWriterDocument,
@@ -11,6 +11,9 @@ import { SwTOXBaseSection } from "../../core/inc/doctxm";
 import { SwTOXElement, TOXTypes } from "../../core/tox/tox";
 import { importOOXML } from "../../writerfilter/filter/WriterFilter";
 import { DocxExport } from "./docxexport";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Reads a pinned Word contents fixture through the normal import entry point. @param fixture - Original document filename. @returns Writer document. */
 async function load(fixture: string): Promise<SwDoc> {

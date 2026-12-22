@@ -1,12 +1,15 @@
 /** @fileoverview Verifies native optional span-style behavior through literal ODT input and Writer package cycles. */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
 import { DocumentArchiveWriter } from "../../../../package/source/zippackage/document-archive";
 import { createWriterDocument } from "../../core/doc/doc";
 import { projectWriterTextRuns } from "../../core/txtnode/ndtxt";
 import { readOdtDocument } from "./swxml";
 import { writeOdtDocument } from "./wrtxml";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Replaces content with literal span/style input while retaining a real Writer package. @param bytes - Baseline ODT. @param body - Literal paragraph. @param automaticStyles - Extra automatic character definitions. @param commonStyles - Named character parent definitions. @returns Package bytes. */
 async function withSpanInput(

@@ -1,6 +1,6 @@
 /** @fileoverview DOCX hyperlinks and collapsed bookmarks through the real Writer filters. */
 import { readFileSync } from "node:fs";
-import { assert, expect, it } from "vitest";
+import { assert, expect, it, vi } from "vitest";
 import {
   DocumentArchive,
   DocumentArchiveWriter,
@@ -11,6 +11,9 @@ import { importOOXML } from "../../writerfilter/filter/WriterFilter";
 import { readOdtDocument } from "../xml/swxml";
 import { writeOdtDocument } from "../xml/wrtxml";
 import { DocxExport } from "./docxexport";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Loads original LibreOffice DOCX test data. @param name - Fixture basename. @returns Writer graph. */
 async function openFixture(name: string): Promise<SwDoc> {

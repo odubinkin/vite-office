@@ -143,4 +143,5 @@ it.each(fixtures)(
       document.Dispose();
     }
   },
+  120_000,
 );

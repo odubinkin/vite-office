@@ -1,5 +1,5 @@
 /** @fileoverview Verifies native repeated-sublist pending restart and bounded ODT/copy/Worker transport. */
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
 import { DocumentArchiveWriter } from "../../../../package/source/zippackage/document-archive";
 import { createWriterDocument, type SwDoc } from "../../core/doc/doc";
@@ -11,6 +11,9 @@ import {
 } from "../../../browser/filter/xml/writer-document-codec";
 import { readOdtDocument } from "./swxml";
 import { writeOdtDocument } from "./wrtxml";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Pairs literal paragraph metadata with independently derived native counters. */
 interface ExpectedParagraph {

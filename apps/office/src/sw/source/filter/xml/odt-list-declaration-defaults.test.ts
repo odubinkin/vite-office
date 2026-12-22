@@ -1,7 +1,7 @@
 /** @fileoverview Verifies native optional list-level defaults and index parsing through literal ODT packages. */
 import { getWriterNumFormatKind, getWriterNumFormatBullet } from "../../core/doc/number";
 
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
 import { DocumentArchiveWriter } from "../../../../package/source/zippackage/document-archive";
 import { createWriterDocument } from "../../core/doc/doc";
@@ -11,6 +11,9 @@ import {
 } from "../../../browser/filter/xml/writer-document-codec";
 import { readOdtDocument } from "./swxml";
 import { writeOdtDocument } from "./wrtxml";
+
+// These fixtures unpack and reopen native document packages under coverage.
+vi.setConfig({ testTimeout: 120_000 });
 
 /** Inserts literal declarations and two list depths in a genuine common or automatic package. @param bytes - Baseline. @param levels - Source declarations. @param common - Common styles selection. @returns Package bytes. */
 async function input(bytes: Uint8Array, levels: string, common: boolean) {
