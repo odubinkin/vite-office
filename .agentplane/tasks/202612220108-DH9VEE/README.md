@@ -1,10 +1,11 @@
 ---
 id: "202612220108-DH9VEE"
 title: "Align Calc header double-click optimal sizing with upstream"
-status: "DOING"
+result_summary: "Aligned Calc double-click sizing and hidden row and column boundary ownership."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScHeaderResizeHandle.test.tsx"
   findings:
     - "Disjoint selected axes fit before release with one undo. Hidden rows and both column directions resize the last hidden entry."
-commit: null
+commit:
+  hash: "fdd805ef55ed2e046c4812058b75a43513f93dfe"
+  message: "🐛 DH9VEE code: fit Calc headers on press and resize coincident hidden entries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc header boundary double-click sizing, hidden axes and selection."
+  -
+    author: "CODER"
+    body: "Verified: 26 Calc tests, one shared test, 13 Chrome workflows, typecheck, build, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified fdd805ef5 via 26 Calc tests, one shared tracking test and 13 Chrome header gestures. Scoped lint, whitespace, typecheck and build passed."
+  -
+    type: "status"
+    at: "2026-12-22T01:17:48.629Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 Calc tests, one shared test, 13 Chrome workflows, typecheck, build, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:16:39.330Z"
+doc_updated_at: "2026-12-22T01:17:48.630Z"
 doc_updated_by: "CODER"
 description: "Audit connected row and column header boundary activation, selection, hidden entries and undo against Calc. Preserve dialogs and file workflows."
 sections:
