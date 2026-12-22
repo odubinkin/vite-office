@@ -1,10 +1,11 @@
 ---
 id: "202612220432-8VJNNF"
 title: "Audit Writer viewport during list and paragraph editing"
-status: "DOING"
+result_summary: "Aligned Writer caret scrolling during list editing and history in body text and tables."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "Stationary list edits now reveal the caret while visible lines and comment viewport stay stable."
-commit: null
+commit:
+  hash: "30153f4200d7c3c15387b8260de082c553e3cfa2"
+  message: "🐛 8VJNNF code: reveal the active Writer caret after paragraph and list formatting"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer scroll position during list and paragraph edits on distant pages."
+  -
+    author: "CODER"
+    body: "Verified: Both stationary caret regressions pass within 14 Chrome viewport cases and 100 targeted Writer tests. Build, types, lint and whitespace pass."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 30153f420 with 100 focused Writer unit tests, 14 Writer viewport Chrome cases, Vite build, typecheck, scoped ESLint and git diff --cached --check."
+  -
+    type: "status"
+    at: "2026-12-22T04:40:21.080Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Both stationary caret regressions pass within 14 Chrome viewport cases and 100 targeted Writer tests. Build, types, lint and whitespace pass."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:39:09.931Z"
+doc_updated_at: "2026-12-22T04:40:21.082Z"
 doc_updated_by: "CODER"
 description: "Check connected list and paragraph editing, toolbar actions and history against native cursor reveal on distant pages, fixing demonstrated scrolling discrepancies."
 sections:
