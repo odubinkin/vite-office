@@ -1,10 +1,11 @@
 ---
 id: "202612220855-T1E9QC"
 title: "Keep Writer editing and history on the active repeated table heading"
-status: "DOING"
+result_summary: "Aligned Writer history recovery in repeated table headings."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/docvw/native-headline-selection.test.ts"
   findings:
     - "Verified keyboard and toolbar history, including a nearer copy across a page break and selection survival through repeated measurement."
-commit: null
+commit:
+  hash: "b437e8461b9c9c6d652246c4f8fb71701225470c"
+  message: "🐛 T1E9QC code: restore Writer undo and redo to the nearest repeated heading"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer editing and undo on follow table frames with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 128 targeted tests, 20 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b437e8461 with 128 targeted Writer tests, 20 Chrome scenarios, Vite build, typecheck, scoped Prettier, ESLint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T09:07:11.211Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 128 targeted tests, 20 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T09:05:58.884Z"
+doc_updated_at: "2026-12-22T09:07:11.212Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer editing, undo and redo in a repeated heading with native frame resolution and repair unexpected scroll and caret changes."
 sections:
