@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220622-FG709K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:27:57.708Z",
+  "verdict": "pass",
+  "summary": "Calc edit travel follows soft wraps.",
+  "evaluated_sha": "b58a98d4481dae23f2abe838da940c3469b32509",
+  "blueprint_digest": "b0c56113e38c0f1cd4bf35171af98641a69d3ee335841a5815d5e2363ec84006",
+  "findings": [
+    "Ten wrapped line checks and nine adjacent Chrome cases pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220622-FG709K/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Wrapped line boundary checks exercised Chrome with Latin text. Other browser engines and mixed bidirectional scripts were not tested."
+  ]
+}
