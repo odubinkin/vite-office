@@ -2253,3 +2253,75 @@ test("Writer Ctrl+End skips the last covered box in a vertical merge", /** Check
   await page.keyboard.type("X");
   await expect(page.getByText("DestinationX", { exact: true })).toBeVisible();
 });
+
+test("Shift down restores the saved paragraph in a multi-paragraph cell before body text", /** Checks the original point when IsSelOvr rejects the following body frame. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("FinalBox", { width: 6000 });
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(6000);
+  doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Above");
+  const box = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0];
+  if (!box) throw Error("Missing final box");
+  box.GetParagraphs()[0]?.SetText("First");
+  doc.nodes.AppendTableCellParagraph(box).SetText("Second");
+  doc.nodes.AppendTableCellParagraph(box).SetText("Third");
+  doc.nodes.MakeTextNode("Outside");
+  await openTables(page, doc);
+  const selected = page.locator("[data-writer-editor-selected]");
+  await page.getByText("First", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowUp", "Above");
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowDown", "First");
+  await expect(selected).toHaveCount(1);
+  await travel(page, "Shift+ArrowDown", "First");
+  expect(await caretIndex(page)).toBe("First".length);
+  await expect(selected).toHaveCount(1);
+  await travel(page, "Shift+ArrowUp", "Above");
+});
+
+test("Shift down uses the final caret of a nested merged row after reversal", /** Checks the column hit in the next row after a single box selection. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const outer = doc.nodes.MakeTableNode("Outer", { width: 7200 });
+  outer.AddColumnWidth(7200);
+  const parent = doc.nodes.AppendTableRow(outer, 1).GetTabBoxes()[0];
+  if (!parent) throw Error("Missing parent");
+  const inner = doc.nodes.MakeTableNodeBefore(parent.GetStartNode().EndOfSectionNode(), "Inner", {
+    width: 6000,
+  });
+  inner.SetRowsToRepeat(0);
+  inner.AddColumnWidth(3000);
+  inner.AddColumnWidth(3000);
+  const tail = "M".repeat(26);
+  for (const [left, right] of [
+    ["Above", "Other"],
+    ["First", tail],
+    ["Left", "Right"],
+  ] as const) {
+    const cells = doc.nodes.AppendTableRow(inner, 2).GetTabBoxes();
+    cells[0]?.GetParagraphs()[0]?.SetText(left);
+    cells[1]?.GetParagraphs()[0]?.SetText(right);
+  }
+  doc.nodes.AppendTableCellParagraph(parent).SetText("Outside");
+  await openTables(page, doc);
+  const first = page.getByText("First", { exact: true });
+  await first.click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", tail);
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Merge Cells", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Inner" }).locator("td[colspan='2']")).toHaveCount(
+    1,
+    { timeout: 2000 },
+  );
+  await first.click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowUp", "Above");
+  await travel(page, "Shift+ArrowDown", "First");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(1);
+  await travel(page, "Shift+ArrowDown", "Right");
+});

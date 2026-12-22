@@ -282,3 +282,32 @@ it("moves between repeated rows in model order and stops at the start of the sto
   });
   expect(writerArrowTarget(first, start, "ArrowLeft", undefined, false)).toBeNull();
 });
+
+it("distinguishes equal text offsets in different paragraphs at the last box edge", /** Checks single-box adjustment separately from a selection spanning boxes. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  host.innerHTML = `<div data-writer-table-node="1"><div data-writer-table-box="2">
+    <p data-writer-paragraph-id="first" data-writer-node-index="3" data-writer-fragment-start="0" data-writer-fragment-end="1">A</p>
+    <p data-writer-paragraph-id="last" data-writer-node-index="4" data-writer-fragment-start="0" data-writer-fragment-end="1">B</p>
+  </div></div>`;
+  const source = host.querySelector("p");
+  if (!source) throw Error("Missing first paragraph");
+  const previous = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects");
+  Object.defineProperty(Range.prototype, "getClientRects", {
+    configurable: true,
+    value:
+      /** Supplies the missing DOM range API for a layout-free boundary test. @returns Empty geometry. */ () => [],
+  });
+  try {
+    const point = { paragraphId: "first", nodeIndex: 3, offset: 1 };
+    expect(
+      writerArrowTarget(source, point, "ArrowDown", undefined, "extendSingleBox"),
+    ).toMatchObject({
+      point: { paragraphId: "last", nodeIndex: 4, offset: 1 },
+    });
+    expect(writerArrowTarget(source, point, "ArrowDown", undefined, "extendBoxes")).toBeNull();
+  } finally {
+    if (previous) Object.defineProperty(Range.prototype, "getClientRects", previous);
+    else Reflect.deleteProperty(Range.prototype, "getClientRects");
+  }
+});

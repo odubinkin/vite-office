@@ -314,6 +314,14 @@ function softBoundary(frame: HTMLElement, offset: number): boolean {
   return !(caret.node instanceof Text && caret.node.data[caret.offset - 1] === "\n");
 }
 
+/** Resolves the last paragraph in this displayed box without crossing into a repeated heading. @param source - Active paragraph. @returns Last text frame. */
+function lastBoxFrame(source: HTMLElement): HTMLElement {
+  const frames = source
+    .closest("[data-writer-table-box]")
+    ?.querySelectorAll<HTMLElement>("[data-writer-paragraph-id]");
+  return frames?.[frames.length - 1] ?? source;
+}
+
 /** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted text frame. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether the table cursor is active. @param sameBox - Whether both endpoints are in one box. @returns Device target and native endpoint, or no move at the document edge. */
 function verticalTarget(
   source: HTMLElement,
@@ -352,14 +360,28 @@ function verticalTarget(
   // UnitDown starts from the last content of that box (SwCursor::UpDown).
   const skipBox = selecting && (down || !sameBox);
   let line = skipBox ? undefined : lines[index + (down ? 1 : -1)];
-  const frame = line ? source : adjacentFrame(source, down, caretInline, skipBox);
+  // SwCursor::UpDown moves a single-box cursor to the end of its last
+  // paragraph before UnitDown. A failed step at story end keeps that point.
+  const start = sameBox && down ? lastBoxFrame(source) : source;
+  const inline =
+    sameBox && down
+      ? inlineCaret(start, Number.MAX_SAFE_INTEGER, writingMode(start) !== "horizontal-tb")
+      : caretInline;
+  const frame = line ? source : adjacentFrame(start, down, inline, skipBox);
   // SwCursor::UpDown falls back to the paragraph boundary at document edges.
   if (!frame || (selecting && !line)) {
-    const destination = frame ?? source;
+    const destination = frame ?? start;
     const edge = frame ? !down : down;
     const caret = getWriterTextCaretPoint(destination, edge ? Number.MAX_SAFE_INTEGER : 0);
     const position = getWriterDomPosition(caret.node, caret.offset);
-    if (!position || (!frame && position.offset === point.offset && !point.inFrontOfLabel)) return;
+    if (
+      !position ||
+      (!frame &&
+        position.paragraphId === point.paragraphId &&
+        position.offset === point.offset &&
+        !point.inFrontOfLabel)
+    )
+      return;
     // SwCursorShell retains UpDownX on a successful boundary move and resets it on a second press.
     return { point: position, x };
   }
