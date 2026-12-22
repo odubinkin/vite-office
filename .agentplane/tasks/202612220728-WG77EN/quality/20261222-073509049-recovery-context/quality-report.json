@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220728-WG77EN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T07:35:09.049Z",
+  "verdict": "pass",
+  "summary": "Writer formats the enclosing word or link without selecting it.",
+  "evaluated_sha": "ab3b4ca2f55d0332acdcd60e290c566680c301b7",
+  "blueprint_digest": "5ee715c6481ef8c657a51958fea58e6094ad82de24c8b16e41478ef2a7fc1c3f",
+  "findings": [
+    "Native and Chrome regressions pass through Undo and Redo and preserve boundary typing."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220728-WG77EN/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+    "apps/office/src/sw/source/core/edit/edatmisc.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Word boundaries use the existing language break service. Did not separately exercise every locale or tracked formatting."
+  ]
+}
