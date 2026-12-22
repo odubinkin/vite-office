@@ -1,10 +1,11 @@
 ---
 id: "202612220123-JZ8ETP"
 title: "Review Writer Home and End in wrapped table cells"
-status: "DOING"
+result_summary: "Aligned Writer terminal line handling in body and table paragraphs after Shift+Enter."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-table-navigation.spec.ts"
   findings:
     - "Verified Home End, selection, vertical travel and continued typing after single and repeated breaks, including a wrapped cell."
-commit: null
+commit:
+  hash: "ec72fe5ac7657a23dec6f03d08a6adbb8d302f02"
+  message: "🐛 JZ8ETP code: keep Writer caret on the empty line after a final line break"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Home and End travel and Shift selection in wrapped table paragraphs."
+  -
+    author: "CODER"
+    body: "Verified: 74 focused Writer tests, 6 Chrome workflows, typecheck, scoped lint, build and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified ec72fe5ac with 74 focused Writer cases and 6 Chrome workflows, typecheck, scoped ESLint, build and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T01:29:36.287Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 74 focused Writer tests, 6 Chrome workflows, typecheck, scoped lint, build and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T01:28:26.057Z"
+doc_updated_at: "2026-12-22T01:29:36.287Z"
 doc_updated_by: "CODER"
 description: "Compare connected line boundary travel and selection in Writer table content with native Writer. Preserve file and dialog behavior."
 sections:
