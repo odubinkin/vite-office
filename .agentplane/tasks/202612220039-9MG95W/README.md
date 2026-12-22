@@ -1,10 +1,11 @@
 ---
 id: "202612220039-9MG95W"
 title: "Audit remaining Writer and Calc toolbar image fallbacks"
-status: "DOING"
+result_summary: "Restored Calc Functions sidebar controls and category filter transitions."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
   findings:
     - "Button matches the shared function image and inserts a SUM template. Filter reset and retention verified."
-commit: null
+commit:
+  hash: "7dd5411c37bb04a5a3db12fde859ea68653b7170"
+  message: "🐛 9MG95W code: restore Calc Functions fx image and native control order"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc toolbar text and image fallbacks including contextual controls."
+  -
+    author: "CODER"
+    body: "Verified: Verified Calc function control order, fx image, filters and insertion with 6 unit tests and 3 Chrome scenarios, typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 7dd5411c3 with 6 focused unit checks and 3 Chrome cases, typecheck and lint."
+  -
+    type: "status"
+    at: "2026-12-22T00:44:15.942Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified Calc function control order, fx image, filters and insertion with 6 unit tests and 3 Chrome scenarios, typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:43:06.389Z"
+doc_updated_at: "2026-12-22T00:44:15.942Z"
 doc_updated_by: "CODER"
 description: "Inspect live toolbar controls including contextual tables, compare text and icons with vendored toolbars and correct remaining mismatches on existing controls."
 sections:
