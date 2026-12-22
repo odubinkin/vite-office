@@ -101,8 +101,8 @@ it.each([false, true])(
   },
 );
 it.each(["body", "other-table"] as const)(
-  "delete profile rejects unrepresented %s structural span before content mutation",
-  /** Checks the existing structural guard remains explicit. @param destination - Unsupported topology. @returns Nothing. */
+  "handles the %s destination according to DeleteSel section boundaries",
+  /** Only cell-to-cell ranges use grouped content deletion. @param destination - Final text owner. @returns Nothing. */
   (destination) => {
     const f = fixture(),
       table = f.doc.nodes.MakeTableNode("One", {}, f.first);
@@ -122,10 +122,23 @@ it.each(["body", "other-table"] as const)(
     f.cursor.GetPoint().Assign(cell, 1);
     f.cursor.SetMark();
     f.cursor.GetPoint().Assign(end, 1);
-    expect(
-      /** Verifies native selected text deletion.  @returns Operation result. */ () =>
+    if (destination === "other-table") {
+      const operation = required(
         createWriterDeleteSelectionOperation(f.cursor, "delete", f.state()),
-    ).toThrow("requires text nodes in one section");
+      );
+      expect(operation.action).toBeInstanceOf(SfxListUndoAction);
+      required(operation.execute)(f.context);
+      expect(cell.GetText()).toBe("C");
+      expect(end.GetText()).toBe("ther");
+      operation.action.UndoWithContext(f.context);
+      expect(end.GetText()).toBe("Other");
+      operation.action.Dispose();
+    } else {
+      expect(
+        /** Verifies native selected text deletion.  @returns Operation result. */ () =>
+          createWriterDeleteSelectionOperation(f.cursor, "delete", f.state()),
+      ).toThrow("requires text nodes in one section");
+    }
     expect(cell.GetText()).toBe("Cell");
     expect(f.second.GetText()).toBe("Beta");
     expect(f.doc.GetUndoManager().GetUndoNodes().Count()).toBe(0);
