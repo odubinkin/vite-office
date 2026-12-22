@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220617-0TQJP1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:21:04.352Z",
+  "verdict": "pass",
+  "summary": "Calc scrolls the active edit surface to its moving selection endpoint.",
+  "evaluated_sha": "1287802c45002276617c1f54f4eb685ffa25b8ed",
+  "blueprint_digest": "c5188f6e6535fcf18d2d6a127e3c25ab704d5d6dd4c0d355a6445cecb059edf6",
+  "findings": [
+    "Chrome reproduced hidden carets in both upper panes. Both pass along with adjacent line and input cases."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220617-0TQJP1/README.md",
+    "apps/office/e2e/calc/live-pane-edit.ts",
+    "apps/office/src/sc/browser/presentation/cell-input-selection.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Soft-wrapped visual line navigation is a separate concern from scrolling a model selection."
+  ]
+}
