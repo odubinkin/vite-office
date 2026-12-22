@@ -482,3 +482,36 @@ it("moves arrows across a hidden column span in either direction without probing
     controller.Close();
   }
 });
+
+it.each([false, true])(
+  "checks a protected whole column contraction through its last pattern blocked=%s",
+  /** Covers a remote selectable boundary next to a merge. @param blocked - Insert a disallowed cell near the bottom. @returns Nothing. */ (
+    blocked,
+  ) => {
+    const controller = fixture(true, false);
+    const doc = controller.shell.GetDocument();
+    try {
+      const table = doc.FetchTable(0);
+      if (!table) throw Error("Missing sheet");
+      table.SetMergedCells(8, 1, 9, 1);
+      if (blocked) {
+        const unlocked = new ScProtectionAttr(false);
+        try {
+          doc.ApplyAttr(7, doc.MaxRow() - 1, 0, unlocked);
+        } finally {
+          unlocked.Dispose();
+        }
+      }
+      controller.Select(6, 7);
+      controller.MarkColumns();
+      controller.Navigate(2, 0, true);
+      const mark = controller.viewData.GetMarkData();
+      expect(mark.GetMarkArea().aEnd.GetVars()).toEqual([9, doc.MaxRow(), 0]);
+      controller.Navigate(-1, 0, true);
+      expect(mark.GetMarkArea().aEnd.GetVars()).toEqual([blocked ? 9 : 7, doc.MaxRow(), 0]);
+      expect(controller.Address()).toBe("G8");
+    } finally {
+      controller.Close();
+    }
+  },
+);

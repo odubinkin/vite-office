@@ -1009,3 +1009,36 @@ for (const columns of [false, true]) {
     }
   });
 }
+
+for (const columns of [false, true]) {
+  test(`Calc whole axis reversal crosses a merge and a hidden gap columns=${columns}`, /** Checks keyboard extension and contraction without moving the active cell. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("D4:E5");
+    await name.press("Enter");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    const axis = columns ? "Columns" : "Rows";
+    await grid.getByRole("gridcell", { name: "C3", exact: true }).click();
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+    await grid.getByRole("gridcell", { name: "B2", exact: true }).click();
+    const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
+    await page.keyboard.press(columns ? (mac ? "Alt+Space" : "Control+Space") : "Shift+Space");
+    const initial = await name.inputValue();
+    const reverse = columns ? "Shift+ArrowLeft" : "Shift+ArrowUp";
+    const outside = grid.getByRole("gridcell", { name: columns ? "E2" : "B5", exact: true });
+    await page.keyboard.press(columns ? "Shift+ArrowRight" : "Shift+ArrowDown");
+    await expect(outside).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press(reverse);
+    await expect(outside).toHaveAttribute("aria-selected", "false");
+    await expect(name).not.toHaveValue(initial);
+    await page.keyboard.press(reverse);
+    await expect(name).toHaveValue(initial);
+    await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
+    await page.keyboard.press(columns ? "ArrowRight" : "ArrowDown");
+    await expect(name).toHaveValue(columns ? "D2" : "B4");
+  });
+}

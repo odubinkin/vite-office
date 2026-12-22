@@ -232,6 +232,13 @@ export function GetRelativeCursor(
   return [Math.max(0, Math.min(doc.MaxCol(), col)), Math.max(0, Math.min(doc.MaxRow(), row))];
 }
 
+/** Advances over a run with identical merge flags and protection. @param doc - Workbook. @param tab - Sheet. @param col - Column being tested. @param row - First checked row. @returns First row after the current pattern. */
+function nextPatternRow(doc: ScDocument, tab: number, col: number, row: number): number {
+  const end: [number] = [row];
+  doc.FetchTable(tab)?.GetColumnData(col).GetPatternRange([row], end, row);
+  return end[0] + 1;
+}
+
 /** Tests a rectangle with the original per-cell selection rule. @param doc - Workbook. @param area - Ordered rectangle. @param tab - Data sheet. @param options - Native selection permissions. @returns Whether every cell is qualified. */
 function areCellsQualified(
   doc: ScDocument,
@@ -240,9 +247,17 @@ function areCellsQualified(
   options: SelectionPermissions,
 ): boolean {
   if (options.locked === options.unlocked) return options.locked;
-  for (let col = area.aStart.Col(); col <= area.aEnd.Col(); ++col)
-    for (let row = area.aStart.Row(); row <= area.aEnd.Row(); ++row)
+  // All unallocated columns share the same default attribute array.
+  const allocated = doc.FetchTable(tab)?.GetAllocatedColumnsCount() ?? 0;
+  for (let col = area.aStart.Col(); col <= area.aEnd.Col(); ++col) {
+    for (
+      let row = area.aStart.Row();
+      row <= area.aEnd.Row();
+      row = nextPatternRow(doc, tab, col, row)
+    )
       if (!isCellQualified(doc, col, row, tab, options)) return false;
+    if (col >= allocated) break;
+  }
   return true;
 }
 
@@ -340,7 +355,11 @@ function moveBlockEdge(
       )
         next += step;
       if (next === edge) {
-        ++i;
+        // A whole-column reversal can span more than a million rows.
+        // Only skip after a miss. Moving the edge requires restarting at first.
+        if (horizontal) i = nextPatternRow(doc, tab, edge + offset, i);
+        else if (i >= (doc.FetchTable(tab)?.GetAllocatedColumnsCount() ?? 0)) break;
+        else ++i;
         continue;
       }
       if (!beforeMove) {

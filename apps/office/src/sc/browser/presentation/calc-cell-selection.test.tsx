@@ -162,3 +162,53 @@ it("keeps platform Space keys in nested text inputs outside grid selection owner
   expect(s.controller.viewData.GetMarkData().IsMarked()).toBe(false);
   s.Close();
 });
+
+it.each([false, true])(
+  "keeps whole column reversal responsive across a remote merge reverse=%s",
+  /** Exercises Shift motion over a hidden gap and a merge in the last rows of the sheet. @param reverse - Select towards the left. @returns Nothing. */ (
+    reverse,
+  ) => {
+    const session = createCalcSession();
+    const c = session.controller;
+    const doc = c.shell.GetDocument();
+    const table = doc.FetchTable(0);
+    if (!table) throw Error("Missing sheet");
+    const anchor = reverse ? 6 : 2;
+    const gap = reverse ? 5 : 3;
+    const left = reverse ? 3 : 4;
+    table.SetColHidden(gap, gap, true);
+    table.SetMergedCells(left, doc.MaxRow() - 1, left + 1, doc.MaxRow());
+    c.Select(anchor, 7);
+    c.MarkColumns();
+    const get = table.GetPattern;
+    let reads = 0;
+    table.GetPattern =
+      /** Counts point lookups without retaining a million mock arguments. @param col - Sheet column. @param row - Sheet row. @returns Original pattern. */ (
+        col,
+        row,
+      ) => {
+        ++reads;
+        return get.call(table, col, row);
+      };
+    try {
+      const step = reverse ? -1 : 1;
+      const mark = c.viewData.GetMarkData();
+      c.Navigate(step, 0, true);
+      expect(mark.GetMarkArea()).toEqual(
+        new ScRange(Math.min(left, anchor), 0, 0, Math.max(left + 1, anchor), doc.MaxRow(), 0),
+      );
+      c.Navigate(-step, 0, true);
+      // moveCursorByMergedCell places the contracted edge beside the merge,
+      // even when that neighboring column is hidden.
+      expect(mark.GetMarkArea()).toEqual(
+        new ScRange(Math.min(gap, anchor), 0, 0, Math.max(gap, anchor), doc.MaxRow(), 0),
+      );
+      c.Navigate(-step, 0, true);
+      expect(mark.GetMarkArea()).toEqual(new ScRange(anchor, 0, 0, anchor, doc.MaxRow(), 0));
+      expect(reads).toBeLessThan(1000);
+    } finally {
+      table.GetPattern = get;
+      session.Close();
+    }
+  },
+);
