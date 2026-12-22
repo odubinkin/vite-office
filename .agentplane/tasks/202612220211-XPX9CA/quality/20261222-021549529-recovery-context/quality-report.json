@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220211-XPX9CA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T02:15:49.529Z",
+  "verdict": "pass",
+  "summary": "Page travel respects table selection boundaries on new and restored screen hits.",
+  "evaluated_sha": "2f91259c270efc9df637a26c146b48fe241b0cc5",
+  "blueprint_digest": "b04286edf6c0265c8f1af95b452ec7b57dd28d025b3c0012f45a044889ba0393",
+  "findings": [
+    "Both directions cross adjacent tables from the body. Rejected moves scroll without changing selected cells."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220211-XPX9CA/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-screen-travel.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome coverage of body and table screen travel."
+  ]
+}
