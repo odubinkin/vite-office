@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220602-7JB660",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T06:09:50.100Z",
+  "verdict": "pass",
+  "summary": "Calc automatic heights fit mixed font sizes.",
+  "evaluated_sha": "e624e6183403a0724db1ee46d45cdd94071317d4",
+  "blueprint_digest": "b9a01ec42f5a4007fb764ab6023de8568afb5a2730d246278fff5db0cae5ddb2",
+  "findings": [
+    "Both Chrome baseline failures fixed, manual height retained."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220602-7JB660/README.md",
+    "apps/office/e2e/calc/formatting-toolbar.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-cell-edit-paint.ts",
+    "apps/office/src/sc/source/ui/view/viewfunc.optimal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Uses DOM device in browser for horizontal non-stacked edit text, headless and rotated cells retain fallback metrics."
+  ]
+}
