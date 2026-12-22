@@ -131,7 +131,7 @@ it.each(["click", "keyboard"])(
 it("releases a submenu drag on its enabled leaf exactly once", /** Exercises native release through real command bindings. @returns Nothing. */ () => {
   const f = fixture();
   fireEvent.mouseDown(screen.getByRole("menuitem", { name: "Child" }));
-  fireEvent.mouseUp(screen.getByRole("menuitemcheckbox", { name: "Italic" }));
+  fireEvent.mouseUp(screen.getByRole("menuitemcheckbox", { name: "Italic" }), { clientX: 60 });
   expect(f.session.view.QueryState(ids.italic).checked).toBe(true);
   expect(f.owner).toHaveFocus();
 });

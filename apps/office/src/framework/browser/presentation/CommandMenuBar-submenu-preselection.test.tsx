@@ -357,7 +357,7 @@ it("pressing a submenu opens immediately and releasing on a different leaf dispa
   expect(fixture.trigger).toHaveAttribute("data-popup-highlighted", "true");
   expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus();
   const middle = screen.getByRole("menuitem", { name: "Middle" });
-  fireEvent.mouseUp(middle);
+  fireEvent.mouseUp(middle, { clientY: 40 });
   expect(fixture.execute).toHaveBeenCalledTimes(1);
   expect(fixture.execute).toHaveBeenCalledWith("Middle", undefined);
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -372,4 +372,16 @@ it("releasing after Escape cannot execute a command in a reopened menu", /** Che
   fireEvent.keyDown(screen.getByRole("menuitem", { name: "Text" }), { key: "ArrowRight" });
   fireEvent.mouseUp(screen.getByRole("menuitem", { name: "Middle" }));
   expect(fixture.execute).not.toHaveBeenCalled();
+});
+
+it("keeps a submenu open when a child covers the press position", /** Simulates the overlapping narrow menu stack. @returns Nothing. */ () => {
+  const fixture = renderPreselectionMenu();
+  const point = { clientX: 120, clientY: 299 };
+  fireEvent.mouseDown(fixture.trigger, point);
+  const first = screen.getByRole("menuitem", { name: "First" });
+  fireEvent.mouseUp(first, point);
+  expect(fixture.execute).not.toHaveBeenCalled();
+  expect(first).toHaveFocus();
+  fireEvent.click(first, point);
+  expect(fixture.execute).toHaveBeenCalledTimes(1);
 });

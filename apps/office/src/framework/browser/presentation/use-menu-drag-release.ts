@@ -15,6 +15,7 @@ export function useMenuDragRelease(
   trigger?: HTMLButtonElement,
 ): MouseEventHandler<HTMLElement> {
   const pressed = useRef<HTMLButtonElement | null>(trigger ?? null);
+  const origin = useRef<{ x: number; y: number } | null>(null);
   const dismiss = useEffectEvent(close);
   useLayoutEffect(
     /** Captures release even when the pointer leaves the menu. @returns Listener cleanup. */
@@ -24,10 +25,12 @@ export function useMenuDragRelease(
       /** Forgets a gesture whose release was lost. @returns Nothing. */
       function cancel(): void {
         pressed.current = null;
+        origin.current = null;
       }
       /** Activates the enabled command under the pointer. @param event - Physical release. @returns Nothing. */
       function release(event: MouseEvent): void {
         const start = pressed.current;
+        const down = origin.current;
         cancel();
         if (!start) return;
         const target = event.target;
@@ -40,6 +43,9 @@ export function useMenuDragRelease(
         // Same-button gestures already produce click or auxclick.
         if (!button || button === start || button.disabled || button.hasAttribute("aria-haspopup"))
           return;
+        // A narrow popup can cover its parent on press. VCL ignores
+        // synthetic pointer entry, so the new leaf requires real travel.
+        if (down && down.x === event.clientX && down.y === event.clientY) return;
         button.dispatchEvent(
           new MouseEvent("click", {
             bubbles: true,
@@ -67,5 +73,6 @@ export function useMenuDragRelease(
     event,
   ) => {
     pressed.current = (event.target as HTMLElement).closest("button");
+    origin.current = { x: event.clientX, y: event.clientY };
   };
 }

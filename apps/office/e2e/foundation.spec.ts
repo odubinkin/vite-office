@@ -258,7 +258,8 @@ test("Writer menu keyboard navigation and accessible application chrome" /**
   await expect(trailingWriterParagraph).toHaveCount(0);
   await page.getByRole("menuitem", { exact: true, name: "Edit" }).click();
   await page.getByRole("menuitem", { name: "Undo" }).click();
-  await expect(writerEditor).toHaveCSS("text-align", "left");
+  await expect(writerEditor).toHaveCSS("direction", "ltr");
+  await expect(writerEditor).toHaveCSS("text-align", "start");
 
   await page.goto("/");
   const calcLink = page.getByRole("link", { name: "Calc" });

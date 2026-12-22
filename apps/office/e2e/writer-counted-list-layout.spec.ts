@@ -106,8 +106,12 @@ for (const cell of [false, true])
             return marker.getBoundingClientRect().left - outer.getBoundingClientRect().left;
           },
         );
-    // Native label-alignment activation resets cell direct margins; imported body margins remain.
-    await expect.poll(measure).toBeCloseTo(cell ? 24 : 88, 1);
+    // ChangeIndent transfers the cell's 1680 twips to the new list rule.
+    // The imported body rule retains its own hanging indent of 360 twips.
+    const margin = 1680 / 15;
+    const initial = margin + (cell ? 24 : -24);
+    const edited = margin + (cell ? 48 : 0) + (6 * 96) / 72;
+    await expect.poll(measure).toBeCloseTo(initial, 1);
     await paragraph.click();
     await page.getByRole("menuitem", { name: "Format", exact: true }).click();
     await page.getByRole("menuitem", { name: "Paragraph…", exact: true }).click();
@@ -115,11 +119,11 @@ for (const cell of [false, true])
     await dialog.getByRole("spinbutton", { name: "First line indent (pt)", exact: true }).fill("6");
     await dialog.getByRole("button", { name: "OK", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect.poll(measure).toBeCloseTo(cell ? 56 : 120, 1);
+    await expect.poll(measure).toBeCloseTo(edited, 1);
     await paragraph.press("Control+z");
-    await expect.poll(measure).toBeCloseTo(cell ? 24 : 88, 1);
+    await expect.poll(measure).toBeCloseTo(initial, 1);
     await paragraph.press("Control+Shift+z");
-    await expect.poll(measure).toBeCloseTo(cell ? 56 : 120, 1);
+    await expect.poll(measure).toBeCloseTo(edited, 1);
     await expect(paragraph).toHaveText("CountedGeometryProof");
     await expect(neighbor).toHaveText("NeighborProof");
     await expect(paragraph).toHaveAttribute("data-list-kind", "numbered");
