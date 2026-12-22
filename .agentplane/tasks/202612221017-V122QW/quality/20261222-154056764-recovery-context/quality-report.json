@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612221017-V122QW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T15:40:56.764Z",
+  "verdict": "blocked",
+  "summary": "All observed test failures repaired. Full project coverage gate remains unmet.",
+  "evaluated_sha": "0e2429444df3121355f85ef1a618b3dce6e949d1",
+  "blueprint_digest": "c2cfde4f7a7793387cc07c3944d41a4a5ec10004e9709eee630f51c77c291e21",
+  "findings": [
+    "The application coverage report shows 12658 uncovered lines across 1380 files."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612221017-V122QW/README.md",
+    "apps/office/coverage/all/coverage-summary.json",
+    ".agentplane/tmp/202612221017-V122QW/repairtest.log",
+    ".agentplane/tmp/202612221017-V122QW/iofast.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Full suite was not rerun end to end after repairs. The user requested pausing after the repair pass."
+  ]
+}
