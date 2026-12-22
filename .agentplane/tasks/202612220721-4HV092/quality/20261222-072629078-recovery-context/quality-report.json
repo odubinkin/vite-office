@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220721-4HV092",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T07:26:29.078Z",
+  "verdict": "pass",
+  "summary": "Writer reveals stationary selections and pending typing formats on later pages.",
+  "evaluated_sha": "b5ed19818bde9e3ed64e372897816828eeaae155",
+  "blueprint_digest": "34da06147161e4e8e1159be277c1b8402681594542daaef87bbc9ef51708f3b8",
+  "findings": [
+    "The four Chrome failures now pass, including subsequent input, selection and history checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220721-4HV092/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome coverage exercised Bold and Italic, not every character property or browser."
+  ]
+}
