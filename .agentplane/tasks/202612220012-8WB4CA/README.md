@@ -1,10 +1,11 @@
 ---
 id: "202612220012-8WB4CA"
 title: "Align Writer horizontal selection scrolling at clipped page edges"
-status: "DOING"
+result_summary: "Aligned Writer leftward selection scrolling with the page print margin."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.test.ts"
   findings:
     - "Left and right text drag, Home, reentry, release and search checks pass."
-commit: null
+commit:
+  hash: "7372600b516f6c466463c4be0306a73593d0013f"
+  message: "🐛 8WB4CA code: respect Writer print margins when revealing clipped text"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer text selection at horizontally clipped page edges."
+  -
+    author: "CODER"
+    body: "Verified: Verified Home, horizontal drag and search in 76 focused tests and 12 Chrome cases with typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 7372600b5 with 76 focused tests, 12 Chrome scenarios, typecheck and lint."
+  -
+    type: "status"
+    at: "2026-12-22T00:17:55.284Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified Home, horizontal drag and search in 76 focused tests and 12 Chrome cases with typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:16:47.249Z"
+doc_updated_at: "2026-12-22T00:17:55.285Z"
 doc_updated_by: "CODER"
 description: "Verify existing Writer selection drags at side edges and correct native viewport projection, reversal and release."
 sections:
