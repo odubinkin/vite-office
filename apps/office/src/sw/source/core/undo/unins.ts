@@ -1,5 +1,7 @@
 /** @fileoverview Implements the bounded SwUndoInsert and normal SwUndoReplace actions from pinned LibreOffice unins.cxx. */
 
+import { SwUndoArg } from "../../../inc/SwRewriter";
+import { SwRewriter } from "./SwRewriter";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { RES_KEEP } from "../../../inc/hintids";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
@@ -24,6 +26,8 @@ import type { SwTextFragment, SwTextNode } from "../txtnode/ndtxt";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import type { SwDoc } from "../doc/doc";
 import {
+  shortenUndoString,
+  textUndoRewriter,
   CopyUndoFragment,
   DeleteUndoRange,
   GetFragmentPayloadSize,
@@ -100,7 +104,8 @@ export class SwUndoInsert extends SwUndo {
     private readonly m_nInsertFlags: SwInsertFlags,
     insertionItems?: SfxItemSet,
   ) {
-    super("Insert", before, after);
+    super("Typing: $1", before, after);
+    this.m_bCacheComment = false;
     this.m_nNode = paragraph.GetIndex();
     this.m_rDoc = paragraph.GetDoc();
     this.insertedFragment = CopyUndoFragment(insertedFragment);
@@ -110,6 +115,10 @@ export class SwUndoInsert extends SwUndo {
       throw new Error("SwUndoInsert requires non-empty text.");
   }
 
+  /** Reads the current fragment after any grouping. @returns Writer resource substitutions. */
+  protected override GetRewriter() {
+    return textUndoRewriter(this.insertedFragment.text);
+  }
   /** Absorbs adjacent same-class text like SwUndoInsert::CanGrouping. @param nextAction - Newer action candidate. @returns True when grouped. */
   public override Merge(nextAction: SfxUndoAction<SwUndoRedoContext>): boolean {
     if (
@@ -194,8 +203,16 @@ export class SwUndoReplace extends SwUndo {
   private readonly m_pImpl: SwUndoReplaceImpl;
   /** Creates the original marked text or paragraph-boundary replacement payload. @param range - Original range. @param inserted - Requested string. @param regExp - Native regex mode. @returns Undo action. */
   public constructor(range: SwPaM, inserted: string, regExp = false) {
-    super("Replace");
+    super("Replace $1 $2 $3");
     this.m_pImpl = new SwUndoReplaceImpl(range, inserted, regExp);
+  }
+  /** Describes a single replacement as in MakeUndoReplaceRewriter. @returns Resource substitutions. */
+  protected override GetRewriter(): SwRewriter {
+    const result = new SwRewriter();
+    result.AddRule(SwUndoArg.UndoArg1, "“" + shortenUndoString(this.m_pImpl.m_sOld) + "”");
+    result.AddRule(SwUndoArg.UndoArg2, "→");
+    result.AddRule(SwUndoArg.UndoArg3, "“" + shortenUndoString(this.m_pImpl.m_sIns) + "”");
+    return result;
   }
   /** Native unique implementation destruction. @returns Nothing. */
   public override Dispose(): void {
@@ -258,12 +275,12 @@ class SwUndoReplaceImpl extends SwUndoSaveContent {
   private readonly m_nOffset: number;
   private m_nEndNd: number;
   private m_nEndCnt: number;
-  private readonly m_sOld: string;
+  readonly m_sOld: string;
   private m_nSetPos: number;
   /** Captures original coordinates, deletes/stores affected content indices, then copies complete node hint history. @param range - Native source range. @param m_sIns - Requested string. @param m_bRegExp - Native regex mode. @returns Payload. */
   public constructor(
     range: SwPaM,
-    private readonly m_sIns: string,
+    readonly m_sIns: string,
     private readonly m_bRegExp: boolean,
   ) {
     super();

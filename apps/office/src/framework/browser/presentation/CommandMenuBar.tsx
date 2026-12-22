@@ -826,6 +826,8 @@ export function BindingsMenuCommand({
   return (
     <button
       aria-checked={isCheckable ? isChecked : undefined}
+      aria-description={presentation.historyComment}
+      aria-label={presentation.historyComment ? resource.label : undefined}
       aria-keyshortcuts={resource.shortcuts[0]}
       className="flex w-full items-center rounded-md py-2 pr-2 pl-1 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
       disabled={!presentation.enabled}

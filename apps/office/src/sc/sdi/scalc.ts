@@ -66,6 +66,7 @@ export interface CalcCommandTarget
   SetFontSize(points: number): boolean;
   SetFontHeight(height: SvxFontHeightItem): boolean;
   ChangeFontSize(grow: boolean): boolean;
+  GetHistoryComment(redo: boolean): string | undefined;
   CanUndo(): boolean;
   CanRedo(): boolean;
   Undo(): boolean;
@@ -837,7 +838,11 @@ export function createCalcInterface(
         getState:
           /** Reads actual source action availability. @param target - Active owner. @returns State. */ (
             target: CalcCommandTarget,
-          ) => ({ enabled: resource.id === ".uno:Undo" ? target.CanUndo() : target.CanRedo() }),
+          ) => {
+            const redo = resource.id === ".uno:Redo";
+            const enabled = redo ? target.CanRedo() : target.CanUndo();
+            return enabled ? { enabled, value: target.GetHistoryComment(redo) } : { enabled };
+          },
         execute:
           /** Executes through the actual action manager. @param target - Active owner. @returns Changed. */ (
             target: CalcCommandTarget,

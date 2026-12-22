@@ -20,7 +20,12 @@ import { SwUndoInsert, SwUndoReplace } from "./unins";
 import { SwUndoAttr, SwUndoMoveLeftMargin, SwUndoParagraphFormat } from "./unattr";
 import { SwUndoInsNum, SwUndoNumUpDown } from "./unnum";
 import { SwUndoSplitNode } from "./unspnd";
-import { GetUndoTextNode, type SwUndoCursorState, type SwUndoRedoContext } from "./undobj";
+import {
+  textUndoRewriter,
+  GetUndoTextNode,
+  type SwUndoCursorState,
+  type SwUndoRedoContext,
+} from "./undobj";
 import { UndoManager } from "./docundo";
 import {
   handleTestInput,
@@ -179,10 +184,19 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     ).toThrow("another document");
   });
 
+  it("formats Writer history fragments" /** Checks resource wording and shortening. @returns Nothing. */, () => {
+    expect(textUndoRewriter("abcdefghijklmnopqrstuvwxyz").Apply("$1")).toBe("“abcdefgh...tuvwxyz”");
+    expect(textUndoRewriter("a\t\tb").Apply("$1")).toBe("“a”2 tabs“b”");
+    expect(textUndoRewriter("\u0007x\u0008\u0001").Apply("$1")).toBe("“x”field");
+    expect(textUndoRewriter("\n").Apply("$1")).toBe("One line break");
+  });
+
   it("groups compatible typing, separates delimiter and cursor boundaries, and truncates redo" /** Verifies SwUndoInsert::CanGrouping behavior and branch replacement. @returns Nothing. */, function groupsTyping(): void {
     const { docShell, document, shell } = createSession();
     handleTestInput(shell, "insertText", "a");
+    expect(docShell.GetUndoManager().GetUndoAction()?.GetComment()).toBe("Typing: “a”");
     handleTestInput(shell, "insertText", "b");
+    expect(docShell.GetUndoManager().GetUndoAction()?.GetComment()).toBe("Typing: “ab”");
     expect(docShell.GetUndoManager().GetUndoActionCount()).toBe(1);
     expect(docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SwUndoInsert);
     expect(document.paragraphs[0]?.GetText()).toBe("ab");
@@ -213,6 +227,7 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     handleTestInput(backward.shell, "deleteContentBackward", null);
     expect(backward.docShell.GetUndoManager().GetUndoActionCount()).toBe(1);
     expect(backward.docShell.GetUndoManager().GetUndoAction()).toBeInstanceOf(SwUndoDelete);
+    expect(backward.docShell.GetUndoManager().GetUndoAction()?.GetComment()).toBe("Delete “cd”");
     backward.shell.Undo();
     expect(projectWriterTextRuns(backward.document.paragraphs[0])).toEqual([
       run("ab", true),
@@ -520,6 +535,7 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     );
     const replacementRange = new SwPaM(new SwPosition(target, 0), new SwPosition(target, 0));
     const replacement = new SwUndoReplace(replacementRange, "B", false);
+    expect(replacement.GetComment()).toBe("Replace “” → “B”");
     replacementRange.Dispose();
     const attr = new SwUndoAttr(
       target,
@@ -561,7 +577,7 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     generatedSplit.RedoWithContext(undoContext);
     generatedSplit.UndoWithContext(undoContext);
     const joined = new SwUndoJoinParagraphs(target, 1, trailing, state, state);
-    expect(insert.GetComment()).toBe("Insert");
+    expect(insert.GetComment()).toBe("Typing: “a”");
     expect([
       insert.GetPayloadSize(),
       deletion.GetPayloadSize(),

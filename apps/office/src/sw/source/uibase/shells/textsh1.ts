@@ -894,6 +894,11 @@ export class SwTextShell extends SwBaseShell {
     return this.target.GetDefaultFontSizePt();
   }
 
+  /** Reads the comment of the next history action. @param redo - Read the redo stack. @returns Active action description. */
+  public GetHistoryComment(redo: boolean): string | undefined {
+    const manager = this.target.GetDoc().GetUndoManager();
+    return (redo ? manager.GetRedoAction() : manager.GetUndoAction())?.GetComment();
+  }
   /** Returns whether undo is available. @returns Availability. */
   public CanUndo(): boolean {
     return this.target.GetDocShell().GetUndoManager().GetUndoActionCount() > 0;

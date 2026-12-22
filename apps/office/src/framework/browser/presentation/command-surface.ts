@@ -99,11 +99,20 @@ export function useBrowserCommandPresentation<Resource extends BrowserCommandPre
   selectedValue: CommandState["value"];
   pending: boolean;
   error: CommandState["error"];
+  historyComment: string | undefined;
   label: string | undefined;
 }> {
   const state = useBrowserCommandState(commandSource, commandUrl);
   const resource = getCommandResource(commandUrl);
+  const historyComment =
+    state.enabled &&
+    (commandUrl === ".uno:Undo" || commandUrl === ".uno:Redo") &&
+    typeof state.value === "string" &&
+    state.value.length > 0
+      ? state.value
+      : undefined;
   return {
+    historyComment,
     resource,
     checkable:
       resource.semantics !== "action" || typeof state.checked === "boolean" || state.mixed === true,
@@ -113,6 +122,10 @@ export function useBrowserCommandPresentation<Resource extends BrowserCommandPre
     selectedValue: state.value,
     pending: state.pending === true,
     error: state.error,
-    label: resource.labelFromState && typeof state.value === "string" ? state.value : undefined,
+    label: historyComment
+      ? resource.label + ": " + historyComment
+      : resource.labelFromState && typeof state.value === "string"
+        ? state.value
+        : undefined,
   };
 }

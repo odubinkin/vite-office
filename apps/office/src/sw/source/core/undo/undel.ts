@@ -1,5 +1,6 @@
 /** @fileoverview Implements bounded Writer delete and join undo payloads from pinned undel.cxx. */
 
+import { textUndoRewriter } from "./undobj";
 import type { SwRangeRedline } from "../doc/docredln";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwUndoReviewOverlaps } from "./unredln-overlap";
@@ -66,7 +67,8 @@ export class SwUndoDelete extends SwUndo {
     after: SwUndoCursorState,
     selection?: SwPaM,
   ) {
-    super("Delete", before, after);
+    super(selection ? "Delete Paragraphs" : "Delete $1", before, after);
+    this.m_bCacheComment = false;
     if (deletedText.length === 0 && selection === undefined)
       throw new Error("SwUndoDelete requires non-empty text.");
     this.m_aSttStr = deletedText;
@@ -303,6 +305,10 @@ export class SwUndoDelete extends SwUndo {
     }
   }
 
+  /** Reads the current fragment after any grouping. @returns Writer resource substitutions. */
+  protected override GetRewriter() {
+    return textUndoRewriter(this.m_aSttStr);
+  }
   /** Absorbs adjacent same-direction single-character deletions. @param nextAction - Newer action candidate. @returns True when grouped. */
   public override Merge(nextAction: SfxUndoAction<SwUndoRedoContext>): boolean {
     if (
@@ -599,7 +605,7 @@ export class SwUndoJoinParagraphs extends SwUndo {
     before: SwUndoCursorState,
     after: SwUndoCursorState,
   ) {
-    super("Join Paragraphs", before, after);
+    super("Delete paragraph", before, after);
     this.undoNodes = precedingParagraph.GetDoc().GetUndoManager().GetUndoNodes();
     this.removedNodeId = this.undoNodes.RetainNode(removedParagraph);
     for (const node of [precedingParagraph, removedParagraph]) {

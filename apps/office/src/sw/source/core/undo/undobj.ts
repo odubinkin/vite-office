@@ -7,10 +7,22 @@ import type { SwTableSelectionAxis } from "../crsr/swcrsr";
 import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetUndoFlySection } from "./undobj1";
+import { SwUndoArg } from "../../../inc/SwRewriter";
 import { SwRewriter } from "./SwRewriter";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
-import { RES_CHRATR_BEGIN, RES_CHRATR_END } from "../../../inc/hintids";
+import {
+  CH_TXTATR_BREAKWORD,
+  CH_TXTATR_INWORD,
+  CH_TXT_ATR_INPUTFIELDSTART,
+  CH_TXT_ATR_INPUTFIELDEND,
+  CH_TXT_ATR_FORMELEMENT,
+  CH_TXT_ATR_FIELDSTART,
+  CH_TXT_ATR_FIELDSEP,
+  CH_TXT_ATR_FIELDEND,
+  RES_CHRATR_BEGIN,
+  RES_CHRATR_END,
+} from "../../../inc/hintids";
 import { SwPaM, SwPosition, SwNodeIndex } from "../crsr/pam";
 import type { SwTextFragment } from "../txtnode/ndtxt";
 import { SwTextNode } from "../txtnode/ndtxt";
@@ -672,4 +684,46 @@ function restoreCursorRange(document: SwDoc, state: SwUndoCursorRange): SwUndoCu
     pam.Dispose();
     point.Dispose();
   }
+}
+
+/** Applies ShortenString with Writer's undo length and STR_LDOTS. @param text - Display fragment. @returns Shortened text. */
+export function shortenUndoString(text: string): string {
+  return text.length <= 20 ? text : text.slice(0, 9) + "..." + text.slice(-8);
+}
+
+const undoControls = new Set([
+  "\t",
+  "\n",
+  CH_TXTATR_BREAKWORD,
+  CH_TXTATR_INWORD,
+  CH_TXT_ATR_INPUTFIELDSTART,
+  CH_TXT_ATR_INPUTFIELDEND,
+  CH_TXT_ATR_FORMELEMENT,
+  CH_TXT_ATR_FIELDSTART,
+  CH_TXT_ATR_FIELDSEP,
+  CH_TXT_ATR_FIELDEND,
+]);
+
+/** Formats Writer text runs using DenoteSpecialCharacters and the 20-unit ShortenString limit. @param text - Action fragment. @returns Substitution for the first resource argument. */
+export function textUndoRewriter(text: string): SwRewriter {
+  let description = "";
+  for (let start = 0; start < text.length;) {
+    const first = text.charAt(start);
+    let end = start + 1;
+    if (!undoControls.has(first)) {
+      while (end < text.length && !undoControls.has(text.charAt(end))) end++;
+      description += "“" + text.slice(start, end) + "”";
+    } else {
+      while (text.charAt(end) === first) end++;
+      const count = end - start;
+      if (first === "\t") description += count === 1 ? "One tab" : count + " tabs";
+      else if (first === "\n")
+        description += count === 1 ? "One line break" : count + " line breaks";
+      else if (first === CH_TXTATR_BREAKWORD || first === CH_TXTATR_INWORD) description += "field";
+    }
+    start = end;
+  }
+  const result = new SwRewriter();
+  result.AddRule(SwUndoArg.UndoArg1, shortenUndoString(description));
+  return result;
 }

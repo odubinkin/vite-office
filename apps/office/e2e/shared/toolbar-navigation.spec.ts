@@ -306,3 +306,41 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " history labels follow the active undo and redo actions",
+    /** Checks action changes after typing and replay. @param fixtures - Browser fixture. @param fixtures.page - Document frame. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/" + suite.toLowerCase());
+      const standard = page.getByRole("toolbar", { name: suite + " standard toolbar" });
+      const undo = standard.getByRole("button", { name: "Undo", exact: true });
+      const redo = standard.getByRole("button", { name: "Redo", exact: true });
+      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo");
+      if (suite === "Writer") {
+        await page.getByRole("textbox", { name: "Writer document text" }).click();
+        await page.keyboard.type("alpha");
+      } else {
+        await page.getByRole("gridcell", { name: "A1", exact: true }).click();
+        await page.keyboard.type("5");
+        await page.keyboard.press("Enter");
+      }
+      const action = suite === "Writer" ? "Typing: “alpha”" : "Input";
+      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo: " + action);
+      await undo.hover();
+      await expect(page.getByRole("tooltip")).toHaveText("Undo: " + action);
+      await page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+      await expect(page.getByRole("menuitem", { name: "Undo", exact: true })).toContainText(
+        "Undo: " + action,
+      );
+      await page.keyboard.press("Escape");
+      await undo.click();
+      await expect(redo).toHaveAttribute("data-office-tooltip", "Redo: " + action);
+      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo");
+      await redo.click();
+      await expect(redo).toHaveAttribute("data-office-tooltip", "Redo");
+      await expect(undo).toHaveAttribute("data-office-tooltip", "Undo: " + action);
+    },
+  );
+}

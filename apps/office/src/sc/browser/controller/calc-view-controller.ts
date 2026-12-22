@@ -962,6 +962,11 @@ export class CalcViewController {
     if (doc.IsDocProtected() || !this.Commit()) return;
     if (this.viewShell.AppendTable(CreateValidTabName(doc))) this.SyncSheetView();
   }
+  /** Reads the comment of the next history action. @param redo - Read the redo stack. @returns Active action description. */
+  GetHistoryComment(redo: boolean): string | undefined {
+    const manager = this.shell.GetUndoManager();
+    return (redo ? manager.GetRedoAction() : manager.GetUndoAction())?.GetComment();
+  }
   /** Queries actual action availability. @returns Can undo. */
   CanUndo(): boolean {
     return (

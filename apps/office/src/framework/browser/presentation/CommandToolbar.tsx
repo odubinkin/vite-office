@@ -62,7 +62,9 @@ export function CommandButton({
         /** Dispatches through the same Sfx source that supplied state. @returns Nothing. */ () =>
           commandSource.Execute(commandId, resolveArguments(commandId))
       }
-      data-office-tooltip={presentation.error ?? resource.label}
+      data-office-tooltip={
+        presentation.error ?? (presentation.historyComment ? presentation.label : resource.label)
+      }
       type="button"
     >
       {content ?? (Icon === undefined ? resource.label : <Icon aria-hidden={true} size={16} />)}

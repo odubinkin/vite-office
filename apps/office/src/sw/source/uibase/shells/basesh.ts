@@ -49,7 +49,7 @@ export class SwBaseShell {
 
 /** Binds the original shared BaseShell Undo and Redo route. @param target - Actual Writer history owner. @returns The two original history slots. */
 export function createWriterHistorySlots(
-  target: Pick<SwTextShell, "Undo" | "Redo" | "CanUndo" | "CanRedo">,
+  target: Pick<SwTextShell, "Undo" | "Redo" | "CanUndo" | "CanRedo" | "GetHistoryComment">,
 ): readonly WriterSlotHandler<unknown>[] {
   return [
     {
@@ -57,6 +57,8 @@ export function createWriterHistorySlots(
       /** Restores the previous history state. @returns Whether navigation occurred. */
       execute: (): boolean => target.Undo(),
       id: WRITER_COMMAND_IDS.undo,
+      /** Reads the action label. @returns History comment. */
+      getStateValue: () => target.GetHistoryComment(false),
       /** Reads Undo availability. @returns Whether Undo is enabled. */
       isEnabled: (): boolean => target.CanUndo(),
     },
@@ -65,6 +67,8 @@ export function createWriterHistorySlots(
       /** Restores the following history state. @returns Whether navigation occurred. */
       execute: (): boolean => target.Redo(),
       id: WRITER_COMMAND_IDS.redo,
+      /** Reads the action label. @returns History comment. */
+      getStateValue: () => target.GetHistoryComment(true),
       /** Reads Redo availability. @returns Whether Redo is enabled. */
       isEnabled: (): boolean => target.CanRedo(),
     },

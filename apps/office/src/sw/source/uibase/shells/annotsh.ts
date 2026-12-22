@@ -270,6 +270,8 @@ export class SwAnnotationShell {
       },
       {
         id: CMD.undo,
+        /** Reads the action label. @returns History comment. */
+        getStateValue: () => this.writer.GetTextShell().GetHistoryComment(false),
         /** Executes Writer history. @returns Whether handled. */
         execute: () => this.writer.Undo(),
         /** Queries Writer history in an editable note. @returns Enabled. */
@@ -277,6 +279,8 @@ export class SwAnnotationShell {
       },
       {
         id: CMD.redo,
+        /** Reads the action label. @returns History comment. */
+        getStateValue: () => this.writer.GetTextShell().GetHistoryComment(true),
         /** Executes Writer history. @returns Whether handled. */
         execute: () => this.writer.Redo(),
         /** Queries Writer history in an editable note. @returns Enabled. */

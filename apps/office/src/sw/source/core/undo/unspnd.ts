@@ -16,7 +16,7 @@ export class SwUndoSplitNode extends SwUndo {
     before: SwUndoCursorState,
     after: SwUndoCursorState,
   ) {
-    super("Split Paragraph", before, after);
+    super("New Paragraph", before, after);
     this.redline = SwInsertRedline.Create(sourceParagraph, offset);
     const hints = sourceParagraph.GetpSwpHints();
     if (hints !== undefined) {
