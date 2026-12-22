@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unredln-table-insert.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "undo",
+    "capabilityIds": [
+      "CAP-0102"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwTableInsertionRedlines"
+      ],
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unredln-table-insert.ts#SwTableInsertionRedlines",
+        "vendor/libreoffice-reference/sw/source/core/doc/tblrwcl.cxx#SwTable::InsertRow_"
+      ],
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/doc/tblrwcl.cxx",
+      "upstreamSymbols": [
+        "SwTable::InsertRow_"
+      ],
+      "justification": "Tracks inserted table structure using print attributes and dummy text markers for redline history."
+    }
+  }
+}

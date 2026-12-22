@@ -1,0 +1,61 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+          "marker": "wordSegments"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+          "marker": "wordSpace"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+          "marker": "writerWordStop"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+          "marker": "deleteWordStop"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+          "marker": "deleteWriterWord"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/uibase/wrtsh/wrtsh4.cxx",
+          "marker": "SwWrtShell::NxtWrdForDelete"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sw/source/uibase/wrtsh/wrtsh4.cxx",
+    "localSymbols": [
+      "wordSegments",
+      "wordSpace",
+      "writerWordStop",
+      "deleteWordStop",
+      "deleteWriterWord"
+    ],
+    "upstreamSymbols": [
+      "SwWrtShell::NxtWrdForDelete"
+    ],
+    "preservedResponsibilities": [
+      "Computes word movement and deletion stops for the active Writer selection."
+    ],
+    "omittedResponsibilities": [
+      "The shell owns dispatch and multi-cursor state."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-word.ts",
+      "rationale": "The TypeScript module separates this responsibility from the larger native implementation. Computes word movement and deletion stops for the active Writer selection.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

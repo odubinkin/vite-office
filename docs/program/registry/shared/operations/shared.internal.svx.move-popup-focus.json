@@ -1,0 +1,12 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "shared.internal.svx.move-popup-focus",
+    "modulePath": "apps/office/src/svx/browser/tbxctrls/use-toolbox-popup.ts",
+    "symbol": "movePopupFocus",
+    "classification": "browser-adaptation",
+    "capabilityId": "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
+    "description": "Moves keyboard focus through the mounted border and color palettes using the active popup grid."
+  }
+}

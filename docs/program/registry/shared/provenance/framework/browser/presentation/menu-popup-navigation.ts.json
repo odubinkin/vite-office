@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/framework/browser/presentation/menu-popup-navigation.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/framework/browser/presentation/menu-popup-navigation.ts",
+          "marker": "popupEntries"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/menu-popup-navigation.ts",
+          "marker": "popupKeyTarget"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/menu-popup-navigation.ts",
+          "marker": "popupDestination"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/menu-popup-navigation.ts",
+          "marker": "focusPopupEntry"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Native MenuFloatingWindow::ImplCursorUpDown over a single mounted popup level. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "Native MenuFloatingWindow::ImplCursorUpDown over a single mounted popup level."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native MenuFloatingWindow::ImplCursorUpDown over a single mounted popup level. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

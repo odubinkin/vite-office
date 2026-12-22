@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/framework/source/accelerators/keymapping.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "accelerators",
+    "capabilityIds": [
+      "CAP-0115"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "keyAliases",
+        "normalizeCommandShortcut"
+      ],
+      "evidence": [
+        "apps/office/src/framework/source/accelerators/keymapping.ts#keyAliases",
+        "apps/office/src/framework/source/accelerators/keymapping.ts#normalizeCommandShortcut",
+        "vendor/libreoffice-reference/framework/source/accelerators/keymapping.cxx#KeyMapping::KeyIdentifierMap"
+      ],
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "framework/source/accelerators/keymapping.cxx",
+      "upstreamSymbols": [
+        "KeyMapping::KeyIdentifierMap"
+      ],
+      "justification": "Maps keyboard identifiers and aliases to shared command shortcut names."
+    }
+  }
+}

@@ -20,7 +20,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx",
-          "marker": "NavigatorEntry"
+          "marker": "<ScContentTree"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",

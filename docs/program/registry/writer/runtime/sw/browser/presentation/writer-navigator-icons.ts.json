@@ -1,0 +1,47 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "categoryIcons",
+        "RootIcon",
+        "PromoteIcon",
+        "DemoteIcon",
+        "MoveUpIcon",
+        "MoveDownIcon",
+        "RemoveIcon",
+        "PreviousIcon",
+        "NextIcon"
+      ],
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#categoryIcons",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#RootIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#PromoteIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#DemoteIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#MoveUpIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#MoveDownIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#RemoveIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#PreviousIcon",
+        "apps/office/src/sw/browser/presentation/writer-navigator-icons.ts#NextIcon"
+      ],
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "justification": "Navigator images from navigatorpanel.ui, SwContentTree and colibre/links.txt. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

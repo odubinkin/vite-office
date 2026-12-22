@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/undo/unredln-table-insert.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unredln-table-insert.ts",
+          "marker": "SwTableInsertionRedlines"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/doc/tblrwcl.cxx",
+          "marker": "SwTable::InsertRow_"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/doc/tblrwcl.cxx",
+    "localSymbols": [
+      "SwTableInsertionRedlines"
+    ],
+    "upstreamSymbols": [
+      "SwTable::InsertRow_"
+    ],
+    "preservedResponsibilities": [
+      "Tracks inserted table structure using print attributes and dummy text markers for redline history."
+    ],
+    "omittedResponsibilities": [
+      "The table model owns insertion of the actual rows and columns."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/unredln-table-insert.ts",
+      "rationale": "The TypeScript module separates this responsibility from the larger native implementation. Tracks inserted table structure using print attributes and dummy text markers for redline history.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

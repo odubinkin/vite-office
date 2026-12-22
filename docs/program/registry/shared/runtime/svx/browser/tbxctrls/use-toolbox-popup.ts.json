@@ -24,7 +24,8 @@
       "localSymbols": [
         "ToolboxPopup",
         "position",
-        "useToolboxPopup"
+        "useToolboxPopup",
+        "movePopupFocus"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

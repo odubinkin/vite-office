@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/framework/browser/presentation/OfficeToolbar.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/framework/browser/presentation/OfficeToolbar.tsx",
+          "marker": "OfficeToolbar"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Horizontal VCL ToolBox travel for docked document toolbars. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "Horizontal VCL ToolBox travel for docked document toolbars."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Horizontal VCL ToolBox travel for docked document toolbars. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

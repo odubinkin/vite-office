@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/framework/browser/presentation/formula-bar-controls.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "FormulaFunctions",
+        "FormulaCancel",
+        "FormulaAccept",
+        "openFormulaDropdown"
+      ],
+      "evidence": [
+        "apps/office/src/framework/browser/presentation/formula-bar-controls.ts#FormulaFunctions",
+        "apps/office/src/framework/browser/presentation/formula-bar-controls.ts#FormulaCancel",
+        "apps/office/src/framework/browser/presentation/formula-bar-controls.ts#FormulaAccept",
+        "apps/office/src/framework/browser/presentation/formula-bar-controls.ts#openFormulaDropdown"
+      ],
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "justification": "Shared sw/res/sc20556–8 and sc/res/sc26047,50,51 images from Colibre links.txt. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

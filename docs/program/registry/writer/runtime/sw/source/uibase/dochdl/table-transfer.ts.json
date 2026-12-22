@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "dochdl",
+    "capabilityIds": [
+      "CAP-0110"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "captureClipboardTable",
+        "releaseClipboardTable",
+        "pasteClipboardTable"
+      ],
+      "evidence": [
+        "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts#captureClipboardTable",
+        "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts#releaseClipboardTable",
+        "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts#pasteClipboardTable",
+        "vendor/libreoffice-reference/sw/source/core/doc/tblcpy.cxx#SwTable::InsNewTable"
+      ],
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/doc/tblcpy.cxx",
+      "upstreamSymbols": [
+        "SwTable::InsNewTable"
+      ],
+      "justification": "Captures table cells and transfers their contents into selected destination boxes."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts",
+          "marker": "captureClipboardTable"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts",
+          "marker": "releaseClipboardTable"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts",
+          "marker": "pasteClipboardTable"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/doc/tblcpy.cxx",
+          "marker": "SwTable::InsNewTable"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/doc/tblcpy.cxx",
+    "localSymbols": [
+      "captureClipboardTable",
+      "releaseClipboardTable",
+      "pasteClipboardTable"
+    ],
+    "upstreamSymbols": [
+      "SwTable::InsNewTable"
+    ],
+    "preservedResponsibilities": [
+      "Captures table cells and transfers their contents into selected destination boxes."
+    ],
+    "omittedResponsibilities": [
+      "Clipboard format negotiation belongs to the browser event handler."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/dochdl/table-transfer.ts",
+      "rationale": "The TypeScript module separates this responsibility from the larger native implementation. Captures table cells and transfers their contents into selected destination boxes.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

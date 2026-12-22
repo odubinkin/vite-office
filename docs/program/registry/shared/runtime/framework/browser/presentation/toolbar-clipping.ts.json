@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/framework/browser/presentation/toolbar-clipping.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0115"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "toolbarPlacement",
+        "clipped",
+        "toolbarCommands",
+        "fitToolbarEdges"
+      ],
+      "evidence": [
+        "apps/office/src/framework/browser/presentation/toolbar-clipping.ts#toolbarPlacement",
+        "apps/office/src/framework/browser/presentation/toolbar-clipping.ts#clipped",
+        "apps/office/src/framework/browser/presentation/toolbar-clipping.ts#toolbarCommands",
+        "apps/office/src/framework/browser/presentation/toolbar-clipping.ts#fitToolbarEdges"
+      ],
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "justification": "ToolBox item visibility for navigation and overflow commands. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

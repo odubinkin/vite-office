@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/framework/source/accelerators/keymapping.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/framework/source/accelerators/keymapping.ts",
+          "marker": "keyAliases"
+        },
+        {
+          "path": "apps/office/src/framework/source/accelerators/keymapping.ts",
+          "marker": "normalizeCommandShortcut"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "framework/source/accelerators/keymapping.cxx",
+          "marker": "KeyMapping::KeyIdentifierMap"
+        }
+      ]
+    },
+    "status": "mapped",
+    "upstreamPath": "framework/source/accelerators/keymapping.cxx",
+    "localSymbols": [
+      "keyAliases",
+      "normalizeCommandShortcut"
+    ],
+    "upstreamSymbols": [
+      "KeyMapping::KeyIdentifierMap"
+    ],
+    "preservedResponsibilities": [
+      "Maps keyboard identifiers and aliases to shared command shortcut names."
+    ],
+    "omittedResponsibilities": [
+      "Platform keyboard layout discovery stays outside the identifier mapping."
+    ]
+  }
+}

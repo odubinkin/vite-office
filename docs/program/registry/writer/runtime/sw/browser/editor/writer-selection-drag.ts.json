@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/writer-selection-drag.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0117"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterSelectionDrag",
+        "WriterTextSelectionDrag"
+      ],
+      "evidence": [
+        "apps/office/src/sw/browser/editor/writer-selection-drag.ts#WriterSelectionDrag",
+        "apps/office/src/sw/browser/editor/writer-selection-drag.ts#WriterTextSelectionDrag"
+      ],
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "justification": "Shares SwEditWin LeaveArea, EnterArea and JustifyAreaTimer between selection modes. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

@@ -154,7 +154,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
-          "marker": "...GetInputTyping(native)"
+          "marker": "applyInput(event.currentTarget, GetInputTyping(event.nativeEvent as InputEvent))"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",

@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/calc-status-input.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-input.ts",
+          "marker": "statusPress"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-status-input.ts",
+          "marker": "statusMenuPosition"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "VCL status input for Calc fields and the svx slider. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "VCL status input for Calc fields and the svx slider."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "VCL status input for Calc fields and the svx slider. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/calc-cell-edit-paint.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-edit-paint.ts",
+          "marker": "paintText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-edit-paint.ts",
+          "marker": "measureCellEditHeight"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Shared Calc EditEngine text painting and measurement for the worksheet and edit view. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "Shared Calc EditEngine text painting and measurement for the worksheet and edit view."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Shared Calc EditEngine text painting and measurement for the worksheet and edit view. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

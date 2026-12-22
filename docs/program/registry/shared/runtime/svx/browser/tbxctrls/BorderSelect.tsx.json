@@ -23,7 +23,6 @@
       "knownViolations": [],
       "localSymbols": [
         "BorderPresetIcon",
-        "movePopupFocus",
         "BorderSelect",
         "BorderLineStyleSelect"
       ],

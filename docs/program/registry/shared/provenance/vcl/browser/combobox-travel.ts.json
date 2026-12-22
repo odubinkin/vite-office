@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/vcl/browser/combobox-travel.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/browser/combobox-travel.ts",
+          "marker": "comboTravel"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "VCL ComboBox keyboard travel without command dispatch. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "VCL ComboBox keyboard travel without command dispatch."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "VCL ComboBox keyboard travel without command dispatch. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

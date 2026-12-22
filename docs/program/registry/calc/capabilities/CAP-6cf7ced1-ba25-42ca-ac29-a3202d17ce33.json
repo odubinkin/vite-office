@@ -166,7 +166,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
-          "marker": "GetInputTyping(native)"
+          "marker": "GetInputTyping(event.nativeEvent as InputEvent)"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",

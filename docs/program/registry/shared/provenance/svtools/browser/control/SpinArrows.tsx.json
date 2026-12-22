@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/svtools/browser/control/SpinArrows.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svtools/browser/control/SpinArrows.tsx",
+          "marker": "SpinArrows"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Browser projection of VCL SpinField button capture, repeat and SPIN_UP/DOWN drawing. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "Browser projection of VCL SpinField button capture, repeat and SPIN_UP/DOWN drawing."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser projection of VCL SpinField button capture, repeat and SPIN_UP/DOWN drawing. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

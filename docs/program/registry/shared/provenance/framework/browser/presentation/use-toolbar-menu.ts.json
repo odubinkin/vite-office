@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/framework/browser/presentation/use-toolbar-menu.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/framework/browser/presentation/use-toolbar-menu.ts",
+          "marker": "useToolbarMenu"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/use-toolbar-menu.ts",
+          "marker": "toolbarDropdownHandlers"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Mouse and keyboard activation for ToolBox dropdown menus. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "Mouse and keyboard activation for ToolBox dropdown menus."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Mouse and keyboard activation for ToolBox dropdown menus. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

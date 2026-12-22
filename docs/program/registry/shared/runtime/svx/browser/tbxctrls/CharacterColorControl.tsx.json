@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/svx/browser/tbxctrls/CharacterColorControl.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0109",
+      "CAP-5ca390f7-542e-4825-828f-c959f46767ea"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "knownViolations": [],
+      "localSymbols": [
+        "CharacterColorControl"
+      ],
+      "evidence": [
+        "apps/office/src/svx/browser/tbxctrls/CharacterColorControl.tsx#CharacterColorControl"
+      ],
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "justification": "Character split buttons share a document's chosen paint color independently of selection state. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

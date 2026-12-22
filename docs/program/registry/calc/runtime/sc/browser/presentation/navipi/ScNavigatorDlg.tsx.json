@@ -27,8 +27,7 @@
       "justification": "Switches from the sheet content tree to the scenario list and routes scenario sheet navigation to its original base sheet. Shows ordered native area names and visits the stored destination through the worksheet position owner.",
       "knownViolations": [],
       "localSymbols": [
-        "ScNavigatorDlg",
-        "NavigatorEntry"
+        "ScNavigatorDlg"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

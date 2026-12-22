@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/framework/browser/presentation/formula-bar-controls.ts",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/framework/browser/presentation/formula-bar-controls.ts",
+          "marker": "FormulaFunctions"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/formula-bar-controls.ts",
+          "marker": "FormulaCancel"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/formula-bar-controls.ts",
+          "marker": "FormulaAccept"
+        },
+        {
+          "path": "apps/office/src/framework/browser/presentation/formula-bar-controls.ts",
+          "marker": "openFormulaDropdown"
+        }
+      ]
+    },
+    "status": "local-only",
+    "rationale": "Shared sw/res/sc20556–8 and sc/res/sc26047,50,51 images from Colibre links.txt. This module adapts the control to browser rendering and input in the office workspace.",
+    "responsibilities": [
+      "Shared sw/res/sc20556–8 and sc/res/sc26047,50,51 images from Colibre links.txt."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Shared sw/res/sc20556–8 and sc/res/sc26047,50,51 images from Colibre links.txt. This module adapts the control to browser rendering and input in the office workspace."
+    }
+  }
+}

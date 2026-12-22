@@ -57,7 +57,7 @@
     "local": {
       "implementation": [
         {
-          "path": "apps/office/src/framework/browser/accelerators/keymapping.ts",
+          "path": "apps/office/src/framework/source/accelerators/keymapping.ts",
           "marker": "[\";\", \"SEMICOLON\"]"
         },
         {
