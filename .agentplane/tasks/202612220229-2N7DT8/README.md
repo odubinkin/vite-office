@@ -1,10 +1,11 @@
 ---
 id: "202612220229-2N7DT8"
 title: "Audit shared undo and redo toolbar interactions"
-status: "DOING"
+result_summary: "Aligned the connected history menu and toolbar labels with active undo and redo comments."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/undo/undobj.test.ts"
   findings:
     - "The same Chrome cases that reproduced stale labels now pass through undo and redo."
-commit: null
+commit:
+  hash: "5acfbd3a607c8eeda0bd6a2fa66f082986a73cca"
+  message: "🐛 2N7DT8 code: show live Writer and Calc undo and redo actions"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc undo and redo controls, history gestures and focus."
+  -
+    author: "CODER"
+    body: "Verified: Writer and Calc undo and redo history labels passed focused unit and browser checks, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 5acfbd3a6 with 944 focused unit cases, 15 Chrome toolbar cases, build, typecheck, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-22T02:41:11.842Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer and Calc undo and redo history labels passed focused unit and browser checks, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-22T02:39:58.320Z"
+doc_updated_at: "2026-12-22T02:41:11.843Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer and Calc undo and redo toolbar commands, history controls and focus with upstream. Preserve existing UI scope, file handling and dialogs."
 sections:
