@@ -164,7 +164,7 @@ it("commits genuine pending input, refuses unsupported input and retains origina
   }
 });
 
-it("measures only marked rows and keeps each grouped sheet independent", /** Checks disjoint row gaps and multiline history without a canvas. @returns Nothing. */ () => {
+it("measures only marked rows and shares row maxima across grouped sheets", /** Checks disjoint row gaps and multiline history without a canvas. @returns Nothing. */ () => {
   const s = createCalcSession(),
     c = s.controller,
     doc = c.shell.GetDocument(),
@@ -190,7 +190,7 @@ it("measures only marked rows and keeps each grouped sheet independent", /** Che
       if (step === "undo") expect(c.Undo()).toBe(true);
       if (step === "redo") expect(c.Redo()).toBe(true);
       expect(sheet.GetRowHeight(0)).toBeGreaterThan(base * 2);
-      expect(doc.GetRowHeight(0, 1, false)).toBe(base);
+      expect(doc.GetRowHeight(0, 1, false)).toBe(sheet.GetRowHeight(0));
       expect(sheet.GetRowHeight(1)).toBe(720);
       expect(sheet.GetRowHeight(2)).toBe(600);
     }

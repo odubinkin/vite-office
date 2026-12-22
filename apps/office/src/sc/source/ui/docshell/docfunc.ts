@@ -869,7 +869,7 @@ export class ScDocFunc {
   AdjustRowHeight(range: ScRange, paint: boolean, api: boolean): boolean {
     void paint;
     const doc = this.shell.GetDocument(),
-      context = createRowHeightContext(this.shell, range.aStart.Tab());
+      context = createRowHeightContext(this.shell);
     return (
       doc
         .FetchTable(range.aStart.Tab())

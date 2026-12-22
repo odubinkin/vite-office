@@ -241,8 +241,8 @@ function CountWrappedLines(
   return count;
 }
 
-/** Shares cell measurement between automatic input adjustments and explicit optimal sizing. @param shell - Workbook owner. @param tab - Sheet. @returns A fresh context that respects manually sized rows by default. */
-export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeightContext {
+/** Shares cell measurement between automatic input adjustments and explicit optimal sizing. @param shell - Workbook owner. @returns A fresh context that respects manually sized rows by default. */
+export function createRowHeightContext(shell: ScDocShell): RowHeightContext {
   const doc = shell.GetDocument();
   const device = shell.GetSizeDevice();
   const pixelsPerTwip = 1 / (device?.screenPixelTwips ?? 15);
@@ -300,7 +300,7 @@ export function createRowHeightContext(shell: ScDocShell, tab: number): RowHeigh
         const merge = pattern.GetItem(ATTR_MERGE) as ScMergeAttr;
         let available = -horizontalMargin;
         for (let col = address.Col(); col < address.Col() + Math.max(1, merge.GetColMerge()); col++)
-          available += doc.GetColWidth(col, tab);
+          available += doc.GetColWidth(col, address.Tab());
         const width = Math.max(1, available);
         const verticalMargin = margin.GetTopMargin() + margin.GetBottomMargin();
         const edit = cell.getEditText();
@@ -351,7 +351,7 @@ export function SetOptimalRowHeight(
   extra: number,
 ): void {
   const doc = shell.GetDocument();
-  const context = createRowHeightContext(shell, tab);
+  const context = createRowHeightContext(shell);
   context.setForceAutoSize(true);
   context.setExtraHeight(extra);
   doc.FetchTable(tab)?.SetOptimalHeight(context, first, last, true);

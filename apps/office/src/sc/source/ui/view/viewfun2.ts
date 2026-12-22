@@ -196,16 +196,16 @@ export function AdjustBlockHeight(
   last: number,
 ): boolean {
   const shell = GetDocumentShell.call(doc);
+  // ScViewFunc::AdjustBlockHeight accumulates row maxima across selected sheets.
+  const context =
+    shell instanceof ScDocShell
+      ? createRowHeightContext(shell)
+      : new RowHeightContext(doc.MaxRow(), 1 / 15, 1 / 15, 1, 1, null);
   let changed = false;
   for (const tab of marks.GetSelectedTabs()) {
     // A history mark can outlive the sheet it referred to.
     const table = doc.FetchTable(tab);
     if (!table) continue;
-    // Do not carry a measured maximum from a wider or narrower grouped sheet.
-    const context =
-      shell instanceof ScDocShell
-        ? createRowHeightContext(shell, tab)
-        : new RowHeightContext(doc.MaxRow(), 1 / 15, 1 / 15, 1, 1, null);
     changed = table.SetOptimalHeight(context, first, last, true) || changed;
   }
   return changed;
