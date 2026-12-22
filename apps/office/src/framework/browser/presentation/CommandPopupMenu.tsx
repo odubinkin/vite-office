@@ -193,6 +193,14 @@ export function CommandPopupMenu({
     preselect.current = keyboard;
     setPath([...activePath.current.slice(0, depth), item.id]);
   }
+  /** Returns focus from a closing child to its surviving popup, as in FloatingWindow::ImplEndPopupMode. @param menu - Parent popup. @param depth - Parent depth. @returns Nothing. */
+  function closePointerChild(menu: HTMLElement, depth: number): void {
+    if (activePath.current.length <= depth) return;
+    cancelTimers(depth + 1);
+    const focused = menu.ownerDocument.activeElement?.closest('[role="menu"]');
+    if (focused && focused !== menu && menu.contains(focused)) menu.focus({ preventScroll: true });
+    setPath(activePath.current.slice(0, depth));
+  }
   /** Queues native HighlightChanged for the current selection after150ms. @param values - Actual popup resources. @param depth - Current menu depth. @param trigger - Actual pointer entry. @returns Nothing. */ function pointerSelect(
     values: readonly PopupMenuItemPlacement[],
     depth: number,
@@ -215,8 +223,7 @@ export function CommandPopupMenu({
           if (selected === undefined) return;
           const id = selected.hasAttribute("disabled") ? undefined : selected.dataset.popupTrigger;
           if (id === undefined) {
-            cancelTimers(depth + 1);
-            setPath(activePath.current.slice(0, depth));
+            closePointerChild(menu, depth);
           } else {
             const item = childResource(values, id);
             if (item !== undefined) open(item, depth, selected);
@@ -242,8 +249,7 @@ export function CommandPopupMenu({
         setTimeout(
           /** Closes a child whose parent highlight belongs elsewhere. @returns Nothing. */ () => {
             closeTimers.current.delete(depth + 1);
-            cancelTimers(depth + 1);
-            setPath(activePath.current.slice(0, depth));
+            closePointerChild(menu, depth);
           },
           150,
         ),

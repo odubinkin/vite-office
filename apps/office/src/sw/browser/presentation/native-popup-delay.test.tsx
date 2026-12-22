@@ -128,6 +128,7 @@ it("owning parent leave retains child while a different highlight closes after15
   advance(1);
   expect(screen.queryByRole("menu", { name: "First menu" })).not.toBeInTheDocument();
   expect(undo).not.toHaveAttribute("data-popup-highlighted");
+  expect(screen.getByRole("menu", { name: "Native delay popup" })).toHaveFocus();
 });
 it("reentering active parent retains selection but cannot stop the child-owned close timer", /** Checks native close timer ownership differs from parent highlight ownership. @returns Nothing. */ () => {
   fixture();

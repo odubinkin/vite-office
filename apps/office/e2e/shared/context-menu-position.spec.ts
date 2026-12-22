@@ -104,3 +104,49 @@ test("Calc uses the formula bar popup at the center of the input line", /** Chec
   await page.keyboard.type("replacement");
   await expect(line).toHaveValue("replacement");
 });
+
+for (const writer of [true, false]) {
+  test(`${writer ? "Writer" : "Calc"} restores context menu keyboard focus after hovering away from a submenu`, /** Checks pointer dismissal followed by keyboard travel and Escape. @param fixtures - Browser fixtures. @param fixtures.page - Suite page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto(writer ? "/writer" : "/calc");
+    if (writer) {
+      await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    }
+    const cell = writer
+      ? page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })
+      : page.getByRole("gridcell", { name: "B2", exact: true });
+    const owner = writer ? cell : page.getByRole("grid");
+    await cell.click();
+    await expect(owner).toBeFocused({ timeout: 2500 });
+    await page.keyboard.press("Shift+F10");
+    const menu = page.getByRole("menu", {
+      name: writer ? "Writer context menu" : "Calc cell context menu",
+      exact: true,
+    });
+    await expect(menu).toBeFocused();
+    const trigger = menu.locator('[aria-haspopup="menu"]:enabled').first();
+    await trigger.hover({ timeout: 2500 });
+    const child = menu.getByRole("menu").first();
+    await expect(child).toBeFocused({ timeout: 2000 });
+    await menu
+      .getByRole("menuitem", { name: "Copy", exact: true })
+      .first()
+      .hover({ timeout: 2500 });
+    await expect(child).toHaveCount(0, { timeout: 2000 });
+    await expect(menu).toBeFocused({ timeout: 1500 });
+    await page.keyboard.press("Home");
+    await expect(menu.locator('[role^="menuitem"]').first()).toHaveAttribute(
+      "data-popup-highlighted",
+      "true",
+    );
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(owner).toBeFocused({ timeout: 2500 });
+    await page.keyboard.press("7");
+    if (!writer) await page.keyboard.press("Enter");
+    if (writer) await expect(cell).toHaveText("7");
+    else await expect(page.getByRole("gridcell", { name: /^B2\s/ })).toHaveText("7");
+  });
+}

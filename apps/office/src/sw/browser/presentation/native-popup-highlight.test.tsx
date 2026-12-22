@@ -176,3 +176,17 @@ it("grandchild selection updates only its immediate parent without recursive anc
   expect(screen.queryByRole("menu", { name: "Deep menu" })).not.toBeInTheDocument();
   expect(screen.getByRole("menu", { name: "Second menu" })).toBeVisible();
 });
+
+it("returns keyboard focus to the surviving popup when a disabled sibling closes a child", /** Ensures keyboard travel resumes from the pointer highlight. @returns Nothing. */ () => {
+  const f = fixture();
+  const redo = screen.getByRole("menuitem", { name: "Redo" });
+  fireEvent.mouseEnter(redo.parentElement as HTMLElement);
+  advance(149);
+  expect(f.child).toBeVisible();
+  advance(1);
+  expect(f.child).not.toBeInTheDocument();
+  expect(f.root).toHaveFocus();
+  expect(f.root).toHaveAttribute("aria-activedescendant", redo.id);
+  fireEvent.keyDown(f.root, { key: "ArrowUp" });
+  expect(f.root).toHaveAttribute("aria-activedescendant", f.second.id);
+});
