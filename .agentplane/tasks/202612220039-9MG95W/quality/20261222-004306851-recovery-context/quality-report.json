@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220039-9MG95W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:43:06.851Z",
+  "verdict": "pass",
+  "summary": "Restored the native fx control and selection behavior on the Calc Functions deck.",
+  "evaluated_sha": "7dd5411c37bb04a5a3db12fde859ea68653b7170",
+  "blueprint_digest": "59cf4faf3b9dac0dbcf6c8360dc6f245a528bf02463c41ec5c59bd996d00649c",
+  "findings": [
+    "Button matches the shared function image and inserts a SUM template. Filter reset and retention verified."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220039-9MG95W/README.md",
+    "apps/office/e2e/calc/functions-sidebar.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The survey covers mounted controls. Writer comment menu has separate custom painting to audit."
+  ]
+}
