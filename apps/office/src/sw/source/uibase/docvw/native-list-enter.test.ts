@@ -4,6 +4,7 @@ import { createWriterDocument } from "../../core/doc/doc";
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { SwDocShell } from "../app/docsh";
 
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwEditWin } from "./edtwin";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { SwUndoDelNum } from "../../core/undo/unnum";
@@ -310,3 +311,110 @@ it.each(["bullet", "numbered"] as const)(
     expect(shell.IsInFrontOfLabel()).toBe(false);
   },
 );
+
+it.each(["numbered", "bullet"] as const)(
+  "converts only leading spaces and tabs on new %s lists with one undo",
+  /** Preserves a reversed selection and nonbreaking spaces. @param kind - New family. @returns Nothing. */ (
+    kind,
+  ) => {
+    const { first, second, shell } = fixture();
+    const original = " \t  \u00a0Left \t side  ";
+    first.SetText(original);
+    second.SetText("  Other");
+    const point = new SwPosition(first, 2),
+      mark = new SwPosition(first, original.length - 1);
+    try {
+      shell.SetPaM(point, mark);
+    } finally {
+      point.Dispose();
+      mark.Dispose();
+    }
+    expect(shell.SetParagraphListKind(kind)).toBe(true);
+    expect(first.GetText()).toBe(original.slice(4));
+    expect(second.GetText()).toBe("  Other");
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(0);
+    expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(original.length - 5);
+    expect(shell.Undo()).toBe(true);
+    expect(first.GetText()).toBe(original);
+    expect(first.GetNumRule()).toBeUndefined();
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(2);
+    expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(original.length - 1);
+    expect(shell.Redo()).toBe(true);
+    expect(first.GetText()).toBe(original.slice(4));
+    expect(first.GetNumRule()).toBeDefined();
+    expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(original.length - 5);
+  },
+);
+
+it("retains the surviving part of a tracked insertion when starting a list", /** Checks physical deletion of a prefix intersecting an existing change. @returns Nothing. */ () => {
+  const { shell, doc, win, body } = fixture();
+  shell.FocusNode(body);
+  const access = doc.GetIDocumentRedlineAccess();
+  access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
+  expect(win.InsertText("  Word")).toBe(true);
+  const changes = access.GetRedlineTable();
+  const original = changes.entries()[0];
+  expect(original?.End().GetContentIndex()).toBe(6);
+  expect(shell.SetParagraphListKind("bullet")).toBe(true);
+  expect(body.GetText()).toBe("Word");
+  expect(changes.entries()).toHaveLength(1);
+  expect(changes.entries()[0]?.End().GetContentIndex()).toBe(4);
+  expect(shell.Undo()).toBe(true);
+  expect(body.GetText()).toBe("  Word");
+  expect(changes.entries()[0]).toBe(original);
+  expect(original?.End().GetContentIndex()).toBe(6);
+  expect(shell.Redo()).toBe(true);
+  expect(changes.entries()[0]?.End().GetContentIndex()).toBe(4);
+});
+
+it("leaves typed whitespace when continuing the preceding list", /** Continuation does not reinitialize the list format. @returns Nothing. */ () => {
+  const { body, shell, win } = fixture();
+  body.SetText("First");
+  shell.FocusNode(body);
+  const pos = new SwPosition(body, body.Len());
+  shell.SetCursor(pos);
+  pos.Dispose();
+  expect(win.SplitNode()).toBe(true);
+  const next = shell.GetActiveParagraph();
+  next.SetText("  More");
+  shell.FocusNode(body);
+  shell.SetParagraphListKind("numbered");
+  shell.FocusNode(next);
+  shell.SetParagraphListKind("numbered");
+  expect(next.GetListId()).toBe(body.GetListId());
+  expect(next.GetText()).toBe("  More");
+});
+
+it("uses only the active end for the width of a multi-paragraph list", /** The point owns the indent while all selected nodes lose their prefix. @returns Nothing. */ () => {
+  const { body, shell, win } = fixture();
+  body.SetText("  One");
+  shell.FocusNode(body);
+  const end = new SwPosition(body, body.Len());
+  shell.SetCursor(end);
+  end.Dispose();
+  win.SplitNode();
+  const next = shell.GetActiveParagraph();
+  next.SetText("\tTwo");
+  const point = new SwPosition(next, next.Len()),
+    mark = new SwPosition(body, 1);
+  shell.SetPaM(point, mark);
+  point.Dispose();
+  mark.Dispose();
+  const measure = vi.fn().mockReturnValue(455);
+  const release = shell.GetLayout().SetLeadingTabMeasurement(measure);
+  try {
+    expect(shell.SetParagraphListKind("numbered")).toBe(true);
+    expect(measure).toHaveBeenCalledExactlyOnceWith(next, 1);
+    expect(body.GetText()).toBe("One");
+    expect(next.GetText()).toBe("Two");
+    expect(body.GetNumRule()?.Get(0).GetIndentAt()).toBe(1175);
+    expect(next.GetListId()).toBe(body.GetListId());
+    expect(shell.Undo()).toBe(true);
+    expect(body.GetText()).toBe("  One");
+    expect(next.GetText()).toBe("\tTwo");
+    expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(1);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(4);
+  } finally {
+    release();
+  }
+});

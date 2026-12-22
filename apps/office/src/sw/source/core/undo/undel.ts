@@ -48,7 +48,7 @@ export class SwUndoDelete extends SwUndo {
   private m_aSelectedNodes: readonly SwTextNode[] | undefined;
   private readonly m_aUndoNodeIds: number[] = [];
   private readonly m_pNodeRangeHistory: SwDeleteNodeRangeHistory | undefined;
-  private readonly m_pSectionRedlines: SwUndoReviewOverlaps | undefined;
+  private m_pSectionRedlines: SwUndoReviewOverlaps | undefined;
   private m_pStructuralStart: SwNode | undefined;
   private m_pTrailingText: SwTextFragment | undefined;
   private m_pTrailingSectionEnd: SwNode | undefined;
@@ -470,6 +470,36 @@ export class SwUndoDelete extends SwUndo {
     );
   }
 
+  /** Deletes a single text interval and retains intersecting changes for list conversion. @returns Nothing. */
+  public DeleteTextRange(): void {
+    const doc = this.paragraph.GetDoc(),
+      redlines = doc.GetIDocumentRedlineAccess();
+    const end = this.start + this.m_aSttStr.length;
+    if (
+      redlines.GetRedlineFlags() & RedlineFlags.Ignore ||
+      !redlines.GetRedlineTable().entries().length
+    ) {
+      DeleteUndoRange(doc, this.paragraph, this.start, end);
+      return;
+    }
+    const first = new SwPosition(this.paragraph, this.start, "redline"),
+      last = new SwPosition(this.paragraph, end, "redline");
+    try {
+      this.m_pSectionRedlines ??= new SwUndoReviewOverlaps();
+      this.m_pSectionRedlines.Delete(
+        redlines.GetRedlineTable(),
+        undefined,
+        first,
+        last,
+        /** Erases only this retained interval. @returns Nothing. */ () =>
+          DeleteUndoRange(doc, this.paragraph, this.start, end),
+      );
+    } finally {
+      first.Dispose();
+      last.Dispose();
+    }
+  }
+
   /** Deletes the retained range again. @param context - Active Writer context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
     this.redline?.Remove();
@@ -495,6 +525,7 @@ export class SwUndoDelete extends SwUndo {
       }
       return;
     }
+    if (this.m_pSectionRedlines) return this.DeleteTextRange();
     DeleteUndoRange(
       context.GetDoc(),
       this.paragraph,

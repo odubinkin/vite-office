@@ -21,6 +21,7 @@ import { WriterRulerLaneContext } from "../presentation/writer-ruler-lane-contex
 
 import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
 import type { WriterParagraphProjection as WriterParagraph } from "../presentation/writer-view-projection";
+import { writerLeadingTabWidth } from "./writer-geometry";
 import { SwTextCursor } from "../../source/core/text/itrtxt";
 import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
@@ -313,6 +314,23 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   );
   const lineInfo = props.lineNumberInfo ?? new SwLineNumberInfo().QueryValue();
   const root = shell.GetLayout();
+  useLayoutEffect(
+    /** Connects the mounted paragraph device to the existing list command. @returns Cleanup. */ () =>
+      root.SetLeadingTabMeasurement(
+        /** Locates the first frame of the active text node. @param node - Model paragraph. @param offset - End of leading whitespace. @returns Inline position in twips. */
+        (node, offset) => {
+          for (const frame of paragraphElements.values()) {
+            if (
+              frame.dataset.writerNodeIndex === String(node.GetIndex()) &&
+              Number(frame.dataset.writerFragmentStart) === 0
+            )
+              return writerLeadingTabWidth(frame, offset);
+          }
+          return 0;
+        },
+      ),
+    [root, paragraphElements],
+  );
   const layout = root.Format(
     measurements,
     props.pageDescriptors === undefined

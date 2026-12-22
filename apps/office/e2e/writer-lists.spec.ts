@@ -106,3 +106,44 @@ test("Writer keeps the paragraph indent when starting and switching a list", /**
   await expect(editor).toHaveAttribute("data-list-kind", "none");
   await expect(editor).toHaveText("Indented");
 });
+
+for (const prefix of ["    ", "\t"])
+  test(`Writer transfers measured leading ${prefix === "\t" ? "tab" : "spaces"} into a new list`, /** Compares the native margin with the rendered prefix. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const editor = page.getByRole("textbox", { name: "Writer document text" });
+    await editor.fill(prefix + "Item");
+    const width = await editor.evaluate(
+      /** Measures the prefix. @param element - Paragraph frame. @param count - Prefix length. @returns Points. */ (
+        element,
+        count,
+      ) => {
+        const range = element.ownerDocument.createRange();
+        const text = element.ownerDocument
+          .createTreeWalker(element, NodeFilter.SHOW_TEXT)
+          .nextNode();
+        if (!text) throw Error("Missing text");
+        range.setStart(text, 0);
+        range.setEnd(text, count);
+        return range.getBoundingClientRect().width * 0.75;
+      },
+      prefix.length,
+    );
+    expect(width).toBeGreaterThan(0);
+    await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Lists", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Ordered List", exact: true }).click();
+    expect(await editor.textContent()).toBe("Item");
+    const margin = await editor.evaluate(
+      /** Reads the list marker offset. @param element - Paragraph. @returns Points. */ (element) =>
+        parseFloat(element.parentElement?.style.marginInlineStart ?? ""),
+    );
+    expect(Math.abs(margin - 18 - width)).toBeLessThan(0.1);
+    await page.keyboard.press("Control+z");
+    expect(await editor.textContent()).toBe(prefix + "Item");
+    await expect(editor).toHaveAttribute("data-list-kind", "none");
+    await page.keyboard.press("Control+y");
+    expect(await editor.textContent()).toBe("Item");
+    await expect(editor).toHaveAttribute("data-list-kind", "numbered");
+  });

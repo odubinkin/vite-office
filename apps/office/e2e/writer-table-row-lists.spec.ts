@@ -21,13 +21,15 @@ for (const kind of ["Ordered List", "Unordered List"] as const) {
       const first = page.getByRole("textbox", { name: "Row 1 column 1 paragraph 1", exact: true }),
         second = page.getByRole("textbox", { name: "Row 1 column 2 paragraph 1", exact: true }),
         neighbor = page.getByRole("textbox", { name: "Row 2 column 1 paragraph 1", exact: true });
-      await first.fill("First");
-      await second.fill("Second");
+      await first.fill("  First");
+      await second.fill("   Second");
       await neighbor.fill("Neighbor");
       await selectBrowserTableRow(page, "Table1", 1);
       await page.getByRole("menuitem", { name: "Format", exact: true }).click();
       await page.getByRole("menuitem", { name: "Lists", exact: true }).click();
       await page.getByRole("menuitemradio", { name: kind, exact: true }).click();
+      expect(await first.textContent()).toBe("First");
+      expect(await second.textContent()).toBe("Second");
       const expected = kind === "Ordered List" ? "numbered" : "bullet",
         firstId = await first.getAttribute("data-writer-paragraph-id"),
         secondId = await second.getAttribute("data-writer-paragraph-id");
@@ -43,6 +45,8 @@ for (const kind of ["Ordered List", "Unordered List"] as const) {
       await page.keyboard.press("Control+z");
       await expect(first).toHaveAttribute("data-list-kind", "none");
       await expect(second).toHaveAttribute("data-list-kind", "none");
+      expect(await first.textContent()).toBe("  First");
+      expect(await second.textContent()).toBe("   Second");
       await page.keyboard.press("Control+y");
       await expect(first).toHaveAttribute("data-list-kind", expected);
       await expect(second).toHaveAttribute("data-list-kind", expected);

@@ -133,6 +133,20 @@ export type { SwCursorTextFrameMeasurement } from "../text/txtfrm";
 
 /** Persistent Writer layout root owning page and text-frame identity over device measurements. */
 export class SwRootFrame extends SwLayoutFrame {
+  private measureLeadingTabs?: (node: SwTextNode, offset: number) => number;
+  /** Binds the active text device for SwTextNode::GetWidthOfLeadingTabs. @param measure - Master frame inline distance in twips. @returns Detach device. */
+  public SetLeadingTabMeasurement(
+    measure: (node: SwTextNode, offset: number) => number,
+  ): () => void {
+    this.measureLeadingTabs = measure;
+    return /** Releases only the original view. @returns Nothing. */ () => {
+      if (this.measureLeadingTabs === measure) delete this.measureLeadingTabs;
+    };
+  }
+  /** Gets the first non-space character position, or zero without a frame. @param node - Paragraph. @param offset - End of whitespace. @returns Twips. */
+  public GetWidthOfLeadingTabs(node: SwTextNode, offset: number): number {
+    return offset > 0 ? (this.measureLeadingTabs?.(node, offset) ?? 0) : 0;
+  }
   private readonly cursorFrames = new Map<
     SwTextNode,
     {

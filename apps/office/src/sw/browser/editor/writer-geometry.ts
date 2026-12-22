@@ -174,6 +174,25 @@ function inlineCaret(
   );
 }
 
+/** Measures the inline distance from the master frame print edge to the first non-space caret. @param frame - Rendered paragraph. @param offset - UTF-16 end of the prefix. @returns Writer twips. */
+export function writerLeadingTabWidth(frame: HTMLElement, offset: number): number {
+  const bounds = frame.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return 0;
+  const mode = writingMode(frame),
+    vertical = mode !== "horizontal-tb";
+  const rtl = frame.ownerDocument.defaultView?.getComputedStyle(frame).direction === "rtl";
+  const reverse = vertical ? rtl !== (mode === "sideways-lr") : rtl;
+  const edge = vertical
+    ? reverse
+      ? bounds.bottom
+      : bounds.top
+    : reverse
+      ? bounds.right
+      : bounds.left;
+  const caret = inlineCaret(frame, offset, vertical);
+  return Math.round((reverse ? edge - caret : caret - edge) * 15);
+}
+
 /** Walks visible frames of the current body, fly or page story without visiting repeated table headings. @param source - Current frame. @param down - Forward travel. @yields Adjacent text frames in reading order. */
 function* adjacentTextFrames(source: HTMLElement, down: boolean): Generator<HTMLElement> {
   const host = source.closest("[data-writer-editing-host]");

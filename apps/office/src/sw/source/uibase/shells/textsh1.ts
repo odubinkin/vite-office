@@ -71,6 +71,7 @@ import {
   SwUndoParagraphFormat,
   SwUndoParagraphItem,
 } from "../../core/undo/unattr";
+import { SwUndoDelete } from "../../core/undo/undel";
 import type { SwUndoCursorState, SwUndoRedoContext } from "../../core/undo/undobj";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import type {
@@ -937,8 +938,23 @@ export class SwTextShell extends SwBaseShell {
     if (previous) return this.target.SetCurNumRule(previous, false, listId.value, true);
     const rule = doc.GetDocumentListsManager().CreateAutomaticNumRule(kind);
     const node = point.GetNode();
+    const prefixes = new Map<SwTextNode, string>();
+    for (const selection of range.GetRingContainer()) {
+      for (
+        let index = selection.Start().GetNodeIndex();
+        index <= selection.End().GetNodeIndex();
+        index++
+      ) {
+        const paragraph = doc.GetNodes().at(index);
+        if (!(paragraph instanceof SwTextNode)) continue;
+        const prefix = /^[ \t]+/u.exec(paragraph.GetText())?.[0];
+        if (prefix) prefixes.set(paragraph, prefix);
+      }
+    }
     if (node instanceof SwTextNode) {
-      let delta = node.GetAdditionalIndentForStartingNewList();
+      let delta =
+        node.GetAdditionalIndentForStartingNewList() +
+        this.target.GetLayout().GetWidthOfLeadingTabs(node, prefixes.get(node)?.length ?? 0);
       if (delta !== 0) {
         // Switching list families already includes the old marker's offset.
         if (node.GetNumRule()) {
@@ -948,8 +964,29 @@ export class SwTextShell extends SwBaseShell {
         rule.ChangeIndent(delta);
       }
     }
-    // CreateAutomaticNumRule has already registered the fresh rule and its default list.
-    return this.target.SetCurNumRule(rule, false, rule.GetDefaultListId(), true);
+    const undo = doc.GetUndoManager();
+    if (prefixes.size) undo.EnterListAction("Numbering");
+    try {
+      for (const [paragraph, prefix] of prefixes) {
+        const before = this.target.CaptureCursorState();
+        const action = new SwUndoDelete(paragraph, 0, prefix, "delete", undefined, before, before);
+        before.pendingCharacterItems.Dispose();
+        this.target.ApplyAction(
+          action,
+          false,
+          /** Keep the registered selection ring while deleting the paragraph prefix. @returns Nothing. */ () => {
+            action.DeleteTextRange();
+            const after = this.target.CaptureCursorState();
+            action.SetAfterDelete(after);
+            after.pendingCharacterItems.Dispose();
+          },
+        );
+      }
+      // CreateAutomaticNumRule has already registered the fresh rule and its default list.
+      return this.target.SetCurNumRule(rule, false, rule.GetDefaultListId(), true);
+    } finally {
+      if (prefixes.size) undo.LeaveListAction();
+    }
   }
 
   /** Continues the nearest native list through the inherited core rule command and rule-sensitive restart actions. @returns Whether selected list state changed. */
