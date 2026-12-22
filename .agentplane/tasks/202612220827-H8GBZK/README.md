@@ -1,10 +1,11 @@
 ---
 id: "202612220827-H8GBZK"
 title: "Align Calc color toolbar and recent swatches with upstream"
-status: "DOING"
+result_summary: "Aligned Calc paint slots and shared palette preferences."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/shared/toolbar-popup-focus.spec.ts"
   findings:
     - "Confirmed both original Chrome regressions fixed, keyboard entry for border paint and direct actions after reload."
-commit: null
+commit:
+  hash: "bec73838207eb7e7056d34f8843e5a24ebc9c0e4"
+  message: "🐛 H8GBZK code: retain Calc paint slots and share toolbox palette preferences"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc paint slots and palette behavior against upstream."
+  -
+    author: "CODER"
+    body: "Verified: 51 targeted tests, 15 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified bec738382 with 9 shared, 8 Calc and 34 Writer targeted tests, 15 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T08:35:01.580Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 51 targeted tests, 15 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T08:33:49.088Z"
+doc_updated_at: "2026-12-22T08:35:01.581Z"
 doc_updated_by: "CODER"
 description: "Audit existing font, background and border palette selection and repeat controls, including remounts and recent colors."
 sections:
