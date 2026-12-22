@@ -1,10 +1,11 @@
 ---
 id: "202612220835-G780EG"
 title: "Audit Writer table Tab travel through merged cells"
-status: "DOING"
+result_summary: "Aligned Writer Tab travel in repeated table headlines."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-traversal.test.ts"
   findings:
     - "Both physical copy failures fixed. Existing merged and nested travel checked."
-commit: null
+commit:
+  hash: "70fb726cfd3684908cd78c261e51f753b9b1a961"
+  message: "🐛 G780EG code: keep Writer Tab travel on the active repeated table headline"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer merged-cell movement and selection against upstream."
+  -
+    author: "CODER"
+    body: "Verified: 130 targeted tests, 18 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 70fb726cf with 130 targeted Writer tests, 18 Chrome scenarios, Vite build, scoped lint, types and whitespace. Repeated 21 traversal checks and both physical headline scenarios after cursor assignment cleanup."
+  -
+    type: "status"
+    at: "2026-12-22T08:47:21.943Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 130 targeted tests, 18 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T08:46:09.929Z"
+doc_updated_at: "2026-12-22T08:47:21.944Z"
 doc_updated_by: "CODER"
 description: "Compare existing forward and backward table traversal with upstream for merges, row boundaries and selection."
 sections:
