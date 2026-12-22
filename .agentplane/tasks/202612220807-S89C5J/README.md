@@ -1,10 +1,11 @@
 ---
 id: "202612220807-S89C5J"
 title: "Align Writer paragraph commands across text and table selections"
-status: "DOING"
+result_summary: "Aligned Writer paragraph commands across text and table selections."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/wrtsh-paragraph-ruler.test.ts"
   findings:
     - "Both failing Chrome cases now pass, including logical start and end, undo and redo."
-commit: null
+commit:
+  hash: "775cdc1edc737cea00b24413d8d391049e59b0fb"
+  message: "🐛 S89C5J code: apply logical Writer alignment across the entire selection"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer alignment state and history with upstream."
+  -
+    author: "CODER"
+    body: "Verified: 167 targeted tests, 14 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 775cdc1ed with 167 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T08:15:30.860Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 167 targeted tests, 14 Chrome scenarios, build, typecheck, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T08:14:20.375Z"
+doc_updated_at: "2026-12-22T08:15:30.860Z"
 doc_updated_by: "CODER"
 description: "Check alignment state, dispatch and grouped history against upstream on existing selections."
 sections:
