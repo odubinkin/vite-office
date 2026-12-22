@@ -9,12 +9,13 @@ import { resetParagraphTextAttributes } from "../txtnode/txtedt";
 
 /** Reversible paragraph split retaining node references and one content offset. */
 export class SwUndoSplitNode extends SwUndo {
-  /** Creates one split action. @param sourceParagraph - Original leading node. @param offset - Split offset. @param before - Cursor before split. @param after - Cursor after split. @returns Nothing. */
+  /** Creates one split action. @param sourceParagraph - Original leading node. @param offset - Split offset. @param before - Cursor before split. @param after - Cursor after split. @param uncounted - Apply SwDoc::NoNum to the continuation. @returns Nothing. */
   public constructor(
     private readonly sourceParagraph: SwTextNode,
     private readonly offset: number,
     before: SwUndoCursorState,
     after: SwUndoCursorState,
+    private readonly uncounted = false,
   ) {
     super("New Paragraph", before, after);
     this.redline = SwInsertRedline.Create(sourceParagraph, offset);
@@ -67,6 +68,8 @@ export class SwUndoSplitNode extends SwUndo {
     } finally {
       splitPosition.Dispose();
     }
+    if (this.uncounted && this.trailingParagraph.GetNumRule())
+      this.trailingParagraph.SetCountedInList(false);
     this.redline?.AfterInsert(source, this.offset, this.trailingParagraph, 0);
     this.m_pHistory?.SetTmpEnd(this.m_pHistory.Count());
     const after = new SwPosition(this.trailingParagraph, 0);

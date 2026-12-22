@@ -672,9 +672,9 @@ export class SwWrtShell extends SwFEShell {
   public Paste(paste: WriterPasteDocument): boolean {
     return pasteWriterTransfer(paste, this);
   }
-  /** Splits one paragraph at a canonical Writer position. @param position - Source node and content offset. @returns New trailing paragraph. */
-  public SplitParagraph(position: SwPosition): WriterParagraph {
-    return SplitParagraph(this, position);
+  /** Splits one paragraph at a canonical Writer position. @param position - Source node and content offset. @param uncounted - Continue the current list item without a new marker. @returns New trailing paragraph. */
+  public SplitParagraph(position: SwPosition, uncounted = false): WriterParagraph {
+    return SplitParagraph(this, position, uncounted);
   }
   /** Joins a non-first paragraph into its preceding node. @param paragraph - Paragraph whose preceding break is removed. @returns Whether a merge occurred. */
   public MergeParagraphWithPrevious(paragraph: WriterParagraph): boolean {

@@ -68,6 +68,12 @@ export interface SwFrameCreationDevice {
 export class SwEditWin {
   private readonly invalidateBindings: () => void;
   private insertingFrame = false;
+  // SwEditWin's NUMDOWN countdown survives the demoting key and each immediate promotion.
+  private pendingNumDown = false;
+  /** Ends a run of Tab demotions and Backspace promotions. @returns Nothing. */
+  public ResetNumDown(): void {
+    this.pendingNumDown = false;
+  }
   private documentPointDevice?: (point: ReadonlyPoint) => SwEditWindowPosition | undefined;
   private frameCreationDevice: SwFrameCreationDevice | undefined;
   private tableMouseStart: SwTableMousePoint | undefined;
@@ -557,14 +563,14 @@ export class SwEditWin {
 
   /** Handles represented paragraph Tab with native numbering, cell and ordinary text priority. @param shift - Promote, previous-cell or consumed body no-op direction. @returns Whether Writer owns the key, including supported boundary no-ops. */
   public HandleTab(shift = false): boolean {
+    this.ResetNumDown();
     const shell = this.m_rView.GetWrtShell(),
       point = shell.getShellCursor().GetPoint(),
       node = point.GetNode() as SwTextNode,
       writable = !shell.HasReadonlySel();
     if (writable && node.GetNumRule() !== undefined && point.GetContentIndex() === 0) {
-      this.Complete(
-        shift || numfunc.NumDownChangesIndent(shell) ? shell.NumUpDown(!shift) : shell.Insert("\t"),
-      );
+      this.pendingNumDown = !shift && numfunc.NumDownChangesIndent(shell);
+      this.Complete(shift || this.pendingNumDown ? shell.NumUpDown(!shift) : shell.Insert("\t"));
     } else if (node.StartOfSectionNode() instanceof SwTableBoxStartNode) {
       // SwEditWin::KeyInput allows traversal through protected cells but disallows row insertion.
       this.Complete(shift ? shell.GoPrevCell() : shell.GoNextCell(writable));
@@ -598,12 +604,24 @@ export class SwEditWin {
 
   /** Handles Backspace numbering and indentation before text deletion. @param shift - ShiftBackspace restores numbering. @returns Whether the document changed. */
   public DeleteLeft(shift = false): boolean {
+    const afterTab = this.pendingNumDown;
+    this.ResetNumDown();
     if (this.m_rView.GetWrtShell().GetSelectedFlyFrame())
       return this.Complete(this.m_rView.GetWrtShell().DelLeft());
     if (this.m_rView.GetWrtShell().HasReadonlySel()) return false;
     const cursor = this.m_rView.GetWrtShell().getShellCursor(),
       point = cursor.GetPoint(),
       node = point.GetNode() as SwTextNode;
+    if (
+      afterTab &&
+      point.GetContentIndex() === 0 &&
+      node.IsCountedInList() &&
+      node.GetNumRule() &&
+      node.GetActualListLevel() > 0
+    ) {
+      this.pendingNumDown = true;
+      return this.Complete(this.m_rView.GetWrtShell().NumUpDown(false));
+    }
     if (!cursor.HasMark() && point.GetContentIndex() === 0) {
       const rule = node.GetNumRule(),
         noNum = !node.IsCountedInList();
@@ -633,6 +651,23 @@ export class SwEditWin {
   /** Deletes the current selection. @returns Whether the document changed. */
   public DeleteSelection(): boolean {
     return this.Complete(this.m_rView.GetWrtShell().DeleteSelection());
+  }
+
+  /** Handles the Alt+Enter variant of a split inside a list item. @returns Whether the list consumed the key. */
+  public InsertListContinuation(): boolean {
+    const shell = this.m_rView.GetWrtShell(),
+      cursor = shell.getShellCursor(),
+      point = cursor.GetPoint();
+    if (
+      shell.HasReadonlySel() ||
+      shell.IsTableMode() ||
+      cursor.IsMultiSelection() ||
+      point.GetContentIndex() === 0 ||
+      !point.GetNode().GetTextNode()?.GetNumRule()
+    )
+      return false;
+    shell.SplitParagraph(point, true);
+    return this.Complete(true);
   }
 
   /** Handles ordinary Enter before deciding whether to split,as native KeyInput does. @returns Whether the document changed. */

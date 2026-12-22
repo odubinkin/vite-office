@@ -377,7 +377,7 @@ describe("Writer paragraph breaks" /** Groups native Enter interaction and guard
     expect(paragraph).toHaveTextContent("ac");
   });
 
-  it("creates and focuses an adjacent Writer paragraph through Enter" /** Verifies Enter splits text at a caret, inherits formatting, ignores unsafe modifiers/selections, and retains undo/redo. @returns Nothing; assertions cover the browser-visible paragraph-break flow. */, function createsParagraphThroughEnter(): void {
+  it("creates and focuses an adjacent Writer paragraph through Enter" /** Verifies Enter splits text at a caret, inherits formatting, distinguishes modified Enter actions, and retains undo/redo. @returns Nothing; assertions cover the browser-visible paragraph-break flow. */, function createsParagraphThroughEnter(): void {
     render(<App />);
 
     const firstParagraph = screen.getByRole("textbox", { name: "Writer document text" });
@@ -447,9 +447,24 @@ describe("Writer paragraph breaks" /** Groups native Enter interaction and guard
     expect(window.getSelection()?.toString()).toContain("after");
     fireEvent.keyDown(secondParagraph, { key: "Escape" });
     fireEvent.keyDown(secondParagraph, { key: "Enter", shiftKey: true });
-    fireEvent.keyDown(secondParagraph, { altKey: true, key: "Enter" });
-    fireEvent.keyDown(secondParagraph, { ctrlKey: true, key: "Enter" });
-    fireEvent.keyDown(secondParagraph, { key: "Enter", metaKey: true });
+    expect(secondParagraph.textContent).toBe("after\n");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(secondParagraph.textContent).toBe("after");
+    for (const modifiers of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+      secondParagraph.focus();
+      placeWriterCaret(secondParagraph, 5);
+      fireEvent.keyDown(secondParagraph, { key: "Enter", ...modifiers });
+      const third = screen.getByRole("textbox", { name: "Writer paragraph 3" });
+      expect(third).toHaveFocus();
+      expect(third.closest("[data-writer-page]")).toHaveAttribute(
+        "data-writer-page",
+        "altKey" in modifiers ? "1" : "2",
+      );
+      expect(third.textContent).toBe("");
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      expect(third).not.toBeInTheDocument();
+      expect(secondParagraph.textContent).toBe("after");
+    }
     expect(screen.getAllByRole("textbox")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(screen.queryByRole("textbox", { name: "Writer paragraph 2" })).not.toBeInTheDocument();

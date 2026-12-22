@@ -643,8 +643,12 @@ export function PastePlainText(shell: SwWrtShell, text: string): boolean {
   return changed;
 }
 
-/** Splits one paragraph at a canonical position. @param position - Split point. @param shell - Actual native cursor, document and history owner. @returns New trailing paragraph. */
-export function SplitParagraph(shell: SwWrtShell, position: SwPosition): WriterParagraph {
+/** Splits one paragraph at a canonical position. @param position - Split point. @param shell - Actual native cursor, document and history owner. @param uncounted - Continue the current list item without a new marker. @returns New trailing paragraph. */
+export function SplitParagraph(
+  shell: SwWrtShell,
+  position: SwPosition,
+  uncounted = false,
+): WriterParagraph {
   const paragraph = position.GetNode() as WriterParagraph;
   const offset = position.GetContentIndex();
   if (paragraph.GetDoc() !== shell.GetDoc()) throw new Error("Writer split position is foreign.");
@@ -657,6 +661,7 @@ export function SplitParagraph(shell: SwWrtShell, position: SwPosition): WriterP
       offset,
       shell.CaptureCursorState(),
       shell.CreateCollapsedCursorState(paragraph, 0),
+      uncounted,
     ),
   );
   return shell.GetActiveParagraph();

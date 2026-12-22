@@ -346,6 +346,15 @@ export class BrowserWriterEditWindow {
         event.preventDefault();
         return;
       }
+      if (
+        event.key !== "Shift" &&
+        (event.key !== "Backspace" ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.metaKey ||
+          event.nativeEvent.isComposing)
+      )
+        this.editWindow.ResetNumDown();
       const shell = this.editWindow.GetView().GetWrtShell();
       if (shell.GetSelectedFlyFrame()) {
         if (event.key === "Escape") {
@@ -643,6 +652,19 @@ export class BrowserWriterEditWindow {
             this.RevealTravel();
             event.preventDefault();
           }
+        }
+      } else if (
+        event.key === "Enter" &&
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !event.defaultPrevented &&
+        !event.nativeEvent.isComposing
+      ) {
+        if (this.SynchronizeSelection() && this.editWindow.InsertListContinuation()) {
+          event.preventDefault();
+          this.RevealTravel();
         }
       } else if (event.key === "Tab" && !event.metaKey && !event.nativeEvent.isComposing) {
         if (event.ctrlKey || event.altKey) {
@@ -1169,6 +1191,7 @@ export class BrowserWriterEditWindow {
       input.preventDefault();
       return;
     }
+    if (input.inputType !== "deleteContentBackward") this.editWindow.ResetNumDown();
     const text = input.data;
     switch (input.inputType) {
       case "insertText":

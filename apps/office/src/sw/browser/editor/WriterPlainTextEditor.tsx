@@ -854,6 +854,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               event,
             ) => {
               props.editWindow.GetView().GetPostItMgr().ClearActiveField();
+              if (event.button === 0) props.editWindow.ResetNumDown();
               if (props.onNumLabelMouseDown?.(event)) return;
               controller.HandlePointerDown(event);
             }

@@ -155,3 +155,78 @@ describe("native ordinary paragraph Tab UI", /** Registers actual mounted behavi
     expect(f.editor.textContent).toBe("\tbody");
   });
 });
+
+it.each(["pointer", "key"] as const)(
+  "ends the Tab promotion sequence after intervening %s input",
+  /** A later Backspace acts on the marker instead of the level. @param kind - Input that interrupts the sequence. @returns Nothing. */ (
+    kind,
+  ) => {
+    const f = fixture("numbered");
+    select(f.editor, 0);
+    fireEvent.keyDown(f.editor, { key: "Tab" });
+    expect(f.body.GetActualListLevel()).toBe(3);
+    if (kind === "pointer") {
+      fireEvent.mouseDown(f.editor, { button: 0 });
+      fireEvent.mouseUp(f.editor, { button: 0 });
+    } else {
+      fireEvent.keyDown(f.editor, { key: "ArrowRight" });
+    }
+    select(f.editor, 0);
+    fireEvent.keyDown(f.editor, { key: "Backspace" });
+    expect(f.body.GetActualListLevel()).toBe(3);
+    expect(f.body.IsCountedInList()).toBe(false);
+    expect(f.body.GetText()).toBe("body");
+  },
+);
+
+it.each(["bullet", "numbered"] as const)(
+  "keeps the %s marker through consecutive Backspace promotions",
+  /** Tests repeated native NUMDOWN timing through the outermost level. @param kind - List family. @returns Nothing. */ (
+    kind,
+  ) => {
+    const f = fixture(kind);
+    select(f.editor, 0);
+    fireEvent.keyDown(f.editor, { key: "Tab" });
+    for (const level of [2, 1, 0]) {
+      fireEvent.keyDown(f.editor, { key: "Backspace" });
+      expect(f.body.GetActualListLevel()).toBe(level);
+      expect(f.body.IsCountedInList()).toBe(true);
+      caret(f, 0);
+    }
+    fireEvent.keyDown(f.editor, { key: "Backspace" });
+    expect(f.body.IsCountedInList()).toBe(false);
+    expect(f.body.GetText()).toBe("body");
+  },
+);
+
+it.each(["bullet", "numbered"] as const)(
+  "continues a %s item without a label and resumes counting on Enter",
+  /** Tests the active level, numbering identity and refusal at paragraph start. @param kind - List family. @returns Nothing. */ (
+    kind,
+  ) => {
+    const f = fixture(kind);
+    select(f.editor, 0);
+    expect(fireEvent.keyDown(f.editor, { key: "Enter", altKey: true })).toBe(true);
+    expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    select(f.editor, 4);
+    expect(fireEvent.keyDown(f.editor, { key: "Enter", altKey: true })).toBe(false);
+    const continuation = f.shell.GetActiveParagraph();
+    expect(continuation).not.toBe(f.body);
+    expect(continuation.IsCountedInList()).toBe(false);
+    expect(continuation.GetListId()).toBe(f.body.GetListId());
+    expect(continuation.GetActualListLevel()).toBe(2);
+    expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+    act(
+      /** Enters the continuation text and starts the next item. @returns Nothing. */ () => {
+        const edit = f.session.view.GetEditWin();
+        edit.InsertText("follow");
+        edit.InsertParagraph();
+      },
+    );
+    const next = f.shell.GetActiveParagraph();
+    expect(next.IsCountedInList()).toBe(true);
+    expect(next.GetListId()).toBe(f.body.GetListId());
+    expect(next.GetActualListLevel()).toBe(2);
+    expect(continuation.GetText()).toBe("follow");
+  },
+);
