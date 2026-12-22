@@ -199,8 +199,8 @@ it("paints a merged range from its source cell even when its origin is hidden or
   fireEvent.pointerDown(clipped, { button: 0 });
   fireEvent.pointerUp(clipped);
   expect(props.onSelect).toHaveBeenCalledWith(origin, expect.anything());
-  fireEvent.doubleClick(clipped);
-  expect(props.onEdit).toHaveBeenCalledWith(origin);
+  fireEvent.doubleClick(clipped, { clientX: 92, clientY: 48 });
+  expect(props.onEdit).toHaveBeenCalledWith(origin, [92, 48]);
 
   table.SetColHidden(0, 0, true);
   table.SetRowHidden(0, 0, true);

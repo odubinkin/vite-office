@@ -626,3 +626,71 @@ for (const subtract of [false, true])
     await expect(cell("D4")).toHaveAttribute("aria-selected", String(!subtract));
     await expect(cell("A1")).toHaveAttribute("aria-selected", "true");
   });
+
+for (const draft of ["abcdefgh", "=B2+12345", "abcdefghijklmnopqrstuvwxyz0123456789"])
+  test(`Calc places the edit caret at the double click for ${draft}`, /** Compare initial placement with a single click in the live EditView. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+    await cell.click();
+    await page.keyboard.type(draft);
+    await page.keyboard.press("Enter");
+    const box = await cell.boundingBox();
+    if (!box) throw Error("Missing A1");
+    const x = box.x + 16,
+      y = box.y + box.height / 2;
+    await page.mouse.dblclick(x, y);
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused();
+    /** Reads the collapsed UTF-16 position in either plain text or formatted formula runs. @param element - Active editor. @returns Insertion point. */
+    function offset(element: HTMLElement | SVGElement): number {
+      if (element instanceof HTMLInputElement) return element.selectionStart ?? -1;
+      const selection = element.ownerDocument.getSelection();
+      if (!selection?.isCollapsed || !selection.focusNode || !element.contains(selection.focusNode))
+        return -1;
+      const range = element.ownerDocument.createRange();
+      range.selectNodeContents(element);
+      range.setEnd(selection.focusNode, selection.focusOffset);
+      return range.toString().length;
+    }
+    const initial = await editor.evaluate(offset);
+    await page.keyboard.type("7");
+    const line = page.getByRole("textbox", { name: "Input line" });
+    const changed = await line.inputValue();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("F2");
+    await expect(editor).toBeFocused();
+    expect(await editor.evaluate(offset)).toBe(draft.length);
+    await page.keyboard.press("Home");
+    await page.mouse.click(x, y);
+    const clicked = await editor.evaluate(offset);
+    expect(clicked).toBeGreaterThan(0);
+    expect(clicked).toBeLessThan(draft.length);
+    expect(initial).toBe(clicked);
+    expect(changed).toBe(draft.slice(0, clicked) + "7" + draft.slice(clicked));
+  });
+
+test("Calc continues a single Ctrl click with Shift and arrows", /** Checks the two isolated cells from i3875 and the active block anchor without a drag. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  /** Locates one empty spreadsheet cell. @param name - Address. @returns Visible cell. */
+  const cell = (name: string) => grid.getByRole("gridcell", { name, exact: true });
+  await cell("B2").click();
+  await cell("E5").click({ modifiers: ["ControlOrMeta"] });
+  await expect(cell("B2")).toHaveAttribute("aria-selected", "true");
+  await expect(cell("E5")).toHaveAttribute("aria-selected", "true");
+  await expect(cell("D4")).toHaveAttribute("aria-selected", "false");
+  await cell("G7").click({ modifiers: ["Shift"] });
+  await expect(cell("G7")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect(cell("G7")).toHaveAttribute("aria-selected", "false");
+  await expect(cell("F7")).toHaveAttribute("aria-selected", "true");
+  await expect(cell("B2")).toHaveAttribute("aria-selected", "true");
+  await cell("E5").click({ modifiers: ["ControlOrMeta"] });
+  await expect(cell("E5")).toHaveAttribute("aria-selected", "false");
+  await expect(cell("F7")).toHaveAttribute("aria-selected", "true");
+  await expect(cell("B2")).toHaveAttribute("aria-selected", "true");
+});

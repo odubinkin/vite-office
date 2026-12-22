@@ -75,6 +75,32 @@ export function setCellInputSelection(
   else selection.addRange(range);
 }
 
+/** Maps the synthetic single click from ScGridWindow::MouseButtonUp to a UTF-16 offset after rendering the actual editor. @param editor - Focused edit view. @param x - Client X. @param y - Client Y. @returns Insertion point if the browser resolved a hit in this editor. */
+export function cellEditOffsetAtPoint(
+  editor: HTMLElement,
+  x: number,
+  y: number,
+): number | undefined {
+  const doc = editor.ownerDocument;
+  const rect = editor.getBoundingClientRect();
+  if (rect.width <= 2 || rect.height <= 2) return undefined;
+  x = Math.min(rect.right - 1, Math.max(rect.left + 1, x));
+  y = Math.min(rect.bottom - 1, Math.max(rect.top + 1, y));
+  // Focus initially reveals the end of a long draft. Hit-test the opening line instead.
+  editor.scrollLeft = 0;
+  editor.scrollTop = 0;
+  const hit = doc.caretPositionFromPoint?.(x, y);
+  const range = hit ? undefined : doc.caretRangeFromPoint?.(x, y);
+  const node = hit?.offsetNode ?? range?.startContainer;
+  const offset = hit?.offset ?? range?.startOffset;
+  if (!node || offset === undefined || !editor.contains(node)) return undefined;
+  if (editor instanceof HTMLInputElement) return offset;
+  const before = doc.createRange();
+  before.selectNodeContents(editor);
+  before.setEnd(node, offset);
+  return before.toString().length;
+}
+
 /** Returns focus to a live Calc editor after a formatting control closes. @param root - Workbench root. @param top - Formula-line edit mode. @param selection - Last native editor selection. @returns Whether the editor was found. */
 export function focusCellInput(
   root: HTMLElement | null,

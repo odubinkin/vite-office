@@ -914,8 +914,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         }
                         onClick={hyperlinkClick}
                         onDoubleClick={
-                          /** Starts cell editing;the independent editor owns its own word selection. @returns Nothing. */ () => {
-                            if (!props.auditCell) props.onEdit(position);
+                          /** Passes the release point to the newly opened edit view. @param event - Grid double click. @returns Nothing. */ (
+                            event,
+                          ) => {
+                            if (!props.auditCell && !props.referenceMode)
+                              props.onEdit(position, [event.clientX, event.clientY]);
                           }
                         }
                         className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}

@@ -61,7 +61,7 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
     index: number,
     event: MouseEvent<HTMLButtonElement>,
   ) => void;
-  readonly onEdit: (position: ScAddress) => void;
+  readonly onEdit: (position: ScAddress, point: readonly [number, number]) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   readonly onScroll: (event: UIEvent<HTMLDivElement>) => void;
   readonly onInput: (

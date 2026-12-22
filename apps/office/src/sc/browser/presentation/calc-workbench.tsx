@@ -20,6 +20,7 @@ import { overlayRangeFinderText, rangeFinderTextRuns } from "../editor/calc-rang
 import { inputTextRuns } from "../editor/cell-text-runs";
 import {
   focusCellInput,
+  cellEditOffsetAtPoint,
   InsertCalcInputParagraph,
   focusCellFormattingTarget,
   readSelection,
@@ -175,6 +176,7 @@ export function CalcWorkbench({
   const root = useRef<HTMLElement>(null),
     previousModal = useRef(modal || referenceOpen),
     browserTopFocus = useRef(false),
+    editPoint = useRef<readonly [number, number] | null>(null),
     restoredViewport = useRef(false);
   const view = controller.viewData,
     doc = controller.shell.GetDocument();
@@ -246,12 +248,21 @@ export function CalcWorkbench({
     /** Projects native selection requests after controlled text renders. Actual browser focus owns its initial caret/selection,as ScTextWnd GetFocus delegates to the edit view without moving it. @returns Nothing. */ () => {
       const preserveBrowserSelection = browserTopFocus.current;
       browserTopFocus.current = false;
+      const point = editPoint.current;
+      editPoint.current = null;
       if (controller.mode !== ScInputMode.SC_INPUT_NONE && !preserveBrowserSelection) {
         focusCellInput(
           root.current,
           controller.mode === ScInputMode.SC_INPUT_TOP,
           controller.inputSelection,
         );
+        if (point && controller.mode === ScInputMode.SC_INPUT_TABLE) {
+          const editor = root.current?.ownerDocument.activeElement;
+          if (editor instanceof HTMLElement && root.current?.contains(editor)) {
+            const offset = cellEditOffsetAtPoint(editor, ...point);
+            if (offset !== undefined) controller.SetInputSelection(offset, offset);
+          }
+        }
       }
     },
     [controller, selectionStart, selectionEnd, controller.inputText, inputMode, inputFocusRevision],
@@ -746,12 +757,16 @@ export function CalcWorkbench({
               }
             }
             onEdit={
-              /** Starts inline editing through the input owner. @param pos - Cell. @returns Nothing. */ (
+              /** Starts inline editing through the input owner. @param pos - Cell. @param point - Edit click in client coordinates. @returns Nothing. */ (
                 pos,
+                point,
               ) => {
                 if (referenceOpen || controller.inputHandler.IsFormulaMode()) return;
-                if (controller.Select(pos.Col(), pos.Row()))
+                if (controller.Select(pos.Col(), pos.Row())) {
+                  editPoint.current = point;
                   controller.StartInput(ScInputMode.SC_INPUT_TABLE);
+                  if (controller.mode !== ScInputMode.SC_INPUT_TABLE) editPoint.current = null;
+                }
               }
             }
             onKeyDown={key}
