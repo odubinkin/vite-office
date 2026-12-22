@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612220044-XKEBT0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-22T00:49:20.704Z",
+  "verdict": "pass",
+  "summary": "Matched annotation button image and keyboard and pointer activation in the existing Writer menu.",
+  "evaluated_sha": "4ed2a2c28f518a545968d0c62957027af6615b8c",
+  "blueprint_digest": "adb3c1cc38de6a570bcf07fb127ddd3b29efa31729fda3c1a5b0bb693af6cedd",
+  "findings": [
+    "Escape returns to the trigger. Both Tab directions return to the note. Keyboard and release commands act on the correct annotation."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612220044-XKEBT0/README.md",
+    "apps/office/e2e/writer-search.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Button checked in the existing light document at normal scale. Protected and tracked-deleted annotation visibility need separate review."
+  ]
+}
