@@ -1,10 +1,11 @@
 ---
 id: "202612220440-347CYW"
 title: "Audit Calc clipboard selection with filtered rows"
-status: "DOING"
+result_summary: "Aligned Calc filtered paste merge cleanup and subsequent cursor travel."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/viewfun3.ts"
   findings:
     - "Right reaches the adjacent cell after filtered paste and skips the merged cell after manually hidden row paste."
-commit: null
+commit:
+  hash: "2bff55f1c8050cb250c7cfc5cd4147048696d2a9"
+  message: "🐛 347CYW code: clear Calc destination merges after skipping filtered clipboard rows"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc clipboard selection with hidden and filtered rows."
+  -
+    author: "CODER"
+    body: "Verified: 26 targeted tests, two focused reruns with Right after redo, five Chrome scenarios, build, typecheck, scoped lint and whitespace checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2bff55f1c with 26 targeted Calc tests including the baseline regression, both variants rerun with keyboard travel, five Chrome cases, build, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-22T04:45:02.457Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 targeted tests, two focused reruns with Right after redo, five Chrome scenarios, build, typecheck, scoped lint and whitespace checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-22T04:43:50.186Z"
+doc_updated_at: "2026-12-22T04:45:02.458Z"
 doc_updated_by: "CODER"
 description: "Compare connected copy, paste, cursor and selection behavior on filtered and hidden rows with upstream. Correct reproducible discrepancies without changing dialogs or file handling."
 sections:
