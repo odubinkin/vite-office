@@ -1,6 +1,6 @@
 /** @fileoverview Functions sidebar controls from the original scalc/functionpanel.ui. */
 import { useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import {
   officeTextInputClassName,
   officeToolbarButtonClassName,
@@ -9,6 +9,7 @@ import {
   useBrowserCommandState,
   type BrowserCommandSource,
 } from "../../../framework/browser/presentation/command-surface";
+import { FormulaFunctions } from "../../../framework/browser/presentation/formula-bar-controls";
 import { SidebarFocusContext } from "../../../sfx2/browser/presentation/SidebarFocusManager";
 import {
   ScFunctionCategories,
@@ -234,16 +235,68 @@ export function ScFunctionWin({
   }
 
   return (
-    <div ref={panel} className="grid gap-2 py-2 text-sm text-slate-700">
-      <div className="flex items-center gap-1">
+    <div ref={panel} className="grid min-w-0 grid-cols-1 gap-1.5 py-1.5 text-sm text-slate-700">
+      <div className="flex items-center gap-1.5">
+        <input
+          ref={search}
+          aria-label="Search all functions"
+          placeholder="Search all functions"
+          className={`${officeTextInputClassName} flex-1`}
+          value={query}
+          onChange={
+            /** Searches all functions when leaving Last Used or Favorites. @param event - Actual search entry update. @returns Nothing. */
+            (event) => {
+              if (category < ALL_FUNCTION_CATEGORY) setCategory(ALL_FUNCTION_CATEGORY);
+              setQuery(event.currentTarget.value);
+              ResetRows();
+            }
+          }
+          onKeyDown={
+            /** Keeps source keyboard navigation in the search entry. @param event - Search key event. @returns Nothing. */
+            (event) => HandleKey(event, true)
+          }
+        />
+        <label className="flex shrink-0 items-center gap-1">
+          <input
+            type="checkbox"
+            aria-description="Search and Sort functions by similarity"
+            checked={similar}
+            onChange={
+              /** Chooses native weighted search. @param event - Similarity toggle. @returns Nothing. */
+              (event) => {
+                setSimilar(event.currentTarget.checked);
+                ResetRows();
+              }
+            }
+          />
+          Similar
+        </label>
+      </div>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Insert Function into calculation sheet"
+          data-office-tooltip="Insert Function into calculation sheet"
+          className={officeToolbarButtonClassName}
+          disabled={!entry || !insertState.enabled}
+          onClick={
+            /** Inserts the selected descriptor through the frame. @returns Nothing. */
+            () => Activate(selected)
+          }
+        >
+          <FormulaFunctions aria-hidden size={16} />
+        </button>
         <select
           aria-label="Category"
+          aria-description="Displays the available functions."
           className={`${officeTextInputClassName} flex-1`}
           value={category}
           onChange={
             /** Switches the source category selection. @param event - Native category change. @returns Nothing. */
             (event) => {
-              setCategory(Number(event.currentTarget.value));
+              const next = Number(event.currentTarget.value);
+              if (next < ALL_FUNCTION_CATEGORY) setQuery("");
+              setCategory(next);
               ResetRows();
             }
           }
@@ -257,51 +310,7 @@ export function ScFunctionWin({
             ),
           )}
         </select>
-        <button
-          type="button"
-          aria-label="Insert Function into calculation sheet"
-          className={officeToolbarButtonClassName}
-          disabled={!entry || !insertState.enabled}
-          onClick={
-            /** Inserts the selected descriptor through the frame. @returns Nothing. */
-            () => Activate(selected)
-          }
-        >
-          <Plus aria-hidden size={16} />
-        </button>
       </div>
-      <input
-        ref={search}
-        aria-label="Search functions"
-        className={officeTextInputClassName}
-        value={query}
-        onChange={
-          /** Searches all functions when leaving Last Used or Favorites. @param event - Actual search entry update. @returns Nothing. */
-          (event) => {
-            if (category < ALL_FUNCTION_CATEGORY) setCategory(ALL_FUNCTION_CATEGORY);
-            setQuery(event.currentTarget.value);
-            ResetRows();
-          }
-        }
-        onKeyDown={
-          /** Keeps source keyboard navigation in the search entry. @param event - Search key event. @returns Nothing. */
-          (event) => HandleKey(event, true)
-        }
-      />
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={similar}
-          onChange={
-            /** Chooses native weighted search. @param event - Similarity toggle. @returns Nothing. */
-            (event) => {
-              setSimilar(event.currentTarget.checked);
-              ResetRows();
-            }
-          }
-        />
-        Similar
-      </label>
       <ul
         role="tree"
         aria-label="Function list"
@@ -321,6 +330,7 @@ export function ScFunctionWin({
       <button
         type="button"
         disabled
+        data-office-tooltip="Go to Function's Help Page"
         className="justify-self-end rounded border border-slate-300 px-2 py-1 opacity-50"
       >
         Help

@@ -51,7 +51,7 @@ it("shows the Functions deck from View and retains the existing Sidebar rail", /
   const panel = functions();
   expect(frame.GetDispatcher().QueryState(".uno:Sidebar").checked).toBe(true);
   expect(frame.GetDispatcher().QueryState(".uno:FunctionBox").checked).toBe(true);
-  const search = panel.getByRole("textbox", { name: "Search functions" });
+  const search = panel.getByRole("textbox", { name: "Search all functions" });
   expect(search).toHaveFocus();
   expect(panel.getByRole("combobox", { name: "Category" })).toHaveValue("0");
   expect(panel.getByText("Returns the sum of all arguments.", { exact: false })).toBeVisible();
@@ -62,11 +62,27 @@ it("shows the Functions deck from View and retains the existing Sidebar rail", /
   fireEvent.click(within(sidebarRail).getByRole("button", { name: "Properties" }));
   expect(frame.GetDispatcher().QueryState(".uno:FunctionBox").checked).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Functions" }));
-  expect(functions().getByRole("textbox", { name: "Search functions" })).toHaveValue("SQRT");
+  expect(functions().getByRole("textbox", { name: "Search all functions" })).toHaveValue("SQRT");
   fireEvent.keyDown(search, { key: "Escape" });
   expect(search).toHaveValue("");
   fireEvent.keyDown(search, { key: "Escape" });
   expect(screen.getByRole("grid")).toHaveFocus();
+});
+
+it("clears the filter only when switching to Favorites or Last Used", /** Verifies the native SelComboHdl and ModifyHdl transitions. @returns Nothing. */ () => {
+  mount();
+  showFromView();
+  const panel = functions();
+  const category = panel.getByRole("combobox", { name: "Category" });
+  const search = panel.getByRole("textbox", { name: "Search all functions" });
+  for (const value of ["1", "0"]) {
+    fireEvent.change(search, { target: { value: "SQRT" } });
+    expect(category).toHaveValue("2");
+    fireEvent.change(category, { target: { value: "9" } });
+    expect(search).toHaveValue("SQRT");
+    fireEvent.change(category, { target: { value } });
+    expect(search).toHaveValue("");
+  }
 });
 
 it("inserts native fixed and variadic placeholders and commits only after entering arguments", /** Uses the source slot, range selection and original worksheet draft. @returns Nothing. */ () => {
