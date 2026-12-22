@@ -1,10 +1,11 @@
 ---
 id: "202612220044-XKEBT0"
 title: "Match Writer comment action button and menu behavior"
-status: "DOING"
+result_summary: "Matched Writer annotation actions image, tooltip, focus and menu navigation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
   findings:
     - "Escape returns to the trigger. Both Tab directions return to the note. Keyboard and release commands act on the correct annotation."
-commit: null
+commit:
+  hash: "4ed2a2c28f518a545968d0c62957027af6615b8c"
+  message: "🐛 XKEBT0 code: match Writer annotation action button and menu input"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer annotation action image and popup keyboard behavior."
+  -
+    author: "CODER"
+    body: "Verified: Verified Writer annotation button interactions in 33 tests and 2 Chrome cases, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 4ed2a2c28 with 33 focused tests and 2 Chrome scenarios, lint and typecheck."
+  -
+    type: "status"
+    at: "2026-12-22T00:50:29.581Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified Writer annotation button interactions in 33 tests and 2 Chrome cases, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-22T00:49:20.263Z"
+doc_updated_at: "2026-12-22T00:50:29.581Z"
 doc_updated_by: "CODER"
 description: "Compare the existing Writer annotation button painting, help, keyboard activation, traversal and focus to the native annotation window and menu."
 sections:
