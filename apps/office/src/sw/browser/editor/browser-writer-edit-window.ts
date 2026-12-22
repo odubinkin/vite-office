@@ -334,7 +334,7 @@ export class BrowserWriterEditWindow {
     if (this.root)
       this.cancelTravelReveal = queueWriterCaretReveal(
         this.root,
-        downstream || this.verticalTravel !== undefined,
+        downstream || (this.verticalTravel !== undefined && !SwTextCursor.IsRightMargin()),
       );
   }
 
@@ -524,8 +524,15 @@ export class BrowserWriterEditWindow {
               ? this.SelectionArrowEnd(point, mark, target.point, target.x !== undefined)
               : target.point;
             if (!end) return;
-            const destination = { point: end, ...(mark ? { mark } : {}) };
+            const rightMargin =
+              "rightMargin" in target && target.rightMargin && end === target.point;
+            // At a soft wrap DOM Selection discards a coincident mark. Avoid a second
+            // SetPaM on selectionchange that would clear the restored line affinity.
+            const collapsed =
+              rightMargin && mark?.nodeIndex === end.nodeIndex && mark?.offset === end.offset;
+            const destination = { point: end, ...(mark && !collapsed ? { mark } : {}) };
             if (!this.ApplySelection(destination)) return;
+            if (rightMargin && !shell.IsTableMode()) SwTextCursor.SetRightMargin(true);
             if ("rowSpanOffset" in target && typeof target.rowSpanOffset === "number")
               shell.getShellCursor().SetRowSpanOffset(target.rowSpanOffset);
             // Native character arrows may still have a pending selectionchange.

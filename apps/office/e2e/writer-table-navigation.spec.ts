@@ -612,3 +612,56 @@ test("Writer moves between a wrapped cell line and the empty line after a break"
   await page.keyboard.insertText("new");
   await expect(cell).toHaveJSProperty("textContent", words + "\nnew", { timeout: 2000 });
 });
+
+for (const extend of [false, true]) {
+  test(`Writer moves down from End at a soft wrap without skipping the next cell line (Shift=${extend})`, /** Checks the shared caret offset between two visual lines of one word. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    await cell.click();
+    const word = "W".repeat(32);
+    await page.keyboard.insertText(word);
+    const lines = await cell.evaluate(
+      /** Reads actual visual lengths at the device font size. @param element - Cell paragraph. @returns Glyph counts by line. */ (
+        element,
+      ) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        const lengths = new Map<number, number>();
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          for (let i = 0; i < (text.textContent?.length ?? 0); i++) {
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            const y = range.getBoundingClientRect().top;
+            lengths.set(y, (lengths.get(y) ?? 0) + 1);
+          }
+        }
+        return [...lengths.values()];
+      },
+    );
+    expect(lines).toHaveLength(2);
+    const selection =
+      /** Reads the actual range within the current text run. @returns Anchor and focus offsets. */ () =>
+        page.evaluate(
+          /** Reads native offsets. @returns Endpoint pair. */ () => [
+            window.getSelection()?.anchorOffset,
+            window.getSelection()?.focusOffset,
+          ],
+        );
+    await cell.click({ position: { x: 9, y: 7 } });
+    await page.keyboard.press("End");
+    expect(await selection()).toEqual([lines[0], lines[0]]);
+    await page.keyboard.press(extend ? "Shift+ArrowDown" : "ArrowDown");
+    expect(await caret(page)).toBe("Row 1 column 1 paragraph 1");
+    expect(await selection()).toEqual([extend ? lines[0] : word.length, word.length]);
+    await page.keyboard.press(extend ? "Shift+ArrowUp" : "ArrowUp");
+    expect(await selection()).toEqual([lines[0], lines[0]]);
+    await page.keyboard.press(extend ? "Shift+ArrowDown" : "ArrowDown");
+    expect(await selection()).toEqual([extend ? lines[0] : word.length, word.length]);
+    await page.keyboard.insertText("!");
+    await expect(cell).toHaveText((extend ? word.slice(0, lines[0]) : word) + "!", {
+      timeout: 2000,
+    });
+  });
+}

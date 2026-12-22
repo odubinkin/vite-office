@@ -1,4 +1,5 @@
 /** @fileoverview Resolves Writer pointer and table cursor positions using mounted text frames. */
+import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwCursor } from "../../source/core/crsr/swcrsr";
 import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
@@ -148,15 +149,20 @@ function writingMode(frame: Element): string {
   return frame.ownerDocument.defaultView?.getComputedStyle(frame).writingMode || "horizontal-tb";
 }
 
-/** Returns the caret's inline coordinate, including empty paragraphs. @param paragraph - Mounted text frame. @param offset - Fragment-relative index. @param vertical - Whether the inline axis is vertical. @returns Device position. */
-function inlineCaret(paragraph: HTMLElement, offset: number, vertical: boolean): number {
+/** Returns the caret's inline coordinate, including empty paragraphs. @param paragraph - Mounted text frame. @param offset - Fragment-relative index. @param vertical - Whether the inline axis is vertical. @param trailing - Prefer the preceding visual line at a shared offset. @returns Device position. */
+function inlineCaret(
+  paragraph: HTMLElement,
+  offset: number,
+  vertical: boolean,
+  trailing = false,
+): number {
   const { node, offset: index } = getWriterTextCaretPoint(paragraph, offset);
   const range = paragraph.ownerDocument.createRange();
   range.setStart(node, index);
   range.collapse(true);
   // A collapsed range at a soft wrap also exposes the previous line's trailing edge.
   const rects = range.getClientRects();
-  const rect = rects[rects.length - 1];
+  const rect = rects[trailing ? 0 : rects.length - 1];
   if (vertical)
     return (
       rect?.top ??
@@ -252,6 +258,14 @@ function adjacentFrame(
   }
 }
 
+/** Distinguishes a soft wrap from a forced line break at the same UTF16 position. @param frame - Text fragment. @param offset - Model offset. @returns Whether the preceding line can own this caret. */
+function softBoundary(frame: HTMLElement, offset: number): boolean {
+  const local = offset - Number(frame.dataset.writerFragmentStart ?? 0);
+  if (local <= 0) return false;
+  const caret = getWriterTextCaretPoint(frame, local);
+  return !(caret.node instanceof Text && caret.node.data[caret.offset - 1] === "\n");
+}
+
 /** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted text frame. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether a box selection spans multiple cells. @returns Device target and native endpoint, or no move at the document edge. */
 function verticalTarget(
   source: HTMLElement,
@@ -262,17 +276,29 @@ function verticalTarget(
 ) {
   const vertical = writingMode(source) !== "horizontal-tb";
   const origin = source.getBoundingClientRect()[vertical ? "top" : "left"];
+  const lines = measureWriterCursorTextLines(source);
+  let index = lines.length - 1;
+  while (index > 0 && (lines[index]?.start ?? 0) > point.offset) index--;
+  // SwTextCursor::CharCursorToLine keeps End on the preceding nonempty line.
+  const current = lines[index],
+    previous = lines[index - 1];
+  const trailing =
+    SwTextCursor.IsRightMargin() &&
+    current?.start === point.offset &&
+    current.end > current.start &&
+    previous !== undefined &&
+    previous.end > previous.start &&
+    softBoundary(source, point.offset);
+  if (trailing) index--;
   // lcl_UpDown chooses the cell using GetCharRect. SwCursor::UpDown
   // then projects the retained offset onto the destination text line.
   const caretInline = inlineCaret(
     source,
     point.offset - Number(source.dataset.writerFragmentStart ?? 0),
     vertical,
+    trailing,
   );
   const x = retainedX ?? caretInline - origin;
-  const lines = measureWriterCursorTextLines(source);
-  let index = lines.length - 1;
-  while (index > 0 && (lines[index]?.start ?? 0) > point.offset) index--;
   let line = selecting ? undefined : lines[index + (down ? 1 : -1)];
   const frame = line ? source : adjacentFrame(source, down, caretInline, selecting);
   // SwCursor::UpDown falls back to the paragraph boundary at document edges.
@@ -285,8 +311,19 @@ function verticalTarget(
     // SwCursorShell retains UpDownX on a successful boundary move and resets it on a second press.
     return { point: position, x: selecting ? undefined : x };
   }
-  line ??= measureWriterCursorTextLines(frame).at(down ? 0 : -1);
-  return writerLineTarget(frame, line, x);
+  const targetLines = frame === source ? lines : measureWriterCursorTextLines(frame);
+  line ??= targetLines.at(down ? 0 : -1);
+  const target = writerLineTarget(frame, line, x);
+  if (
+    target &&
+    line &&
+    line.end > line.start &&
+    target.point.offset === line.end &&
+    (line !== targetLines.at(-1) || frame.dataset.writerHasFollow === "true") &&
+    softBoundary(frame, line.end)
+  )
+    return { ...target, rightMargin: true };
+  return target;
 }
 
 /** Resolves a device inline offset on a measured Writer line, including off-screen graphemes. @param frame - Painted paragraph fragment. @param line - Source line. @param x - Inline distance from the frame. @returns Projected Writer point with retained inline distance. */
@@ -320,7 +357,9 @@ export function writerLineTarget(
     let distance = Infinity;
     for (const part of textSegmenters.grapheme.segment(range.toString() + " ")) {
       const candidate = line.start - start + part.index;
-      const delta = Math.abs(inlineCaret(frame, candidate, targetVertical) - inline);
+      const delta = Math.abs(
+        inlineCaret(frame, candidate, targetVertical, candidate === line.end - start) - inline,
+      );
       if (delta < distance) {
         distance = delta;
         offset = candidate;
