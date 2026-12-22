@@ -172,6 +172,47 @@ export class CalcGridAxis {
     return this.pixels(this.table, first, last, this.factor);
   }
 
+  /** Locates the logical end of a pane for bounded live edits. @param band - Active band. @returns Body pixel limit. */
+  PaneEnd(band: CalcPaintBand): number {
+    return (
+      band.clipEnd ??
+      (band.leading ? this.moving.clipStart : band.clipStart + (this.movingSize ?? Infinity))
+    );
+  }
+
+  /** Adds whole neighboring columns as in ScViewData::EditGrowX. @param band - Active pane. @param first - First edited column. @param last - Last merged column. @param x - Logical start pixel. @param width - Initial edit width. @param required - Draft width. @param direction - Logical growth direction. @returns Extra width before and after the cell. */
+  EditGrowX(
+    band: CalcPaintBand,
+    first: number,
+    last: number,
+    x: number,
+    width: number,
+    required: number,
+    direction: "before" | "after" | "both",
+  ): readonly [number, number] {
+    const left = Math.max(0, x - band.clipStart),
+      right = Math.max(0, this.PaneEnd(band) - x - width);
+    const half = Math.min(left, right);
+    const maxBefore = direction === "both" ? half : direction === "before" ? left : 0;
+    const maxAfter = direction === "both" ? half : direction === "after" ? right : 0;
+    let before = 0,
+      after = 0;
+    while (width + before + after < required) {
+      const prev = first > band.first && before < maxBefore;
+      const next = last < band.last && after < maxAfter;
+      if (!prev && !next) break;
+      if (prev) {
+        first--;
+        before = Math.min(maxBefore, before + this.Extent(first, first));
+      }
+      if (next) {
+        last++;
+        after = Math.min(maxAfter, after + this.Extent(last, last));
+      }
+    }
+    return [before, after];
+  }
+
   /** Clips a merged span against this pane's boundaries. @param band - Paint pane. @param start - Span origin. @param extent - Span size. @returns Insets from the leading and trailing edges. */
   ClipSpan(band: CalcPaintBand, start: number, extent: number): readonly [number, number] {
     const end = band.clipEnd ?? (band.leading ? this.moving.clipStart : Infinity);

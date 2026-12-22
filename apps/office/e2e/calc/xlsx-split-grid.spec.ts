@@ -317,5 +317,5 @@ test("Calc scrolls the live editor inside a normal split", /** Checks split view
   page,
 }) => {
   const { grid } = await openSplitSheet(page);
-  await checkPaneDraft(page, firstCell(grid, 0), firstCell(grid, 2));
+  await checkPaneDraft(page, firstCell(grid, 0), firstCell(grid, 2), firstCell(grid, 1));
 });

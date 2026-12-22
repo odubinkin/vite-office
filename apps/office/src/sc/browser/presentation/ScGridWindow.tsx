@@ -41,7 +41,16 @@ import { CellType, CRFlags, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
-import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems";
+import type { SfxBoolItem } from "../../../svl/source/items/cenumitm";
+import {
+  ATTR_BORDER,
+  ATTR_PROTECTION,
+  ATTR_WRITINGDIR,
+  ATTR_STACKED,
+  ATTR_VERTICAL_ASIAN,
+  ATTR_LINEBREAK,
+  ATTR_HOR_JUSTIFY,
+} from "../../inc/scitems";
 import { ScCellCornerMarks } from "./ScCellCornerMarks";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScGridPaneRules } from "./ScGridPaneRules";
@@ -208,6 +217,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       : undefined;
   let editorStyle: CSSProperties | undefined;
   let editorRuns = props.inputRuns;
+  let growWidth: ((editor: HTMLElement) => void) | undefined;
+  let editDirection: "auto" | "rtl" | "ltr" = "auto";
   let growEditor: ((required: number) => number) | undefined;
   const editorPattern = editing
     ? document.GetPattern(new ScAddress(startColumn, startRow, tab))
@@ -223,19 +234,56 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const [top, bottom] = activeMerge
       ? yAxis.ClipSpan(rowBand, y, height)
       : cellInsets(rowBand, y, height);
+    const address = new ScAddress(startColumn, startRow, tab);
+    // EditGrowX uses the cell attributes directly. The display-only
+    // suppression of line breaking for ordinary numbers does not apply.
+    const vertical =
+      (editorPattern?.GetItem(ATTR_STACKED) as SfxBoolItem | undefined)?.GetValue() &&
+      (editorPattern?.GetItem(ATTR_VERTICAL_ASIAN) as SfxBoolItem | undefined)?.GetValue();
+    const align = vertical
+      ? SvxCellHorJustify.Left
+      : ((editorPattern?.GetItem(ATTR_HOR_JUSTIFY) as SvxHorJustifyItem | undefined)?.GetValue() ??
+        SvxCellHorJustify.Standard);
     const wrap =
-      editorPattern &&
-      getCellTextLayout(document, new ScAddress(startColumn, startRow, tab), editorPattern)
-        .lineBreak;
+      !vertical &&
+      (align === SvxCellHorJustify.Block ||
+        (editorPattern?.GetItem(ATTR_LINEBREAK) as SfxBoolItem | undefined)?.GetValue());
+    const numeric =
+      align === SvxCellHorJustify.Standard &&
+      document.GetCellType(address) === CellType.CELLTYPE_VALUE;
+    const writing = (
+      editorPattern?.GetItem(ATTR_WRITINGDIR) as SvxFrameDirectionItem | undefined
+    )?.GetValue();
+    editDirection =
+      writing === D.Horizontal_RL_TB ? "rtl" : writing === D.Horizontal_LR_TB ? "ltr" : "auto";
+    if (!wrap) {
+      /** Measures the active surface and expands across cells without changing sheet geometry. @param editor - Draft control. @returns Nothing. */
+      growWidth = (editor) => {
+        const dynamic = align === SvxCellHorJustify.Standard && !numeric;
+        if (dynamic) editor.style.minWidth = "";
+        const toLeft =
+          align === SvxCellHorJustify.Right ||
+          (dynamic && getComputedStyle(editor).direction === "rtl");
+        const direction =
+          align === SvxCellHorJustify.Center ? "both" : toLeft !== sheetRtl ? "before" : "after";
+        const [before, after] = xAxis.EditGrowX(
+          columnBand,
+          startColumn,
+          endColumn,
+          x,
+          width,
+          editor.scrollWidth,
+          direction,
+        );
+        editor.style.minWidth = `${width + before + after}px`;
+        editor.style.marginRight = sheetRtl ? `${-before}px` : "";
+        editor.style.marginLeft = sheetRtl ? "" : `${-before}px`;
+      };
+    }
     // A scalar HTML input cannot show a wrapped draft. Use the multiline edit surface.
     if (wrap) editorRuns ??= [];
     // ScViewData::EditGrowY expands by whole rows up to the edge of this pane.
-    const paneEnd =
-      rowBand.clipEnd ??
-      (rowBand.leading
-        ? yAxis.bands[1]?.clipStart
-        : rowBand.clipStart + (yAxis.movingSize ?? Infinity));
-    const limit = Math.max(height, (paneEnd ?? Infinity) - y);
+    const limit = Math.max(height, yAxis.PaneEnd(rowBand) - y);
     const formula =
       startRow === endRow &&
       !(table.GetRowFlagsRange(startRow).maValue & CRFlags.ManualSize) &&
@@ -253,6 +301,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       return Math.min(limit, extent);
     };
     editorStyle = {
+      textAlign: numeric
+        ? "right"
+        : (["start", "left", "center", "right", "justify", "left"] as const)[align],
       ...(wrap ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : {}),
       ...(editorPattern ? cellTypography(editorPattern, undefined, zoom).style : {}),
       [inline]: headerWidth + x,
@@ -1118,6 +1169,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       {editing && (
         <ScCellInput
           growEditor={growEditor}
+          growWidth={growWidth}
+          direction={editDirection}
           zoom={zoom}
           label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}

@@ -82,3 +82,73 @@ for (const width of [1280, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const alignment of ["Standard", "Left", "Center", "Right", "Wrapped", "RTL"] as const)
+  test(`Calc horizontal draft growth for ${alignment}`, /** Verifies live editing across occupied cells and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^C1(?:\s|$)/ });
+    const neighbor = page.getByRole("gridcell", {
+      name: alignment === "Right" || alignment === "RTL" ? /^B1(?:\s|$)/ : /^D1(?:\s|$)/,
+    });
+    await neighbor.click();
+    await page.keyboard.type("kept");
+    await page.keyboard.press("Enter");
+    await cell.click();
+    if (alignment !== "Standard" && alignment !== "RTL")
+      await page
+        .getByRole("button", {
+          name: alignment === "Wrapped" ? "Wrap Text" : `Align ${alignment}`,
+          exact: true,
+        })
+        .click();
+    const origin = await cell.boundingBox();
+    if (!origin) throw Error("Missing cell");
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell C1" });
+    await expect(editor).toBeFocused();
+    const base = await editor.boundingBox();
+    if (!base) throw Error("Missing draft");
+    await page.keyboard.insertText(alignment === "RTL" ? "אבגדהוזחטיכלמנסע" : "MMMMMMMMMMM");
+    const grown = await editor.boundingBox();
+    if (!grown) throw Error("Missing draft");
+    const before = alignment === "Right" || alignment === "Center" || alignment === "RTL" ? 1 : 0;
+    const after =
+      alignment === "Left" || alignment === "Standard" || alignment === "Center" ? 1 : 0;
+    expect(grown.width).toBeCloseTo(base.width + (before + after) * origin.width, 0);
+    expect(grown.x).toBeCloseTo(base.x - before * origin.width, 0);
+    expect(await cell.boundingBox()).toEqual(origin);
+    if (alignment === "Right" || alignment === "Center" || alignment === "Left")
+      await expect(editor).toHaveCSS("text-align", alignment.toLowerCase());
+    await page.keyboard.press("Control+Enter");
+    await expect(editor).toBeFocused();
+    expect((await editor.boundingBox())?.width).toBeCloseTo(grown.width, 0);
+    expect((await editor.boundingBox())?.x).toBeCloseTo(grown.x, 0);
+    await page.keyboard.press("Escape");
+    await expect(neighbor).toHaveText("kept");
+    await expect(cell).toHaveText("");
+  });
+
+test("Calc keeps horizontal draft bounds when replacing a wrapped numeric cell", /** Checks edit mode against the numeric display exception. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await cell.click();
+  await page.keyboard.type("123");
+  await page.keyboard.press("Enter");
+  await cell.click();
+  await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+  await page.keyboard.press("F2");
+  const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+  await expect(editor).toBeFocused();
+  const base = await editor.boundingBox();
+  if (!base) throw Error("Missing numeric cell");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText("long words instead of a number");
+  expect((await editor.boundingBox())?.width).toBe(base.width);
+  expect((await editor.boundingBox())?.height).toBeGreaterThan(base.height);
+  await page.keyboard.press("Escape");
+  await expect(cell).toHaveText("123");
+});

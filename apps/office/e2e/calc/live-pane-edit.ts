@@ -1,8 +1,8 @@
 /** @fileoverview Geometry and caret checks for a bounded Calc edit view. */
 import { expect, type Locator, type Page } from "@playwright/test";
 
-/** Exercises the upper pane and its lower boundary. @param page - Browser. @param cell - Upper cell. @param lower - Cell below the divider. @returns Completion. */
-export async function checkPaneDraft(page: Page, cell: Locator, lower: Locator) {
+/** Exercises the upper pane and both dividers. @param page - Browser. @param cell - Upper cell. @param lower - Cell below the divider. @param right - Cell beyond the column divider. @returns Completion. */
+export async function checkPaneDraft(page: Page, cell: Locator, lower: Locator, right: Locator) {
   const start = await cell.boundingBox(),
     boundary = await lower.boundingBox();
   if (!start || !boundary) throw Error("Missing pane");
@@ -40,4 +40,16 @@ export async function checkPaneDraft(page: Page, cell: Locator, lower: Locator) 
   await page.keyboard.press("Escape");
   await expect(editor).toHaveCount(0);
   expect(await lower.boundingBox()).toEqual(boundary);
+  const edge = await right.boundingBox();
+  if (!edge) throw Error("Missing right pane");
+  await page.keyboard.press("F2");
+  await expect(editor).toBeFocused();
+  await page.keyboard.insertText("M".repeat(80));
+  const wide = await editor.boundingBox();
+  if (!wide) throw Error("Missing wide draft");
+  expect(wide.x).toBeCloseTo(start.x + 2, 0);
+  expect(wide.x + wide.width).toBeLessThanOrEqual(edge.x);
+  expect(wide.x + wide.width).toBeGreaterThan(edge.x - 12);
+  await page.keyboard.press("Escape");
+  expect(await right.boundingBox()).toEqual(edge);
 }

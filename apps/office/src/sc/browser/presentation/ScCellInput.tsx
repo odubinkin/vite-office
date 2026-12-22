@@ -20,6 +20,8 @@ import { GetInputTyping, readSelection, setCellInputSelection } from "./cell-inp
 /** Actual worksheet editor bindings. */
 interface ScCellInputProps {
   readonly label: string;
+  readonly direction: "auto" | "rtl" | "ltr";
+  readonly growWidth: ((editor: HTMLElement) => void) | undefined;
   readonly growEditor: ((required: number) => number) | undefined;
   readonly value: string;
   readonly zoom?: number;
@@ -41,7 +43,7 @@ interface ScCellInputProps {
 
 /** Native DOM control for either the scalar cell draft or the formatted edit-engine view. @param props - Editor bindings. @returns Active cell textbox. */
 export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
-  const { growEditor, onInputSelection, value: draft, label, pattern, zoom = 1 } = props;
+  const { growWidth, growEditor, onInputSelection, value: draft, label, pattern, zoom = 1 } = props;
   const defaults = useMemo<ScCellInputDefaults | undefined>(
     /** Reads browser paint defaults from the active cell pattern. @returns Resolved cell defaults. */ () =>
       pattern
@@ -104,12 +106,19 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     [props.runs, props.selection, props.value, props.style?.fontSize, defaults, zoom],
   );
   useLayoutEffect(
-    /** The live view retains occupied rows until editing ends. @returns Nothing. */ () => {
-      const editor = rich.current;
+    /** Size the live draft in the active pane before painting it. @returns Nothing. */ () => {
+      const editor = rich.current ?? plain.current;
       if (!editor) return;
+      if (growWidth) growWidth(editor);
+      else {
+        editor.style.minWidth = "";
+        editor.style.marginLeft = "";
+        editor.style.marginRight = "";
+      }
+      if (!rich.current) return;
       editor.style.minHeight = growEditor ? `${growEditor(editor.scrollHeight)}px` : "";
     },
-    [growEditor, props.value, props.runs],
+    [growWidth, growEditor, props.value, props.runs],
   );
   useLayoutEffect(
     /** Tracks changes in the browser selection while the editable owns focus. @returns Listener cleanup. */ () => {
@@ -142,6 +151,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     return (
       <div
         ref={rich}
+        dir={props.direction}
         role="textbox"
         aria-label={props.label}
         data-office-retain-editor-focus=""
@@ -178,6 +188,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   return (
     <input
       ref={plain}
+      dir={props.direction}
       aria-label={props.label}
       data-office-retain-editor-focus=""
       value={props.value}

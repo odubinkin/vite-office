@@ -247,5 +247,10 @@ test("Calc scrolls the live editor inside frozen rows", /** Checks frozen view b
   page,
 }) => {
   const { grid, corner } = await openFrozenGrid(page);
-  await checkPaneDraft(page, corner, grid.locator('[data-calc-column="0"][data-calc-row="10"]'));
+  await checkPaneDraft(
+    page,
+    corner,
+    grid.locator('[data-calc-column="0"][data-calc-row="10"]'),
+    grid.locator('[data-calc-column="5"][data-calc-row="0"]'),
+  );
 });
