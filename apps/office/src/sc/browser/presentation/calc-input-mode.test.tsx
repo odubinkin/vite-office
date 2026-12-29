@@ -72,6 +72,8 @@ it("commits TOP before F2 and retains rejected drafts instead of entering TABLE"
   fireEvent.keyDown(line, { key: "F2" });
   expect(c.mode).toBe(ScInputMode.SC_INPUT_TOP);
   expect(line).toHaveValue("=UNPORTED(A1)");
+  expect(document.querySelector("[data-calc-edit-mirror]")).toHaveTextContent("=UNPORTED(A1)");
+  expect(c.shell.GetDocument().GetValue(c.Position())).toBe(42);
   expect(screen.getByRole("alert")).toBeInTheDocument();
   s.Close();
 });
@@ -241,10 +243,12 @@ it("uses native paragraphs for modifier Enter and keeps multiline formulas as fo
   top.setSelectionRange(5, 6);
   fireEvent.keyDown(top, { key: "Enter", shiftKey: true });
   expect(top).toHaveValue("alpha\nbeta");
+  expect(document.querySelector("[data-calc-edit-mirror]")?.textContent).toBe("alpha\nbeta");
   expect(top.selectionStart).toBe(6);
   expect(controller.mode).toBe(ScInputMode.SC_INPUT_TOP);
   fireEvent.keyDown(top, { key: "Enter" });
   expect(doc.GetRefCellValue(new ScAddress()).getEditText()).toBeTruthy();
+  expect(document.querySelector("[data-calc-edit-mirror]")).toBeNull();
 
   fireEvent.focus(top);
   fireEvent.change(top, { target: { value: "=1+2" } });

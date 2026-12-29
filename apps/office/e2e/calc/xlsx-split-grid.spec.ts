@@ -363,3 +363,40 @@ test("Calc mirrors the cell cursor across overlapping split panes while keeping 
     await page.keyboard.press("Escape");
   }
 });
+
+for (const top of [false, true]) {
+  test(`Calc displays a live draft in overlapping panes during ${top ? "input line" : "cell"} editing`, /** Checks draft visibility, focus ownership and commit boundaries. @param fixtures - Browser fixture. @param fixtures.page - Sheet window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { grid } = await openSplitSheet(page);
+    await grid.evaluate((el) => el.scrollTo(0, 0));
+    const cells = grid.locator('[data-calc-pane][aria-label="C4"]');
+    await expect(cells).toHaveCount(4);
+    await grid.locator('[data-calc-pane="0"][aria-label="C4"]').click();
+    await page.keyboard.type("old");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowUp");
+    const editor = page.getByRole("textbox", {
+      name: top ? "Input line" : "Edit cell C4",
+      exact: true,
+    });
+    for (const key of ["Escape", "Enter"]) {
+      if (top) await editor.click();
+      else await page.keyboard.press("F2");
+      await editor.press("End");
+      await page.keyboard.type("Text");
+      await expect(editor).toBeFocused();
+      const mirrors = page.locator("[data-calc-edit-mirror]");
+      await expect(mirrors).toHaveCount(top ? 4 : 3, { timeout: 1800 });
+      for (const mirror of await mirrors.all()) {
+        await expect(mirror).toHaveText("oldText");
+        await expect(mirror).toBeInViewport();
+      }
+      await expect(page.getByRole("textbox", { name: "Edit cell C4" })).toHaveCount(top ? 0 : 1);
+      await page.keyboard.press(key);
+      await expect(mirrors).toHaveCount(0);
+      for (const cell of await cells.all())
+        await expect(cell).toHaveText(key === "Escape" ? "old" : "oldText");
+    }
+  });
+}

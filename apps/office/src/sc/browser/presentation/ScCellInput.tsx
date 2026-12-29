@@ -45,21 +45,7 @@ interface ScCellInputProps {
 /** Native DOM control for either the scalar cell draft or the formatted edit-engine view. @param props - Editor bindings. @returns Active cell textbox. */
 export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
   const { growWidth, growEditor, onInputSelection, value: draft, label, pattern, zoom = 1 } = props;
-  const defaults = useMemo<ScCellInputDefaults | undefined>(
-    /** Reads browser paint defaults from the active cell pattern. @returns Resolved cell defaults. */ () =>
-      pattern
-        ? {
-            ...cellEditTextDefaults(pattern),
-            color: cellFontColor(pattern).getFinalColor(),
-            automaticColor: cellFontColor(
-              pattern,
-              undefined,
-              ScAutoFontColorMode.IgnoreFont,
-            ).getFinalColor(),
-          }
-        : undefined,
-    [pattern],
-  );
+  const defaults = useMemo(() => editDefaults(pattern), [pattern]);
   const plain = useRef<HTMLInputElement>(null);
   const rich = useRef<HTMLDivElement>(null);
   const lastPaint = useRef("");
@@ -219,6 +205,56 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         ),
       }}
       className={props.className}
+    />
+  );
+}
+
+/** Reads paint defaults for every view of one EditEngine. @param pattern - Edited cell pattern. @returns Resolved text defaults. */
+function editDefaults(pattern: ScPatternAttr | undefined): ScCellInputDefaults | undefined {
+  return pattern
+    ? {
+        ...cellEditTextDefaults(pattern),
+        color: cellFontColor(pattern).getFinalColor(),
+        automaticColor: cellFontColor(
+          pattern,
+          undefined,
+          ScAutoFontColorMode.IgnoreFont,
+        ).getFinalColor(),
+      }
+    : undefined;
+}
+
+/** Paints a second view of the same draft without another keyboard or selection owner. @param props - Pane layout and live edit data. @returns Passive view. */
+export function ScCellInputMirror(
+  props: Pick<
+    ScCellInputProps,
+    "direction" | "growWidth" | "growEditor" | "value" | "zoom" | "style" | "runs" | "pattern"
+  > & { readonly pane: number },
+): React.JSX.Element {
+  const ref = useRef<HTMLDivElement>(null);
+  const { value, runs, pattern, zoom, growWidth, growEditor } = props;
+  useLayoutEffect(() => {
+    const surface = ref.current;
+    if (!surface) return;
+    const bindings = paintText(surface, value, runs ?? [], editDefaults(pattern) ?? {}, zoom ?? 1);
+    surface.style.minWidth = "";
+    surface.style.marginLeft = "";
+    surface.style.marginRight = "";
+    surface.style.minHeight = "";
+    growWidth?.(surface);
+    if (growEditor) surface.style.minHeight = `${growEditor(surface.scrollHeight)}px`;
+    return () => {
+      for (const unbind of bindings) unbind();
+    };
+  }, [value, runs, pattern, zoom, growWidth, growEditor]);
+  return (
+    <div
+      ref={ref}
+      dir={props.direction}
+      data-calc-edit-mirror={props.pane}
+      aria-hidden="true"
+      className="pointer-events-none absolute z-[2] overflow-hidden whitespace-pre bg-white px-[2px] text-left"
+      style={{ ...props.style, textDecorationLine: "none" }}
     />
   );
 }

@@ -197,13 +197,10 @@ export function CalcWorkbench({
     gridInteractions.rangeFinder?.list,
     controller.inputText,
   );
-  const editRuns =
-    inputMode === ScInputMode.SC_INPUT_TOP
-      ? undefined
-      : overlayRangeFinderText(
-          inputTextRuns(controller.inputHandler.GetEditEngine(), doc),
-          referenceRuns,
-        );
+  const editRuns = overlayRangeFinderText(
+    inputTextRuns(controller.inputHandler.GetEditEngine(), doc),
+    referenceRuns,
+  );
   const sheetRtl = doc.IsLayoutRTL(activeTab);
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);

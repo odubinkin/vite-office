@@ -63,7 +63,7 @@ import { ScValidationOverlay } from "./ScValidationOverlay";
 import { hasCellRunEffects } from "../editor/cell-text-runs";
 import { calcGridHyperlinkClick, hitCalcGridHyperlink } from "./calc-grid-hyperlink";
 import { ScCellText } from "./ScCellText";
-import { ScCellInput } from "./ScCellInput";
+import { ScCellInput, ScCellInputMirror } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
 import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout";
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
@@ -93,6 +93,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const tracking = useWindowTracking(true, viewData);
   const editing =
     inputMode === ScInputMode.SC_INPUT_TYPE || inputMode === ScInputMode.SC_INPUT_TABLE;
+  const showDraft = editing || inputMode === ScInputMode.SC_INPUT_TOP;
   const grid = useRef<HTMLDivElement>(null);
   const column = viewData.GetCurX(),
     row = viewData.GetCurY(),
@@ -226,15 +227,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     columnBand && rowBand
       ? idFor(startColumn, startRow, part(columnBand, rowBand), !!activeMerge)
       : undefined;
-  let editorStyle: CSSProperties | undefined;
-  let editorRuns = props.inputRuns;
-  let growWidth: ((editor: HTMLElement) => void) | undefined;
-  let editDirection: "auto" | "rtl" | "ltr" = "auto";
-  let growEditor: ((required: number) => number) | undefined;
-  const editorPattern = editing
+  const editorPattern = showDraft
     ? document.GetPattern(new ScAddress(startColumn, startRow, tab))
     : undefined;
-  if (editing && columnBand && rowBand) {
+  /** Measures one EditView against its own pane edges. @param columnBand - Pane columns. @param rowBand - Pane rows. @returns Draft geometry and text settings. */
+  function editLayout(columnBand: CalcPaintBand, rowBand: CalcPaintBand) {
+    let editorRuns = props.inputRuns;
+    let growWidth: ((editor: HTMLElement) => void) | undefined;
     const x = xAxis.Position(columnBand, startColumn) + 2;
     const y = yAxis.Position(rowBand, startRow) + 2;
     const width = Math.max(0, xAxis.Extent(startColumn, endColumn) - 4);
@@ -269,7 +268,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const writing = (
       editorPattern?.GetItem(ATTR_WRITINGDIR) as SvxFrameDirectionItem | undefined
     )?.GetValue();
-    editDirection =
+    const editDirection =
       writing === D.Horizontal_RL_TB ? "rtl" : writing === D.Horizontal_LR_TB ? "ltr" : "auto";
     if (!wrap) {
       /** Measures the active surface and expands across cells without changing sheet geometry. @param editor - Draft control. @returns Nothing. */
@@ -311,7 +310,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       !props.inputText.includes("\n") &&
       (props.inputText.startsWith("=") || !props.inputText);
     /** Extends the edit area using the native hundredth-millimetre clipping allowance. @param required - Text height in CSS pixels. @returns Visible height. */
-    growEditor = (required) => {
+    const growEditor = (required: number) => {
       let extent = height;
       const extra = (96 * zoom) / 25.4;
       for (const next of rowBand.cells) {
@@ -321,7 +320,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       }
       return Math.min(limit, extent);
     };
-    editorStyle = {
+    const style: CSSProperties = {
       ...(vertical
         ? { writingMode: "vertical-rl", textOrientation: "mixed", direction: "ltr" }
         : {}),
@@ -338,7 +337,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       width,
       height,
     };
+    return { style, runs: editorRuns, direction: editDirection, growWidth, growEditor } as const;
   }
+  const layout = editing && columnBand && rowBand ? editLayout(columnBand, rowBand) : undefined;
+  const editorStyle = layout?.style;
   useLayoutEffect(
     /** Restores the worksheet client when editing ends. @returns Nothing. */ () => {
       if (inputMode === ScInputMode.SC_INPUT_NONE) grid.current?.focus();
@@ -865,11 +867,25 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     // Only the active copy owns focus, the input and cell controls.
                     const active = cellId === activeId;
                     const atCursor = firstCol === startColumn && firstRow === startRow;
-                    const cursorStyle = !atCursor
-                      ? ""
-                      : active
-                        ? "outline-indigo-700"
-                        : "outline-sky-500";
+                    const draftHere =
+                      showDraft && atCursor && (active || (col === firstCol && r === firstRow));
+                    if (draftHere && !(editing && active))
+                      captions.push(
+                        <ScCellInputMirror
+                          key={`draft-${cellId}`}
+                          pane={pane}
+                          {...editLayout(x, band)}
+                          zoom={zoom}
+                          value={props.inputText}
+                          pattern={editorPattern ?? undefined}
+                        />,
+                      );
+                    const cursorStyle =
+                      !atCursor || draftHere
+                        ? ""
+                        : active
+                          ? "outline-indigo-700"
+                          : "outline-sky-500";
                     const marks = viewData.GetMarkData();
                     const selected =
                       (!(marks.IsMarked() || marks.IsMultiMarked()) && atCursor) ||
@@ -919,7 +935,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           rtl={sheetRtl}
                         />,
                       );
-                    if (active && !editing && !props.referenceMode)
+                    if (active && !showDraft && !props.referenceMode)
                       captions.push(
                         <ScValidationOverlay
                           key={`validation-${cellId}`}
@@ -1021,7 +1037,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         aria-selected={selected}
                         aria-label={`${columnLabel(firstCol)}${firstRow + 1}`}
                         // ARIA combines the cell address with its displayed text.
-                        aria-labelledby={editing && active ? cellId : `${cellId} ${cellId}-text`}
+                        aria-labelledby={draftHere ? cellId : `${cellId} ${cellId}-text`}
                         onPointerDown={
                           /** Focuses the grid and routes selection with button/modifiers intact. @param event - Platform pointer. @returns Nothing. */ (
                             event,
@@ -1040,7 +1056,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                               props.onEdit(position, [event.clientX, event.clientY]);
                           }
                         }
-                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${atCursor ? "outline outline-2 -outline-offset-2" : ""} ${cursorStyle} ${atCursor && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
+                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${cursorStyle ? "outline outline-2 -outline-offset-2" : ""} ${cursorStyle} ${atCursor && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
                         style={cellStyle}
                       >
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
@@ -1063,7 +1079,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           reference={reference}
                           {...{ position, firstCol, firstRow, lastCol, lastRow, sheetRtl }}
                         />
-                        {editing && active ? null : hideValue ? (
+                        {draftHere ? null : hideValue ? (
                           <span id={`${cellId}-text`} className="sr-only">
                             {cell.text}
                           </span>
@@ -1181,7 +1197,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         view={viewData}
         geometry={geometry}
         bindings={props.autoFill}
-        enabled={!editing && !props.referenceMode && !props.auditCell && !props.paintbrush}
+        enabled={!showDraft && !props.referenceMode && !props.auditCell && !props.paintbrush}
       />
       <ScGridPaneRules
         table={table}
@@ -1204,14 +1220,14 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ) : null}
       {editing && (
         <ScCellInput
-          growEditor={growEditor}
-          growWidth={growWidth}
-          direction={editDirection}
+          growEditor={layout?.growEditor}
+          growWidth={layout?.growWidth}
+          direction={layout?.direction ?? "auto"}
           zoom={zoom}
           label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}
           selection={props.inputSelection}
-          runs={editorRuns}
+          runs={layout?.runs ?? props.inputRuns}
           pattern={editorPattern ?? undefined}
           onInput={props.onInput}
           onInputPointerDown={props.onInputPointerDown}
