@@ -221,6 +221,32 @@ test("Writer screen travel retains the table column and reverses multiple steps"
   await expect(first).toHaveText("StartHere");
 });
 
+for (const [key, sourceRow, destinationRow, alignment, expected] of [
+  ["ArrowDown", 1, 2, "start", "MMMM!"],
+  ["ArrowUp", 2, 1, "start", "MMMM!"],
+  ["ArrowDown", 1, 2, "center", "MM!MM"],
+] as const)
+  test(`Writer ${key} retains the caret position of an empty centered cell with ${alignment} alignment in the target`, /** Checks the text insertion point across rows. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const source = page.getByLabel(`Row ${sourceRow} column 1 paragraph 1`, { exact: true });
+    const target = page.getByLabel(`Row ${destinationRow} column 1 paragraph 1`, { exact: true });
+    const center = page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Center", exact: true });
+    await target.click();
+    await page.keyboard.insertText("MMMM");
+    if (alignment === "center") await center.click();
+    await expect(target).toHaveCSS("text-align", alignment);
+    await source.click();
+    await center.click();
+    await expect(source).toHaveCSS("text-align", "center");
+    await page.keyboard.press(key);
+    await page.keyboard.insertText("!");
+    await expect(target).toHaveText(expected, { timeout: 2000 });
+  });
+
 test("Writer modified arrows distinguish word stops from empty paragraph stops", /** Checks logical travel across the end of a table row. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {

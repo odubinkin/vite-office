@@ -3,6 +3,7 @@ import { browserTextLineRect } from "../../../vcl/browser/text-line-measurement"
 import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwCursor } from "../../source/core/crsr/swcrsr";
 import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
+import { writerEmptyCaretRect } from "./writer-empty-caret";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "./writer-selection";
@@ -158,6 +159,12 @@ function inlineCaret(
   trailing = false,
 ): number {
   const { node, offset: index } = getWriterTextCaretPoint(paragraph, offset);
+  // SwCursorShell retains the painted insertion coordinate for UpDown.
+  // An empty paragraph has no DOM text range to supply that coordinate.
+  if (node === paragraph && !paragraph.textContent) {
+    const caret = writerEmptyCaretRect(paragraph);
+    return vertical ? caret.top : caret.left;
+  }
   const range = paragraph.ownerDocument.createRange();
   range.setStart(node, index);
   range.collapse(true);

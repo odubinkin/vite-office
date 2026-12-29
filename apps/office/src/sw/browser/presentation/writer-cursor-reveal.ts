@@ -4,6 +4,7 @@ import type { SvxBrushItem } from "../../../editeng/source/items/frmitems.brush"
 import { RES_BACKGROUND } from "../../inc/hintids";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import type { WriterParagraphProjection } from "./writer-view-projection";
+import { writerEmptyCaretRect } from "../editor/writer-empty-caret";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { SwDoc } from "../../source/core/doc/doc";
@@ -196,25 +197,7 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
     point.hasAttribute("data-writer-paragraph-id") &&
     !point.textContent
   ) {
-    const line = point.getBoundingClientRect();
-    const style = getComputedStyle(point);
-    const vertical = /^(vertical|sideways)-/.test(style.writingMode);
-    const reversed = (style.direction === "rtl") !== (style.writingMode === "sideways-lr");
-    const size = vertical ? point.offsetHeight : point.offsetWidth;
-    const extent = vertical ? line.height : line.width;
-    const indent = (parseFloat(style.textIndent) || 0) * (size ? extent / size : 1);
-    const low = (vertical ? line.top : line.left) + (reversed ? 0 : indent);
-    const high = (vertical ? line.bottom : line.right) - (reversed ? indent : 0);
-    const align = style.textAlign;
-    const inline =
-      align === "center"
-        ? (low + high) / 2
-        : align === "right" || (align === "end" ? !reversed : align !== "left" && reversed)
-          ? high
-          : low;
-    caret = vertical
-      ? new DOMRect(line.left, inline, line.width, 0)
-      : new DOMRect(inline, line.top, 0, line.height);
+    caret = writerEmptyCaretRect(point);
   }
   // Vertical text has a horizontal insertion bar with zero height.
   return caret?.height || caret?.width ? caret : undefined;
