@@ -1,5 +1,6 @@
 /** @fileoverview React counterpart of native gototabdlg.cxx/gotosheetdialog.ui using shared Writer dialog presentation. */
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { CalcGoToSheetRequest } from "../workflows/calc-sheet-workflows";
 /** Source Go to Sheet widget state and completion callbacks. */
@@ -18,12 +19,23 @@ export function ScGoToTabDlg({
     [selected, setSelected] = useState(selectedName),
     entry = useRef<HTMLInputElement>(null),
     list = useRef<HTMLDivElement>(null);
-  useEffect(
-    /** Focuses the native name-mask entry when shown. @returns Nothing. */ () => {
+  /** Shows the current sheet without taking focus from the mask. @returns Nothing. */
+  function revealSelection(): void {
+    list.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }
+  useLayoutEffect(
+    /** Focuses the mask and follows changes to the available list height. @returns Resize cleanup. */ () => {
       entry.current?.focus();
+      if (!list.current || typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(revealSelection);
+      observer.observe(list.current);
+      return /** Releases the list observer. @returns Nothing. */ () => observer.disconnect();
     },
     [],
   );
+  useLayoutEffect(revealSelection, [selected]);
   const visible = names.filter(
     /** Uses native case-sensitive substring matching without trimming the mask. @param name - Actual sheet name. @returns Visible. */ (
       name,
@@ -48,6 +60,7 @@ export function ScGoToTabDlg({
       }
     >
       <form
+        onKeyDownCapture={handleDialogControls}
         data-office-modal-panel="true"
         className="office-dialog-form w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onSubmit={
@@ -60,11 +73,12 @@ export function ScGoToTabDlg({
         }
       >
         <DialogHeader title="Go to Sheet" onClose={onCancel} />
-        <div className="office-dialog-content">
+        <div className="office-dialog-content grid-rows-[auto_auto_minmax(4rem,1fr)]">
           <label className="grid gap-1 text-sm font-semibold text-slate-700">
             Type a Sheet Name
             <input
               ref={entry}
+              aria-keyshortcuts="Alt+T"
               className="rounded-md border border-slate-300 px-3 py-2 font-normal"
               value={mask}
               onChange={
@@ -77,18 +91,19 @@ export function ScGoToTabDlg({
               }
             />
           </label>
-          <div className="mt-4 text-sm font-semibold text-slate-700" id="calc-goto-sheet-label">
+          <div className="text-sm font-semibold text-slate-700" id="calc-goto-sheet-label">
             Sheets
           </div>
           <div
             ref={list}
+            aria-keyshortcuts="Alt+S"
             role="listbox"
             aria-labelledby="calc-goto-sheet-label"
             tabIndex={0}
             aria-activedescendant={
               selected === "" ? undefined : `calc-goto-sheet-${names.indexOf(selected)}`
             }
-            className="mt-1 h-60 overflow-y-auto rounded-md border border-slate-300 p-1"
+            className="h-[calc(20rem+2px)] max-h-full overflow-y-auto rounded-md border border-slate-300"
             onKeyDown={
               /** Implements native single-list selection keys. @param event - List key. @returns Nothing. */ (
                 event,
@@ -98,11 +113,20 @@ export function ScGoToTabDlg({
                   onSubmit(selected);
                   return;
                 }
+                if (event.ctrlKey || event.metaKey || event.altKey || !visible.length) return;
                 const index = visible.indexOf(selected);
-                if (
-                  ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) &&
-                  visible.length > 0
-                ) {
+                if (event.key === "PageDown" || event.key === "PageUp") {
+                  event.preventDefault();
+                  const box = event.currentTarget;
+                  const height =
+                    box.firstElementChild?.getBoundingClientRect().height || box.clientHeight || 1;
+                  // SvImpLBox uses the visible row count less two for the page step.
+                  const page = Math.max(1, Math.floor(box.clientHeight / height) - 2);
+                  const target = index < 0 ? 0 : index + (event.key === "PageDown" ? page : -page);
+                  setSelected(visible[Math.min(visible.length - 1, Math.max(0, target))] as string);
+                  return;
+                }
+                if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
                   event.preventDefault();
                   const next =
                     event.key === "Home"
@@ -126,7 +150,7 @@ export function ScGoToTabDlg({
                   id={`calc-goto-sheet-${names.indexOf(name)}`}
                   role="option"
                   aria-selected={selected === name}
-                  className={`cursor-default rounded px-3 py-1.5 text-sm ${selected === name ? "bg-indigo-100 text-indigo-900" : "text-slate-700 hover:bg-slate-100"}`}
+                  className={`cursor-default truncate rounded px-3 py-1.5 text-sm ${selected === name ? "bg-indigo-100 text-indigo-900" : "text-slate-700 hover:bg-slate-100"}`}
                   onClick={
                     /** Selects a row without changing the document. @returns Nothing. */ () => {
                       setSelected(name);

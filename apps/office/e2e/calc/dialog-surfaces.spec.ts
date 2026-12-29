@@ -1673,6 +1673,9 @@ test("Calc structural cell dialogs cycle through the chosen direction and enable
   await expect(remove.getByRole("radio", { name: /Delete entire column/u })).toBeChecked();
   await page.keyboard.press("Escape");
   await expect(remove).toHaveCount(0);
+  await expect(page.getByRole("grid")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("textbox", { name: "Name Box", exact: true })).toHaveValue("B1");
 });
 
 test("Calc structural group dialog selects columns and cycles back to them", /** Checks group travel from the worksheet menu. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
@@ -1731,4 +1734,86 @@ test("Calc structural merge dialog keeps actions visible on a short screen", /**
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+});
+
+/** Opens the sheet selector through Calc navigation. @param page - Calc tab. @returns Active dialog. */
+async function openSheetSelector(page: Page) {
+  for (const name of ["Sheet", "Navigate", "Go to Sheet…"])
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  return page.getByRole("dialog", { name: "Go to Sheet" });
+}
+
+test("Calc sheet navigation keeps the selected row visible and restores the sheet cursor", /** Verifies native page increments and the first keystroke after accepting. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/calc");
+  const address = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await address.fill("E8");
+  await address.press("Enter");
+  for (let i = 1; i < 14; i++)
+    await page.getByRole("button", { name: "Insert Sheet", exact: true }).click();
+  const dialog = await openSheetSelector(page);
+  const list = dialog.getByRole("listbox");
+  const selected = list.getByRole("option", { selected: true });
+  await expect(selected).toHaveText("Sheet14");
+  await expect(selected).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(list).toBeFocused();
+  for (const [key, sheet] of [
+    ["Home", 1],
+    ["PageDown", 9],
+    ["PageDown", 14],
+    ["PageUp", 6],
+    ["End", 14],
+    ["Home", 1],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(selected).toHaveText("Sheet" + sheet);
+    await expect(selected).toBeInViewport({ ratio: 1 });
+  }
+  const height = (await list.boundingBox())?.height;
+  await page.keyboard.press("Alt+t");
+  await dialog.getByRole("textbox").fill("Sheet14");
+  await expect(list.getByRole("option")).toHaveCount(1);
+  expect((await list.boundingBox())?.height).toBe(height);
+  await dialog.getByRole("textbox").fill("");
+  await page.keyboard.press("Alt+s");
+  await page.keyboard.press("End");
+  await expect(selected).toHaveText("Sheet14");
+  await page.setViewportSize({ width: 390, height: 400 });
+  await expect(selected).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.press("Home");
+  await expect(selected).toHaveText("Sheet1");
+  await expect(selected).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("grid")).toBeFocused();
+  await expect(address).toHaveValue("E8");
+  await page.keyboard.press("ArrowLeft");
+  await expect(address).toHaveValue("D8");
+});
+
+test("Calc sheet navigation cycles within the dialog and returns to the grid on cancel", /** Verifies mask and list mnemonics, Tab wrapping and Escape after filtering. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = await openSheetSelector(page);
+  const entry = dialog.getByRole("textbox");
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(entry).toBeFocused();
+  await entry.fill("Sheet");
+  await page.keyboard.press("Alt+s");
+  const list = dialog.getByRole("listbox");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { selected: true })).toHaveText("Sheet1");
+  await page.keyboard.press("Alt+t");
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("grid")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("textbox", { name: "Name Box", exact: true })).toHaveValue("A2");
 });
