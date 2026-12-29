@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291444-XKEQ0D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:51:06.709Z",
+  "verdict": "pass",
+  "summary": "Align Writer page and list style shortcuts and compact layouts",
+  "evaluated_sha": "887637be333a24ed3b11f09a6ac4f85f65ac8e67",
+  "blueprint_digest": "ee72912637be79cbf8e167f48b756092c97481f1879d60b40ad5de220a75ac2b",
+  "findings": [
+    "Passed 35 Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291444-XKEQ0D/README.md",
+    "887637be333a24ed3b11f09a6ac4f85f65ac8e67"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
