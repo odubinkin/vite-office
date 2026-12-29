@@ -1,10 +1,11 @@
 ---
 id: "202612291145-XWJBDH"
 title: "Align Writer table selection geometry at different zoom levels"
-status: "DOING"
+result_summary: "Retain a device hairline on Writer table selections across density changes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "039407da5a3e41837a60ab1cd8d91ccfa7b6ed03"
   findings:
     - "Passed 18 targeted Writer tests in 3 files, 5 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "039407da5a3e41837a60ab1cd8d91ccfa7b6ed03"
+  message: "🐛 XWJBDH code: Retain a device hairline on Writer table selections across density changes"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer selection geometry at different zoom levels."
+  -
+    author: "CODER"
+    body: "Verified: Passed 18 targeted Writer tests in 3 files, 5 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 18 targeted Writer tests in 3 files, 5 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:52:39.772Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 18 targeted Writer tests in 3 files, 5 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:50:41.760Z"
+doc_updated_at: "2026-12-29T11:52:39.773Z"
 doc_updated_by: "CODER"
 description: "Verify existing Writer table selection placement and stroke thickness during zoom changes and scrolling. Correct mismatches against pinned Writer overlay behavior and check rendered bounds in Chrome."
 sections:
