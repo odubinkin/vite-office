@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291609-1CTQSH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:12:37.397Z",
+  "verdict": "pass",
+  "summary": "Align Calc Multiple Operations reference picking, focus and compact controls",
+  "evaluated_sha": "89a586fb5d672a3efeeea732d975654390ca19f9",
+  "blueprint_digest": "960a72d075410dee8e8f50d6e598dc7285cfa3cdd690d7010dafd428756dfc9a",
+  "findings": [
+    "Passed three targeted Calc tests, Chrome scenario at three sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291609-1CTQSH/README.md",
+    "89a586fb5d672a3efeeea732d975654390ca19f9"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
