@@ -288,18 +288,21 @@ export class SvxNumberFormatShell {
   /** Inserts a compiled document format or reinstates an already removed entry.
    * @param picture - Input code.
    * @param language - Input locale.
+   * @param errorPosition - Formatter syntax offset for the code editor, or zero without a syntax error.
    * @returns Normalized code, locale and key, or absence on rejection.
    */
   AddFormat(
     picture: string,
     language: number,
+    errorPosition: [number] = [0],
   ): { code: string; language: number; key: number } | undefined {
+    errorPosition[0] = 0;
     if (!picture.trim()) return undefined;
     const code = unicode(picture);
     try {
       const key: [number] = [this.document.GetEntryKey(code, language)];
       if (key[0] === NONE) {
-        if (!this.document.PutEntry(code, [0], [T.ALL], key, language)) return undefined;
+        if (!this.document.PutEntry(code, errorPosition, [T.ALL], key, language)) return undefined;
       } else if (!this.removed.delete(key[0])) return undefined;
       const entry = this.document.GetEntry(key[0]);
       if (!entry) return undefined;

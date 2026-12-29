@@ -936,3 +936,26 @@ it("preserves the pinned justify-method rewrite after visiting a mixed Alignment
   ).toBe(SvxCellHorJustify.Block);
   expect(controller.shell.GetUndoManager().GetUndoActionCount()).toBe(1);
 });
+
+it("ignores number format syntax errors without losing other tab edits", /** Checks the native FillItemSet failure boundary. @returns Completion. */ async () => {
+  const { controller } = mount();
+  const doc = controller.shell.GetDocument();
+  open();
+  fireEvent.change(dialog().getByLabelText("Format Code"), { target: { value: "0.0000" } });
+  await accept();
+  const key = doc.GetNumberFormat(0, 0, 0);
+  expect(key).not.toBe(0);
+  open();
+  const modal = dialog();
+  const code = modal.getByLabelText("Format Code");
+  fireEvent.change(code, { target: { value: "0.00;[>1]0" } });
+  expect(code).toHaveAttribute("aria-invalid", "true");
+  fireEvent.click(modal.getByRole("tab", { name: "Alignment" }));
+  fireEvent.click(modal.getByRole("checkbox", { name: "Wrap text automatically" }));
+  expect(modal.getByRole("button", { name: "OK" })).toBeEnabled();
+  await accept();
+  expect(screen.queryByRole("dialog", { name: "Format Cells" })).toBeNull();
+  expect(doc.GetNumberFormat(0, 0, 0)).toBe(key);
+  const pattern = doc.GetPattern(new ScAddress(0, 0));
+  expect((pattern?.GetItem(ATTR_LINEBREAK) as ScLineBreakCell).GetValue()).toBe(true);
+});

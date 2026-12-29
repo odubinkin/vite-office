@@ -17,7 +17,11 @@ it("keeps preview drafts outside the native catalog and restores rejected additi
     expect(dialog.Describe('0.0000" another"', language)).toBeDefined();
     expect(dialog.GetFormats(T.DEFINED, language)).toEqual([]);
     expect(dialog.AddFormat("", language)).toBeUndefined();
-    const entry = dialog.AddFormat(code, language);
+    const error: [number] = [0];
+    expect(dialog.AddFormat("0.00;[>1]0", language, error)).toBeUndefined();
+    expect(error[0]).toBe(5);
+    const entry = dialog.AddFormat(code, language, error);
+    expect(error[0]).toBe(0);
     assert(entry);
     expect(dialog.FindEntry(code, language)).toBe(entry.key);
     expect(dialog.AddFormat(code, language)).toBeUndefined();

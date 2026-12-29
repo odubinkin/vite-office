@@ -128,10 +128,15 @@ export function NumberFormatTabPage({
 
   /** Applies the original Add action and selects its normalized result in the gallery. @returns Nothing. */
   function addFormat(): void {
-    const added = numbers.AddFormat(code, language);
+    const errorPosition: [number] = [0];
+    const added = numbers.AddFormat(code, language, errorPosition);
     if (!added) {
-      formatCode.current?.focus();
-      formatCode.current?.select();
+      const field = formatCode.current;
+      if (field) {
+        field.focus();
+        const end = field.value.length;
+        field.setSelectionRange(errorPosition[0] < 0 ? end : errorPosition[0], end);
+      }
       return;
     }
     const addedType = numbers.Describe(added.code, added.language)?.type ?? T.ALL;

@@ -482,3 +482,31 @@ test("Writer number format gallery accepts the selected row with Enter", /** Che
   await page.keyboard.press("Control+z");
   await expect(cell).toHaveText("42");
 });
+
+test("Writer number format syntax errors select only the rejected suffix", /** Exercises Add and correction through the native table dialog. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await cell.click();
+  await page.keyboard.type("-42");
+  await openBrowserMenu(page, "Table");
+  await page.getByRole("menuitem", { name: /Number Format/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Format Number" });
+  const code = dialog.getByRole("textbox", { name: "Format Code" });
+  await code.fill("0.00;[>1]0");
+  await expect(code).toHaveAttribute("aria-invalid", "true", { timeout: 2500 });
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(code).toBeFocused();
+  expect(
+    await code.evaluate(
+      /** Reads the selected invalid fragment. @param field - Format code. @returns Selection. */
+      (field: HTMLInputElement) =>
+        field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0),
+    ),
+  ).toBe("[>1]0");
+  await page.keyboard.insertText("-0.00");
+  await expect(code).toHaveValue("0.00;-0.00");
+  await code.press("Enter");
+  await expect(cell).toHaveText("-42.00");
+});

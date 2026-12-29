@@ -172,7 +172,6 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
             event,
           ) => {
             event.preventDefault();
-            if (invalid) return;
             const items = model.output.Clone();
             if (frameEdited) model.borders.FillItemSet(items);
             if (alignmentVisited) model.alignment.FillItemSet(items);
@@ -180,7 +179,8 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
               if (cellFormatPages[tab]?.[0] === "background") rememberBackgroundColor();
               model.background.FillItemSet(items);
             }
-            onSubmit({ items, ...(numbers ? { format: numbers } : {}) });
+            // CUI FillItemSet omits a rejected format without discarding other pages.
+            onSubmit({ items, ...(numbers && !invalid ? { format: numbers } : {}) });
           }
         }
       >
@@ -285,7 +285,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
           <button type="button" className="office-dialog-secondary" onClick={reset}>
             Reset
           </button>
-          {invalid && (
+          {invalid && cellFormatPages[tab]?.[0] === "numbers" && (
             <output aria-live="polite" className="text-sm text-red-700">
               Invalid format code
             </output>
@@ -293,7 +293,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
           <button type="button" className="office-dialog-secondary ml-auto" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className="office-dialog-primary" disabled={invalid}>
+          <button type="submit" className="office-dialog-primary">
             OK
           </button>
         </div>
