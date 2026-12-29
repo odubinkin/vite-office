@@ -155,6 +155,15 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
   const selection = host.ownerDocument.getSelection();
   const point = selection?.focusNode;
   if (!point || !selection || !host.contains(point)) return undefined;
+  // The DOM endpoint for SwSpecialPos BEFORE is just after a noneditable
+  // list marker. Its collapsed range has no line box, so use the painted bar.
+  if (point instanceof HTMLElement && selection.isCollapsed) {
+    const marker = point.childNodes[selection.focusOffset - 1];
+    if (marker instanceof HTMLElement && marker.hasAttribute("data-writer-list-marker")) {
+      const bar = marker.querySelector("[data-writer-label-caret]")?.getBoundingClientRect();
+      if (bar?.height || bar?.width) return bar;
+    }
+  }
   const range = host.ownerDocument.createRange();
   range.setStart(point, selection.focusOffset);
   range.collapse(true);

@@ -57,6 +57,24 @@ function textCaret(element: HTMLParagraphElement, offset: number): void {
   selection.setBaseAndExtent(text, offset, text, offset);
 }
 it.each([false, true])(
+  "horizontal arrows stop at a visible label before leaving the paragraph cell=%s",
+  /** Checks bullets and numbering without inserting a marker character. @param cell - Table context. @returns Nothing. */ (
+    cell,
+  ) => {
+    const f = fixture(cell);
+    textCaret(f.element, 0);
+    expect(fireEvent.keyDown(f.element, { key: "ArrowLeft" })).toBe(false);
+    expect(f.shell.IsInFrontOfLabel()).toBe(true);
+    expect(f.marker.querySelector("[data-writer-label-caret]")).not.toBeNull();
+    expect(fireEvent.keyDown(f.element, { key: "ArrowRight" })).toBe(false);
+    expect(f.shell.IsInFrontOfLabel()).toBe(false);
+    expect(f.shell.getShellCursor().GetPoint().GetNode()).toBe(f.node);
+    expect(f.shell.getShellCursor().GetPoint().GetContentIndex()).toBe(0);
+    fireEvent.keyDown(f.element, { key: "ArrowLeft", shiftKey: true });
+    expect(f.shell.IsInFrontOfLabel()).toBe(false);
+  },
+);
+it.each([false, true])(
   "mounted repeated Home paints native label and End clears cell=%s",
   /** Checks actual DOM/native cursor owner and continued native editing. @param cell - Cell context. @returns Nothing. */ (
     cell,

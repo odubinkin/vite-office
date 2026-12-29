@@ -551,7 +551,8 @@ export function writerArrowTarget(
   point: WriterCursorPosition,
   key: string,
   retainedX: number | undefined,
-  selection: false | "extendSingleBox" | "extendBoxes" | "releaseBoxes" | "releaseText",
+  selection:
+    false | "extendSingleBox" | "extendBoxes" | "releaseBoxes" | "releaseText" | "extendText",
   modified?: ModifiedTravel,
   cursor?: SwCursor,
 ) {
@@ -578,7 +579,27 @@ export function writerArrowTarget(
   const forward = (key === "ArrowRight") !== (source.dir === "rtl");
   if (selecting) return forward ? ("next" as const) : ("previous" as const);
   const edge = forward ? source.dataset.writerFragmentEnd : source.dataset.writerFragmentStart;
-  if (point.inFrontOfLabel) return;
+  // SwCursorShell::LeftRight treats the visible label as a separate stop
+  // at offset zero. Extending a text selection must cross the paragraph edge.
+  if (forward && point.inFrontOfLabel)
+    return { point: { ...point, inFrontOfLabel: false }, x: undefined };
+  if (
+    !forward &&
+    !point.inFrontOfLabel &&
+    point.offset === 0 &&
+    selection !== "extendText" &&
+    point.nodeIndex !== undefined
+  ) {
+    const node = cursor
+      ?.GetPoint()
+      .GetNode()
+      .GetDoc()
+      .GetNodes()
+      .at(point.nodeIndex)
+      ?.GetTextNode();
+    if (node?.HasVisibleNumberingOrBullet())
+      return { point: { ...point, inFrontOfLabel: true }, x: undefined };
+  }
   if (point.offset !== Number(edge)) {
     if (mode !== "horizontal-tb" || releasing) return stepInlineText(source, point, forward);
     // SwTextFrame::GetFrameAtPos assigns the shared offset to the follow.
@@ -623,7 +644,7 @@ export function writerArrowTarget(
     }
   }
   // Native DOM travel at a logical edge would enter the preceding page's body.
-  if (!frame) return repeated ? null : undefined;
+  if (!frame) return repeated || point.inFrontOfLabel ? null : undefined;
   const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
   const position = getWriterDomPosition(caret.node, caret.offset);
   if (position) return { point: position, x: undefined };

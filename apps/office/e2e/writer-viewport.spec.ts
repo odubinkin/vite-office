@@ -861,6 +861,12 @@ for (const target of ["body", "table"] as const)
       await expect(body).toBeFocused();
       await expect(line).toBeInViewport({ timeout: 2200 });
     }
+    await scrollAway();
+    await page.keyboard.press("ArrowLeft");
+    const labelCaret = line.locator("..").locator("[data-writer-label-caret]");
+    await expect(labelCaret).toBeInViewport({ timeout: 2200 });
+    await page.keyboard.press("ArrowRight");
+    await expect(labelCaret).toHaveCount(0);
     await page.keyboard.type("X");
     await expect(line).toHaveText("XCurrent item");
     await page.keyboard.press("End");

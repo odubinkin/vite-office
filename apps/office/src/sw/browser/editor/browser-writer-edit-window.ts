@@ -533,9 +533,11 @@ export class BrowserWriterEditWindow {
               ? event.shiftKey
                 ? "extendBoxes"
                 : "releaseBoxes"
-              : !event.shiftKey && selection.mark
-                ? "releaseText"
-                : false;
+              : event.shiftKey
+                ? "extendText"
+                : selection.mark
+                  ? "releaseText"
+                  : false;
           // SwCursor::UpDown exchanges reversed endpoints when the table
           // cursor returns to one cell. Horizontal travel keeps its direction.
           const logical =
