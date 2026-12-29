@@ -1,10 +1,11 @@
 ---
 id: "202612290644-R4E1E2"
 title: "Audit connected Writer and Calc toolbar icon rendering"
-status: "DOING"
+result_summary: "use pinned Colibre images for the Writer contour toolbar"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c60cf14beaf93e98fd0d7edf8c190666c1b75eb2"
   findings:
     - "Two mounted tests and seven browser cases passed. Production build, scoped ESLint and git diff --check passed."
-commit: null
+commit:
+  hash: "c60cf14beaf93e98fd0d7edf8c190666c1b75eb2"
+  message: "🐛 R4E1E2 code: use pinned Colibre images for the Writer contour toolbar"
 comments:
   -
     author: "CODER"
     body: "Start: Audit toolbar button rendering and verify confirmed discrepancies with focused tests."
+  -
+    author: "CODER"
+    body: "Verified: Two mounted tests and seven browser cases passed. Production build, scoped ESLint and git diff --check passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Two mounted tests and seven browser cases passed. Production build, scoped ESLint and git diff --check passed."
+  -
+    type: "status"
+    at: "2026-12-29T06:52:19.728Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Two mounted tests and seven browser cases passed. Production build, scoped ESLint and git diff --check passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T06:50:51.901Z"
+doc_updated_at: "2026-12-29T06:52:19.729Z"
 doc_updated_by: "CODER"
 description: "Review connected toolbar actions against pinned LibreOffice definitions, repair confirmed icon or label mismatches and cover rendered controls."
 sections:
