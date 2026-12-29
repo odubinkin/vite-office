@@ -1,10 +1,11 @@
 ---
 id: "202612291110-T5ZTSP"
 title: "Audit Writer arrow travel across merged table cells"
-status: "DOING"
+result_summary: "Retain Writer arrow coordinates across intervening narrow tables"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "7799afd07754962f0b49b390c11d46fa0c6e7b02"
   findings:
     - "Passed 22 related Writer browser cases and the corrected regression separately, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "7799afd07754962f0b49b390c11d46fa0c6e7b02"
+  message: "🐛 T5ZTSP code: Retain Writer arrow coordinates across intervening narrow tables"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer table tracking in existing arrow navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 22 related Writer browser cases and the corrected regression separately, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 22 related Writer browser cases and the corrected regression separately, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:22:13.874Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 22 related Writer browser cases and the corrected regression separately, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:20:44.596Z"
+doc_updated_at: "2026-12-29T11:22:13.875Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer vertical arrow navigation, caret position and viewport behavior at merged table boundaries against the pinned source. Reproduce and fix confirmed differences."
 sections:
