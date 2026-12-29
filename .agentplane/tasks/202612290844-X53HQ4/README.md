@@ -1,10 +1,11 @@
 ---
 id: "202612290844-X53HQ4"
 title: "Align Writer scrolling on table layout formatting and history"
-status: "DOING"
+result_summary: "Follow explicit Writer table layout commands through grouped history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "97498e43176ba60e3a3dca129e0d5e7130c3a16e"
   findings:
     - "Passed 60 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "97498e43176ba60e3a3dca129e0d5e7130c3a16e"
+  message: "🐛 X53HQ4 code: Follow explicit Writer table layout commands through grouped history"
 comments:
   -
     author: "CODER"
     body: "Start: Check scrolling and focus across Writer table layout commands and history."
+  -
+    author: "CODER"
+    body: "Verified: Passed 60 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 60 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T08:49:49.887Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 60 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T08:48:40.038Z"
+doc_updated_at: "2026-12-29T08:49:49.888Z"
 doc_updated_by: "CODER"
 description: "Check explicit table layout commands and distinguish pointer resizing during caret reveal on existing Writer controls."
 sections:
