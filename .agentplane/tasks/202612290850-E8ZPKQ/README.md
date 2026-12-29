@@ -1,10 +1,11 @@
 ---
 id: "202612290850-E8ZPKQ"
 title: "Audit Writer row and column sizing commands and cursor visibility"
-status: "DOING"
+result_summary: "Reveal the Writer cursor after row and column sizing commands and replay"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "7adf58a088b6913febbd39c8d1101d772f39c25c"
   findings:
     - "Passed 80 focused Writer tests, 19 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "7adf58a088b6913febbd39c8d1101d772f39c25c"
+  message: "🐛 E8ZPKQ code: Reveal the Writer cursor after row and column sizing commands and replay"
 comments:
   -
     author: "CODER"
     body: "Start: Check scrolling and focus across Writer row and column sizing."
+  -
+    author: "CODER"
+    body: "Verified: Passed 80 focused Writer tests, 19 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 80 focused Writer tests, 19 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T08:56:24.997Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 80 focused Writer tests, 19 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T08:55:13.511Z"
+doc_updated_at: "2026-12-29T08:56:24.997Z"
 doc_updated_by: "CODER"
 description: "Compare connected sizing commands with pinned Writer, correct action and history behavior without changing pointer resizing."
 sections:
