@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292318-N5KXPE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T23:23:47.256Z",
+  "verdict": "pass",
+  "summary": "Move Calc edit caret from the active selection endpoint",
+  "evaluated_sha": "8c4e7be2e0aaa04f0cc37529ddeeb02a6560f668",
+  "blueprint_digest": "f13ab3dd93229a9e5865fd1506ebf9ca9b3f9559a8c5a27d26691db8898cf720",
+  "findings": [
+    "Passed 56 Calc unit tests and 48 targeted Chrome scenarios across the initial run and focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292318-N5KXPE/README.md",
+    "8c4e7be2e0aaa04f0cc37529ddeeb02a6560f668"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
