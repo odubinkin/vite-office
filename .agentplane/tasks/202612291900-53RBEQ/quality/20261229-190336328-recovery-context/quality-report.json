@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291900-53RBEQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:03:36.328Z",
+  "verdict": "pass",
+  "summary": "Retain pending number format comments across code and option edits",
+  "evaluated_sha": "1c0b5c569364bf41958928431c958237a8abb4a1",
+  "blueprint_digest": "d03204416be16f6918f9c75d0f4460b92eb0e88206eabc3163870fad45075cfb",
+  "findings": [
+    "Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291900-53RBEQ/README.md",
+    "1c0b5c569364bf41958928431c958237a8abb4a1"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
