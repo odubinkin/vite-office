@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291727-F32DGE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:33:16.885Z",
+  "verdict": "pass",
+  "summary": "Preserve manual Calc filter range picking and restore focus on completion",
+  "evaluated_sha": "8a878a5b9bd473094db09ab732a627313823056c",
+  "blueprint_digest": "772af44196e61bb7f9e182c75d9ae43f22406cb1a8b215877f2b113a1804fd9c",
+  "findings": [
+    "Passed 11 Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291727-F32DGE/README.md",
+    "8a878a5b9bd473094db09ab732a627313823056c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
