@@ -92,6 +92,44 @@ for (const viewport of [
     } else expect(geometry.content).toBe(geometry.width);
     await toolbar.getByRole("button", { name: "Headers and Footers" }).click();
     const editor = page.getByRole("dialog", { name: /^Headers\/Footers/ });
+    const images = new Set<string>();
+    for (const name of [
+      "Bold",
+      "Italic",
+      "Underline",
+      "Text Attributes",
+      "Title / File Name",
+      "Sheet Name",
+      "Page Number",
+      "Number of Pages",
+      "Date",
+      "Time",
+    ]) {
+      const tool = editor.getByRole("button", { name, exact: true });
+      await expect(tool).toHaveText("", { timeout: 2000 });
+      const image = tool.locator("svg.office-colibre");
+      await expect(image).toBeVisible();
+      const size = ["Bold", "Italic", "Underline"].includes(name) ? 24 : 16;
+      await expect(image).toHaveCSS("width", size + "px");
+      images.add(
+        await image.evaluate(
+          /** Decodes the deployed resource without depending on its generated filename. @param element - Command SVG. @returns Loaded image URL. */ async (
+            element,
+          ) => {
+            const resource = new Image();
+            resource.src = element.querySelector("image")?.getAttribute("href") ?? "";
+            await resource.decode();
+            return resource.src;
+          },
+        ),
+      );
+    }
+    expect(images.size).toBe(10);
+    const files = editor.getByRole("button", { name: "Title / File Name" });
+    await files.click();
+    await expect(editor.getByRole("button", { name: "Path/File Name", exact: true })).toBeVisible();
+    await files.press("Escape");
+    await expect(files).toHaveAttribute("aria-expanded", "false");
     const left = editor.getByRole("textbox", { name: "Left area" });
     await left.pressSequentially("Page ");
     await editor.getByRole("button", { name: "Page Number", exact: true }).click();

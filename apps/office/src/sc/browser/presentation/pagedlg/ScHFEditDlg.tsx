@@ -2,6 +2,18 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { assert } from "../../../../sal/inc/cassert";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
+import { glyph } from "../../../../framework/browser/presentation/colibre-icon";
+import { ToolboxDropdownArrow } from "../../../../vcl/browser/ToolboxDropdownArrow";
+import BoldImage from "../../../../icon-themes/colibre_svg/cmd/lc_bold.svg";
+import ItalicImage from "../../../../icon-themes/colibre_svg/cmd/lc_italic.svg";
+import UnderlineImage from "../../../../icon-themes/colibre_svg/cmd/lc_underline.svg";
+import TextImage from "../../../../icon-themes/colibre_svg/cmd/sc_text.svg";
+import FileImage from "../../../../icon-themes/colibre_svg/cmd/sc_open.svg";
+import SheetImage from "../../../../icon-themes/colibre_svg/cmd/sc_inserttable.svg";
+import PageImage from "../../../../icon-themes/colibre_svg/cmd/sc_insertpagenumberfield.svg";
+import PagesImage from "../../../../icon-themes/colibre_svg/cmd/sc_insertpagecountfield.svg";
+import DateImage from "../../../../icon-themes/colibre_svg/cmd/sc_datefield.svg";
+import TimeImage from "../../../../icon-themes/colibre_svg/cmd/sc_timefield.svg";
 import { ESelection } from "../../../../editeng/inc/ESelection";
 import * as EE from "../../../../editeng/inc/eeitem";
 import { SvxFontItem } from "../../../../editeng/inc/fontitem";
@@ -38,16 +50,28 @@ interface Props {
   readonly onSubmit: (items: SfxItemSet) => void;
 }
 
-const fieldGroups = [
-  ["Title", "File Name", "Path/File Name"],
-  ["Sheet Name", "Page Number", "Number of Pages", "Date", "Time"],
+// headerfootercontent.ui uses large formatting commands and small sc/res
+// aliases resolved through icon-themes/colibre/links.txt.
+const BoldIcon = glyph(BoldImage);
+const ItalicIcon = glyph(ItalicImage);
+const UnderlineIcon = glyph(UnderlineImage);
+const TextIcon = glyph(TextImage);
+const FileIcon = glyph(FileImage);
+const fileFields = ["Title", "File Name", "Path/File Name"] as const;
+const fieldTools = [
+  ["Sheet Name", glyph(SheetImage)],
+  ["Page Number", glyph(PageImage)],
+  ["Number of Pages", glyph(PagesImage)],
+  ["Date", glyph(DateImage)],
+  ["Time", glyph(TimeImage)],
 ] as const;
 const sizes = [
   6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 48, 54, 60, 66,
   72, 80, 88, 96,
 ];
 const control = "rounded border border-slate-300 bg-white px-2 py-1";
-const toggle = control + " aria-pressed:border-indigo-500 aria-pressed:bg-indigo-50";
+const tool =
+  "inline-flex size-8 shrink-0 items-center justify-center rounded border border-transparent hover:bg-slate-100 aria-pressed:border-indigo-500 aria-pressed:bg-indigo-50";
 
 /** Looks up one mounted entry of the dialog model. @param entries - Dialog pages or regions. @param index - Current index. @returns Existing entry. */
 function at<T>(entries: readonly T[], index: number): NonNullable<T> {
@@ -169,7 +193,7 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
     }
     setFiles(false);
     if (
-      !fieldGroups[0].some(
+      !fileFields.some(
         /** Checks whether `entry` equals `field`. @param entry - Candidate entry. @returns Whether the condition holds. */ (
           entry,
         ) => entry === field,
@@ -436,7 +460,7 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
             </select>
             <button
               type="button"
-              className={toggle + " font-bold"}
+              className={tool}
               aria-label="Bold"
               aria-pressed={bold}
               onClick={
@@ -444,11 +468,11 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                   format([weightItem(!bold)])
               }
             >
-              B
+              <BoldIcon size={24} />
             </button>
             <button
               type="button"
-              className={toggle + " italic"}
+              className={tool}
               aria-label="Italic"
               aria-pressed={italic}
               onClick={
@@ -456,11 +480,11 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                   format([postureItem(!italic)])
               }
             >
-              I
+              <ItalicIcon size={24} />
             </button>
             <button
               type="button"
-              className={toggle + " underline"}
+              className={tool}
               aria-label="Underline"
               aria-pressed={underline}
               onClick={
@@ -468,11 +492,12 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                   format([underlineItem(!underline)])
               }
             >
-              U
+              <UnderlineIcon size={24} />
             </button>
             <button
               type="button"
-              className={control}
+              className={tool}
+              aria-label="Text Attributes"
               onClick={
                 /** Activates the "Text Attributes" control. @returns Nothing. */ () => {
                   page.selectedPreset = undefined;
@@ -481,7 +506,7 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                 }
               }
             >
-              Text Attributes
+              <TextIcon />
             </button>
           </div>
           <div role="group" aria-label="Field" className="flex flex-wrap items-start gap-2">
@@ -489,16 +514,18 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
             <div className="relative">
               <button
                 type="button"
-                className={control}
+                className={tool + " w-11 gap-1"}
+                aria-label="Title / File Name"
                 aria-expanded={files}
                 aria-haspopup="true"
                 onClick={/** Updates the files. @returns Nothing. */ () => setFiles(!files)}
               >
-                Title / File Name
+                <FileIcon />
+                <ToolboxDropdownArrow />
               </button>
               {files && (
                 <div className="absolute z-10 mt-1 grid w-max rounded border border-slate-300 bg-white p-1 shadow-md">
-                  {fieldGroups[0].map(
+                  {fileFields.map(
                     /** Renders one button for the source entry. @param field - Source entry. @returns Rendered element. */ (
                       field,
                     ) => (
@@ -518,20 +545,22 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                 </div>
               )}
             </div>
-            {fieldGroups[1].map(
-              /** Renders one button for the source entry. @param field - Source entry. @returns Rendered element. */ (
+            {fieldTools.map(
+              /** Renders one button for the source entry. @param field - Source entry. @returns Rendered element. */ ([
                 field,
-              ) => (
+                Icon,
+              ]) => (
                 <button
                   key={field}
                   type="button"
-                  className={control}
+                  className={tool}
+                  aria-label={field}
                   onClick={
                     /** Inserts the chosen native header or footer field. @returns Nothing. */ () =>
                       insert(field)
                   }
                 >
-                  {field}
+                  <Icon />
                 </button>
               ),
             )}
