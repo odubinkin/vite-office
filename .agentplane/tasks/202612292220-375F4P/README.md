@@ -1,10 +1,11 @@
 ---
 id: "202612292220-375F4P"
 title: "Match Calc input line and cell edit selection feedback"
-status: "DOING"
+result_summary: "Mirror Calc formula line selection in the active cell and reveal the selected text"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a3927d057b463dd1efa4a00b290c300d5c536529"
   findings:
     - "Passed 68 targeted Calc tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a3927d057b463dd1efa4a00b290c300d5c536529"
+  message: "🐛 375F4P code: Mirror Calc formula line selection in the active cell and reveal the selected text"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard behavior of existing Calc grid with pinned ScInputHandler and EditView and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 68 targeted Calc tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 68 targeted Calc tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:26:11.034Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 68 targeted Calc tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:25:05.769Z"
+doc_updated_at: "2026-12-29T22:26:11.035Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc input line and grid editing selection, scroll and visible range feedback with pinned input handler and EditView. Repair confirmed mismatches and verify in targeted browser and unit tests."
 sections:
