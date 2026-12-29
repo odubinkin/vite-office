@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291818-1M4TAM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:21:40.473Z",
+  "verdict": "pass",
+  "summary": "Align activated Writer Navigator headings at the viewport top",
+  "evaluated_sha": "c748c6c963553dd66c37c25099fea6095fe75ad2",
+  "blueprint_digest": "d69978d1de93c5e58bc3b4f7ef5e7b326cc6b9ba3f54a84611aa03b440ffce67",
+  "findings": [
+    "Passed 25 targeted Writer tests, 4 Chrome checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291818-1M4TAM/README.md",
+    "c748c6c963553dd66c37c25099fea6095fe75ad2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
