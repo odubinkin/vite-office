@@ -131,7 +131,10 @@ export function WriterFramePositionPage({
                   : input.printHeight;
             const relative = value[percent] > 0 && value[percent] !== SwFormatFrameSize.SYNCED;
             return (
-              <div key={axis} className="grid grid-cols-[1fr_8rem_1fr_1fr] items-center gap-2">
+              <div
+                key={axis}
+                className="grid grid-cols-2 sm:grid-cols-[1fr_8rem_1fr_1fr] items-center gap-2"
+              >
                 <label htmlFor={`${id}-${axis}`}>{name}</label>
                 {relative ? (
                   <input
@@ -215,7 +218,7 @@ export function WriterFramePositionPage({
                   AutoSize
                 </label>
                 {relative && (
-                  <div className="col-start-2 col-span-3">
+                  <div className="col-span-2 sm:col-start-2 sm:col-span-3">
                     <FrameSelect
                       label={`${name} relative to`}
                       options={[
@@ -298,7 +301,7 @@ export function WriterFramePositionPage({
           </label>
         )}
         {!inline && (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <FrameSelect
               label="Horizontal"
               options={htmlPage ? [[H.NONE, "From Left"]] : page ? pageHorizontal : horizontal}
@@ -335,7 +338,7 @@ export function WriterFramePositionPage({
             />
           </div>
         )}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <FrameSelect
             label="Vertical"
             options={

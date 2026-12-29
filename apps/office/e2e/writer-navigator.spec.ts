@@ -1,4 +1,5 @@
 /** @fileoverview Verifies the modeless Writer Navigator menu, shortcut and native cursor activation. */
+import { checkFramePages } from "../test-support/frame-dialog-e2e";
 import { expectCommandImages } from "./shared/command-images";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
@@ -869,6 +870,27 @@ test("Writer opens the native Wrap page from Format for a floating image", /** E
   const dialog = page.getByRole("dialog", { name: "Image", exact: true });
   await openWrapPage(page);
   await expect(dialog.getByRole("tab", { name: "Wrap", exact: true })).toBeFocused();
+  await checkFramePages(dialog);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Shift+F10");
+  await page
+    .getByRole("menu", { name: "Writer context menu" })
+    .getByRole("menuitem", { name: "Image Properties…", exact: true })
+    .click();
+  await expect(dialog.getByRole("tab", { name: "Crop" })).toBeVisible();
+  await checkFramePages(dialog);
+  await dialog.getByRole("tab", { name: "Crop", exact: true }).click();
+  const edge = dialog.getByRole("spinbutton", { name: "Left", exact: true });
+  const previous = await edge.getAttribute("aria-valuenow");
+  await edge.press("ArrowDown");
+  await expect(edge).not.toHaveAttribute("aria-valuenow", previous ?? "");
+  const changed = await edge.getAttribute("aria-valuenow");
+  await edge.press("Control+PageDown");
+  await expect(dialog.getByRole("tab", { name: "Borders" })).toBeFocused();
+  await page.keyboard.press("Control+PageUp");
+  await expect(edge).toHaveAttribute("aria-valuenow", changed ?? "");
+  await page.keyboard.press("Escape");
+  await openWrapPage(page);
   const left = dialog.getByRole("spinbutton", { name: "Left", exact: true });
   const leftBefore = await left.getAttribute("aria-valuetext");
   const bottom = dialog.getByRole("spinbutton", { name: "Bottom", exact: true });

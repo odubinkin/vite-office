@@ -1,4 +1,5 @@
 /** @fileoverview Verifies selected text frame Properties and native appearance across dialog tabs. */
+import { checkFramePages } from "../test-support/frame-dialog-e2e";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
@@ -47,6 +48,7 @@ test("Writer edits a selected frame's native size, borders and area with one Und
     .click();
   const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
   await expect(dialog.getByRole("tab", { name: "Position and Size" })).toBeFocused();
+  await checkFramePages(dialog);
   await dialog.getByRole("spinbutton", { name: "Width", exact: true }).press("ArrowUp");
   await dialog.getByRole("tab", { name: "Wrap", exact: true }).click();
   await expect(dialog.getByRole("radio", { name: "Wrap Off", exact: true })).toBeVisible();

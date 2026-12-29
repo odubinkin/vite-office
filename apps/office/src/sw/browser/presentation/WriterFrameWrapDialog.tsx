@@ -78,7 +78,7 @@ export function WriterFrameWrapDialog({
       onKeyDown={
         /** Cancels the owning Wrap request. @param event - Key event. @returns Nothing. */
         (event) => {
-          if (event.key === "Escape") {
+          if (event.key === "Escape" && !event.defaultPrevented) {
             event.preventDefault();
             event.stopPropagation();
             onCancel();
@@ -98,7 +98,11 @@ export function WriterFrameWrapDialog({
         }
       >
         <WriterDialogHeader title={title} onClose={onCancel} />
-        <div role="tablist" aria-label={title} className="border-b border-slate-300 px-4">
+        <div
+          role="tablist"
+          aria-label={title}
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2 sm:flex-wrap"
+        >
           <button
             type="button"
             role="tab"
@@ -106,7 +110,7 @@ export function WriterFrameWrapDialog({
             id={`${id}-tab`}
             aria-selected="true"
             aria-controls={`${id}-page`}
-            className="border-b-2 border-indigo-600 px-3 py-2 text-sm"
+            className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
           >
             {localization.GetText("writer.wrap-page.title", "Wrap")}
           </button>
@@ -115,7 +119,7 @@ export function WriterFrameWrapDialog({
           role="tabpanel"
           id={`${id}-page`}
           aria-labelledby={`${id}-tab`}
-          className="writer-dialog-content"
+          className="writer-dialog-content grid-cols-1"
         >
           <WriterFrameWrapPage
             input={input}
@@ -146,7 +150,7 @@ export function WriterFrameWrapDialog({
           >
             {localization.GetText("office.cancel", "Cancel")}
           </button>
-          <button type="submit" className="rounded bg-indigo-600 px-3 py-1 text-sm text-white">
+          <button type="submit" className="writer-dialog-primary">
             {localization.GetText("office.ok", "OK")}
           </button>
         </div>
@@ -213,7 +217,7 @@ export function WriterFrameWrapPage({
           ),
         )}
       </fieldset>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <fieldset className="grid gap-2 border border-slate-300 p-3">
           <legend className="px-1 text-sm font-semibold">
             {localization.GetText("writer.wrap-page.spacing", "Spacing")}

@@ -52,7 +52,7 @@ export function GraphicCropTabPage({
     <div className="grid gap-4">
       <fieldset disabled={disabled || !width || !height}>
         <legend>Crop</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="grid gap-2">
             <label>
               <input
@@ -82,8 +82,8 @@ export function GraphicCropTabPage({
               /** Presents one native crop edge. @param side - Edge index. @returns Crop spin. */ (
                 side,
               ) => (
-                <label key={side}>
-                  {sides[side]}{" "}
+                <label key={side} className="grid gap-1">
+                  {sides[side]}
                   <MetricField
                     unit={unit}
                     aria-label={sides[side]}
@@ -120,7 +120,7 @@ export function GraphicCropTabPage({
                   vectorEffect="non-scaling-stroke"
                 />
               </svg>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <output aria-label="Original image dimensions">
                   {formatExtent(width)} × {formatExtent(height)}
                   {pixels.Width() && pixels.Height() ? (
@@ -191,8 +191,8 @@ export function GraphicCropTabPage({
           /** Presents an axis metric spin. @param axis - Original axis. @returns Metric field. */ (
             axis,
           ) => (
-            <label key={axis}>
-              {axes[axis]}{" "}
+            <label key={axis} className="grid gap-1">
+              {axes[axis]}
               <MetricField
                 unit={unit}
                 aria-label={axes[axis]}
