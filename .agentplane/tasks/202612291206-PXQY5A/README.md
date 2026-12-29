@@ -1,10 +1,11 @@
 ---
 id: "202612291206-PXQY5A"
 title: "Align Writer and Calc overflow menu state and navigation"
-status: "DOING"
+result_summary: "Match VCL Space and Ctrl+F6 handling in toolbar overflow menus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f6595ff6fb037c5c947f7f642b996f9b9ce7ea15"
   findings:
     - "Passed 3 targeted shared tests, 21 Chrome toolbar scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f6595ff6fb037c5c947f7f642b996f9b9ce7ea15"
+  message: "🐛 PXQY5A code: Match VCL Space and Ctrl+F6 handling in toolbar overflow menus"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct existing overflow command navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 3 targeted shared tests, 21 Chrome toolbar scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 3 targeted shared tests, 21 Chrome toolbar scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T12:16:17.680Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 3 targeted shared tests, 21 Chrome toolbar scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T12:15:00.110Z"
+doc_updated_at: "2026-12-29T12:16:17.680Z"
 doc_updated_by: "CODER"
 description: "Compare existing clipped toolbar command states, keyboard selection and activation with pinned VCL. Correct confirmed discrepancies and verify focus and command execution in the browser."
 sections:
