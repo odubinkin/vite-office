@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290622-Q1T99M",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T06:25:33.962Z",
+  "verdict": "pass",
+  "summary": "keep the Calc worksheet beside its tools on short screens",
+  "evaluated_sha": "17fca8680567a5ecbc1703c2c11546f7ebb7bdba",
+  "blueprint_digest": "db9c8065cb5f107832a97f8006a876bd9c1c314995c79c1a9bb2acc325638eff",
+  "findings": [
+    "15 focused unit tests and 11 Chromium scenarios passed along with build, scoped lint and whitespace."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290622-Q1T99M/README.md",
+    "17fca8680567a5ecbc1703c2c11546f7ebb7bdba"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
