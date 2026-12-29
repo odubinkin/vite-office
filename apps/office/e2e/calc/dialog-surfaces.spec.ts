@@ -83,6 +83,34 @@ test("Calc range picker keeps the worksheet visible and interactive", /** Exerci
   await panel.getByRole("button", { name: "Select formulas" }).click();
   await grid.getByRole("gridcell", { name: /^B5(?:\s|$)/u }).click();
   await expect(panel.getByRole("textbox").first()).toHaveValue(/B\$?5/i);
+  const expand = panel.getByRole("button", { name: "Expand dialog" });
+  await expect(expand).toBeVisible({ timeout: 1800 });
+  await page.keyboard.press("Enter");
+  const formulas = panel.getByRole("textbox", { name: "Formulas:" });
+  await expect(formulas).toBeFocused();
+  await panel.getByRole("button", { name: "Select column input cell" }).focus();
+  await grid.getByRole("gridcell", { name: /^D4(?:\s|$)/u }).hover();
+  await page.mouse.down();
+  try {
+    await grid.getByRole("gridcell", { name: /^B2(?:\s|$)/u }).hover();
+    await expect(expand).toBeVisible({ timeout: 1800 });
+  } finally {
+    await page.mouse.up();
+  }
+  const column = panel.getByRole("textbox", { name: "Column input cell:" });
+  await expect(column).toHaveValue("$B$2");
+  await expect(column).toBeFocused();
+  await expect(formulas).toHaveValue("$B$5");
+  await panel.getByRole("button", { name: "Select row input cell" }).click();
+  await page.keyboard.press("Escape");
+  await expect(panel.getByRole("textbox", { name: "Row input cell:" })).toBeFocused();
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkSettings(panel);
+    expect((await column.boundingBox())?.width).toBeGreaterThan(115);
+  }
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
 });
 
 for (const name of ["Standard Filter", "Advanced Filter", "Zoom & View Layout"]) {

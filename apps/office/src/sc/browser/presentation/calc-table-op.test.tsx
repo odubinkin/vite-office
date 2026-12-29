@@ -141,6 +141,7 @@ it("picks a formula range and single input, validates in source order and protec
   fireEvent.pointerMove(screen.getByRole("gridcell", { name: /^C5(?:\s|$)/u }), { pointerId: 31 });
   fireEvent.pointerUp(window, { pointerId: 31 });
   expect(dialog.getByLabelText("Formulas:")).toHaveValue("$B$5:$C$5");
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   expect(view.viewData.GetMarkData().GetMarkArea().aStart.GetVars()).toEqual([3, 1, 0]);
   await respond(dialog, "OK");
   warning = within(screen.getByRole("alertdialog", { name: "Multiple operations" }));
@@ -154,6 +155,7 @@ it("picks a formula range and single input, validates in source order and protec
   });
   fireEvent.pointerUp(window, { pointerId: 32 });
   expect(dialog.getByLabelText("Row input cell:")).toHaveValue("$B$4");
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   await respond(dialog, "OK");
   warning = within(screen.getByRole("alertdialog", { name: "Multiple operations" }));
   expect(warning.getByText("Formulas don't form a column.")).toBeInTheDocument();

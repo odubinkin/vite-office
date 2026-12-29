@@ -1,6 +1,6 @@
 /** @fileoverview Browser projection of the original Multiple Operations reference dialog. */
 import { useLayoutEffect, useReducer, useRef, useState, type Ref } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
 import { ScTabOpItem } from "../../../source/ui/app/uiitems.table-op";
@@ -42,16 +42,18 @@ export function ScTabOpDlg({
     col: useRef<HTMLInputElement>(null),
   };
   const [active, setActive] = useState<TabOpReferenceField>("formulas");
-  const [collapsed, setCollapsed] = useState<TabOpReferenceField>();
+  const [manual, setManual] = useState<TabOpReferenceField>();
+  const [dragging, setDragging] = useState(false);
+  const collapsed = manual ?? (dragging ? active : undefined);
   const [warning, setWarning] = useState<{ field: TabOpReferenceField; message: string }>();
-  const restore = useRef<TabOpReferenceField>(undefined);
+  const restore = useRef<TabOpReferenceField | undefined>("formulas");
   const [, redraw] = useReducer(
     /** Reflects edits in the native dialog draft. @param previous - Draft revision. @returns Next revision. */
     (previous: number) => previous + 1,
     0,
   );
   useLayoutEffect(
-    /** Returns focus to the field identified by native validation. @returns Nothing. */ () => {
+    /** Focuses the initial field or the field identified by validation. @returns Nothing. */ () => {
       if (!warning && restore.current) {
         edits[restore.current].current?.focus({ preventScroll: true });
         restore.current = undefined;
@@ -61,7 +63,7 @@ export function ScTabOpDlg({
 
   /** Returns to the previously focused source input after reference picking. @returns Nothing. */
   function RefInputDone(): void {
-    setCollapsed(undefined);
+    setDragging(false);
     edits[active].current?.focus({ preventScroll: true });
   }
 
@@ -71,7 +73,7 @@ export function ScTabOpDlg({
     /** Picks the actual range or its first cell through the native dialog model. @param range - Highlighted worksheet area. @returns Nothing. */
     (range) => {
       if (warning) return;
-      if (!range.aStart.equals(range.aEnd)) setCollapsed(active);
+      if (!range.aStart.equals(range.aEnd)) setDragging(true);
       onReference(model.SetReference(active, range));
       redraw();
     },
@@ -89,49 +91,49 @@ export function ScTabOpDlg({
   function ReferenceRow(field: TabOpReferenceField): React.JSX.Element {
     const label = labels[field];
     return (
-      <div key={field} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-2">
-        <label htmlFor={`calc-tabop-${field}`}>{label}:</label>
-        <input
-          id={`calc-tabop-${field}`}
-          ref={edits[field]}
-          className="office-dialog-input min-w-0"
-          type="text"
-          autoFocus={field === "formulas"}
-          value={model.values[field]}
-          onFocus={
-            /** Activates the matching worksheet reference field. @param event - Focused edit. @returns Nothing. */ (
-              event,
-            ) => {
-              if (active !== field) onReference(undefined);
-              setActive(field);
-              event.currentTarget.select();
-            }
+      <div
+        key={field}
+        onFocus={
+          /** Both the reference button and edit select the destination. @returns Nothing. */ () => {
+            if (active !== field) onReference(undefined);
+            setActive(field);
+            const input = edits[field].current;
+            input?.setSelectionRange(0, input.value.length);
           }
-          onChange={
-            /** Updates the native draft and clears the previous highlight. @param event - Field edit. @returns Nothing. */ (
-              event,
-            ) => {
-              model.values[field] = event.currentTarget.value;
-              onReference(undefined);
-              redraw();
-            }
-          }
-        />
-        <button
-          type="button"
-          className="office-dialog-secondary"
-          aria-label={collapsed === field ? "Expand dialog" : `Select ${label.toLowerCase()}`}
-          onClick={
-            /** Collapses to the original RefEdit and switches focus. @returns Nothing. */ () => {
-              if (collapsed === field) return RefInputDone();
-              setActive(field);
-              setCollapsed(field);
-              edits[field].current?.focus({ preventScroll: true });
-            }
+        }
+      >
+        <ScReferenceRow
+          collapsed={collapsed === field}
+          label={collapsed === field ? "Expand dialog" : `Select ${label.toLowerCase()}`}
+          onCollapse={
+            /** Keeps explicit reference input active across grid gestures. @param shrink - Manual picker state. @returns Nothing. */ (
+              shrink,
+            ) => setManual(shrink ? field : undefined)
           }
         >
-          {collapsed === field ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
+          <label
+            className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:items-center sm:gap-2"
+            htmlFor={`calc-tabop-${field}`}
+          >
+            {label}:
+            <input
+              id={`calc-tabop-${field}`}
+              ref={edits[field]}
+              className="office-dialog-input min-w-0"
+              type="text"
+              value={model.values[field]}
+              onChange={
+                /** Updates the native draft and clears the previous highlight. @param event - Field edit. @returns Nothing. */ (
+                  event,
+                ) => {
+                  model.values[field] = event.currentTarget.value;
+                  onReference(undefined);
+                  redraw();
+                }
+              }
+            />
+          </label>
+        </ScReferenceRow>
       </div>
     );
   }
@@ -144,13 +146,13 @@ export function ScTabOpDlg({
         role="dialog"
         aria-modal="false"
         aria-label={title}
-        className="office-dialog-panel fixed right-6 top-36 z-[60] w-[28rem] max-w-[calc(100vw-2rem)]"
+        className="office-dialog-panel fixed right-4 top-24 z-[60] w-[28rem] max-w-[calc(100vw-2rem)]"
         onSubmit={
           /** Submits the native typed request or opens a validation warning. @param event - Form submission. @returns Nothing. */ (
             event,
           ) => {
             event.preventDefault();
-            if (collapsed) return RefInputDone();
+            if (collapsed) return setManual(undefined);
             const result = model.GetTabOpItem();
             if (result instanceof ScTabOpItem) onSubmit(result);
             else {
@@ -166,7 +168,7 @@ export function ScTabOpDlg({
             if (event.key !== "Escape") return;
             event.preventDefault();
             event.stopPropagation();
-            if (collapsed) RefInputDone();
+            if (collapsed) setManual(undefined);
             else onCancel();
           }
         }
@@ -175,7 +177,7 @@ export function ScTabOpDlg({
         <div className="office-dialog-body">
           <fieldset className="flex min-w-0 flex-col gap-2">
             {!collapsed && <legend className="mb-2 text-sm font-medium">Default Settings</legend>}
-            {collapsed ? ReferenceRow(collapsed) : fields.map(ReferenceRow)}
+            {fields.filter((field) => !collapsed || collapsed === field).map(ReferenceRow)}
           </fieldset>
         </div>
         {!collapsed && (
