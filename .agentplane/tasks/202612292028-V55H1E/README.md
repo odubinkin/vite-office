@@ -1,10 +1,11 @@
 ---
 id: "202612292028-V55H1E"
 title: "Align Writer insert table dialog keyboard and layout behavior"
-status: "DOING"
+result_summary: "Align Writer Insert Table keyboard navigation and field warnings"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "37abadc3668d4171997947280aef45b2cee70f2b"
   findings:
     - "Passed 25 targeted Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "37abadc3668d4171997947280aef45b2cee70f2b"
+  message: "🐛 V55H1E code: Align Writer Insert Table keyboard navigation and field warnings"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Writer Insert Table focus, keyboard editing and sizing gaps. Align existing dialog, draft and editor return with pinned behavior and shared panel controls. Add targeted regressions without extending commands."
+  -
+    author: "CODER"
+    body: "Verified: Passed 25 targeted Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 25 targeted Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:32:57.961Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 25 targeted Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:31:52.519Z"
+doc_updated_at: "2026-12-29T20:32:57.962Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer Insert Table controls against pinned UI and VCL, correct confirmed editing, layout and focus discrepancies and cover them with targeted tests."
 sections:
