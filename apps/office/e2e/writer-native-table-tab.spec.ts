@@ -1,4 +1,5 @@
 /** @fileoverview Checks native table Tab traversal,append and UndoRedo in real Chromium. */
+import { checkNumberFormatWidth } from "./shared/number-format";
 import { expect, test, type Page } from "@playwright/test";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 /** Creates a default table using the connected picker. @param page - Writer page. @returns Completion. */
@@ -452,4 +453,32 @@ test("Writer protects links, bookmarks and fields inside a table selection", /**
   await first.click();
   await expect(link).toBeEnabled();
   await expect(second).toHaveText("Locked");
+});
+
+test("Writer number format gallery accepts the selected row with Enter", /** Checks compact table formatting and the default action. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await cell.click();
+  await page.keyboard.type("42");
+  await openBrowserMenu(page, "Table");
+  await page.getByRole("menuitem", { name: /Number Format/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Format Number" });
+  const category = dialog.getByRole("listbox", { name: "Category" });
+  const format = dialog.getByRole("listbox", { name: "Format", exact: true });
+  await category.selectOption({ label: "Number" });
+  await format.selectOption({ value: "0.00" }, { timeout: 3000 });
+  await page.setViewportSize({ width: 320, height: 480 });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await checkNumberFormatWidth(dialog);
+  await format.scrollIntoViewIfNeeded();
+  await expect(format).toBeInViewport({ ratio: 1, timeout: 2500 });
+  await expect(ok).toBeInViewport({ ratio: 1, timeout: 2500 });
+  await expect(dialog).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await format.press("Enter");
+  await expect(dialog).toBeHidden({ timeout: 2500 });
+  await expect(cell).toHaveText("42.00");
+  await page.keyboard.press("Control+z");
+  await expect(cell).toHaveText("42");
 });

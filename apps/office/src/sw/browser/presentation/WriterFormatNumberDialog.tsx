@@ -50,7 +50,9 @@ export function WriterFormatNumberDialog({
       if (modal && !modal.open) {
         if (typeof modal.showModal === "function") modal.showModal();
         else modal.open = true;
-        modal.querySelector(standard === undefined ? "input" : "select")?.focus();
+        modal
+          .querySelector<HTMLElement>(standard === undefined ? "input[data-format-code]" : "select")
+          ?.focus();
       }
       return /** Releases the shell and restores the field control. @returns Nothing. */ () => {
         numbers.Dispose();
@@ -101,7 +103,7 @@ export function WriterFormatNumberDialog({
       ref={dialog}
       aria-label={title}
       aria-modal="true"
-      className="m-auto max-h-[90dvh] w-[min(43rem,calc(100vw-2rem))] rounded-lg border border-slate-300 bg-white p-0 shadow-xl backdrop:bg-slate-950/40"
+      className="office-dialog-panel m-auto w-[43rem] p-0 backdrop:bg-slate-950/50"
       onCancel={
         /** Handles native modal dismissal. @param event - Cancel event. @returns Nothing. */ (
           event,
@@ -111,9 +113,8 @@ export function WriterFormatNumberDialog({
         }
       }
     >
-      <WriterDialogHeader title={title} onClose={cancel} />
       <form
-        className="writer-dialog-form"
+        className="contents"
         onSubmit={
           /** Applies the nested page without submitting its parent field. @param event - Form event. @returns Nothing. */ (
             event,
@@ -135,7 +136,8 @@ export function WriterFormatNumberDialog({
           }
         }
       >
-        <div className="writer-dialog-content">
+        <WriterDialogHeader title={title} onClose={cancel} />
+        <div className="office-dialog-content">
           <NumberFormatTabPage
             numbers={numbers}
             initial={initial}
@@ -147,11 +149,11 @@ export function WriterFormatNumberDialog({
             setEdit={setEdit}
           />
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button type="button" onClick={cancel}>
             {local.GetText("writer.edit-fields.cancel", "Cancel")}
           </button>
-          <button type="submit" className="writer-dialog-primary">
+          <button type="submit" className="office-dialog-primary">
             {local.GetText("writer.edit-fields.ok", "OK")}
           </button>
         </div>

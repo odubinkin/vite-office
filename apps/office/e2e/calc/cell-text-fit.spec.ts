@@ -1,4 +1,5 @@
 /** @fileoverview Measures the actual Calc text fit through Format Cells and grid resizing. */
+import { checkNumberFormatWidth } from "../shared/number-format";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Opens the actual Calc alignment page through the menu. @param page - Workbook page. @returns Alignment dialog. */
@@ -320,4 +321,24 @@ test("Format Cells keeps actions reachable and scroll local to each page", /** C
   await expect(strip.getByRole("tab", { name: "Cell Protection" })).toBeFocused();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("Calc number format gallery accepts a double-click in the compact notebook", /** Checks the shared gallery in Calc. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await enter(page, "42");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/u });
+  await cell.click();
+  const dialog = await alignment(page);
+  await dialog.getByRole("tab", { name: "Numbers", exact: true }).click();
+  await dialog.getByRole("listbox", { name: "Category" }).selectOption({ label: "Number" });
+  const format = dialog.getByRole("listbox", { name: "Format", exact: true });
+  await page.setViewportSize({ width: 320, height: 530 });
+  await checkNumberFormatWidth(dialog);
+  await format.scrollIntoViewIfNeeded();
+  await expect(format).toBeInViewport({ ratio: 1, timeout: 2500 });
+  await format.locator('option[value="0.00"]').dblclick({ timeout: 3000 });
+  await expect(dialog).toBeHidden({ timeout: 2500 });
+  await expect(cell).toHaveText("42.00");
 });

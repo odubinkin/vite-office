@@ -10,7 +10,7 @@ import {
 import { GetCurrencySymbols } from "../../../svx/source/tbxctrls/tbcontrl.currency";
 
 const fieldClass = "min-w-0 rounded border border-slate-300 bg-white px-2 py-1 text-sm";
-const listClass = "h-44 w-full " + fieldClass;
+const listClass = "h-44 w-full scroll-my-2 " + fieldClass;
 
 /** Converts the formatter's optional source foreground to an HTML color. @param color - Formatter output. @returns CSS RGB or no override. */
 function previewColor(color: Color | null | undefined): string | undefined {
@@ -166,8 +166,8 @@ export function NumberFormatTabPage({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-[minmax(7rem,1fr)_minmax(10rem,2fr)] gap-3 sm:grid-cols-[minmax(7rem,1fr)_minmax(10rem,2fr)_minmax(9rem,1fr)]">
+    <div className="@container min-w-0 space-y-4">
+      <div className="grid grid-cols-1 gap-3 @min-[20rem]:grid-cols-[minmax(7rem,1fr)_minmax(10rem,2fr)] @min-[30rem]:grid-cols-[minmax(7rem,1fr)_minmax(10rem,2fr)_minmax(9rem,1fr)]">
         <label className="space-y-1 text-sm">
           Category
           <select
@@ -244,6 +244,20 @@ export function NumberFormatTabPage({
               size={11}
               className={listClass}
               value={selectedCode}
+              onDoubleClick={
+                /** Activates the selected format through the host dialog OK path. @param event - Gallery activation. @returns Nothing. */
+                (event) => {
+                  if (event.currentTarget.value) event.currentTarget.form?.requestSubmit();
+                }
+              }
+              onKeyDown={
+                /** Matches the native tree activation without handling category or locale keys. @param event - Gallery key. @returns Nothing. */
+                (event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  if (event.currentTarget.value) event.currentTarget.form?.requestSubmit();
+                }
+              }
               onChange={
                 /** Selects the original format picture. @param event - Browser control event. @returns Nothing. */ (
                   event,
@@ -266,7 +280,7 @@ export function NumberFormatTabPage({
             </select>
           </label>
         </div>
-        <div className="col-span-2 min-w-0 space-y-3 sm:col-span-1">
+        <div className="min-w-0 space-y-3 @min-[20rem]:col-span-2 @min-[30rem]:col-span-1">
           <label className="space-y-1 text-sm">
             Locale
             <select
@@ -320,7 +334,7 @@ export function NumberFormatTabPage({
       </div>
       <fieldset
         disabled={unset}
-        className="grid gap-2 rounded border border-slate-200 p-3 text-sm sm:grid-cols-2"
+        className="grid min-w-0 grid-cols-1 gap-2 rounded border border-slate-200 p-3 text-sm @min-[30rem]:grid-cols-2"
       >
         <legend className="px-1 font-medium">Options</legend>
         <DigitField
@@ -372,12 +386,13 @@ export function NumberFormatTabPage({
           {type === T.SCIENTIFIC ? "Engineering notation" : "Thousands separator"}
         </label>
       </fieldset>
-      <fieldset className="rounded border border-slate-200 p-3 text-sm">
+      <fieldset className="min-w-0 rounded border border-slate-200 p-3 text-sm">
         <legend className="px-1 font-medium">Format Code</legend>
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={formatCode}
-            className={fieldClass + " min-w-24 flex-1 font-mono"}
+            data-format-code=""
+            className={fieldClass + " w-full font-mono @min-[30rem]:w-auto @min-[30rem]:flex-1"}
             aria-label="Format Code"
             value={code}
             aria-invalid={!!edit && !description}
