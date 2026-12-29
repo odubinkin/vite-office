@@ -1,10 +1,11 @@
 ---
 id: "202612292038-DG4TP3"
 title: "Audit Writer vertical arrow travel through uneven table content"
-status: "DOING"
+result_summary: "Keep Writer vertical caret travel aligned across manual line breaks"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6a787446dabf0c73931871c3be150436912c4cac"
   findings:
     - "Passed 17 targeted Writer tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6a787446dabf0c73931871c3be150436912c4cac"
+  message: "🐛 DG4TP3 code: Keep Writer vertical caret travel aligned across manual line breaks"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise vertical movement across short and empty lines in table cells including forced breaks, reverse travel and transitions between cells. Correct confirmed projection gaps and add focused regressions for connected keys."
+  -
+    author: "CODER"
+    body: "Verified: Passed 17 targeted Writer tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 17 targeted Writer tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:47:19.618Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 17 targeted Writer tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:46:28.134Z"
+doc_updated_at: "2026-12-29T20:47:19.619Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer cursor travel through table cells and their boundaries with the pinned reference. Correct confirmed navigation or selection mismatches with focused coverage."
 sections:
