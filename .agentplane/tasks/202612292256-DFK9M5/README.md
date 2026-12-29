@@ -1,10 +1,11 @@
 ---
 id: "202612292256-DFK9M5"
 title: "Audit Writer sentence selection across paragraph and cell edges"
-status: "DOING"
+result_summary: "Respect tracked deletions and nonbreaking spaces in Writer sentence selection"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "275964b077ca331720eabde3bf8668ea02c89708"
   findings:
     - "Passed 24 targeted Writer unit tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "275964b077ca331720eabde3bf8668ea02c89708"
+  message: "🐛 DFK9M5 code: Respect tracked deletions and nonbreaking spaces in Writer sentence selection"
 comments:
   -
     author: "CODER"
     body: "Start: Check triple clicks, word and sentence drag boundaries and visible deletions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 24 targeted Writer unit tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 24 targeted Writer unit tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:01:52.293Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 24 targeted Writer unit tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:00:47.857Z"
+doc_updated_at: "2026-12-29T23:01:52.294Z"
 doc_updated_by: "CODER"
 description: "Compare connected triple click and sentence drag behavior against pinned Writer. Correct verified differences in existing mouse selection and test body and table cases."
 sections:
