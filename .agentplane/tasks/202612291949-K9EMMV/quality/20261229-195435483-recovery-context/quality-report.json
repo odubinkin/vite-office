@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291949-K9EMMV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:54:35.483Z",
+  "verdict": "pass",
+  "summary": "Keep Calc sheet selection visible and align modal keyboard travel",
+  "evaluated_sha": "7f9a2bd533b934c8bacf0f25c175e8a3f931565c",
+  "blueprint_digest": "f96491dde27c521cc3fd3994989baf4e9337be8dc52b018bba960c94c003c528",
+  "findings": [
+    "Passed 21 targeted Calc tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291949-K9EMMV/README.md",
+    "7f9a2bd533b934c8bacf0f25c175e8a3f931565c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
