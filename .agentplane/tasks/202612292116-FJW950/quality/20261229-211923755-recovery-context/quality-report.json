@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292116-FJW950",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:19:23.755Z",
+  "verdict": "pass",
+  "summary": "Honor key release and Escape cancellation in Calc Delete Contents",
+  "evaluated_sha": "6cc55bceb5216b642d84abefc58bc6de13b458f6",
+  "blueprint_digest": "3fbc972dc00453d4cd8788825f6cfdbb4dd604e91e90c7d332632b9c4ddd890c",
+  "findings": [
+    "Passed 25 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292116-FJW950/README.md",
+    "6cc55bceb5216b642d84abefc58bc6de13b458f6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
