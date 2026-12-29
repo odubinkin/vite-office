@@ -5,7 +5,7 @@ import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { HasAttrFlags } from "../../../inc/global";
 import { ScTableProtectionOption as Option } from "../../../inc/tabprotection";
-import { GetMergeFlags } from "../../core/data/document10";
+import { GetMergeFlags, SkipVerticalOverlap } from "../../core/data/document10";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import type { ScMergeAttr } from "../../../inc/attrib";
 
@@ -219,7 +219,7 @@ export function GetRelativeCursor(
     col = this.SkipCursorHorizontal(col, oldCol, dx, row);
     if (isOverlapped(doc, col, row, tab, false)) {
       data.SetOldCursor(col, row);
-      while (row > 0 && isOverlapped(doc, col, row, tab, false)) --row;
+      row = Math.max(0, SkipVerticalOverlap(doc, col, row, tab, -1));
     }
   }
   if (dy && doc.ValidColRow(col, row)) {
@@ -293,10 +293,15 @@ export function ExpandReference(
     const max = axis === 0 ? doc.MaxCol() : doc.MaxRow();
     const step = Math.sign(delta);
     const candidate: [number, number] = [...point];
-    while (isOverlapped(doc, candidate[0], candidate[1], tab, axis === 0)) {
-      const next = candidate[axis] + step;
-      candidate[axis] = Math.max(0, Math.min(max, next));
-      if (candidate[axis] !== next) break;
+    if (axis === 1) {
+      const row = SkipVerticalOverlap(doc, candidate[0], candidate[1], tab, delta > 0 ? 1 : -1);
+      candidate[1] = Math.max(0, Math.min(max, row));
+    } else {
+      while (isOverlapped(doc, candidate[0], candidate[1], tab, true)) {
+        const next = candidate[axis] + step;
+        candidate[axis] = Math.max(0, Math.min(max, next));
+        if (candidate[axis] !== next) break;
+      }
     }
     if (isCellQualified(doc, candidate[0], candidate[1], tab, options))
       point[axis] = candidate[axis];
@@ -342,18 +347,14 @@ function moveBlockEdge(
     for (let i = first; i <= last && (origin - edge) * step > 0;) {
       let next = edge;
       const offset = (beforeMove ? step > 0 : step < 0) ? 1 : 0;
-      while (
-        next >= 0 &&
-        next <= max &&
-        isOverlapped(
-          doc,
-          horizontal ? next + offset : i,
-          horizontal ? i : next + offset,
-          tab,
-          horizontal,
-        )
-      )
-        next += step;
+      if (horizontal) {
+        while (next >= 0 && next <= max && isOverlapped(doc, next + offset, i, tab, true))
+          next += step;
+      } else {
+        // Test the same side of the boundary as moveCursorToProperSide
+        // and moveCursorByMergedCell, then convert back to an edge.
+        next = SkipVerticalOverlap(doc, i, edge + offset, tab, step > 0 ? 1 : -1) - offset;
+      }
       if (next === edge) {
         // A whole-column reversal can span more than a million rows.
         // Only skip after a miss. Moving the edge requires restarting at first.

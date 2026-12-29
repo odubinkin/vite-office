@@ -26,16 +26,15 @@ import {
 import { FormulaGrammar, type AddressConvention } from "../../../../formula/inc/grammar";
 import { OUString, type OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { OUStringBuffer } from "../../../../sal/inc/rtl/ustrbuf";
-import { ScMF, type ScMergeAttr, type ScMergeFlagAttr } from "../../../inc/attrib";
+import { ScMF, type ScMergeAttr } from "../../../inc/attrib";
 import {
   ATTR_HOR_JUSTIFY,
   ATTR_MERGE,
-  ATTR_MERGE_FLAG,
   ATTR_VER_JUSTIFY,
   ATTR_VALIDDATA,
 } from "../../../inc/scitems";
 import { ScCellValue } from "../../../inc/cellvalue";
-import { GetMergeFlags } from "./document10";
+import { GetMergeFlags, SkipVerticalOverlap } from "./document10";
 import { SvxHorJustifyItem, SvxVerJustifyItem } from "../../../../editeng/inc/justifyitem";
 import { SvxCellHorJustify, SvxCellVerJustify } from "../../../../editeng/inc/svxenum";
 import type { ScMarkData } from "../../../inc/markdata";
@@ -327,15 +326,7 @@ export function SkipOverlapped(
   tab: number,
 ): [number, number] {
   while (GetMergeFlags.call(this, col, row, tab)?.IsHorOverlapped()) --col;
-  const column = this.FetchTable(tab)?.FetchColumn(col);
-  const first: [number] = [row],
-    last: [number] = [row];
-  while (column && row >= 0) {
-    const pattern = column.GetPatternRange(first, last, row);
-    if (!(pattern?.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr | undefined)?.IsVerOverlapped())
-      break;
-    row = first[0] - 1;
-  }
+  row = SkipVerticalOverlap(this, col, row, tab, -1);
   return [col, row];
 }
 /** Returns the native sheet color with the original missing-sheet default. @param this - Workbook. @param tab - Sheet index. @returns Tab color. */

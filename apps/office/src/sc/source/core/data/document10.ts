@@ -292,6 +292,26 @@ export function GetMergeFlags(
     ScMergeFlagAttr | undefined;
 }
 
+/** Walks vertical merge flags by attribute run, including formatting changes within a merge. @param doc - Sheet owner. @param col - Column to inspect. @param row - First row to test. @param tab - Data sheet. @param step - Travel direction. @returns First non-overlapped row or one past the sheet edge. */
+export function SkipVerticalOverlap(
+  doc: ScDocument,
+  col: number,
+  row: number,
+  tab: number,
+  step: 1 | -1,
+): number {
+  const column = doc.FetchTable(tab)?.FetchColumn(col);
+  const first: [number] = [row],
+    last: [number] = [row];
+  while (column && doc.ValidRow(row)) {
+    const pattern = column.GetPatternRange(first, last, row);
+    if (!(pattern?.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr | undefined)?.IsVerOverlapped())
+      break;
+    row = (step < 0 ? first[0] : last[0]) + step;
+  }
+  return row;
+}
+
 /** Extends the leading edges to include merge anchors on every sheet in the range. @param this - Document. @param range - Ordered cell coordinates with either sheet direction. @returns Nothing. */
 export function ExtendOverlapped(this: ScDocument, range: ScRange): void {
   const oldCol = range.aStart.Col(),
@@ -306,23 +326,25 @@ export function ExtendOverlapped(this: ScDocument, range: ScRange): void {
     if (!table) continue;
     let startRow = oldRow;
     for (let col = oldCol; col <= endCol; ++col)
-      while (GetMergeFlags.call(this, col, startRow, tab)?.IsVerOverlapped()) --startRow;
+      startRow = SkipVerticalOverlap(this, col, startRow, tab, -1);
     range.aStart.SetRow(Math.min(range.aStart.Row(), startRow));
 
-    const column = table.GetColumnData(oldCol);
+    const first: [number] = [oldRow],
+      last: [number] = [endRow];
     for (let row = oldRow; row <= endRow;) {
-      const first: [number] = [row],
-        last: [number] = [this.MaxRow()];
-      const flags = column.GetPatternRange(first, last, row)?.GetItem(ATTR_MERGE_FLAG) as
-        ScMergeFlagAttr | undefined;
-      if (flags?.IsHorOverlapped()) {
-        for (let coveredRow = row; coveredRow <= Math.min(last[0], endRow); ++coveredRow) {
-          let startCol = oldCol;
-          while (GetMergeFlags.call(this, startCol, coveredRow, tab)?.IsHorOverlapped()) --startCol;
-          range.aStart.SetCol(Math.min(range.aStart.Col(), startCol));
-        }
+      let startCol = oldCol;
+      let through = endRow;
+      // Only skip rows shared by every inspected pattern. The merge
+      // width can change even when the flag in oldCol stays the same.
+      while (startCol >= 0) {
+        const pattern = table.GetColumnData(startCol).GetPatternRange(first, last, row);
+        through = Math.min(through, last[0]);
+        if (!(pattern?.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr | undefined)?.IsHorOverlapped())
+          break;
+        --startCol;
       }
-      row = last[0] + 1;
+      range.aStart.SetCol(Math.min(range.aStart.Col(), startCol));
+      row = through + 1;
     }
   }
 }

@@ -515,3 +515,62 @@ it.each([false, true])(
     }
   },
 );
+
+it("crosses tall merged rows by attribute runs and keeps the incoming row across hidden columns", /** Exercises horizontal cursor travel and vertical Shift reversal across a split pattern. @returns Nothing. */ () => {
+  const controller = new CalcViewController();
+  const doc = controller.shell.GetDocument();
+  const table = doc.FetchTable(0);
+  if (!table) throw new Error("Missing sheet");
+  const probes = vi.spyOn(table, "GetPattern");
+  const unlocked = new ScProtectionAttr(false);
+  try {
+    table.SetMergedCells(2, 1, 2, 8192);
+    doc.ApplyAttr(2, 4096, 0, unlocked);
+    doc.SetColHidden(1, 1, 0, true);
+    doc.SetRowHidden(5, 4095, 0, true);
+    controller.Select(0, 8192);
+    const runs = vi.spyOn(table.GetColumnData(2), "GetPatternRange");
+    probes.mockClear();
+    controller.Navigate(1, 0);
+    expect(controller.Address()).toBe("C2");
+    expect(controller.viewData.GetOldCurY()).toBe(8192);
+    controller.Navigate(-1, 0);
+    expect(controller.Address()).toBe("A8193");
+    const horizontal = probes.mock.calls.length;
+    controller.Select(2, 8193);
+    probes.mockClear();
+    controller.Navigate(0, -1, true);
+    const marks = controller.viewData.GetMarkData();
+    expect(marks.GetMarkArea().aStart.GetVars()).toEqual([2, 1, 0]);
+    controller.Navigate(0, 1, true);
+    expect(marks.GetMarkArea().aStart.GetVars()).toEqual([2, 8193, 0]);
+    expect(controller.Address()).toBe("C8194");
+    expect(Math.max(horizontal, probes.mock.calls.length)).toBeLessThan(64);
+    expect(runs.mock.calls.length).toBeLessThan(64);
+    runs.mockRestore();
+  } finally {
+    probes.mockRestore();
+    unlocked.Dispose();
+    controller.Close();
+  }
+});
+
+it("resolves different merge widths along a tall selection without walking every covered row", /** Checks the common vertical extent of horizontally overlapping patterns. @returns Nothing. */ () => {
+  const controller = new CalcViewController();
+  const doc = controller.shell.GetDocument();
+  const table = doc.FetchTable(0);
+  if (!table) throw new Error("Missing sheet");
+  const probes = vi.spyOn(table, "GetPattern");
+  try {
+    table.SetMergedCells(3, 1, 4, 4096);
+    table.SetMergedCells(1, 4097, 4, 8192);
+    const selection = new ScRange(4, 17, 0, 5, 8192, 0);
+    probes.mockClear();
+    doc.ExtendOverlapped(selection);
+    expect(selection.aStart.GetVars()).toEqual([1, 1, 0]);
+    expect(probes.mock.calls.length).toBeLessThan(32);
+  } finally {
+    probes.mockRestore();
+    controller.Close();
+  }
+});
