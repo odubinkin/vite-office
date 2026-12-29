@@ -87,3 +87,35 @@ it.each([false, true])(
     expect(node.GetText()).toBe("abcdefgh");
   },
 );
+
+it("keeps a protected table link readable while disabling editing and removal", /** Checks existing link commands through protection changes. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  sessions.push(session);
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const table = doc.nodes.MakeTableNode("Link");
+  table.AddColumnWidth(3000);
+  const node = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  if (!node) throw Error("Missing cell");
+  node.SetText("Link");
+  node.SetHyperlink(0, 4, { url: "https://example.test/" });
+  const point = new SwPosition(node, 2);
+  try {
+    shell.SetCursor(point);
+    const commands = [
+      WRITER_COMMAND_IDS.editHyperlink,
+      WRITER_COMMAND_IDS.removeHyperlink,
+      WRITER_COMMAND_IDS.editBookmark,
+      WRITER_COMMAND_IDS.insertReferenceField,
+    ];
+    for (const id of commands) expect(view.QueryState(id).enabled, id).toBe(true);
+    expect(shell.ProtectCells()).toBe(true);
+    for (const id of commands) expect(view.QueryState(id).enabled, id).toBe(false);
+    expect(view.Execute(WRITER_COMMAND_IDS.removeHyperlink).status).toBe("disabled");
+    expect(view.Execute(WRITER_COMMAND_IDS.unprotectCells).status).toBe("executed");
+    for (const id of commands) expect(view.QueryState(id).enabled, id).toBe(true);
+  } finally {
+    point.Dispose();
+  }
+});

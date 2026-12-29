@@ -1,5 +1,4 @@
 /** @fileoverview Writer's modeless Fields child and attached field editing. */
-import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { EditAttachedField, HasFieldEditPage } from "./fldedt";
@@ -72,9 +71,7 @@ export class SwFieldDlgWrapper {
   /** Reads the current cursor admission before UI presentation or insertion. @returns Whether the cursor is writable. */
   CanInsert(): boolean {
     return (
-      !this.disposed &&
-      !this.shell.GetViewOptions().IsReadonly() &&
-      !IsProtectedRange(this.shell.GetCursor())
+      !this.disposed && !this.shell.GetViewOptions().IsReadonly() && !this.shell.HasReadonlySel()
     );
   }
 

@@ -301,6 +301,7 @@ export class SwTextShell extends SwBaseShell {
   }
   /** Implements represented SID_EDIT_HYPERLINK state: current SET or an unselected original nonempty Default-mode hint. @returns Whether edit is enabled. */
   public CanEditHyperlink(): boolean {
+    if (!this.CanFormatCharacters()) return false;
     if (
       getWriterINetFormatStateAtCursor(this.target.GetDoc(), this.target.GetCursor()).GetItemState(
         RES_TXTATR_INETFMT,
@@ -351,6 +352,7 @@ export class SwTextShell extends SwBaseShell {
   }
   /** Applies one bookmark dialog choice to canonical marks and cursor. @param result - Accepted operation. @returns Whether model or cursor changed. */
   public ApplyBookmarkOperation(result: WriterBookmarkDialogResult): boolean {
+    if (!this.CanFormatCharacters()) return false;
     return applyBookmarkOperation(this.target, result);
   }
   /** Inserts a hard page boundary through Writer paragraph structure. @param result - Optional selected page style and offset. @returns Whether inserted. */
@@ -368,6 +370,7 @@ export class SwTextShell extends SwBaseShell {
         new SwPosition(range.node, range.end),
         new SwPosition(range.node, range.start),
       );
+    if (!this.CanFormatCharacters()) return false;
     const action = createWriterHyperlinkAction(
       this.target.GetDoc(),
       this.target.GetCursor(),
@@ -380,6 +383,7 @@ export class SwTextShell extends SwBaseShell {
   }
   /** Tests native selected Remove admission including INVALID mixed item state; collapsed Default/word fallback remains pending. @returns Whether the represented command is enabled. */
   public CanRemoveHyperlink(): boolean {
+    if (!this.CanFormatCharacters()) return false;
     const state = getWriterINetFormatStateAtCursor(
       this.target.GetDoc(),
       this.target.GetCursor(),
@@ -388,6 +392,7 @@ export class SwTextShell extends SwBaseShell {
   }
   /** Resets internet attributes in original marked native ranges as one history operation. Full native SwUndoResetAttr/SwHistory and unmarked-ring word selection remain unverified. @returns Whether attributes changed. */
   public RemoveHyperlink(): boolean {
+    if (!this.CanFormatCharacters()) return false;
     if (!this.HasHyperlinkSelection()) return this.SetHyperlink(undefined);
     const before = this.target.CaptureCursorState(),
       actions: SwUndoAttr[] = [];

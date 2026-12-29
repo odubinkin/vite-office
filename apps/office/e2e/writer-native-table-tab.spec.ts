@@ -423,3 +423,33 @@ test("Writer protected break commands follow table travel", /** Checks break con
   await first.click();
   await expect(button).toBeEnabled();
 });
+
+test("Writer protects links, bookmarks and fields inside a table selection", /** Checks Insert menu and toolbar state when only an interior cell is protected. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  const link = page.getByRole("button", { name: "Hyperlink", exact: true });
+  await second.click();
+  await page.keyboard.type("Locked");
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await first.click();
+  await expect(link).toBeEnabled();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(4);
+  await expect.soft(link).toBeDisabled({ timeout: 1500 });
+  await openBrowserMenu(page, "Insert");
+  for (const name of [/^Bookmark/, /^Hyperlink/]) {
+    await expect.soft(page.getByRole("menuitem", { name })).toBeDisabled({ timeout: 1500 });
+  }
+  await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Field", exact: true }));
+  await expect(page.getByRole("menuitem", { name: "Page Number Field", exact: true })).toBeDisabled(
+    { timeout: 1500 },
+  );
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await first.click();
+  await expect(link).toBeEnabled();
+  await expect(second).toHaveText("Locked");
+});

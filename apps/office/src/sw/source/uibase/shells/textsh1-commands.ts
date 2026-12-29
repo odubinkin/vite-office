@@ -20,7 +20,6 @@ import { InsertFieldFromData, SwFieldTypesEnum } from "../fldui/fldmgr";
 import { createEditRegionSlots, createInsertRegionSlot } from "../dialog/regionsw";
 import { DeleteSections } from "../wrtsh/wrtsh-section";
 import { UpdateOneField } from "../../core/edit/edfld";
-import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { createWriterHistorySlots } from "./basesh";
 import { SfxBoolItem } from "../../../../svl/inc/eitem";
 import { SwNumRuleItem } from "../../core/para/paratr";
@@ -211,7 +210,7 @@ export function applyBookmarkOperation(
 
 /** Resolves the field allowed by FN_CONVERT_SEL_FIELD GetState. @param shell - Active text-shell target. @returns The attached supported field. */
 function getConvertibleField(shell: SwTextShellTarget) {
-  if (shell.GetViewOptions().IsReadonly() || IsProtectedRange(shell.GetCursor())) return undefined;
+  if (shell.GetViewOptions().IsReadonly() || shell.HasReadonlySel()) return undefined;
   const hint = shell.GetView().GetWrtShell().GetTextFieldAtCursor();
   const node = hint?.GetTextNode();
   if (!hint || !node) return undefined;
@@ -313,9 +312,7 @@ export function createWriterTextCommandRegistry(
       capabilityId: "CAP-0111",
       /** Inserts the requested native field. @returns Whether inserted. */
       execute: () => insert(editShell, subtype),
-      /** Restricts field insertion to writable text. @returns Whether enabled. */
-      isEnabled: () =>
-        !editShell.GetViewOptions().IsReadonly() && !IsProtectedRange(editShell.GetCursor()),
+      isEnabled: canEditText,
     };
   }
   const active =
@@ -600,9 +597,7 @@ export function createWriterTextCommandRegistry(
       execute: () => UpdateOneField(editShell.GetView().GetWrtShell()),
       /** Admits a writable single field at the shell cursor. @returns Whether enabled. */
       isEnabled: () =>
-        !editShell.GetViewOptions().IsReadonly() &&
-        !IsProtectedRange(editShell.GetCursor()) &&
-        editShell.GetView().GetWrtShell().GetTextFieldAtCursor() !== undefined,
+        canEditText() && editShell.GetView().GetWrtShell().GetTextFieldAtCursor() !== undefined,
     },
     {
       id: WRITER_COMMAND_IDS.convertSelectedField,
@@ -751,6 +746,7 @@ export function createWriterTextCommandRegistry(
       /** Exposes current hyperlink metadata to the dialog presenter. @returns Hyperlink or undefined. */
       getStateValue: (): WriterHyperlink | undefined => target.GetHyperlinkAtCursor(),
       id: WRITER_COMMAND_IDS.hyperlinkDialog,
+      isEnabled: canEditText,
     },
     {
       capabilityId: "CAP-0135",
@@ -777,6 +773,7 @@ export function createWriterTextCommandRegistry(
       /** Maps the two original bookmark slots onto the shared dialog. @param id - Native command URL. @returns Text-shell command handler. */
       (id): WriterSlotHandler<SwTextShell> => ({
         capabilityId: "CAP-0113",
+        isEnabled: canEditText,
         /** Opens the native bookmark dialog or applies the admitted typed operation. @param _context - Bound shell. @param arguments_ - Native initial bookmark name or direct operation. @returns Operation result. */
         execute: (_context, arguments_: unknown): boolean | Promise<boolean> => {
           const args = getWriterCommandArguments<{
