@@ -1,10 +1,11 @@
 ---
 id: "202612291558-9QGZEQ"
 title: "Align Calc Goal Seek and Solver reference editing"
-status: "DOING"
+result_summary: "Align Calc Goal Seek manual and temporary reference picking, focus and compact layout"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5ddae2875be083edf7605ed74fd5e2fbfbc388de"
   findings:
     - "Passed 3 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5ddae2875be083edf7605ed74fd5e2fbfbc388de"
+  message: "🐛 9QGZEQ code: Align Calc Goal Seek manual and temporary reference picking, focus and compact layout"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc Goal Seek and Solver reference picker surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 3 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 3 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:02:35.794Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 3 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:01:30.940Z"
+doc_updated_at: "2026-12-29T16:02:35.795Z"
 doc_updated_by: "CODER"
 description: "Compare existing Goal Seek and Solver controls with pinned Calc, fix confirmed differences in reference entry, focus, keyboard and compact layouts and verify through targeted tests."
 sections:
