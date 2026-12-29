@@ -1,10 +1,11 @@
 ---
 id: "202612292047-943YS9"
 title: "Align Writer caret travel at formatted line boundaries"
-status: "DOING"
+result_summary: "Resolve Writer line starts across formatted text runs"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ebf4699cc1218a8cc997f029eb84fd03cc627295"
   findings:
     - "Passed 28 targeted Writer tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ebf4699cc1218a8cc997f029eb84fd03cc627295"
+  message: "🐛 943YS9 code: Resolve Writer line starts across formatted text runs"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Writer mixed formatting boundary travel on forced and soft wraps in table cells. Preserve upstream line affinity and verify actual typing locations before and after scrolling, keeping existing control scope."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 targeted Writer tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 28 targeted Writer tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:52:40.556Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 targeted Writer tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:51:35.761Z"
+doc_updated_at: "2026-12-29T20:52:40.557Z"
 doc_updated_by: "CODER"
 description: "Check connected arrow travel across mixed-format manual breaks and soft wraps in Writer cells against pinned source and correct verified geometry mismatches."
 sections:
