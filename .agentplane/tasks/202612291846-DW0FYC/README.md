@@ -1,10 +1,11 @@
 ---
 id: "202612291846-DW0FYC"
 title: "Align Writer number format dialog presentation and activation"
-status: "DOING"
+result_summary: "Align compact number format dialogs and gallery activation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1a09a4c47d29023344391233c74eb5f9e3cfeaff"
   findings:
     - "Passed 16 targeted Writer and Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1a09a4c47d29023344391233c74eb5f9e3cfeaff"
+  message: "🐛 DW0FYC code: Align compact number format dialogs and gallery activation"
 comments:
   -
     author: "CODER"
     body: "Start: Align Writer Format Number with shared panels and repair the shared Numbers gallery layout and activation used in Writer and Calc. Keep existing format validation, model and submission paths."
+  -
+    author: "CODER"
+    body: "Verified: Passed 16 targeted Writer and Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 16 targeted Writer and Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:51:52.958Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 16 targeted Writer and Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:50:47.782Z"
+doc_updated_at: "2026-12-29T18:51:52.959Z"
 doc_updated_by: "CODER"
 description: "Review the connected Writer number format dialog, correct inconsistent styling, layout and keyboard behavior and validate existing callers."
 sections:
