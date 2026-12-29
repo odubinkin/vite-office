@@ -194,6 +194,50 @@ export class CalcViewport {
     return position;
   }
 
+  /** ScTabView::ScrollX/Y for keyboard scrolling in the left and bottom panes. @param view - Active sheet. @param dx - Column movement. @param dy - Row movement. @returns Whether the viewport moved. */
+  ScrollByCells(view: ScViewData, dx: number, dy: number): boolean {
+    if (!this.client || (!dx && !dy)) return false;
+    const { width, height, left, top } = this.client;
+    const { table, factor, frozenColumns, frozenRows } = this.Axes(view, width, height);
+    const horizontal = dx !== 0;
+    if (horizontal && frozenColumns) return false;
+    const doc = view.GetDocument();
+    const delta = horizontal ? dx : dy;
+    const leading = horizontal ? this.current.splitColumns : undefined;
+    const old = horizontal ? (leading?.first ?? this.current.firstColumn) : this.current.firstRow;
+    const min = horizontal ? 0 : frozenRows ? frozenRows.last + 1 : 0;
+    const max = horizontal ? doc.MaxCol() : doc.MaxRow();
+    let next = Math.max(min, Math.min(max, old + delta));
+    const first: [number] = [next],
+      last: [number] = [next];
+    if (horizontal ? table.ColHidden(next, first, last) : table.RowHidden(next, first, last)) {
+      next = delta > 0 ? Math.min(max, last[0] + 1) : Math.max(min, first[0] - 1);
+    }
+    if (next === old) return false;
+    const pixels = horizontal ? columnPixels : rowPixels;
+    const offset =
+      leading?.displacement ?? (horizontal ? this.current.columnOffset : this.current.rowOffset);
+    const distance =
+      (next > old ? pixels(table, old, next - 1, factor) : -pixels(table, next, old - 1, factor)) -
+      offset;
+    if (leading) {
+      this.ScrollLeading(distance, 0);
+      return true;
+    }
+    const position = this.WheelTrailing(
+      view,
+      left,
+      top,
+      width,
+      height,
+      horizontal ? distance : 0,
+      horizontal ? 0 : distance,
+    );
+    this.pageScroll = position;
+    this.Measure(position.left, position.top, width, height);
+    return true;
+  }
+
   /** Aligns the viewport using the native cursor follow policy. @param mode - Command follow mode. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @returns Whether scroll or pane state changed. */
   FollowCursor(
     view: ScViewData,

@@ -24,6 +24,8 @@ export interface CalcCursorCommandTarget {
   MarkMatrixFormula(): boolean;
   TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
+  IsScrollLocked(): boolean;
+  ScrollByCells(dx: number, dy: number): void;
   GetCursorPaneSize(): ScGridWindowSize;
   GetCursorScreenHeight(): number;
   NavigateScreen(column: number, row: number): boolean;
@@ -77,8 +79,23 @@ export function ExecuteCursorBoundary(
     if (dx || dy || motion.kind !== "area") target.NavigateReference(dx, dy, extend, false, mode);
     return true;
   }
+  const scroll = target.IsScrollLocked() && !extend && !reference;
   let accepted: boolean;
-  if (motion.kind === "page") {
+  if (scroll && (motion.kind === "page" || motion.kind === "relative")) {
+    // ExecuteCursor measures both page directions forward from the cursor.
+    // Only relative horizontal commands mirror the RTL sheet.
+    const page = motion.kind === "page";
+    const [width, height] = page
+      ? GetPageMoveEndPosition(
+          view,
+          Math.abs(motion.dx) * count,
+          Math.abs(motion.dy) * count,
+          target.GetCursorPaneSize(),
+        )
+      : [count, count];
+    target.ScrollByCells(motion.dx * width * (!page && rtl ? -1 : 1), motion.dy * height);
+    accepted = true;
+  } else if (motion.kind === "page") {
     // The ordinary upstream horizontal page slots use sheet order. The selected slots mirror RTL.
     const horizontal = motion.dx * count * (extend && rtl ? -1 : 1);
     const [dx, dy] = GetPageMoveEndPosition(

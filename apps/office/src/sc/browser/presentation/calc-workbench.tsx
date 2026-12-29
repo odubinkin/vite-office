@@ -326,6 +326,15 @@ export function CalcWorkbench({
     );
     return true;
   }
+  /** Exposes the browser key indicator only during synchronous cursor dispatch. @param command - Resolved shortcut. @param scrollLock - Platform indicator. @returns Nothing. */
+  function dispatchGridKey(command: string, scrollLock: boolean): void {
+    controller.WithScrollLock(
+      scrollLock,
+      /** Runs the registered grid command. @returns Nothing. */ () => {
+        frame.GetDispatcher().Execute(command);
+      },
+    );
+  }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
@@ -349,12 +358,13 @@ export function CalcWorkbench({
       const command = FindCalcGridShortcut(event, frame, true);
       if (command) {
         event.preventDefault();
+        const scrollLock = event.getModifierState("ScrollLock");
         if (controller.IsRefInputMode()) {
-          frame.GetDispatcher().Execute(command);
+          dispatchGridKey(command, scrollLock);
         } else {
           controller.Commit(
             /** Dispatches the original movement after the typed value is accepted. @returns Nothing. */ () => {
-              frame.GetDispatcher().Execute(command);
+              dispatchGridKey(command, scrollLock);
               focusGrid();
             },
           );
@@ -434,7 +444,7 @@ export function CalcWorkbench({
       const command = FindCalcGridShortcut(event, frame);
       if (command) {
         event.preventDefault();
-        frame.GetDispatcher().Execute(command);
+        dispatchGridKey(command, event.getModifierState("ScrollLock"));
         return;
       }
     }

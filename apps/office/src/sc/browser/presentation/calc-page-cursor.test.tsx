@@ -754,3 +754,105 @@ it("uses the clamped data boundary for Ctrl arrows from a reversed block", /** K
   cleanup();
   session.Close();
 });
+
+/** Sends the platform indicator state with an existing grid accelerator. @param key - Navigation key. @param options - Other key modifiers. @returns Nothing. */
+function scrollLockedKey(key: string, options: KeyboardEventInit = {}): void {
+  const event = new KeyboardEvent("keydown", {
+    key,
+    bubbles: true,
+    cancelable: true,
+    ...options,
+    modifierScrollLock: true,
+  });
+  expect(event.getModifierState("ScrollLock")).toBe(true);
+  fireEvent(screen.getByRole("grid"), event);
+  expect(event.defaultPrevented).toBe(true);
+}
+
+it("scrolls visible rows and columns without leaving a merge under Scroll Lock", /** Verifies hidden spans, opposing arrows and release of the indicator. @returns Nothing. */ () => {
+  const { session, c, table } = fixture(420, 222);
+  table.SetRowHidden(1, 2, true);
+  table.SetColHidden(1, 2, true);
+  table.SetMergedCells(3, 3, 4, 4);
+  c.Select(3, 3);
+  render(<CalcWorkbench {...session} />);
+  scrollLockedKey("ArrowRight");
+  expect(c.Address()).toBe("D4");
+  expect(c.viewport.firstColumn).toBe(3);
+  scrollLockedKey("ArrowDown");
+  expect(c.viewport.firstRow).toBe(3);
+  const grid = screen.getByRole("grid");
+  expect(grid.scrollTop).toBe(c.viewport.scrollTop);
+  expect(grid.scrollLeft).toBe(c.viewport.scrollLeft);
+  scrollLockedKey("ArrowLeft");
+  scrollLockedKey("ArrowUp");
+  expect([c.viewport.firstColumn, c.viewport.firstRow]).toEqual([0, 0]);
+  expect(c.Address()).toBe("D4");
+  fireEvent.keyDown(grid, { key: "ArrowRight" });
+  expect(c.Address()).toBe("F4");
+  cleanup();
+  session.Close();
+});
+
+it("measures Scroll Lock pages forward and leaves Shift selection independent", /** Exercises hidden rows, RTL, horizontal pages and selected movement. @returns Nothing. */ () => {
+  const { session, c, doc, table } = fixture(240, 122);
+  doc.SetLayoutRTL(0, true);
+  table.SetRowHidden(3, 3, true);
+  c.Select(0, 2);
+  render(<CalcWorkbench {...session} />);
+  scrollLockedKey("PageDown");
+  expect(c.viewport.firstRow).toBe(6);
+  scrollLockedKey("PageUp");
+  expect(c.viewport.firstRow).toBe(0);
+  scrollLockedKey("ArrowLeft");
+  expect(c.viewport.firstColumn).toBe(1);
+  scrollLockedKey("ArrowRight");
+  expect(c.viewport.firstColumn).toBe(0);
+  scrollLockedKey("PageDown", { altKey: true });
+  expect(c.viewport.firstColumn).toBe(3);
+  scrollLockedKey("PageUp", { altKey: true });
+  expect(c.viewport.firstColumn).toBe(0);
+  scrollLockedKey("ArrowDown", { shiftKey: true });
+  const marks = c.viewData.GetMarkData();
+  expect(marks.GetMarkArea().aEnd.Row()).toBe(4);
+  scrollLockedKey("ArrowDown");
+  expect(c.viewport.firstRow).toBe(1);
+  expect(marks.IsMarked()).toBe(true);
+  expect(marks.GetMarkArea().aEnd.Row()).toBe(4);
+  expect(c.Address()).toBe("A3");
+  cleanup();
+  session.Close();
+});
+
+it("routes Scroll Lock to the left and bottom panes and respects frozen columns", /** Checks the fixed split guards and the opposite axis. @returns Nothing. */ () => {
+  const { session, c, dispatch } = fixture(540, 342);
+  c.Select(3, 5);
+  dispatch.Execute(".uno:SplitWindow");
+  render(<CalcWorkbench {...session} />);
+  const right = c.viewport.firstColumn;
+  const bottom = c.viewport.firstRow;
+  scrollLockedKey("ArrowRight");
+  expect(c.viewport.splitColumns?.first).toBe(1);
+  expect(c.viewport.firstColumn).toBe(right);
+  scrollLockedKey("ArrowDown");
+  expect(c.viewport.splitRows?.first).toBe(0);
+  expect(c.viewport.firstRow).toBe(bottom + 1);
+  expect(c.Address()).toBe("D6");
+  cleanup();
+  session.Close();
+
+  const frozen = fixture(540, 342);
+  frozen.c.Select(2, 2);
+  frozen.dispatch.Execute(".uno:FreezePanes");
+  render(<CalcWorkbench {...frozen.session} />);
+  scrollLockedKey("ArrowRight");
+  expect(frozen.c.viewport.firstColumn).toBe(2);
+  scrollLockedKey("ArrowDown");
+  expect(frozen.c.viewport.firstRow).toBe(3);
+  scrollLockedKey("ArrowUp");
+  scrollLockedKey("ArrowUp");
+  expect(frozen.c.viewport.firstRow).toBe(2);
+  expect(frozen.c.Address()).toBe("C3");
+  cleanup();
+  frozen.session.Close();
+});

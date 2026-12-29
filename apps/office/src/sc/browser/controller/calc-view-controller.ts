@@ -596,6 +596,26 @@ export class CalcViewController {
     return true;
   }
   Navigate = Navigate;
+  /** Platform indicator scoped to the current grid key. */
+  private scrollLock = false;
+  /** Reads the indicator during key dispatch. @returns Scroll Lock state. */
+  IsScrollLocked(): boolean {
+    return this.scrollLock;
+  }
+  /** Scopes an indicator to a synchronous key dispatch, including nested requests. @param active - Keyboard indicator. @param execute - Registered dispatcher call. @returns Nothing. */
+  WithScrollLock(active: boolean, execute: () => void): void {
+    const previous = this.scrollLock;
+    this.scrollLock = active;
+    try {
+      execute();
+    } finally {
+      this.scrollLock = previous;
+    }
+  }
+  /** Scrolls without moving the cursor or changing the selection. @param dx - Column offset. @param dy - Row offset. @returns Nothing. */
+  ScrollByCells(dx: number, dy: number): void {
+    if (this.gridViewport.ScrollByCells(this.viewData, dx, dy)) this.PublishView(true);
+  }
   TraverseCursor = TraverseCursor;
   /** Measures the active native grid window. @returns Width and height in pixels. */
   GetCursorPaneSize(): ReturnType<CalcViewport["GetCursorPaneSize"]> {
