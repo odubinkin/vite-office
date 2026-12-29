@@ -1234,6 +1234,46 @@ for (const down of [true, false])
     await expect(tables.getByText(end + "!", { exact: true })).toBeVisible({ timeout: 2500 });
   });
 
+test("Writer resolves a pointer in a covered page fragment to nearby content", /** Checks the nearest text on the same page through input and history. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page, true);
+  const follow = tables.nth(1);
+  const continuation = follow.locator("[data-writer-covered-cell]").first();
+  const neighbour = follow
+    .locator("tr:not([data-writer-repeated-headline])")
+    .nth(5)
+    .locator("td")
+    .last();
+  await neighbour.scrollIntoViewIfNeeded();
+  const box = await continuation.boundingBox();
+  const row = await neighbour.boundingBox();
+  if (!box || !row) throw new Error("Missing follow cell");
+  const text = await neighbour.innerText();
+  await page.mouse.click(box.x + box.width - 18, row.y + row.height / 2);
+  await page.keyboard.insertText("!");
+  await expect(neighbour).toHaveText("!" + text, { timeout: 2500 });
+  await expect(continuation).toHaveText("");
+  await expect(neighbour).toBeInViewport();
+  await page.keyboard.press("Control+z");
+  await expect(neighbour).toHaveText(text);
+  await page.keyboard.press("Control+y");
+  await expect(neighbour).toHaveText("!" + text);
+  await expect(neighbour).toBeInViewport();
+});
+
+test("Writer resolves a pointer in a covered fragment below a repeated header to its text end", /** Checks page-local placement instead of jumping to the original heading. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page, true);
+  const follow = tables.nth(1);
+  const continuation = follow.locator("[data-writer-covered-cell]").first();
+  await continuation.click({ position: { x: 20, y: 12 } });
+  await page.keyboard.insertText("!");
+  await expect(follow.getByText("R0C0!", { exact: true })).toBeInViewport({ timeout: 2500 });
+  await expect(continuation).toHaveText("");
+});
+
 test("Writer paragraph arrows skip covered fragments while horizontal travel visits the master", /** Checks the first regular row of a follow page in a spanning column. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {

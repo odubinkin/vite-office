@@ -197,3 +197,29 @@ it("rejects hit cells without connected projected paragraphs and unavailable out
   ).toBeUndefined();
   expect(getBrowserWriterCaretFromPoint({}, 1, 1)).toBeUndefined();
 });
+
+it("ignores covered boxes, hidden paragraphs and other page stories when locating nearby text", /** Checks page fallback even if the range API returns the covered paragraph. @returns Nothing. */ () => {
+  const f = fixture();
+  const page = f.cell.closest("table");
+  if (!page) throw new Error("Missing page");
+  page.dataset.writerPage = "2";
+  f.cell.dataset.writerCoveredCell = "true";
+  const geometry = {
+    elementFromPoint: /** Hits the continuation. @returns Box. */ () => f.cell,
+    caretRangeFromPoint: /** Reports a stale range. @returns Range. */ () => range(f.first),
+  };
+  expect(getBrowserWriterCaretFromPoint(geometry, 30, 30)).toBeUndefined();
+  vi.spyOn(f.other, "getBoundingClientRect").mockReturnValue(new DOMRect(90, 20, 60, 20));
+  f.other.dataset.writerPageStory = "header";
+  expect(getBrowserWriterCaretFromPoint(geometry, 30, 30)).toBeUndefined();
+  delete f.other.dataset.writerPageStory;
+  expect(getBrowserWriterCaretFromPoint(geometry, 30, 30)).toEqual({
+    paragraph: f.other,
+    node: f.other.firstChild,
+    offset: 0,
+  });
+  expect(getBrowserWriterCaretFromPoint(geometry, 30, 50)?.offset).toBe(5);
+  f.other.style.writingMode = "vertical-rl";
+  expect(getBrowserWriterCaretFromPoint(geometry, 30, 30)?.offset).toBe(5);
+  expect(getBrowserWriterCaretFromPoint(geometry, 170, 30)?.offset).toBe(0);
+});

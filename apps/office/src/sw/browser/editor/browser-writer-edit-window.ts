@@ -993,7 +993,7 @@ export class BrowserWriterEditWindow {
           !event.metaKey &&
           !event.altKey &&
           event.target instanceof Element &&
-          event.target.closest("[data-writer-paragraph-id]") &&
+          event.target.closest("[data-writer-paragraph-id], [data-writer-covered-cell]") &&
           !event.target.closest("img,a,[draggable=true],[data-writer-fly-frame]") &&
           this.BeginTextDrag(event)
         ) {

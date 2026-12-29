@@ -855,7 +855,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               event,
             ) => {
               controller.HandleClick(event);
-              (event.target as HTMLElement)
+              const target = event.target as HTMLElement;
+              if (target.closest("[data-writer-covered-cell]")) return;
+              target
                 .closest<HTMLElement>("[data-writer-table-cell]")
                 ?.focus({ preventScroll: true });
             }

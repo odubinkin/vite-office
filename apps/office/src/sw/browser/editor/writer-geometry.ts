@@ -32,12 +32,26 @@ export function getBrowserWriterCaretFromPoint(
   const cell = geometry.elementFromPoint?.(x, y)?.closest("[data-writer-table-box]");
   const point = range === null || range === undefined ? undefined : getParagraphCaret(range);
   if (cell === null || cell === undefined) return point;
-  if (point !== undefined && cell.contains(point.paragraph)) return point;
+  // A split merge paints a continuation box without an independent text
+  // frame. SwPageFrame falls back to GetContentPos in the same page area.
+  const covered = cell.hasAttribute("data-writer-covered-cell");
+  if (!covered && point !== undefined && cell.contains(point.paragraph)) return point;
+  const area = "[data-writer-page-story], [data-writer-fly-frame], [data-writer-page]";
+  const scope = covered ? cell.closest(area) : cell;
+  if (!scope) return undefined;
   let nearest: HTMLElement | undefined;
   let distance = Infinity;
-  for (const paragraph of cell.querySelectorAll<HTMLElement>("[data-writer-paragraph-id]")) {
+  for (const paragraph of scope.querySelectorAll<HTMLElement>("[data-writer-paragraph-id]")) {
+    if (
+      paragraph.closest("[data-writer-covered-cell]") ||
+      (covered && paragraph.closest(area) !== scope)
+    )
+      continue;
     const bounds = paragraph.getBoundingClientRect();
-    const current = Math.max(bounds.top - y, y - bounds.bottom, 0);
+    if (covered && (!bounds.width || !bounds.height)) continue;
+    const dx = covered ? Math.max(bounds.left - x, x - bounds.right, 0) : 0;
+    const dy = Math.max(bounds.top - y, y - bounds.bottom, 0);
+    const current = dx * dx + dy * dy;
     if (current < distance) {
       nearest = paragraph;
       distance = current;
@@ -45,6 +59,20 @@ export function getBrowserWriterCaretFromPoint(
   }
   if (nearest === undefined) return undefined;
   const bounds = nearest.getBoundingClientRect();
+  if (covered) {
+    // GetContentPos snaps outside the first/last text frame to its logical edge.
+    const mode = writingMode(nearest);
+    const horizontal = mode === "horizontal-tb";
+    const reverse = mode.endsWith("-rl");
+    const before = horizontal ? y < bounds.top : reverse ? x > bounds.right : x < bounds.left;
+    const after = horizontal ? y > bounds.bottom : reverse ? x < bounds.left : x > bounds.right;
+    if ((before && !nearest.previousElementSibling) || (after && !nearest.nextElementSibling)) {
+      return {
+        ...getWriterTextCaretPoint(nearest, before ? 0 : Number.MAX_SAFE_INTEGER),
+        paragraph: nearest,
+      };
+    }
+  }
   const clipped = geometry.caretRangeFromPoint?.(
     Math.max(bounds.left, Math.min(x, bounds.right)),
     Math.max(bounds.top, Math.min(y, bounds.bottom)),
