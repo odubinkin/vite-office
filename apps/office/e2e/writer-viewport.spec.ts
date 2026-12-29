@@ -557,6 +557,52 @@ for (const target of ["body", "table"] as const) {
     });
   }
 
+  test(`Writer reveals the ${target} paragraph when reapplying its style`, /** Checks direct character and tab stop resets at the same cursor position. @param fixtures - Playwright fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    const dialog = page.getByRole("dialog", { name: "Paragraph", exact: true });
+    const stops = dialog.getByRole("listbox", { name: "Tab stops", exact: true }).locator("option");
+    /** Opens the active paragraph's tab stops. @returns Completion. */
+    async function openTabs() {
+      await openBrowserMenu(page, "Format");
+      await page.getByRole("menuitem", { name: "Paragraph…", exact: true }).click();
+      await dialog.getByRole("tab", { name: "Tabs", exact: true }).click();
+    }
+    /** Applies the same collection through the Styles menu. @returns Completion. */
+    async function applyStyle() {
+      await openBrowserMenu(page, "Styles");
+      await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
+    }
+    await scrollAway();
+    await applyStyle();
+    await expect(line).toBeInViewport({ timeout: 2500 });
+    await page.keyboard.press(target === "table" ? "Control+a" : "Shift+Home");
+    await page.keyboard.press("Control+i");
+    await expect(line.locator("em")).toHaveText("Last line");
+    await line.click();
+    await page.keyboard.press("End");
+    await openTabs();
+    await expect(stops).toHaveCount(0);
+    await dialog.getByRole("combobox", { name: "Position", exact: true }).fill("2.54 cm");
+    await dialog.getByRole("button", { name: "New", exact: true }).click();
+    await expect(stops).toHaveCount(1);
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await expect(body).toBeFocused();
+    for (const name of ["Reapply", "Undo", "Redo"]) {
+      await scrollAway();
+      if (name === "Reapply") await applyStyle();
+      else await page.getByRole("button", { name, exact: true }).click();
+      await expect(body).toBeFocused();
+      await expect(line).toBeInViewport({ timeout: 2500 });
+      await expect(line.locator("em")).toHaveCount(name === "Undo" ? 1 : 0);
+      await openTabs();
+      await expect(stops).toHaveCount(name === "Undo" ? 1 : 0);
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(body).toBeFocused();
+    }
+  });
+
   test(`Writer formats the interior word at a collapsed ${target} caret`, /** Checks direct formatting, history and subsequent input at the original point. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
     page,
   }) => {
