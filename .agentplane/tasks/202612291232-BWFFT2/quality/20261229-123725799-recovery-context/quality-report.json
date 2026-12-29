@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291232-BWFFT2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T12:37:25.799Z",
+  "verdict": "pass",
+  "summary": "Open active frame menus with Alt mnemonics and preserve editor focus",
+  "evaluated_sha": "b03a0e2d143dc5354825deb122e229570e8216f4",
+  "blueprint_digest": "9592f237be52892b21ecd0763e726a8df71cedcc3c043cc8ae51225e7fe04110",
+  "findings": [
+    "Passed 91 shared and 27 Writer menu tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291232-BWFFT2/README.md",
+    "b03a0e2d143dc5354825deb122e229570e8216f4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
