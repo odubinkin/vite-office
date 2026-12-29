@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292235-W614PN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:37:43.659Z",
+  "verdict": "pass",
+  "summary": "Allow Escape to disarm a held Calc checkbox and ignore modified Space",
+  "evaluated_sha": "1ed3f589f770a79189499a78a1d938355e6db10f",
+  "blueprint_digest": "afccd906264825fde21aa8670612339993c08e1aece2a5def195ae8aeb1ea0b8",
+  "findings": [
+    "Passed 15 targeted Calc unit tests, 15 Chrome deletion scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292235-W614PN/README.md",
+    "1ed3f589f770a79189499a78a1d938355e6db10f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
