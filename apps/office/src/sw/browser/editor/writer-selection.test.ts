@@ -8,6 +8,7 @@ import {
   getWriterCollapsedParagraphCaret,
   getWriterDomSelection,
   getWriterSameParagraphSelection,
+  getWriterTextCaretPoint,
   restoreWriterCollapsedCaret,
   restoreWriterDomSelection,
 } from "./writer-selection";
@@ -304,4 +305,15 @@ it("counts an inline text frame as one outer marker and maps the inner paragraph
   restoreWriterCollapsedCaret(inner, 5, selection);
   expect(getWriterDomSelection(selection)?.point).toEqual({ paragraphId: "inner", offset: 5 });
   expect(getWriterCollapsedCaretOffset(outer, selection)).toBeUndefined();
+});
+
+it("resolves both line edges at a formatted character boundary without counting visual expansions", /** Checks line affinity and clamping. @returns Nothing. */ () => {
+  const paragraph = document.createElement("p");
+  paragraph.innerHTML = "A<span data-writer-field-expansion>ignored</span><b>BC</b>";
+  const before = paragraph.firstChild,
+    after = paragraph.lastChild?.firstChild;
+  expect(getWriterTextCaretPoint(paragraph, 1)).toEqual({ node: before, offset: 1 });
+  expect(getWriterTextCaretPoint(paragraph, 1, true)).toEqual({ node: after, offset: 0 });
+  expect(getWriterTextCaretPoint(paragraph, 2, true)).toEqual({ node: after, offset: 1 });
+  expect(getWriterTextCaretPoint(paragraph, 3, true)).toEqual({ node: after, offset: 2 });
 });

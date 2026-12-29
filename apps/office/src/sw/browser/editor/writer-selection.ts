@@ -263,17 +263,19 @@ export function restoreWriterCollapsedCaret(
  *
  * @param paragraph - Editable Writer paragraph whose descendant text nodes are inspected.
  * @param requestedOffset - Requested UTF-16 offset from the paragraph's visible-text start.
+ * @param preferNext - At a shared offset, measure the start of the following text portion.
  * @returns A text-node position when visible text exists, otherwise the paragraph start.
  */
 export function getWriterTextCaretPoint(
   paragraph: HTMLElement,
   requestedOffset: number,
+  preferNext = false,
 ): Readonly<{ node: Node; offset: number }> {
   let remaining = Math.max(0, requestedOffset);
   let lastTextNode: Text | undefined;
   for (const textNode of getWriterParagraphTextNodes(paragraph)) {
     lastTextNode = textNode;
-    if (remaining <= textNode.length) {
+    if (remaining < textNode.length || (!preferNext && remaining === textNode.length)) {
       const field = textNode.parentElement?.closest("[data-writer-field]");
       if (field?.parentNode) {
         const index = Array.from(field.parentNode.childNodes).indexOf(field);

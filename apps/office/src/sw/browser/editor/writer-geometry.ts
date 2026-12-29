@@ -179,14 +179,15 @@ function writingMode(frame: Element): string {
   return frame.ownerDocument.defaultView?.getComputedStyle(frame).writingMode || "horizontal-tb";
 }
 
-/** Returns the caret's inline coordinate, including empty paragraphs. @param paragraph - Mounted text frame. @param offset - Fragment-relative index. @param vertical - Whether the inline axis is vertical. @param trailing - Prefer the preceding visual line at a shared offset. @returns Device position. */
+/** Returns the caret's inline coordinate, including empty paragraphs. @param paragraph - Mounted text frame. @param offset - Fragment-relative index. @param vertical - Whether the inline axis is vertical. @param edge - Visual line owning a shared character offset. @returns Device position. */
 function inlineCaret(
   paragraph: HTMLElement,
   offset: number,
   vertical: boolean,
-  trailing = false,
+  edge?: "start" | "end",
 ): number {
-  const { node, offset: index } = getWriterTextCaretPoint(paragraph, offset);
+  // A format boundary can put the same offset in two different line boxes.
+  const { node, offset: index } = getWriterTextCaretPoint(paragraph, offset, edge === "start");
   // SwCursorShell retains the painted insertion coordinate for UpDown.
   // An empty paragraph has no DOM text range to supply that coordinate.
   if (node === paragraph && !paragraph.textContent) {
@@ -214,7 +215,7 @@ function inlineCaret(
       rects = paragraph.lastChild.getClientRects();
     }
   }
-  const rect = rects[trailing ? 0 : rects.length - 1];
+  const rect = rects[edge === "end" ? 0 : rects.length - 1];
   if (vertical)
     return (
       rect?.top ??
@@ -440,7 +441,7 @@ function verticalTarget(
       source,
       point.offset - Number(source.dataset.writerFragmentStart ?? 0),
       vertical,
-      trailing,
+      trailing ? "end" : current?.start === point.offset ? "start" : undefined,
     );
   const x = retainedX ?? caretInline - origin;
   // SwTextFrame::UnitUp_ still visits lines inside a single selected box.
@@ -501,7 +502,7 @@ export function writerLineTarget(
   let offset = (line?.start ?? start) - start;
   if (line && line.end > line.start) {
     const range = frame.ownerDocument.createRange();
-    const anchor = getWriterTextCaretPoint(frame, offset);
+    const anchor = getWriterTextCaretPoint(frame, offset, true);
     const end = getWriterTextCaretPoint(frame, line.end - start);
     // SwTextCursor returns the start of a break portion. Its far edge
     // belongs to the next line, even when both lines share an inline position.
@@ -529,7 +530,16 @@ export function writerLineTarget(
     for (const part of textSegmenters.grapheme.segment(range.toString() + " ")) {
       const candidate = line.start - start + part.index;
       const delta = Math.abs(
-        inlineCaret(frame, candidate, targetVertical, candidate === line.end - start) - inline,
+        inlineCaret(
+          frame,
+          candidate,
+          targetVertical,
+          candidate === line.end - start
+            ? "end"
+            : candidate === line.start - start
+              ? "start"
+              : undefined,
+        ) - inline,
       );
       if (delta < distance) {
         distance = delta;

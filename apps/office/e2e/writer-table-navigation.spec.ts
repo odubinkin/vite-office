@@ -1010,3 +1010,77 @@ test("Writer forced lines keep the centered final blank line as the arrow origin
   await page.keyboard.type("!");
   expect(await first.textContent()).toBe("W!i\n");
 });
+
+for (const kind of ["empty", "wrapped", "manual"])
+  for (const scrolled of [false, true])
+    test(`Writer formatted boundary ${kind} scrolled=${scrolled}`, /** Checks the insertion position after travel from the start of a new character portion. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1200, height: 460 });
+      await insertTable(page);
+      const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+      await cell.click();
+      const key = page.keyboard;
+      const first = kind === "wrapped" ? "W".repeat(14) + " " : "Wi\n";
+      if (kind === "wrapped") await key.insertText(first);
+      else {
+        await key.type("Wi");
+        await key.press("Shift+Enter");
+      }
+      await key.press("Control+b");
+      if (kind === "empty") await key.press("Shift+Enter");
+      const last = kind === "wrapped" ? "M".repeat(14) : "Wi";
+      await key.insertText(last);
+      if (kind !== "wrapped") {
+        await page
+          .getByRole("toolbar", { name: "Writer formatting toolbar" })
+          .getByRole("button", { name: "Center", exact: true })
+          .click();
+        await expect(cell).toHaveCSS("text-align", "center");
+      }
+      if (kind === "empty") await key.press("ArrowUp");
+      await key.press("Home");
+      const origin = await cell.evaluate(
+        /** Reads the starting offset in the cell. @param el - Paragraph. @returns UTF16 offset. */ (
+          el,
+        ) => {
+          const sel = window.getSelection();
+          const range = document.createRange();
+          if (!sel?.focusNode) return -1;
+          range.selectNodeContents(el);
+          range.setEnd(sel.focusNode, sel.focusOffset);
+          return range.toString().length;
+        },
+      );
+      expect(origin).toBe(first.length);
+      if (scrolled) {
+        await page.getByRole("region", { name: "Writer document canvas" }).evaluate(
+          /** Scrolls the caret out of view. @param el - Document viewport. @returns Nothing. */ (
+            el,
+          ) => {
+            el.scrollTop = el.scrollHeight;
+          },
+        );
+        await expect(cell).not.toBeInViewport({ timeout: 1800 });
+      }
+      await key.press("ArrowUp");
+      if (kind === "wrapped") {
+        await key.press("Shift+ArrowDown");
+        expect(
+          await page.evaluate(
+            /** Returns the selected line. @returns Range text. */ () =>
+              window.getSelection()?.toString(),
+          ),
+        ).toBe(first);
+        await key.press("Shift+ArrowUp");
+        expect(
+          await page.evaluate(
+            /** Checks reversal. @returns Whether the mark was released. */ () =>
+              window.getSelection()?.isCollapsed,
+          ),
+        ).toBe(true);
+      }
+      await key.type("!");
+      const content = await cell.textContent();
+      expect(content).toBe(kind === "empty" ? "W!i\n\nWi" : "!" + first + last);
+    });
