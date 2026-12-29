@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291734-CA3YMS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:38:44.747Z",
+  "verdict": "pass",
+  "summary": "Handle full row and column references in Calc filters",
+  "evaluated_sha": "8111fb88c84e0579d542e5a23cbb2e636da2f03f",
+  "blueprint_digest": "2121ca547696a0889e6f39d570cf39b71b5ac13830f8bd873b819e5246478f05",
+  "findings": [
+    "Passed 11 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291734-CA3YMS/README.md",
+    "8111fb88c84e0579d542e5a23cbb2e636da2f03f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
