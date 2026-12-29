@@ -1,10 +1,11 @@
 ---
 id: "202612290828-F953GN"
 title: "Audit Writer scroll restoration on distant pages"
-status: "DOING"
+result_summary: "Preserve Writer scroll on menu focus and reveal the caret after page reflow"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "9f6556f219875c7443fce453c68b04b70102e6d1"
   findings:
     - "Passed 17 Writer tests, 95 shared menu tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "9f6556f219875c7443fce453c68b04b70102e6d1"
+  message: "🐛 F953GN code: Preserve Writer scroll on menu focus and reveal the caret after page reflow"
 comments:
   -
     author: "CODER"
     body: "Start: Audit Writer focus and scroll restoration for edits on later pages."
+  -
+    author: "CODER"
+    body: "Verified: Passed 17 Writer tests, 95 shared menu tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 17 Writer tests, 95 shared menu tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T08:39:22.270Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 17 Writer tests, 95 shared menu tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T08:37:05.902Z"
+doc_updated_at: "2026-12-29T08:39:22.271Z"
 doc_updated_by: "CODER"
 description: "Trace viewport jumps after connected editing actions on later Writer pages. Repair confirmed mismatches while retaining intentional navigation."
 sections:
