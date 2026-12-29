@@ -496,3 +496,110 @@ test("Calc paste confirmation keeps its warning and buttons reachable", /** Chec
   await panel.getByRole("button", { name: "No" }).click();
   await expect(cell).toHaveText("41");
 });
+
+test("Calc delete contents keeps keyboard focus and applies only accepted choices", /** Exercises VCL keyboard navigation and checkbox mnemonics from the sheet. @param fixtures - Browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Enter");
+  await grid.getByRole("gridcell", { name: "A1 Keep", exact: true }).click();
+  await page.keyboard.press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  const all = dialog.getByRole("checkbox", { name: "Delete all" });
+  const text = dialog.getByRole("checkbox", { name: "Text", exact: true });
+  const numbers = dialog.getByRole("checkbox", { name: "Numbers" });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await expect(ok).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(all).toBeFocused({ timeout: 1000 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(ok).toBeFocused({ timeout: 1000 });
+  await ok.press("Alt+t");
+  await expect(text).not.toBeChecked({ timeout: 1500 });
+  await expect(text).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(numbers).toBeFocused();
+  for (const [letter, label] of [
+    ["n", "Numbers"],
+    ["d", "Date & time"],
+    ["f", "Formulas"],
+    ["c", "Comments"],
+    ["m", "Formats"],
+    ["o", "Objects"],
+  ] as const) {
+    const box = dialog.getByRole("checkbox", { name: label, exact: true });
+    const initial = await box.isChecked();
+    await page.keyboard.press("Alt+" + letter);
+    await expect(box).toBeFocused();
+    await expect(box).toBeChecked({ checked: !initial });
+    await page.keyboard.press("Alt+" + letter);
+    await expect(box).toBeChecked({ checked: initial });
+  }
+  await page.keyboard.press("Alt+a");
+  await expect(all).toBeChecked();
+  await expect(text).toBeDisabled();
+  await page.keyboard.press("Alt+t");
+  await expect(text).not.toBeChecked();
+  await page.keyboard.press("Alt+a");
+  await expect(text).toBeEnabled();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden({ timeout: 1500 });
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toBeVisible();
+  await page.keyboard.press("Backspace");
+  await expect(text).not.toBeChecked();
+  await page.keyboard.press("Alt+t");
+  await expect(text).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("Backspace");
+  await expect(text).not.toBeChecked();
+  await page.keyboard.press("Alt+t");
+  await page.keyboard.press("Enter");
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toHaveCount(0);
+});
+
+test("Calc sheet question moves between answers without activating them", /** Checks keyboard cancellation on a populated sheet. @param fixtures - Browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("button", { name: "Insert Sheet" }).click();
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Enter");
+  const sheet = page.getByRole("tab", { name: "Sheet2", exact: true });
+  /** Requests deletion from the selected sheet menu. @returns Completion. */
+  async function requestDelete() {
+    await sheet.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Delete Sheet…", exact: true }).click();
+  }
+  await requestDelete();
+  const dialog = page.getByRole("alertdialog", { name: "Delete Sheet" });
+  const yes = dialog.getByRole("button", { name: "Yes", exact: true });
+  await expect(yes).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.getByRole("button", { name: "No", exact: true })).toBeFocused({
+    timeout: 1500,
+  });
+  await page.keyboard.press("Enter");
+  await expect(grid).toBeFocused();
+  await expect(sheet).toBeVisible();
+  await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toBeVisible();
+  await requestDelete();
+  await yes.press("Alt+n");
+  await expect(grid).toBeFocused();
+  await expect(sheet).toBeVisible();
+  await requestDelete();
+  await yes.press("Alt+y");
+  await expect(sheet).toHaveCount(0);
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("Control+z");
+  await expect(sheet).toBeVisible();
+  await sheet.click();
+  await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toBeVisible();
+});

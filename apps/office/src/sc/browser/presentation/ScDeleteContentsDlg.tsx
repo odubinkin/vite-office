@@ -1,5 +1,6 @@
 /** @fileoverview Browser controls for the original Calc Delete Contents dialog. */
 import { useState } from "react";
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import {
   deleteContentsChecks,
@@ -20,6 +21,7 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
   const title = "Delete Contents";
   return (
     <form
+      onKeyDownCapture={handleDialogControls}
       role="dialog"
       aria-label={title}
       aria-modal="true"
@@ -51,6 +53,7 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
           <label className="flex items-center gap-2">
             <input
               id="deleteall"
+              aria-keyshortcuts="Alt+A"
               type="checkbox"
               checked={selection.all}
               onChange={
@@ -65,12 +68,14 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
             {deleteContentsChecks.map(
               /** Renders a native category. @param check - Original checkbox. @returns Checkbox control. */ ({
                 id,
+                mnemonic,
                 flag,
                 label,
               }) => (
                 <label className="flex items-center gap-2 has-[:disabled]:opacity-50" key={id}>
                   <input
                     id={id}
+                    aria-keyshortcuts={`Alt+${mnemonic}`}
                     type="checkbox"
                     checked={(selection.flags & flag) === flag}
                     disabled={selection.all || (id === "objects" && model.objectsDisabled)}

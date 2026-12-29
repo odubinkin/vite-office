@@ -1,4 +1,5 @@
 /** @fileoverview Original Calc sheet and scenario Yes or No question. */
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Presents a native Yes or No question with the original caller-supplied default response. @param props - Native message and replies. @returns Confirmation dialog. */
@@ -17,6 +18,7 @@ export function ScSheetQuestionDlg({
 }): React.JSX.Element {
   return (
     <form
+      onKeyDownCapture={handleDialogControls}
       className="office-dialog-panel fixed left-1/2 top-1/3 z-[60] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
       role="alertdialog"
       aria-label={title}
@@ -48,6 +50,7 @@ export function ScSheetQuestionDlg({
       <div className="office-dialog-actions">
         <button
           type={defaultNo ? "submit" : "button"}
+          aria-keyshortcuts="Alt+N"
           autoFocus={defaultNo}
           onClick={defaultNo ? undefined : onCancel}
           className="office-dialog-secondary"
@@ -56,6 +59,7 @@ export function ScSheetQuestionDlg({
         </button>
         <button
           type={defaultNo ? "button" : "submit"}
+          aria-keyshortcuts="Alt+Y"
           autoFocus={!defaultNo}
           onClick={defaultNo ? onAccept : undefined}
           className="office-dialog-primary"

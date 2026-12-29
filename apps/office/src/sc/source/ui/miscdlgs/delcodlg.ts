@@ -3,13 +3,13 @@ import { InsertDeleteFlags as F } from "../../../inc/global";
 
 /** The original checkbox group from deletecontents.ui. */
 export const deleteContentsChecks = [
-  { id: "text", label: "Text", flag: F.STRING },
-  { id: "numbers", label: "Numbers", flag: F.VALUE },
-  { id: "datetime", label: "Date & time", flag: F.DATETIME },
-  { id: "formulas", label: "Formulas", flag: F.FORMULA },
-  { id: "comments", label: "Comments", flag: F.NOTE },
-  { id: "formats", label: "Formats", flag: F.ATTRIB },
-  { id: "objects", label: "Objects", flag: F.OBJECTS },
+  { id: "text", mnemonic: "T", label: "Text", flag: F.STRING },
+  { id: "numbers", mnemonic: "N", label: "Numbers", flag: F.VALUE },
+  { id: "datetime", mnemonic: "D", label: "Date & time", flag: F.DATETIME },
+  { id: "formulas", mnemonic: "F", label: "Formulas", flag: F.FORMULA },
+  { id: "comments", mnemonic: "C", label: "Comments", flag: F.NOTE },
+  { id: "formats", mnemonic: "M", label: "Formats", flag: F.ATTRIB },
+  { id: "objects", mnemonic: "O", label: "Objects", flag: F.OBJECTS },
 ] as const;
 
 /** Independent master and individual choices retained by the original dialog. */
