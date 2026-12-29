@@ -323,3 +323,125 @@ for (const title of ["Options", "Validity"]) {
     await expect(panel).toBeHidden();
   });
 }
+
+const dialogSizes = [
+  [640, 360],
+  [320, 600],
+  [1280, 800],
+] as const;
+
+test("Calc document properties keep editable rows inside the dialog", /** Switches all notebook pages and edits a property without losing the actions. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Properties/ }).click();
+  const panel = page.getByRole("dialog", { name: /^Properties of/ });
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    for (const name of ["General", "Description", "Font", "Statistics", "Custom Properties"]) {
+      await panel.getByRole("tab", { name, exact: true }).click();
+      await expect(ok).toBeInViewport({ ratio: 1, timeout: 1500 });
+      const pane = panel.getByRole("tabpanel", { name, exact: true });
+      if (name === "Custom Properties") {
+        await panel.getByRole("button", { name: "Add Property" }).click();
+        await panel.getByLabel("Property name 1").fill("Reviewed");
+        expect((await panel.getByLabel("Property name 1").boundingBox())?.width).toBeGreaterThan(
+          100,
+        );
+        await panel.getByLabel("Property type 1").selectOption("boolean");
+        await panel.getByLabel("Property value 1").selectOption("true");
+        await expect(panel.getByLabel("Property value 1")).toBeInViewport({
+          ratio: 1,
+          timeout: 1500,
+        });
+      }
+      expect(await pane.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      if (name === "Custom Properties")
+        await panel.getByRole("button", { name: "Remove property 1" }).click();
+    }
+    await checkPanel(panel);
+  }
+  await panel.getByRole("button", { name: "Cancel" }).click();
+  await expect(panel).toBeHidden();
+});
+
+test("Calc text conversion keeps the preview and actions usable", /** Checks fixed and separated modes and applies a real split. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/u });
+  await cell.click();
+  await page.keyboard.type("Alpha,Beta,Gamma,Delta,Epsilon,Zeta");
+  await page.keyboard.press("Enter");
+  await cell.click();
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Text to Columns/ }).click();
+  const panel = page.getByRole("dialog", { name: "Text to Columns" });
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await expect(ok).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await checkPanel(panel);
+    for (const name of ["Fixed width", "Separated by"]) {
+      await panel.getByRole("radio", { name }).check();
+      if (name === "Separated by") await panel.getByRole("checkbox", { name: "Comma" }).check();
+      const preview = panel.getByRole("table", { name: "Import preview" });
+      await preview.scrollIntoViewIfNeeded();
+      await expect(preview).toBeInViewport();
+      expect(
+        await panel
+          .locator(".office-dialog-body")
+          .evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBe(0);
+      await expect(ok).toBeInViewport({ ratio: 1 });
+    }
+  }
+  await ok.click();
+  await expect(panel).toBeHidden();
+  for (const [index, value] of ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta"].entries()) {
+    const name = "ABCDEF"[index] + "1 " + value;
+    await expect(page.getByRole("gridcell", { name, exact: true })).toHaveText(value);
+  }
+});
+
+test("Calc text import keeps locale controls and pasted columns reachable", /** Checks the clipboard variant without modifying the system clipboard. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await grid.evaluate(
+    /** Provides a local two-row tab-separated paste. @param element - Grid event target. @returns Nothing. */ (
+      element,
+    ) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", "10\t20\n30\t40");
+      element.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+      );
+    },
+  );
+  const panel = page.getByRole("dialog", { name: "Text Import" });
+  const locale = panel.getByRole("combobox", { name: "Locale", exact: true });
+  const last = panel
+    .getByRole("table", { name: "Import preview" })
+    .getByText("40", { exact: true });
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  await expect(panel).toBeVisible();
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(panel);
+    for (const control of [locale, last]) {
+      await control.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await expect(control).toBeInViewport({ ratio: 1, timeout: 1500 });
+      await expect(ok).toBeInViewport({ ratio: 1 });
+    }
+    expect(
+      await panel.locator(".office-dialog-body").evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBe(0);
+  }
+  await ok.click();
+  await expect(grid.getByRole("gridcell", { name: "B2 40", exact: true })).toHaveText("40");
+});

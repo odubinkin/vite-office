@@ -51,7 +51,7 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
       aria-label={title}
       aria-modal="true"
       noValidate
-      className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[46rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed left-1/2 z-[60] w-[46rem]"
       onSubmit={
         /** Handles the notebook confirmation. @param event - Form submission. @returns Nothing. */
         (event) => {
@@ -69,12 +69,15 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
         }
       }
     >
-      <DialogHeader title={title} onClose={onCancel} />
+      <DialogHeader
+        title={<span className="[overflow-wrap:anywhere]">{title}</span>}
+        onClose={onCancel}
+      />
       <div
         ref={tabList}
         role="tablist"
         aria-label="Document properties pages"
-        className="flex flex-wrap gap-1 border-b border-slate-200"
+        className="flex shrink-0 flex-wrap gap-1 border-b border-slate-200 px-3"
         onKeyDown={
           /** Implements roving tab focus and activation. @param event - Key event. @returns Nothing. */
           (event) => {
@@ -120,7 +123,8 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
         id={`${id}-panel-${tab}`}
         aria-labelledby={`${id}-tab-${tab}`}
         tabIndex={0}
-        className="min-h-0 min-w-0 overflow-auto px-1 py-1"
+        key={tab}
+        className="office-dialog-body"
       >
         {page === "General" && (
           <>
@@ -147,7 +151,7 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
           </>
         )}
         {page === "Description" && (
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] items-baseline gap-2">
             {descriptionFields.map(
               /** Binds the source fields to their native document-info draft. @param field - Field and label. @returns Form row. */
               ([name, label]) => {
@@ -207,15 +211,15 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
         )}
       </div>
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="px-6 text-red-700">
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-2">
-        <button type="button" className={button} onClick={onCancel}>
+      <div className="office-dialog-actions">
+        <button type="button" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className={button}>
+        <button type="submit" className="office-dialog-primary">
           OK
         </button>
       </div>
@@ -230,13 +234,13 @@ function PropertyValues({
   readonly values: ReadonlyArray<readonly [string, string | number]>;
 }) {
   return (
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2">
+    <dl className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2">
       {values.map(
         /** Associates an available document property with its label. @param entry - Label and value. @returns Property row. */
         ([label, value]) => (
           <div key={label} className="contents">
             <dt>{label}</dt>
-            <dd className="break-words">{value || (value === 0 ? "0" : "—")}</dd>
+            <dd className="[overflow-wrap:anywhere]">{value || (value === 0 ? "0" : "—")}</dd>
           </div>
         ),
       )}
@@ -277,8 +281,8 @@ function CustomProperties({ model, refresh }: PageProps) {
   const suggestionsId = useId();
   return (
     <>
-      <table className="w-full border-separate border-spacing-2 text-left">
-        <thead>
+      <table className="w-full border-separate border-spacing-2 text-left max-sm:block">
+        <thead className="max-sm:sr-only">
           <tr>
             <th>Name</th>
             <th>Type</th>
@@ -286,14 +290,20 @@ function CustomProperties({ model, refresh }: PageProps) {
             <th />
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:grid max-sm:gap-3">
           {model.custom.rows.map(
             /** Renders one custom property without changing its imported type until edited. @param row - Draft row. @param index - Current row index. @returns Row. */
             (row, index) => {
               const disabled = model.readOnly;
               return (
-                <tr key={row.id}>
+                <tr
+                  key={row.id}
+                  className="max-sm:grid max-sm:grid-cols-1 max-sm:gap-2 max-sm:rounded-lg max-sm:border max-sm:border-slate-200 max-sm:p-2"
+                >
                   <td>
+                    <span aria-hidden="true" className="font-medium sm:hidden">
+                      Name
+                    </span>
                     <input
                       aria-label={`Property name ${index + 1}`}
                       list={suggestionsId}
@@ -311,6 +321,9 @@ function CustomProperties({ model, refresh }: PageProps) {
                     />
                   </td>
                   <td>
+                    <span aria-hidden="true" className="font-medium sm:hidden">
+                      Type
+                    </span>
                     <select
                       aria-label={`Property type ${index + 1}`}
                       className={`${input} w-full`}
@@ -342,6 +355,9 @@ function CustomProperties({ model, refresh }: PageProps) {
                     </select>
                   </td>
                   <td>
+                    <span aria-hidden="true" className="font-medium sm:hidden">
+                      Value
+                    </span>
                     {row.kind === "boolean" ? (
                       <select
                         aria-label={`Property value ${index + 1}`}

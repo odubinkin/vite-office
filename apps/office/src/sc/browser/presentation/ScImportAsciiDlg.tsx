@@ -51,8 +51,7 @@ const columnTypes = [
   [SC_COL_ENGLISH, "US English"],
   [SC_COL_SKIP, "Hide"],
 ] as const;
-const buttonClass = "rounded border border-slate-300 px-3 py-1";
-const controlClass = "rounded border border-slate-300 px-2 py-1";
+const controlClass = "min-w-0 max-w-full rounded border border-slate-300 px-2 py-1";
 
 /** A pending native text import request and its completion port. */
 interface Props {
@@ -303,7 +302,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
       role="dialog"
       aria-label={title}
       aria-modal="true"
-      className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[46rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-3 overflow-y-auto rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed left-1/2 z-[60] w-[46rem]"
       onSubmit={
         /** Applies the current dialog values. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -324,326 +323,328 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
       }
     >
       <DialogHeader title={title} onClose={cancel} />
-      {!textToColumns && (
-        <fieldset className="grid gap-2 rounded border border-slate-200 p-2 sm:grid-cols-3">
-          <legend>Import</legend>
-          <label className="grid gap-1">
-            Character set
-            <select className={controlClass} disabled>
-              <option>Unicode</option>
-            </select>
-          </label>
-          <label className="grid gap-1">
-            Locale
+      <div className="office-dialog-body space-y-3">
+        {!textToColumns && (
+          <fieldset className="grid grid-cols-1 gap-2 rounded border border-slate-200 p-2 sm:grid-cols-3">
+            <legend>Import</legend>
+            <label className="grid grid-cols-1 gap-1">
+              Character set
+              <select className={controlClass} disabled>
+                <option>Unicode</option>
+              </select>
+            </label>
+            <label className="grid grid-cols-1 gap-1">
+              Locale
+              <select
+                className={controlClass}
+                value={options.eLang}
+                onChange={
+                  /** Selects the locale used to interpret pasted values. @param event - Import control change event. @returns Nothing. */ (
+                    event,
+                  ) => update({ eLang: Number(event.currentTarget.value) })
+                }
+              >
+                <option value={LANGUAGE_SYSTEM}>{describeLanguage(LANGUAGE_SYSTEM)}</option>
+                {languages.map(
+                  /** Renders the `id` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ({
+                    id,
+                    name,
+                  }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+            <label className="grid grid-cols-1 gap-1">
+              From row
+              <input
+                type="number"
+                min={1}
+                className={controlClass + " w-20"}
+                value={options.nStartRow}
+                onChange={
+                  /** Sets the first import row with a lower bound of one. @param event - Import control change event. @returns Nothing. */ (
+                    event,
+                  ) => update({ nStartRow: Math.max(1, Number(event.currentTarget.value)) })
+                }
+              />
+            </label>
+          </fieldset>
+        )}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <fieldset className="space-y-2 rounded border border-slate-200 p-2">
+            <legend>Separator Options</legend>
+            <div className="flex flex-wrap gap-3">
+              {(
+                [
+                  ["detected", `Detected (${detectedLabel || "- none -"})`],
+                  ["separated", "Separated by"],
+                  ["fixed", "Fixed width"],
+                ] as const
+              ).map(
+                /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                  value,
+                  label,
+                ]) => (
+                  <label key={value} className="flex items-center gap-1">
+                    <input
+                      autoFocus={value === mode}
+                      type="radio"
+                      name="separator-mode"
+                      checked={mode === value}
+                      onChange={
+                        /** Changes the active mode. @returns Nothing. */ () => selectMode(value)
+                      }
+                    />
+                    {label}
+                  </label>
+                ),
+              )}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {separators.map(
+                /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                  key,
+                  label,
+                ]) => (
+                  <label key={key} className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      disabled={mode !== "separated"}
+                      checked={options.aFieldSeps.includes(key)}
+                      onChange={
+                        /** Updates `aFieldSeps`. @param event - Control change event. @returns Nothing. */ (
+                          event,
+                        ) =>
+                          update({
+                            aFieldSeps: event.currentTarget.checked
+                              ? options.aFieldSeps + key
+                              : options.aFieldSeps.replaceAll(key, ""),
+                          })
+                      }
+                    />
+                    {label}
+                  </label>
+                ),
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={otherEnabled}
+                  disabled={mode !== "separated"}
+                  onChange={
+                    /** Updates the other enabled. @param event - Control change event. @returns Nothing. */ (
+                      event,
+                    ) => setOtherEnabled(event.currentTarget.checked)
+                  }
+                />
+                Other
+              </label>
+              <input
+                aria-label="Other separators"
+                className={controlClass + " w-14"}
+                disabled={mode !== "separated" || !otherEnabled}
+                value={otherSeparators}
+                onChange={
+                  /** Updates `aFieldSeps`. @param event - Control change event. @returns Nothing. */ (
+                    event,
+                  ) =>
+                    update({
+                      aFieldSeps: selectedSeparators.join("") + event.currentTarget.value,
+                    })
+                }
+              />
+            </div>
+            <label className="flex items-center gap-2">
+              String delimiter
+              <input
+                className={controlClass + " w-14"}
+                disabled={fixed}
+                maxLength={1}
+                value={options.cTextSep === "\0" ? "" : options.cTextSep}
+                onChange={
+                  /** Sets the text delimiter or clears it for an empty control. @param event - Import control change event. @returns Nothing. */ (
+                    event,
+                  ) => update({ cTextSep: event.currentTarget.value || "\0" })
+                }
+              />
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                disabled={fixed}
+                checked={options.bMergeFieldSeps}
+                onChange={
+                  /** Enables or disables merging adjacent separators. @param event - Import control change event. @returns Nothing. */ (
+                    event,
+                  ) => update({ bMergeFieldSeps: event.currentTarget.checked })
+                }
+              />
+              Merge delimiters
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                disabled={fixed}
+                checked={options.bRemoveSpace}
+                onChange={
+                  /** Updates trimming of leading and trailing spaces. @param event - Import control change event. @returns Nothing. */ (
+                    event,
+                  ) => update({ bRemoveSpace: event.currentTarget.checked })
+                }
+              />
+              Trim spaces
+            </label>
+          </fieldset>
+          <fieldset className="space-y-2 rounded border border-slate-200 p-2">
+            <legend>Other Options</legend>
+            {optionControls.map(
+              /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                key,
+                label,
+              ]) => (
+                <label key={key} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    disabled={
+                      (key === "bDetectScientificNumber" && options.bDetectSpecialNumber) ||
+                      (textToColumns &&
+                        (key === "bDetectSpecialNumber" || key === "bQuotedFieldAsText"))
+                    }
+                    checked={options[key]}
+                    onChange={
+                      /** Applies a CSV detection checkbox and its dependency on special-number detection. @param event - Checkbox change event. @returns Nothing. */ (
+                        event,
+                      ) => {
+                        const checked = event.currentTarget.checked;
+                        update(
+                          key === "bDetectSpecialNumber" && checked
+                            ? { bDetectSpecialNumber: true, bDetectScientificNumber: true }
+                            : { [key]: checked },
+                        );
+                      }
+                    }
+                  />
+                  {label}
+                </label>
+              ),
+            )}
+          </fieldset>
+        </div>
+        <fieldset className="space-y-2 rounded border border-slate-200 p-2">
+          <legend>Fields</legend>
+          <label className="flex flex-wrap items-center gap-2">
+            Column type
             <select
-              className={controlClass + " min-w-0"}
-              value={options.eLang}
+              className={controlClass}
+              value={type}
               onChange={
-                /** Selects the locale used to interpret pasted values. @param event - Import control change event. @returns Nothing. */ (
+                /** Updates the type. @param event - Control change event. @returns Nothing. */ (
                   event,
-                ) => update({ eLang: Number(event.currentTarget.value) })
+                ) => setType(Number(event.currentTarget.value))
               }
             >
-              <option value={LANGUAGE_SYSTEM}>{describeLanguage(LANGUAGE_SYSTEM)}</option>
-              {languages.map(
-                /** Renders the `id` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ({
-                  id,
-                  name,
-                }) => (
-                  <option key={id} value={id}>
-                    {name}
+              {columnTypes.map(
+                /** Renders the `value` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                  value,
+                  label,
+                ]) => (
+                  <option value={value} key={value}>
+                    {label}
                   </option>
                 ),
               )}
             </select>
           </label>
-          <label className="grid gap-1">
-            From row
-            <input
-              type="number"
-              min={1}
-              className={controlClass + " w-20"}
-              value={options.nStartRow}
-              onChange={
-                /** Sets the first import row with a lower bound of one. @param event - Import control change event. @returns Nothing. */ (
-                  event,
-                ) => update({ nStartRow: Math.max(1, Number(event.currentTarget.value)) })
-              }
-            />
-          </label>
-        </fieldset>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <fieldset className="space-y-2 rounded border border-slate-200 p-2">
-          <legend>Separator Options</legend>
-          <div className="flex flex-wrap gap-3">
-            {(
-              [
-                ["detected", `Detected (${detectedLabel || "- none -"})`],
-                ["separated", "Separated by"],
-                ["fixed", "Fixed width"],
-              ] as const
-            ).map(
-              /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                value,
-                label,
-              ]) => (
-                <label key={value} className="flex items-center gap-1">
-                  <input
-                    autoFocus={value === mode}
-                    type="radio"
-                    name="separator-mode"
-                    checked={mode === value}
-                    onChange={
-                      /** Changes the active mode. @returns Nothing. */ () => selectMode(value)
-                    }
-                  />
-                  {label}
-                </label>
-              ),
-            )}
+          <div className="max-h-32 overflow-auto">
+            {fixed && <ScCsvRuler width={rulerWidth} splits={splits} onChange={setSplits} />}
+            <table
+              aria-label="Import preview"
+              className={`border-collapse text-left ${fixed ? "table-fixed font-mono" : "w-full"}`}
+              style={fixed ? { width: `${rulerWidth}ch` } : undefined}
+            >
+              {fixed && (
+                <colgroup>
+                  {fixedStarts.map(
+                    /** Renders one col for the source entry. @param start - Source entry. @param index - Entry index. @returns Rendered element. */ (
+                      start,
+                      index,
+                    ) => (
+                      <col
+                        key={start}
+                        style={{
+                          width: `${(fixedStarts[index + 1] ?? rulerWidth) - start}ch`,
+                        }}
+                      />
+                    ),
+                  )}
+                </colgroup>
+              )}
+              <thead>
+                <tr>
+                  {Array.from(
+                    { length: width },
+                    /** Renders one th for the source entry. @param _ - Source entry. @param index - Entry index. @returns Rendered element. */ (
+                      _,
+                      index,
+                    ) => (
+                      <th key={index} className="border border-slate-200 bg-slate-50">
+                        <button
+                          type="button"
+                          className="w-full overflow-hidden px-1 py-1 text-left aria-pressed:bg-sky-100"
+                          aria-pressed={currentColumn === index + 1}
+                          onClick={
+                            /** Updates the column. @returns Nothing. */ () => setColumn(index + 1)
+                          }
+                        >
+                          {index + 1}
+                        </button>
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(
+                  /** Renders one tr for the source entry. @param row - Source entry. @param index - Entry index. @returns Rendered element. */ (
+                    row,
+                    index,
+                  ) => (
+                    <tr key={index}>
+                      {Array.from(
+                        { length: width },
+                        /** Renders one td for the source entry. @param _ - Source entry. @param field - Entry index. @returns Rendered element. */ (
+                          _,
+                          field,
+                        ) => (
+                          <td
+                            key={field}
+                            className={`border border-slate-200 py-1 ${fixed ? "overflow-hidden whitespace-pre font-mono" : "px-2"}`}
+                          >
+                            {row[field] ?? ""}
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {separators.map(
-              /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                key,
-                label,
-              ]) => (
-                <label key={key} className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    disabled={mode !== "separated"}
-                    checked={options.aFieldSeps.includes(key)}
-                    onChange={
-                      /** Updates `aFieldSeps`. @param event - Control change event. @returns Nothing. */ (
-                        event,
-                      ) =>
-                        update({
-                          aFieldSeps: event.currentTarget.checked
-                            ? options.aFieldSeps + key
-                            : options.aFieldSeps.replaceAll(key, ""),
-                        })
-                    }
-                  />
-                  {label}
-                </label>
-              ),
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={otherEnabled}
-                disabled={mode !== "separated"}
-                onChange={
-                  /** Updates the other enabled. @param event - Control change event. @returns Nothing. */ (
-                    event,
-                  ) => setOtherEnabled(event.currentTarget.checked)
-                }
-              />
-              Other
-            </label>
-            <input
-              aria-label="Other separators"
-              className={controlClass + " w-14"}
-              disabled={mode !== "separated" || !otherEnabled}
-              value={otherSeparators}
-              onChange={
-                /** Updates `aFieldSeps`. @param event - Control change event. @returns Nothing. */ (
-                  event,
-                ) =>
-                  update({
-                    aFieldSeps: selectedSeparators.join("") + event.currentTarget.value,
-                  })
-              }
-            />
-          </div>
-          <label className="flex items-center gap-2">
-            String delimiter
-            <input
-              className={controlClass + " w-14"}
-              disabled={fixed}
-              maxLength={1}
-              value={options.cTextSep === "\0" ? "" : options.cTextSep}
-              onChange={
-                /** Sets the text delimiter or clears it for an empty control. @param event - Import control change event. @returns Nothing. */ (
-                  event,
-                ) => update({ cTextSep: event.currentTarget.value || "\0" })
-              }
-            />
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              disabled={fixed}
-              checked={options.bMergeFieldSeps}
-              onChange={
-                /** Enables or disables merging adjacent separators. @param event - Import control change event. @returns Nothing. */ (
-                  event,
-                ) => update({ bMergeFieldSeps: event.currentTarget.checked })
-              }
-            />
-            Merge delimiters
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              disabled={fixed}
-              checked={options.bRemoveSpace}
-              onChange={
-                /** Updates trimming of leading and trailing spaces. @param event - Import control change event. @returns Nothing. */ (
-                  event,
-                ) => update({ bRemoveSpace: event.currentTarget.checked })
-              }
-            />
-            Trim spaces
-          </label>
-        </fieldset>
-        <fieldset className="space-y-2 rounded border border-slate-200 p-2">
-          <legend>Other Options</legend>
-          {optionControls.map(
-            /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-              key,
-              label,
-            ]) => (
-              <label key={key} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  disabled={
-                    (key === "bDetectScientificNumber" && options.bDetectSpecialNumber) ||
-                    (textToColumns &&
-                      (key === "bDetectSpecialNumber" || key === "bQuotedFieldAsText"))
-                  }
-                  checked={options[key]}
-                  onChange={
-                    /** Applies a CSV detection checkbox and its dependency on special-number detection. @param event - Checkbox change event. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      const checked = event.currentTarget.checked;
-                      update(
-                        key === "bDetectSpecialNumber" && checked
-                          ? { bDetectSpecialNumber: true, bDetectScientificNumber: true }
-                          : { [key]: checked },
-                      );
-                    }
-                  }
-                />
-                {label}
-              </label>
-            ),
-          )}
         </fieldset>
       </div>
-      <fieldset className="space-y-2 rounded border border-slate-200 p-2">
-        <legend>Fields</legend>
-        <label className="flex items-center gap-2">
-          Column type
-          <select
-            className={controlClass}
-            value={type}
-            onChange={
-              /** Updates the type. @param event - Control change event. @returns Nothing. */ (
-                event,
-              ) => setType(Number(event.currentTarget.value))
-            }
-          >
-            {columnTypes.map(
-              /** Renders the `value` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                value,
-                label,
-              ]) => (
-                <option value={value} key={value}>
-                  {label}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-        <div className="max-h-32 overflow-auto">
-          {fixed && <ScCsvRuler width={rulerWidth} splits={splits} onChange={setSplits} />}
-          <table
-            aria-label="Import preview"
-            className={`border-collapse text-left ${fixed ? "table-fixed font-mono" : "w-full"}`}
-            style={fixed ? { width: `${rulerWidth}ch` } : undefined}
-          >
-            {fixed && (
-              <colgroup>
-                {fixedStarts.map(
-                  /** Renders one col for the source entry. @param start - Source entry. @param index - Entry index. @returns Rendered element. */ (
-                    start,
-                    index,
-                  ) => (
-                    <col
-                      key={start}
-                      style={{
-                        width: `${(fixedStarts[index + 1] ?? rulerWidth) - start}ch`,
-                      }}
-                    />
-                  ),
-                )}
-              </colgroup>
-            )}
-            <thead>
-              <tr>
-                {Array.from(
-                  { length: width },
-                  /** Renders one th for the source entry. @param _ - Source entry. @param index - Entry index. @returns Rendered element. */ (
-                    _,
-                    index,
-                  ) => (
-                    <th key={index} className="border border-slate-200 bg-slate-50">
-                      <button
-                        type="button"
-                        className="w-full overflow-hidden px-1 py-1 text-left aria-pressed:bg-sky-100"
-                        aria-pressed={currentColumn === index + 1}
-                        onClick={
-                          /** Updates the column. @returns Nothing. */ () => setColumn(index + 1)
-                        }
-                      >
-                        {index + 1}
-                      </button>
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(
-                /** Renders one tr for the source entry. @param row - Source entry. @param index - Entry index. @returns Rendered element. */ (
-                  row,
-                  index,
-                ) => (
-                  <tr key={index}>
-                    {Array.from(
-                      { length: width },
-                      /** Renders one td for the source entry. @param _ - Source entry. @param field - Entry index. @returns Rendered element. */ (
-                        _,
-                        field,
-                      ) => (
-                        <td
-                          key={field}
-                          className={`border border-slate-200 py-1 ${fixed ? "overflow-hidden whitespace-pre font-mono" : "px-2"}`}
-                        >
-                          {row[field] ?? ""}
-                        </td>
-                      ),
-                    )}
-                  </tr>
-                ),
-              )}
-            </tbody>
-          </table>
-        </div>
-      </fieldset>
-      <div className="flex justify-end gap-2">
-        <button type="button" className={buttonClass + " mr-auto"} disabled>
+      <div className="office-dialog-actions">
+        <button type="button" className="mr-auto" disabled>
           Help
         </button>
-        <button type="button" className={buttonClass} onClick={cancel}>
+        <button type="button" onClick={cancel}>
           Cancel
         </button>
-        <button type="submit" className={buttonClass}>
+        <button type="submit" className="office-dialog-primary">
           OK
         </button>
       </div>
