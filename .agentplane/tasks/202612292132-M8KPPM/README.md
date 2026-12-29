@@ -1,10 +1,11 @@
 ---
 id: "202612292132-M8KPPM"
 title: "Match Calc position box viewport alignment to native jumps"
-status: "DOING"
+result_summary: "Follow Calc position box jumps in the destination pane"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "bb96a28a4bb5bb51519fa642f6de66f45771d8b6"
   findings:
     - "Passed 55 targeted Calc tests, 15 distinct Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "bb96a28a4bb5bb51519fa642f6de66f45771d8b6"
+  message: "🐛 M8KPPM code: Follow Calc position box jumps in the destination pane"
 comments:
   -
     author: "CODER"
     body: "Start: align viewport following for position box jumps and repeat address entry."
+  -
+    author: "CODER"
+    body: "Verified: Passed 55 targeted Calc tests, 15 distinct Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 55 targeted Calc tests, 15 distinct Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:36:49.715Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 55 targeted Calc tests, 15 distinct Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:35:42.666Z"
+doc_updated_at: "2026-12-29T21:36:49.716Z"
 doc_updated_by: "CODER"
 description: "Verify and correct the connected Name Box address and range jumps, including repeated targets after scrolling, visible targets and pane alignment. Cover with focused Calc tests."
 sections:
