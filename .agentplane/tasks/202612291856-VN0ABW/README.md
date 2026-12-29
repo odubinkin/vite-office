@@ -1,10 +1,11 @@
 ---
 id: "202612291856-VN0ABW"
 title: "Align shared Numbers format code action buttons with CUI"
-status: "DOING"
+result_summary: "Use pinned Colibre icons for number format actions and restore comment focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d6b9185af15632b53076817fa8be2330eeaf93de"
   findings:
     - "Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d6b9185af15632b53076817fa8be2330eeaf93de"
+  message: "🐛 VN0ABW code: Use pinned Colibre icons for number format actions and restore comment focus"
 comments:
   -
     author: "CODER"
     body: "Start: Use existing pinned glyphs for the shared format code buttons, restore comment toggle focus and check disabled states, compact layout and format edits in both hosts."
+  -
+    author: "CODER"
+    body: "Verified: Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:00:22.655Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:59:16.473Z"
+doc_updated_at: "2026-12-29T19:00:22.655Z"
 doc_updated_by: "CODER"
 description: "Compare Add, Edit Comment and Remove in Writer and Calc with pinned CUI resources. Correct icon presentation and interaction mismatches in the connected actions and verify compact use."
 sections:
