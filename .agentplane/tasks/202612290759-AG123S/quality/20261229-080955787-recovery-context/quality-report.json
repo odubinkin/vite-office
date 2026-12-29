@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290759-AG123S",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T08:09:55.787Z",
+  "verdict": "pass",
+  "summary": "Restore Colibre icons for Calc header and footer tools",
+  "evaluated_sha": "c871c99577c21e894e2a799f157b7eb377b1dcab",
+  "blueprint_digest": "0971d52f1594a553ea402f47a92fa74b5f9c81d2eda9eb60a30975d3f6982a4b",
+  "findings": [
+    "Passed four Calc header and footer tests, two Chromium toolbar scenarios, Vite build, scoped ESLint, git diff --check and byte comparisons for all ten pinned images."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290759-AG123S/README.md",
+    "c871c99577c21e894e2a799f157b7eb377b1dcab"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
