@@ -1,10 +1,11 @@
 ---
 id: "202612291042-E02R6M"
 title: "Audit Calc formula reference cursor movement and merge transitions"
-status: "DOING"
+result_summary: "Paint Calc formula references through the full merged endpoint"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "61d85b10a6c43ceb222e8d9becf595ad11fb6096"
   findings:
     - "Passed 63 targeted Calc tests across 8 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "61d85b10a6c43ceb222e8d9becf595ad11fb6096"
+  message: "🐛 E02R6M code: Paint Calc formula references through the full merged endpoint"
 comments:
   -
     author: "CODER"
     body: "Start: trace Calc table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 63 targeted Calc tests across 8 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 63 targeted Calc tests across 8 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T10:49:00.087Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 63 targeted Calc tests across 8 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T10:47:25.228Z"
+doc_updated_at: "2026-12-29T10:49:00.088Z"
 doc_updated_by: "CODER"
 description: "Verify existing Calc formula reference keyboard movement and state transitions against pinned Calc sources. Correct confirmed cursor discrepancies and test through connected commands."
 sections:
