@@ -16,7 +16,12 @@ import type { ScPatternAttr } from "../../inc/patattr";
 import { ScAutoFontColorMode } from "../../source/core/data/patattr";
 import { cellFontColor } from "./calc-cell-text-layout";
 import { paintText, type ScCellInputDefaults } from "./calc-cell-edit-paint";
-import { GetInputTyping, readSelection, setCellInputSelection } from "./cell-input-selection";
+import {
+  GetInputTyping,
+  mirrorInputSelection,
+  readSelection,
+  setCellInputSelection,
+} from "./cell-input-selection";
 
 /** Actual worksheet editor bindings. */
 interface ScCellInputProps {
@@ -228,11 +233,19 @@ function editDefaults(pattern: ScPatternAttr | undefined): ScCellInputDefaults |
 export function ScCellInputMirror(
   props: Pick<
     ScCellInputProps,
-    "direction" | "growWidth" | "growEditor" | "value" | "zoom" | "style" | "runs" | "pattern"
+    | "selection"
+    | "direction"
+    | "growWidth"
+    | "growEditor"
+    | "value"
+    | "zoom"
+    | "style"
+    | "runs"
+    | "pattern"
   > & { readonly pane: number },
 ): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
-  const { value, runs, pattern, zoom, growWidth, growEditor } = props;
+  const { value, runs, pattern, zoom, growWidth, growEditor, selection } = props;
   useLayoutEffect(() => {
     const surface = ref.current;
     if (!surface) return;
@@ -243,10 +256,12 @@ export function ScCellInputMirror(
     surface.style.minHeight = "";
     growWidth?.(surface);
     if (growEditor) surface.style.minHeight = `${growEditor(surface.scrollHeight)}px`;
+    const clear = selection && mirrorInputSelection(surface, selection);
     return () => {
+      clear?.();
       for (const unbind of bindings) unbind();
     };
-  }, [value, runs, pattern, zoom, growWidth, growEditor]);
+  }, [value, runs, pattern, zoom, growWidth, growEditor, selection]);
   return (
     <div
       ref={ref}

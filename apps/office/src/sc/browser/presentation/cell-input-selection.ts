@@ -32,20 +32,9 @@ export function readSelection(
     : [start, end];
 }
 
-/** Restores a native edit selection on either browser input surface. @param editor - Active input element. @param selection - UTF-16 selection. @returns Nothing. */
-export function setCellInputSelection(
-  editor: HTMLElement,
-  [anchor, focus]: readonly [number, number],
-): void {
-  const start = Math.min(anchor, focus),
-    end = Math.max(anchor, focus);
-  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
-    editor.setSelectionRange(start, end, anchor > focus ? "backward" : "forward");
-    return;
-  }
+/** Maps ordered UTF-16 offsets through the painted runs without touching browser focus. @param editor - Cell text surface. @param start - Lower offset. @param end - Upper offset. @returns The corresponding DOM range. */
+function cellTextRange(editor: HTMLElement, start: number, end: number): Range {
   const doc = editor.ownerDocument;
-  const selection = doc.getSelection();
-  if (!selection) return;
   const range = doc.createRange();
   range.selectNodeContents(editor);
   const walker = doc.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
@@ -64,6 +53,65 @@ export function setCellInputSelection(
     offset += length;
   }
   if (!started) range.collapse(false);
+  return range;
+}
+
+/** Mirrors ScInputHandler::SyncViews in the active grid pane while the formula line owns input. @param editor - Painted cell draft. @param selection - Input anchor and focus. @returns Cleanup for this highlight. */
+export function mirrorInputSelection(
+  editor: HTMLElement,
+  [anchor, focus]: readonly [number, number],
+): (() => void) | undefined {
+  const range = cellTextRange(editor, Math.min(anchor, focus), Math.max(anchor, focus));
+  // Keep a short selection entirely visible. For a longer selection follow
+  // its moving endpoint without scrolling the worksheet or the input line.
+  if (
+    editor.clientWidth &&
+    editor.clientHeight &&
+    (editor.scrollWidth > editor.clientWidth || editor.scrollHeight > editor.clientHeight)
+  ) {
+    const bounds = editor.getBoundingClientRect();
+    const visible = range.cloneRange();
+    const span = visible.getBoundingClientRect();
+    if (span.width > editor.clientWidth || span.height > editor.clientHeight)
+      visible.collapse(focus < anchor);
+    const rect = visible.getBoundingClientRect();
+    if (rect.height) {
+      if (rect.left < bounds.left) editor.scrollLeft -= Math.ceil(bounds.left - rect.left);
+      else if (rect.right > bounds.right) editor.scrollLeft += Math.ceil(rect.right - bounds.right);
+      if (rect.top < bounds.top) editor.scrollTop -= Math.ceil(bounds.top - rect.top);
+      else if (rect.bottom > bounds.bottom)
+        editor.scrollTop += Math.ceil(rect.bottom - bounds.bottom);
+    }
+    if (focus === editor.textContent?.length && editor.querySelector("br[data-edit-placeholder]"))
+      editor.scrollTop = editor.scrollHeight;
+  }
+  const registry = globalThis.CSS?.highlights;
+  if (range.collapsed || !registry || typeof Highlight === "undefined") return;
+  const key = "calc-input-selection";
+  const highlight = registry.get(key) ?? new Highlight();
+  highlight.add(range);
+  registry.set(key, highlight);
+  return () => {
+    highlight.delete(range);
+    if (!highlight.size) registry.delete(key);
+  };
+}
+
+/** Restores a native edit selection on either browser input surface. @param editor - Active input element. @param selection - UTF-16 selection. @returns Nothing. */
+export function setCellInputSelection(
+  editor: HTMLElement,
+  [anchor, focus]: readonly [number, number],
+): void {
+  const start = Math.min(anchor, focus),
+    end = Math.max(anchor, focus);
+  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+    editor.setSelectionRange(start, end, anchor > focus ? "backward" : "forward");
+    return;
+  }
+  const doc = editor.ownerDocument;
+  const selection = doc.getSelection();
+  if (!selection) return;
+  const range = cellTextRange(editor, start, end);
   selection.removeAllRanges();
   if (anchor > focus && !range.collapsed)
     selection.setBaseAndExtent(

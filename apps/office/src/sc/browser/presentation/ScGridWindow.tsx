@@ -875,6 +875,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           key={`draft-${cellId}`}
                           pane={pane}
                           {...editLayout(x, band)}
+                          selection={active ? props.inputSelection : undefined}
                           zoom={zoom}
                           value={props.inputText}
                           pattern={editorPattern ?? undefined}
