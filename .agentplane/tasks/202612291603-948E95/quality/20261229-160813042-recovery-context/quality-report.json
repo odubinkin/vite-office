@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291603-948E95",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:08:13.042Z",
+  "verdict": "pass",
+  "summary": "Align Calc statistics dialog reference activation, icons and compact layout",
+  "evaluated_sha": "de9122f3c7ee09e60fa72174b213cf006dcdfab6",
+  "blueprint_digest": "a8d9f575361220f7527a59d5a3c45c5488fadd8e04243aa5757c54f13f680abd",
+  "findings": [
+    "Passed 36 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291603-948E95/README.md",
+    "de9122f3c7ee09e60fa72174b213cf006dcdfab6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
