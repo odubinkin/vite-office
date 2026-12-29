@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291558-9QGZEQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:01:31.421Z",
+  "verdict": "pass",
+  "summary": "Align Calc Goal Seek manual and temporary reference picking, focus and compact layout",
+  "evaluated_sha": "5ddae2875be083edf7605ed74fd5e2fbfbc388de",
+  "blueprint_digest": "cada893c378684d624664142197bdac24308b3fbeab76ad1e1351cbd824917d2",
+  "findings": [
+    "Passed 3 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291558-9QGZEQ/README.md",
+    "5ddae2875be083edf7605ed74fd5e2fbfbc388de"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
