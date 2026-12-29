@@ -1,4 +1,4 @@
-/** @fileoverview Keyboard routing for horizontal VCL notebook tabs in a browser dialog. */
+/** @fileoverview Keyboard routing for VCL notebook tabs in a browser dialog. */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { tabControlDirection } from "../source/control/tabctrl";
 
@@ -10,8 +10,15 @@ export function handleTabControlKey(
   if (!list || event.defaultPrevented) return;
   const focused =
     event.target instanceof HTMLElement && event.target.closest('[role="tablist"]') === list;
+  const vertical = focused && list.getAttribute("aria-orientation") === "vertical";
+  const key =
+    vertical && event.key === "ArrowDown"
+      ? "ArrowRight"
+      : vertical && event.key === "ArrowUp"
+        ? "ArrowLeft"
+        : event.key;
   const direction = tabControlDirection(
-    event.key,
+    key,
     event.ctrlKey || event.metaKey,
     event.shiftKey,
     focused,

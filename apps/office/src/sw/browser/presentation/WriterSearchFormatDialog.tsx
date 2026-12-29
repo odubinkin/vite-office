@@ -1,5 +1,5 @@
 /** @fileoverview Writer browser binding for character and paragraph pages of SvxSearchFormatDialog. */
-import { useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   DFLT_ESC_AUTO_SUB,
@@ -70,7 +70,7 @@ import {
   RES_PARATR_VERTALIGN,
   RES_UL_SPACE,
 } from "../../inc/hintids";
-import { tabControlDirection } from "../../../vcl/source/control/tabctrl";
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
 import { WriterSearchModal } from "./WriterSearchModal";
 import { WriterSearchFontPage, type WriterSearchFontPageHandle } from "./WriterSearchFontPage";
 import {
@@ -102,9 +102,14 @@ export function WriterSearchFormatDialog(
   }>,
 ): React.JSX.Element {
   const localization = useBrowserLocalization();
-  const tabs = useRef<HTMLDivElement>(null);
-  const tabId = useId();
-  const [page, setPage] = useState<FormatPage>("font");
+  const {
+    tabIdentity: tabId,
+    activeTab: page,
+    setActiveTab: setPage,
+    list: tabs,
+    panel: bodyRef,
+    onKeyDownCapture,
+  } = useDialogTabs<FormatPage>("font", false);
   const fontPage = useRef<WriterSearchFontPageHandle>(null);
   const twoLinesPage = useRef<WriterSearchTwoLinesPageHandle>(null);
   const [complexFont, setComplexFont] = useState(readPreferredCTLFontTab);
@@ -124,26 +129,6 @@ export function WriterSearchFormatDialog(
     if (page === "font") writePreferredCTLFontTab(complexFont);
     if (next === "font") setComplexFont(readPreferredCTLFontTab());
     setPage(next);
-  }
-
-  /** Follows the VCL TabControl keyboard direction, including wraparound. @param event - Key input in the format dialog. @returns Nothing. */
-  function handleTabKey(event: KeyboardEvent<HTMLFormElement>): void {
-    const target = event.target as HTMLElement;
-    const direction = tabControlDirection(
-      event.key,
-      event.ctrlKey || event.metaKey,
-      event.shiftKey,
-      tabs.current?.contains(target) === true && target.getAttribute("role") === "tab",
-    );
-    if (direction === undefined) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const next =
-      (formatTabIds.indexOf(page) + direction + formatTabIds.length) % formatTabIds.length;
-    const nextPage = formatTabIds[next];
-    if (nextPage === undefined) return;
-    activate(nextPage);
-    tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   }
 
   /** Associates one native tab with its mounted page. @param id - Native page identity. @returns Browser panel attributes. */
@@ -547,14 +532,14 @@ export function WriterSearchFormatDialog(
       reset={{ label: label("reset", "Reset"), run: reset }}
       onCancel={cancel}
       onAccept={accept}
-      onKeyDownCapture={handleTabKey}
-    >
-      <div className="grid grid-cols-1 gap-3">
+      onKeyDownCapture={onKeyDownCapture}
+      bodyRef={bodyRef}
+      tabList={
         <div
           ref={tabs}
           role="tablist"
           aria-label={title}
-          className="flex flex-wrap gap-2 border-b border-slate-300"
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2"
         >
           {formatTabIds.map(
             /** Renders one of the native search pages. @param tab - Page ID. @returns Tab button. */ (
@@ -568,7 +553,7 @@ export function WriterSearchFormatDialog(
                 aria-controls={`${tabId}-panel-${tab}`}
                 aria-selected={page === tab}
                 tabIndex={page === tab ? 0 : -1}
-                className="px-2 py-1 aria-selected:border-b-2 aria-selected:border-indigo-700"
+                className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
                 onClick={/** Activates this page. @returns Nothing. */ () => activate(tab)}
               >
                 {label(tab, formatPages[tab][0])}
@@ -576,6 +561,9 @@ export function WriterSearchFormatDialog(
             ),
           )}
         </div>
+      }
+    >
+      <div className="grid grid-cols-1 gap-3">
         <div {...panel("font")} className={page === "font" ? "grid gap-2" : undefined}>
           <WriterSearchFontPage
             key={fontReset}

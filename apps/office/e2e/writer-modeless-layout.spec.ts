@@ -124,6 +124,49 @@ test("Writer compact search keeps the query and actions reachable", /** Checks s
       ratio: 1,
       timeout: 1500,
     });
+    const strip = format.getByRole("tablist", { name: "Search", exact: true });
+    const font = strip.getByRole("tab", { name: "Font", exact: true });
+    const nested = format.getByRole("tablist", { name: "Asian and Complex" });
+    await nested.getByRole("tab", { name: "Asian", exact: true }).click();
+    await page.keyboard.press("ArrowRight");
+    await expect(nested.getByRole("tab", { name: "Complex", exact: true })).toBeFocused();
+    await expect(font).toHaveAttribute("aria-selected", "true");
+    const body = format.locator(".office-dialog-body");
+    const offset = await body.evaluate(
+      /** Retains a known offset on short displays. @param el - Search panel. @returns Actual offset. */ (
+        el,
+      ) => {
+        el.scrollTop = 64;
+        return el.scrollTop;
+      },
+    );
+    if (width === 640) expect(offset).toBe(64);
+    await expect(font).toBeInViewport({ ratio: 1, timeout: 1000 });
+    await page.keyboard.press("Control+PageDown");
+    await expect(strip.getByRole("tab", { name: "Font Effects" })).toBeFocused();
+    await expect(body).toHaveJSProperty("scrollTop", 0);
+    await page.keyboard.press("Home");
+    await expect(font).toBeFocused({ timeout: 1500 });
+    await expect(body).toHaveJSProperty("scrollTop", offset);
+    await expect(nested.getByRole("tab", { name: "Complex", exact: true })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    for (const tab of await strip.getByRole("tab").all()) {
+      await tab.click();
+      expect
+        .soft(
+          await body.evaluate(
+            /** Reads clipped page width. @param el - Settings. @returns Overflow. */ (el) =>
+              el.scrollWidth - el.clientWidth,
+          ),
+          await tab.innerText(),
+        )
+        .toBe(0);
+      await expect(format.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+    }
     await format.getByRole("button", { name: "Cancel" }).click();
     await expect(query).toBeFocused();
     expect(
@@ -184,4 +227,52 @@ test("Writer compact field pages keep the current actions visible", /** Checks e
   await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
   await expect(editor).toContainText(/Today\s+\S/);
+});
+
+test("Writer section notebook retains name and indentation at compact sizes", /** Checks the section dialog in the live editor. @param fixtures - Browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await openBrowserMenu(page, "Insert");
+  await page.getByRole("menuitem", { name: /^Section(?:…|\.\.\.)?$/u }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Section", exact: true });
+  const name = dialog.getByRole("combobox", { name: "Section name" });
+  /** Verifies that the active section controls fit their scroll area. @returns Completion. */
+  async function checkSectionPage() {
+    const current = dialog.getByRole("tabpanel");
+    await expect(current).toBeInViewport({ ratio: 1 });
+    expect
+      .soft(
+        await current.evaluate(
+          /** Checks for horizontal clipping. @param element - Active page. @returns Excess width. */ (
+            element,
+          ) => element.scrollWidth - element.clientWidth,
+        ),
+        (await current.getAttribute("id")) ?? "section page",
+      )
+      .toBe(0);
+  }
+  await name.fill("MySection");
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    const insert = dialog.getByRole("button", { name: "Insert", exact: true });
+    await expect(insert).toBeInViewport({ ratio: 1 });
+    await checkSectionPage();
+    await name.press("Control+PageDown");
+    await expect(dialog.getByRole("tab", { name: "Indents" })).toBeFocused({ timeout: 1500 });
+    const before = dialog.getByRole("spinbutton", { name: "Before section" });
+    await checkSectionPage();
+    await before.press("ArrowUp");
+    const amount = await before.getAttribute("aria-valuenow");
+    await before.press("Control+PageDown");
+    await expect(dialog.getByRole("tab", { name: "Background" })).toBeFocused();
+    await checkSectionPage();
+    await page.keyboard.press("ArrowUp");
+    await expect(before).toHaveAttribute("aria-valuenow", amount ?? "");
+    await page.keyboard.press("Home");
+    await expect(name).toHaveValue("MySection");
+    await expect(insert).toBeInViewport({ ratio: 1 });
+  }
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(dialog).toBeHidden();
 });

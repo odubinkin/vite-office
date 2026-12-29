@@ -1,4 +1,5 @@
 /** @fileoverview Presents the section Indents and Background pages from formatsectiondialog.ui. */
+import { handleTabControlKey } from "../../../vcl/browser/tab-control";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
@@ -42,7 +43,7 @@ export function WriterSectionOptionsDialog({
   };
   const [draft, setDraft] = useState(options);
   const [resetKey, setResetKey] = useState(0);
-  const tabs = useRef<Partial<Record<typeof page, HTMLButtonElement>>>({});
+  const tabs = useRef<HTMLDivElement>(null);
   const title = section
     ? localization.GetText("writer.sections.insert-title", "Insert Section")
     : localization.GetText("writer.sections.options", "Options");
@@ -63,6 +64,10 @@ export function WriterSectionOptionsDialog({
       aria-label={title}
       data-writer-modal="true"
       className="fixed inset-0 z-[51] grid place-items-center bg-slate-950/40 p-4"
+      onKeyDownCapture={
+        /** Routes notebook shortcuts before metric controls. @param event - Keyboard event. @returns Nothing. */
+        (event) => handleTabControlKey(event, tabs.current)
+      }
       onKeyDown={
         /** Returns to the outer draft on Escape. @param event - Native key. @returns Nothing. */
         (event) => {
@@ -85,183 +90,158 @@ export function WriterSectionOptionsDialog({
         }
       >
         <WriterDialogHeader title={title} onClose={onCancel} />
-        <div className="writer-dialog-content flex gap-4">
-          <div
-            role="tablist"
-            aria-orientation="vertical"
-            className="grid shrink-0 content-start gap-1"
-          >
-            {pageIds.map(
-              /** Provides vertical notebook navigation for each supported page. @param tab - Tab identity. @returns Accessible tab. */
-              (tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  id={`${id}-${tab}`}
-                  aria-controls={`${id}-${tab}-panel`}
-                  aria-selected={tab === page}
-                  tabIndex={tab === page ? 0 : -1}
-                  className="writer-dialog-secondary text-left aria-selected:bg-slate-200"
-                  ref={
-                    /** Retains the tab focus target. @param button - Mounted tab. @returns Nothing. */
-                    (button) => {
-                      if (button) tabs.current[tab] = button;
-                    }
-                  }
-                  onClick={
-                    /** Activates the selected page. @returns Nothing. */
-                    () => setPage(tab)
-                  }
-                  onKeyDown={
-                    /** Moves focus within the vertical notebook. @param event - Key event. @returns Nothing. */
-                    (event) => {
-                      const current = pageIds.findIndex(
-                        /** Locates the active notebook tab. @param id - Tab identity. @returns Whether this is the pressed tab. */
-                        (id) => id === tab,
-                      );
-                      const next =
-                        event.key === "Home"
-                          ? pageIds[0]
-                          : event.key === "End"
-                            ? pageIds.at(-1)
-                            : event.key === "ArrowDown"
-                              ? pageIds[(current + 1) % pageIds.length]
-                              : event.key === "ArrowUp"
-                                ? pageIds[(current + pageIds.length - 1) % pageIds.length]
-                                : undefined;
-                      if (!next) return;
-                      event.preventDefault();
-                      setPage(next);
-                      tabs.current[next]?.focus();
-                    }
-                  }
-                >
-                  {labels[tab]}
-                </button>
-              ),
-            )}
-          </div>
-          {section && (
+        <div className="writer-dialog-content writer-dialog-tabbed">
+          <div className="writer-dialog-tabs-layout">
             <div
-              id={`${id}-section-panel`}
-              role="tabpanel"
-              aria-labelledby={`${id}-section`}
-              hidden={page !== "section"}
-              className="min-w-0 flex-1"
+              ref={tabs}
+              aria-label={title}
+              role="tablist"
+              aria-orientation="vertical"
+              className="writer-dialog-tablist flex shrink-0 border-b sm:w-36 sm:flex-col sm:border-b-0 sm:border-r"
             >
-              {section.content}
+              {pageIds.map(
+                /** Provides vertical notebook navigation for each supported page. @param tab - Tab identity. @returns Accessible tab. */
+                (tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    id={`${id}-${tab}`}
+                    aria-controls={`${id}-${tab}-panel`}
+                    aria-selected={tab === page}
+                    tabIndex={tab === page ? 0 : -1}
+                    className="shrink-0 border px-2 py-1 text-left text-sm"
+                    onClick={
+                      /** Activates this section page. @returns Nothing. */ () => setPage(tab)
+                    }
+                  >
+                    {labels[tab]}
+                  </button>
+                ),
+              )}
             </div>
-          )}
-          <div
-            id={`${id}-indents-panel`}
-            role="tabpanel"
-            aria-labelledby={`${id}-indents`}
-            hidden={page !== "indents"}
-            className="min-w-0 flex-1"
-          >
-            {(["before", "after"] as const).map(
-              /** Binds the original metric fields to the format draft. @param side - Section side. @returns Labeled metric field. */
-              (side) => {
-                const label =
-                  side === "before"
-                    ? localization.GetText("writer.sections.before", "Before section")
-                    : localization.GetText("writer.sections.after", "After section");
-                return (
-                  <label key={side} className="mb-2 grid gap-1">
-                    {label}
-                    <MetricSpinButton
-                      aria-label={label}
-                      className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1"
-                      autoFocus={!section && side === "before"}
-                      unit={unit}
-                      value={draft[side]}
-                      minimum={-maximum}
-                      maximum={maximum}
-                      resetKey={resetKey}
-                      onValueChange={
-                        /** Stores a parsed native twip measure. @param value - Twips. @returns Nothing. */
-                        (value) => setDraft({ ...draft, [side]: value })
-                      }
-                    />
-                  </label>
-                );
-              },
+            {section && (
+              <div
+                id={`${id}-section-panel`}
+                role="tabpanel"
+                aria-labelledby={`${id}-section`}
+                hidden={page !== "section"}
+                className="writer-dialog-scroll min-w-0"
+              >
+                {section.content}
+              </div>
             )}
             <div
-              aria-hidden="true"
-              className="mt-4 grid gap-1 overflow-hidden border border-slate-200 p-3"
+              id={`${id}-indents-panel`}
+              role="tabpanel"
+              aria-labelledby={`${id}-indents`}
+              hidden={page !== "indents"}
+              className="writer-dialog-scroll min-w-0"
             >
+              {(["before", "after"] as const).map(
+                /** Binds the original metric fields to the format draft. @param side - Section side. @returns Labeled metric field. */
+                (side) => {
+                  const label =
+                    side === "before"
+                      ? localization.GetText("writer.sections.before", "Before section")
+                      : localization.GetText("writer.sections.after", "After section");
+                  return (
+                    <label key={side} className="mb-2 grid gap-1">
+                      {label}
+                      <MetricSpinButton
+                        aria-label={label}
+                        className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1"
+                        autoFocus={!section && side === "before"}
+                        unit={unit}
+                        value={draft[side]}
+                        minimum={-maximum}
+                        maximum={maximum}
+                        resetKey={resetKey}
+                        onValueChange={
+                          /** Stores a parsed native twip measure. @param value - Twips. @returns Nothing. */
+                          (value) => setDraft({ ...draft, [side]: value })
+                        }
+                      />
+                    </label>
+                  );
+                },
+              )}
               <div
-                className="grid gap-1"
-                style={{
-                  marginLeft: `${(100 * draft.before) / pageWidth}%`,
-                  marginRight: `${(100 * draft.after) / pageWidth}%`,
-                }}
+                aria-hidden="true"
+                className="mt-4 grid gap-1 overflow-hidden border border-slate-200 p-3"
               >
-                <div className="h-1 bg-slate-400" />
-                <div className="h-1 bg-slate-400" />
-                <div className="h-1 bg-slate-400" />
+                <div
+                  className="grid gap-1"
+                  style={{
+                    marginLeft: `${(100 * draft.before) / pageWidth}%`,
+                    marginRight: `${(100 * draft.after) / pageWidth}%`,
+                  }}
+                >
+                  <div className="h-1 bg-slate-400" />
+                  <div className="h-1 bg-slate-400" />
+                  <div className="h-1 bg-slate-400" />
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            id={`${id}-background-panel`}
-            role="tabpanel"
-            aria-labelledby={`${id}-background`}
-            hidden={page !== "background"}
-            className="min-w-0 flex-1"
-          >
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="writer-dialog-secondary aria-pressed:bg-slate-200"
-                aria-pressed={draft.background === "transparent"}
-                onClick={
-                  /** Selects no section fill. @returns Nothing. */
-                  () => setDraft({ ...draft, background: "transparent" })
-                }
-              >
-                {localization.GetText("writer.common.none", "None")}
-              </button>
-              <button
-                type="button"
-                className="writer-dialog-secondary aria-pressed:bg-slate-200"
-                aria-pressed={draft.background !== "transparent"}
-                onClick={
-                  /** Selects a solid brush color. @returns Nothing. */
-                  () =>
-                    setDraft({
-                      ...draft,
-                      background: draft.background === "transparent" ? "#ffffff" : draft.background,
-                    })
-                }
-              >
-                {localization.GetText("writer.common.color", "Color")}
-              </button>
+            <div
+              id={`${id}-background-panel`}
+              role="tabpanel"
+              aria-labelledby={`${id}-background`}
+              hidden={page !== "background"}
+              className="writer-dialog-scroll min-w-0"
+            >
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="rounded-lg border border-slate-300 px-3 py-2 aria-pressed:border-indigo-600 aria-pressed:bg-indigo-50"
+                  aria-pressed={draft.background === "transparent"}
+                  onClick={
+                    /** Selects no section fill. @returns Nothing. */
+                    () => setDraft({ ...draft, background: "transparent" })
+                  }
+                >
+                  {localization.GetText("writer.common.none", "None")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg border border-slate-300 px-3 py-2 aria-pressed:border-indigo-600 aria-pressed:bg-indigo-50"
+                  aria-pressed={draft.background !== "transparent"}
+                  onClick={
+                    /** Selects a solid brush color. @returns Nothing. */
+                    () =>
+                      setDraft({
+                        ...draft,
+                        background:
+                          draft.background === "transparent" ? "#ffffff" : draft.background,
+                      })
+                  }
+                >
+                  {localization.GetText("writer.common.color", "Color")}
+                </button>
+              </div>
+              {draft.background !== "transparent" && (
+                <input
+                  type="color"
+                  aria-label={localization.GetText(
+                    "writer.sections.background-color",
+                    "Background color",
+                  )}
+                  className="mt-3 h-10 w-16"
+                  value={pickerColor(draft.background)}
+                  onChange={
+                    /** Retains the selected RGB brush. @param event - Color input. @returns Nothing. */
+                    (event) => setDraft({ ...draft, background: event.currentTarget.value })
+                  }
+                />
+              )}
             </div>
-            {draft.background !== "transparent" && (
-              <input
-                type="color"
-                aria-label={localization.GetText(
-                  "writer.sections.background-color",
-                  "Background color",
-                )}
-                className="mt-3 h-10 w-16"
-                value={pickerColor(draft.background)}
-                onChange={
-                  /** Retains the selected RGB brush. @param event - Color input. @returns Nothing. */
-                  (event) => setDraft({ ...draft, background: event.currentTarget.value })
-                }
-              />
-            )}
           </div>
         </div>
-        <div className="writer-dialog-footer">
-          <button type="button" className="writer-dialog-secondary mr-auto" onClick={reset}>
+        <div className="writer-dialog-actions">
+          <button type="button" className="mr-auto" onClick={reset}>
             {localization.GetText("writer.common.reset", "Reset")}
           </button>
-          <button type="button" className="writer-dialog-secondary" onClick={onCancel}>
+          <button type="button" onClick={onCancel}>
             {localization.GetText("writer.common.cancel", "Cancel")}
           </button>
           <button

@@ -21,11 +21,13 @@ export function WriterSearchModal(
     onCancel: () => void;
     onAccept: () => void;
     onKeyDownCapture?: KeyboardEventHandler<HTMLFormElement>;
+    tabList?: ReactNode;
+    bodyRef?: RefObject<HTMLDivElement | null>;
     children: ReactNode;
   }>,
 ): React.JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { initialFocus, restoreFocus } = props;
+  const { initialFocus, restoreFocus, bodyRef } = props;
   useLayoutEffect(
     /** Opens a platform modal and restores its parent field after the parent becomes interactive. @returns Focus cleanup. */ () => {
       const element = dialog.current;
@@ -84,7 +86,10 @@ export function WriterSearchModal(
         }
       >
         <WriterDialogHeader title={props.title} onClose={props.onCancel} />
-        <div className="office-dialog-body grid grid-cols-1 gap-3">{props.children}</div>
+        {props.tabList}
+        <div ref={bodyRef} className="office-dialog-body grid grid-cols-1 gap-3">
+          {props.children}
+        </div>
         <footer className="office-dialog-actions">
           {props.reset && (
             <button type="button" className="mr-auto" onClick={props.reset.run}>
