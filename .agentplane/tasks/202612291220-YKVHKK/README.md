@@ -1,10 +1,11 @@
 ---
 id: "202612291220-YKVHKK"
 title: "Align shared menu mnemonic lookup with VCL"
-status: "DOING"
+result_summary: "Resolve Writer and Calc menu mnemonics from pinned resources and VCL rules"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "52a8dd158f593bc5a5021eaa00666dac5e64ebf6"
   findings:
     - "Passed 91 shared and 24 Writer menu tests, 9 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "52a8dd158f593bc5a5021eaa00666dac5e64ebf6"
+  message: "🐛 YKVHKK code: Resolve Writer and Calc menu mnemonics from pinned resources and VCL rules"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct existing menu letter selection."
+  -
+    author: "CODER"
+    body: "Verified: Passed 91 shared and 24 Writer menu tests, 9 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 91 shared and 24 Writer menu tests, 9 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T12:31:58.933Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 91 shared and 24 Writer menu tests, 9 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T12:26:46.512Z"
+doc_updated_at: "2026-12-29T12:31:58.937Z"
 doc_updated_by: "CODER"
 description: "Trace native mnemonic resources and matching, correct letter handling in existing Writer and Calc menus and verify command dispatch and focus using focused tests."
 sections:
