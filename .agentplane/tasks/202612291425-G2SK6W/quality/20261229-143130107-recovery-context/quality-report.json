@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291425-G2SK6W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:31:30.107Z",
+  "verdict": "pass",
+  "summary": "Align Calc and Writer character dialog tab navigation and scrolling",
+  "evaluated_sha": "82da978d6a903668f33668ed58549c6e7fb5de05",
+  "blueprint_digest": "96b88c0d0fccdeb999249d658a1ca93eb769edb91832b0a6ab0e06f929501aa9",
+  "findings": [
+    "Passed 33 targeted Calc and Writer tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291425-G2SK6W/README.md",
+    "82da978d6a903668f33668ed58549c6e7fb5de05"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
