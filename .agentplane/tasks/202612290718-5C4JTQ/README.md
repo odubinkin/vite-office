@@ -1,10 +1,11 @@
 ---
 id: "202612290718-5C4JTQ"
 title: "Audit Writer pointer editing across split merged cells"
-status: "DOING"
+result_summary: "Keep Writer pointer edits on the visible page of split merged cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b1e1922ae490ac7eae7904760c2710cf6c0b3b60"
   findings:
     - "Passed 33 Writer unit tests and 11 Chromium table travel tests, TypeScript, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "b1e1922ae490ac7eae7904760c2710cf6c0b3b60"
+  message: "🐛 5C4JTQ code: Keep Writer pointer edits on the visible page of split merged cells"
 comments:
   -
     author: "CODER"
     body: "Start: Verify and repair Writer cursor coordinates for clicks in split merged cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 33 Writer unit tests and 11 Chromium table travel tests, TypeScript, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 33 Writer unit tests and 11 Chromium table travel tests, TypeScript, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T07:30:10.725Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 33 Writer unit tests and 11 Chromium table travel tests, TypeScript, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T07:28:00.677Z"
+doc_updated_at: "2026-12-29T07:30:10.726Z"
 doc_updated_by: "CODER"
 description: "Trace existing Writer pointer hits in merged cell continuations against pinned Writer layout code. Repair confirmed cursor and editing discrepancies with focused tests."
 sections:
