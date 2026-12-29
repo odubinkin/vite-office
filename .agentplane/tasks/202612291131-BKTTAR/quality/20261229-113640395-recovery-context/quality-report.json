@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291131-BKTTAR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T11:36:40.395Z",
+  "verdict": "pass",
+  "summary": "Paint Writer cell selections above document fills and preserve print colors",
+  "evaluated_sha": "ac672ad9d9d185ddae2663c9388cbe00146b26a2",
+  "blueprint_digest": "eab8ef43dfa57335a364942b24e0c29fb1414b586825961f9e5bd2f5bd68c176",
+  "findings": [
+    "Passed 113 targeted Writer tests in 12 files, 8 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291131-BKTTAR/README.md",
+    "ac672ad9d9d185ddae2663c9388cbe00146b26a2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
