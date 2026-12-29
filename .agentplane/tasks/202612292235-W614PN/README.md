@@ -1,10 +1,11 @@
 ---
 id: "202612292235-W614PN"
 title: "Audit Calc Delete Contents keyboard behavior"
-status: "DOING"
+result_summary: "Allow Escape to disarm a held Calc checkbox and ignore modified Space"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1ed3f589f770a79189499a78a1d938355e6db10f"
   findings:
     - "Passed 15 targeted Calc unit tests, 15 Chrome deletion scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1ed3f589f770a79189499a78a1d938355e6db10f"
+  message: "🐛 W614PN code: Allow Escape to disarm a held Calc checkbox and ignore modified Space"
 comments:
   -
     author: "CODER"
     body: "Start: Compare checkbox and button handling with VCL and cover keyboard cancellation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 15 targeted Calc unit tests, 15 Chrome deletion scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 15 targeted Calc unit tests, 15 Chrome deletion scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:38:35.296Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 15 targeted Calc unit tests, 15 Chrome deletion scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:37:43.190Z"
+doc_updated_at: "2026-12-29T22:38:35.297Z"
 doc_updated_by: "CODER"
 description: "Compare existing Delete Contents keyboard focus, checkbox shortcuts, disabled controls and scrolling with pinned VCL and Calc. Correct confirmed mismatches and add focused coverage."
 sections:
