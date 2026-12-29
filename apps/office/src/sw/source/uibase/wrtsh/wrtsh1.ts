@@ -346,11 +346,11 @@ export class SwWrtShell extends SwFEShell {
     this.pendingCharacterItems = items.Clone();
     // Explicit character commands also end an action at a word boundary,
     // where only the next character changes. Cursor travel refreshes items separately.
-    ++this.formatCommandRevision;
+    ++this.cursorRevealRevision;
   }
-  /** Tracks character and table frame formatting commands and their history independently of cursor travel. @returns Latest format command revision. */
-  public GetFormatCommandRevision(): number {
-    return this.formatCommandRevision;
+  /** Tracks explicit cursor reveal requests from formatting, history and table selection. @returns Latest reveal revision. */
+  public GetCursorRevealRevision(): number {
+    return this.cursorRevealRevision;
   }
   /** Publishes a cursor/attribute state change owned by a child context shell. @returns Nothing. */
   public NotifySelectionChanged(): void {
@@ -977,7 +977,7 @@ export class SwWrtShell extends SwFEShell {
             : /** Runs initial native work with the shell-owned history context. @returns Nothing. */ () =>
                 execute(this.undoContext),
         );
-        if (formatsTableFrame(action)) ++this.formatCommandRevision;
+        if (formatsTableFrame(action)) ++this.cursorRevealRevision;
         this.NotifySelection();
         return true;
       },
@@ -1015,7 +1015,7 @@ export class SwWrtShell extends SwFEShell {
           // SwWrtShell::Do ends the action even when replaying word formatting
           // leaves the character position unchanged and has no mark to reveal.
           if (action instanceof SwUndoAttr || formatsTableFrame(action))
-            ++this.formatCommandRevision;
+            ++this.cursorRevealRevision;
           ++this.historyRevision;
           this.NotifySelection();
         }

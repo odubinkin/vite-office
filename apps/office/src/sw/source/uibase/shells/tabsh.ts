@@ -887,7 +887,7 @@ export class SwTableShell {
   }
   /** Executes native table selection with upstream standard-mode rules. @param id - Native selection slot. @returns Whether selected. */
   private Select(id: string): boolean {
-    return this.wrtShell.RunNotificationTransaction(
+    return this.wrtShell.RunTableCursorCommand(
       /** Brackets standard reset and final selection. @returns Whether selected. */ () => {
         if (id === WRITER_COMMAND_IDS.entireCell) return this.wrtShell.SelectTableCell();
         this.wrtShell.EnterStdMode();

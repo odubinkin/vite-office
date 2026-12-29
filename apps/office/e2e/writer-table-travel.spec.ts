@@ -2612,3 +2612,59 @@ for (const [command, field, dimension] of [
       await expect(text).toBeInViewport({ timeout: 2500 });
     }
   });
+
+for (const [command, point, key, destination] of [
+  ["Select Cell", "R41C1", "ArrowDown", "R42C1"],
+  ["Select Row", "R41C0", "ArrowDown", "R42C0"],
+  ["Select Column", "R0C1", "ArrowDown", "R1C1"],
+  ["Select Table", "R47C1", "ArrowUp", "R46C1"],
+] as const)
+  test(`Writer reveals the selection endpoint after ${command}`, /** Verifies menu selection and subsequent travel across physical table frames. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, tables } = await openPagedTable(page);
+    const source = tables.getByText("R41C1", { exact: true });
+    await source.click();
+    const endpoint = tables.getByText(point, { exact: true }).first();
+    if (command !== "Select Column")
+      await canvas.evaluate(
+        /** Leaves the point on a later page. @param el - Canvas. */ (el) => {
+          el.scrollTop = 0;
+        },
+      );
+    await expect(endpoint).not.toBeInViewport();
+    await openBrowserMenu(page, "Table");
+    await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+    const selected = tables.locator('[data-writer-editor-selected="true"]');
+    await expect(selected.getByText(point, { exact: true }).first()).toBeAttached({
+      timeout: 2500,
+    });
+    await expect(endpoint).toBeInViewport({ ratio: 0.95, timeout: 2500 });
+    await travel(page, key, destination);
+    await expect(selected).toHaveCount(0);
+    await expect(tables.getByText(destination, { exact: true })).toBeInViewport();
+  });
+
+test("Writer Select All keeps manual scrolling when expanding to the table", /** Checks the view lock in SwWrtShell::SelAll. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables, text } = await distantCell(page);
+  const first = tables.first().getByText("R1C0", { exact: true });
+  await expect(first).toBeInViewport();
+  await page.keyboard.press("Control+a");
+  await expect
+    .poll(
+      /** Reads the cell text selected on the first press. @returns Selected text. */ () =>
+        page.evaluate(
+          /** Returns the native browser selection. @returns Selection text. */ () =>
+            getSelection()?.toString(),
+        ),
+    )
+    .toBe("R41C0");
+  await page.keyboard.press("Control+a");
+  const selected = tables.locator('[data-writer-editor-selected="true"]');
+  await expect(selected.getByText("R47C1", { exact: true })).toBeAttached();
+  await expect(selected.getByText("R1C0", { exact: true })).toBeInViewport();
+  await expect(text).not.toBeInViewport();
+});

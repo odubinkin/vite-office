@@ -95,7 +95,7 @@ export interface SwFlyNavigationLayout {
 
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
 export abstract class SwFEShell extends SwEditShell {
-  protected formatCommandRevision = 0;
+  protected cursorRevealRevision = 0;
   private selectedFly: SwFlyFrameFormat | undefined;
   private cropFly: SwFlyFrameFormat | undefined;
   private flyNavigationLayout: SwFlyNavigationLayout | undefined;
@@ -702,15 +702,20 @@ export abstract class SwFEShell extends SwEditShell {
     return { ...this.CaptureCursorState(), revealTableFrame: true };
   }
 
-  /** Ends an explicit sizing action before publishing its notifications. Mouse drags run separately with a locked view. @param apply - Document operation with the original history cursor. @returns Whether accepted. */
-  private RunTableSizeCommand(apply: (cursor: SwUndoCursorState) => boolean): boolean {
+  /** Publishes SCROLLWIN with the final cursor for explicit table selections and sizing. Pointer drags manage scrolling separately. @param apply - Selection or sizing operation. @returns Whether accepted. */
+  public RunTableCursorCommand(apply: () => boolean): boolean {
     return this.RunNotificationTransaction(
-      /** Requests cursor reveal only for an admitted sizing operation. @returns Whether accepted. */ () => {
-        const changed = apply(this.CaptureTableCommandCursor());
-        if (changed) ++this.formatCommandRevision;
+      /** Reveals only an admitted command. @returns Whether accepted. */ () => {
+        const changed = apply();
+        if (changed) ++this.cursorRevealRevision;
         return changed;
       },
     );
+  }
+
+  /** Supplies sizing history with the original cursor before mutation. @param apply - Document operation. @returns Whether accepted. */
+  private RunTableSizeCommand(apply: (cursor: SwUndoCursorState) => boolean): boolean {
+    return this.RunTableCursorCommand(() => apply(this.CaptureTableCommandCursor()));
   }
 
   /** Delegates native separator changes to document-owned table/history mechanics. @param next - Requested native column geometry. @param currentRowOnly - Independent row graph request. @returns Whether admitted. */
