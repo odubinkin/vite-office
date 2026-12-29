@@ -1,10 +1,11 @@
 ---
 id: "202612291547-HPMPMH"
 title: "Align Calc Consolidate and database range reference controls"
-status: "DOING"
+result_summary: "Align Calc consolidation and database range picking and deletion confirmation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5859f4a12da5a9b2e4188d4d607c7b2a64de4e54"
   findings:
     - "Passed 23 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5859f4a12da5a9b2e4188d4d607c7b2a64de4e54"
+  message: "🐛 HPMPMH code: Align Calc consolidation and database range picking and deletion confirmation"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc consolidation and database range reference picker surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:53:45.583Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:52:40.616Z"
+doc_updated_at: "2026-12-29T15:53:45.584Z"
 doc_updated_by: "CODER"
 description: "Audit existing database range and consolidation dialogs for native picker activation, focus, icon consistency and compact geometry. Verify through targeted Calc browser and unit tests."
 sections:
