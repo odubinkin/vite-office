@@ -1,6 +1,6 @@
 /** @fileoverview Ports native Writer cell merge and undo scenarios through the mounted command surfaces. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { assert, expect, it } from "vitest";
+import { assert, expect, it, vi } from "vitest";
 import { SwPosition } from "../../source/core/crsr/pam";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
@@ -383,6 +383,72 @@ it("merges the whole table when its last box is a covered continuation", /** Ver
       );
     }
     expect(table.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()).toEqual([a, b, d, c]);
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});
+
+it("copies a merged column without empty covered rows while retaining mixed table spans", /** Checks the Writer clipboard through whole and partial selection slots. @returns Nothing. */ () => {
+  const fixture = mountTable(2, 2);
+  const { session, view, shell, mounted } = fixture;
+  try {
+    const { a, b } = selectCoveredTable(fixture);
+    /** Reads the HTML exchanged with the target application. @returns Exported table. */
+    function copiedTable(): HTMLTableElement {
+      const transfer = shell.CreateTransferable().CreateSelection();
+      assert(transfer);
+      const table = new DOMParser()
+        .parseFromString(transfer.html, "text/html")
+        .querySelector("table");
+      assert(table);
+      return table;
+    }
+    const whole = copiedTable();
+    expect(whole.rows).toHaveLength(2);
+    expect(whole.rows[0]?.cells[1]?.rowSpan).toBe(2);
+    expect(whole.rows[1]?.cells[0]?.textContent).toBe("C");
+    act(
+      /** Limits the exported grid to the merged column. @returns Nothing. */ () => {
+        shell.FocusNode(b);
+        expect(view.Execute(Commands.entireColumn).status).toBe("executed");
+      },
+    );
+    const column = copiedTable();
+    expect(column.rows).toHaveLength(1);
+    expect(column.rows[0]?.cells).toHaveLength(1);
+    expect(column.rows[0]?.cells[0]?.hasAttribute("rowspan")).toBe(false);
+    expect(column.textContent).toBe("BD");
+    const device = fixture.doc.GetDefaultFontDevice();
+    assert(device);
+    vi.spyOn(device, "measureTextWidth").mockImplementation(
+      /** Supplies layout metrics in jsdom. @param _font - Font. @param _text - Source. @param _start - Offset. @param length - Text length. @returns Width in twips. */
+      (_font, _text, _start, length) => length * 30,
+    );
+    act(
+      /** Pastes into the first column without clearing the next row. @returns Nothing. */ () => {
+        shell.FocusNode(a);
+        expect(
+          shell.CreateTransferable().Paste({
+            structuralHtml: column.outerHTML,
+            source: "html",
+            isBlock: true,
+            paragraphs: [],
+          }),
+        ).toBe(true);
+      },
+    );
+    const lines = fixture.table.GetTabLines();
+    expect(
+      lines[0]
+        ?.GetTabBoxes()[0]
+        ?.GetParagraphs()
+        .map(
+          /** Reads the pasted text. @param node - Paragraph. @returns Text. */
+          (node) => node.GetText(),
+        ),
+    ).toEqual(["B", "D"]);
+    expect(lines[1]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText()).toBe("C");
   } finally {
     mounted.unmount();
     session.Close();

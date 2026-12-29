@@ -49,12 +49,34 @@ export function WriteHTMLTable(
       : "";
   const repeat = table.GetRowsToRepeat();
   let html = "<table>" + (cols ? `<colgroup>${cols}</colgroup>` : "");
+  let skipUntil = 0;
   for (const [index, line] of lines.entries()) {
     if (index === 0 && repeat > 0) html += "<thead>";
     if (index === repeat) html += (repeat > 0 ? "</thead>" : "") + "<tbody>";
+    if (index < skipUntil) continue;
+    // SwHTMLWrtTable::OutTableCells folds a uniform vertical merge into
+    // one row. A partial selection can widen below it, so keep any live cells.
+    const span = line[0]?.getRowSpan() ?? 1;
+    const end = Math.min(index + span, lines.length);
+    if (
+      span > 1 &&
+      line.every(
+        /** Checks the common span. @param box - Selected cell. @returns Whether aligned. */
+        (box) => box.getRowSpan() === span,
+      ) &&
+      lines.slice(index + 1, end).every(
+        /** Checks the rows to omit. @param row - Following row. @returns Whether entirely covered. */
+        (row) =>
+          row.every(
+            /** Checks a continuation. @param box - Selected cell. @returns Whether covered. */
+            (box) => box.getRowSpan() < 1,
+          ),
+      )
+    )
+      skipUntil = end;
     html += "<tr>";
     for (const box of line) {
-      const rows = Math.min(box.getRowSpan(), lines.length - index);
+      const rows = skipUntil > index ? 1 : Math.min(box.getRowSpan(), lines.length - index);
       if (rows < 1) continue;
       const cols = grid.GetColumnSpan(box);
       const start = box.GetStartNode();
