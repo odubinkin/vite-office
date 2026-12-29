@@ -1445,7 +1445,8 @@ export class BrowserWriterEditWindow {
     if (hit?.nodeIndex === undefined || hit.inFrontOfLabel) return undefined;
     const text = this.ParagraphText(hit);
     if (text === undefined) return;
-    const [start, end] = writerClickRange(text, hit.offset, clicks);
+    const node = this.editWindow.GetDoc().GetNodes().at(hit.nodeIndex)?.GetTextNode();
+    const [start, end] = writerClickRange(text, hit.offset, clicks, node ?? undefined);
     return { point: { ...hit, offset: end }, mark: { ...hit, offset: start } };
   }
 
@@ -1470,7 +1471,11 @@ export class BrowserWriterEditWindow {
     if (!drag || this.editWindow.GetView().GetWrtShell().IsTableMode()) return false;
     const target = this.ClickUnit(event, drag.clicks);
     if (!target) return false;
-    const selection = extendWriterClickSelection(drag.origin, target);
+    // ExtSelWrd restores the saved start word when SelectWord finds no destination.
+    const selection =
+      drag.clicks === 2 && target.mark.offset === target.point.offset
+        ? drag.origin
+        : extendWriterClickSelection(drag.origin, target);
     if (!this.ApplySelection(selection)) return false;
     this.RestoreSelection(selection);
     return true;

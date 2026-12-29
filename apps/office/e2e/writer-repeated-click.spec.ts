@@ -176,3 +176,57 @@ for (const [clickCount, start, end] of [
     expect(await selected()).toBe(final);
   });
 }
+
+for (const inTable of [false, true]) {
+  test(`Writer selects identifier components with the mouse in ${inTable ? "a cell" : "the body"}`, /** Checks whole-word drag reversal, punctuation boundaries and replacement. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    if (inTable) {
+      await page.getByRole("button", { name: "Insert Table" }).click();
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    }
+    const target = inTable
+      ? page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })
+      : page.getByRole("textbox", { name: "Writer document text" });
+    await target.click();
+    await page.keyboard.insertText("alpha_beta.txt   next");
+    await expect(target).toContainText("alpha_beta.txt");
+    const anchor = await wordPoint(target, "beta");
+    const left = await wordPoint(target, "alpha");
+    const right = await wordPoint(target, "txt");
+    const selection = () => page.evaluate(() => document.getSelection()?.toString());
+    await page.mouse.click(anchor.x, anchor.y);
+    await page.mouse.down({ clickCount: 2 });
+    await expect.poll(selection, { timeout: 1500 }).toBe("beta");
+    await page.mouse.move(right.x, right.y);
+    await expect.poll(selection, { timeout: 1500 }).toBe("beta.txt");
+    await page.mouse.move(left.x, left.y);
+    await expect.poll(selection, { timeout: 1500 }).toBe("alpha_beta");
+    await page.mouse.up({ clickCount: 2 });
+    await page.keyboard.type("name");
+    await expect(target).toHaveText("name.txt   next", { useInnerText: false });
+  });
+}
+
+test("Writer restores the initial word when a word drag reaches an empty paragraph", /** Exercises SwWrtShell::ExtSelWrd when SelectWord fails at the destination. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const paragraphs = page.getByRole("textbox", { name: "Writer document text" });
+  await paragraphs.first().click();
+  await page.keyboard.insertText("First word last");
+  await page.keyboard.press("Enter");
+  const blank = await page.getByLabel("Writer paragraph 2", { exact: true }).boundingBox();
+  if (!blank) throw Error("Missing empty paragraph");
+  const anchor = await wordPoint(paragraphs.first(), "word");
+  const first = await wordPoint(paragraphs.first(), "First");
+  const selection = () => page.evaluate(() => document.getSelection()?.toString());
+  await page.mouse.click(anchor.x, anchor.y);
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.move(first.x, first.y);
+  await expect.poll(selection, { timeout: 1500 }).toBe("First word");
+  await page.mouse.move(blank.x + 1, blank.y + blank.height / 2);
+  await expect.poll(selection, { timeout: 1500 }).toBe("word");
+  await page.mouse.up({ clickCount: 2 });
+});

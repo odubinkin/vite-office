@@ -1,8 +1,9 @@
 /** @fileoverview Resolves Writer pointer and table cursor positions using mounted text frames. */
 import { browserTextLineRect } from "../../../vcl/browser/text-line-measurement";
 import { SwTextCursor } from "../../source/core/text/itrtxt";
+import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { SwCursor } from "../../source/core/crsr/swcrsr";
-import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
+import { wordSpace, writerWordRange, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { writerEmptyCaretRect, writerTextCaretRect } from "./writer-empty-caret";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
@@ -551,7 +552,6 @@ function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forwar
 
 const textSegmenters = {
   grapheme: new Intl.Segmenter(undefined, { granularity: "grapheme" }),
-  word: wordSegments,
   sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
 };
 
@@ -818,20 +818,20 @@ export function writerArrowTarget(
  * @param text - Paragraph text across all fragments.
  * @param offset - Hit in UTF-16 view coordinates.
  * @param clicks - Consecutive primary clicks.
+ * @param node - Source of language attributes for word selection.
  * @returns Selection endpoints in view coordinates.
  */
 export function writerClickRange(
   text: string,
   offset: number,
   clicks: number,
+  node?: SwTextNode,
 ): readonly [number, number] {
   const count = ((clicks - 1) % 4) + 1;
   if (count === 4) return [0, text.length];
   if (count === 1 || !text) return [offset, offset];
-  const granularity = count === 2 ? "word" : "sentence";
-  const part = textSegmenters[granularity]
-    .segment(text)
-    .containing(Math.min(offset, text.length - 1));
+  if (count === 2) return writerWordRange(text, offset, node);
+  const part = textSegmenters.sentence.segment(text).containing(Math.min(offset, text.length - 1));
   if (!part) return [offset, offset];
   // BreakIterator_Unicode drops surrounding whitespace from sentence boundaries.
   const start = part.index + part.segment.length - part.segment.trimStart().length;

@@ -339,8 +339,20 @@ it("chooses editing rules from the text language on both sides of a word", /** C
       node.SetAttr(new SvxLanguageItem(language, RES_CHRATR_LANGUAGE));
       expect(writerWordStop(node.GetText(), 0, true, node)).toBe(forward);
       expect(writerWordStop(node.GetText(), 3, false, node)).toBe(back);
+      expect(writerClickRange(node.GetText(), 0, 2, node)).toEqual([0, forward]);
+      expect(writerClickRange(node.GetText(), 3, 2, node)).toEqual([back, 3]);
     }
   } finally {
     doc.Dispose();
   }
+});
+
+it("resolves double clicks at whitespace and punctuation using the hit direction", /** Checks internal gaps, UTF-16 positions and paragraph ends. @returns Nothing. */ () => {
+  const text = "alpha   beta  ";
+  expect(writerClickRange(text, 5, 2)).toEqual([0, 5]);
+  expect(writerClickRange(text, 6, 2)).toEqual([8, 12]);
+  expect(writerClickRange(text, text.length, 2)).toEqual([8, 12]);
+  expect(writerClickRange("   ", 1, 2)).toEqual([1, 1]);
+  expect(writerClickRange("one?! next", 4, 2)).toEqual([3, 5]);
+  expect(writerClickRange("😀one_two", 7, 6)).toEqual([6, 9]);
 });

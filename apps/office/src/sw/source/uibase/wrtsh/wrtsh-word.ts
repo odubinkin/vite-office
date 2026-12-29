@@ -8,7 +8,6 @@ import { GetRedlineMerge } from "../../core/text/redlnitr";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwWrtShell } from "./wrtsh1";
 
-export const wordSegments = new Intl.Segmenter(undefined, { granularity: "word" });
 export const wordSpace = /[\p{White_Space}\u200b]/u;
 
 /** Queries the same edit_word rules as SwCursor, using the language beside the caret.
@@ -21,25 +20,47 @@ export const wordSpace = /[\p{White_Space}\u200b]/u;
 function editWord(
   text: string,
   offset: number,
-  direction: "next" | "previous" | "current",
+  direction: "next" | "previous" | "current" | "select",
   node?: SwTextNode,
 ) {
   const index = direction === "previous" ? offset - 1 : offset;
   const mapped = node && GetRedlineMerge(node)?.MapViewToModel(index);
   const language =
-    (mapped?.[0] ?? node)?.GetLang(mapped?.[1] ?? index, 1) ?? getConfiguredSystemLanguage();
+    (mapped?.[0] ?? node)?.GetLang(mapped?.[1] ?? index, direction === "select" ? 0 : 1) ??
+    getConfiguredSystemLanguage();
   const words = g_pBreakIt.GetWordBreakIter();
   const locale = g_pBreakIt.GetLocale(language);
   const value = unicode(text);
   try {
-    if (direction === "current")
-      return words.getWordBoundary(value, offset, locale, ANYWORD_IGNOREWHITESPACES, true);
+    if (direction === "current" || direction === "select")
+      return words.getWordBoundary(
+        value,
+        offset,
+        locale,
+        ANYWORD_IGNOREWHITESPACES,
+        offset !== text.length,
+      );
     return direction === "next"
       ? words.nextWord(value, offset, locale, ANYWORD_IGNOREWHITESPACES)
       : words.previousWord(value, offset, locale, ANYWORD_IGNOREWHITESPACES);
   } finally {
     value.dispose();
   }
+}
+
+/** SelectWordWT queries the word behind a paragraph-end hit and the word ahead otherwise.
+ * @param text - Visible paragraph.
+ * @param offset - Hit in UTF-16 view coordinates.
+ * @param node - Paragraph supplying the hit language.
+ * @returns Visible selection bounds.
+ */
+export function writerWordRange(
+  text: string,
+  offset: number,
+  node?: SwTextNode,
+): readonly [number, number] {
+  const { startPos, endPos } = editWord(text, offset, "select", node);
+  return [startPos, endPos];
 }
 
 /** Uses Writer's ANYWORD_IGNOREWHITESPACES stops, including punctuation. @param text - Visible paragraph. @param offset - UTF16 caret. @param forward - Logical direction. @param node - Paragraph providing language runs. @returns Word boundary, or undefined when moving out of this paragraph. */
