@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290627-C44DS3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T06:34:15.564Z",
+  "verdict": "pass",
+  "summary": "skip hidden Calc pane origins before recounting visible cells",
+  "evaluated_sha": "a14bdea0bff3902bdebc33c36bd62fc0cc6dd26b",
+  "blueprint_digest": "9597f825abcee99c91ef749e66c8dab2d42251c37a887dd0390e6fc95a7ebf2c",
+  "findings": [
+    "24 focused Calc unit tests and 8 browser tests passed. Production build, scoped ESLint and git diff --check passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290627-C44DS3/README.md",
+    "a14bdea0bff3902bdebc33c36bd62fc0cc6dd26b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
