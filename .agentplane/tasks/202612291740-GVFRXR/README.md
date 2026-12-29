@@ -1,10 +1,11 @@
 ---
 id: "202612291740-GVFRXR"
 title: "Align worksheet corner behavior across Calc reference dialogs"
-status: "DOING"
+result_summary: "Preserve Calc dialog references at the sheet corner and expand header ranges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5b4d406168db51467aa0ecde15010d66140367b4"
   findings:
     - "Passed 30 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5b4d406168db51467aa0ecde15010d66140367b4"
+  message: "🐛 GVFRXR code: Preserve Calc dialog references at the sheet corner and expand header ranges"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct sheet corner handling for existing Calc reference dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 30 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 30 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:44:56.178Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 30 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:43:49.785Z"
+doc_updated_at: "2026-12-29T17:44:56.179Z"
 doc_updated_by: "CODER"
 description: "Audit existing Calc sheet reference inputs and match upstream header and sheet corner behavior while preserving normal selections."
 sections:
