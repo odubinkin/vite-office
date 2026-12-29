@@ -219,7 +219,10 @@ function* adjacentTextFrames(source: HTMLElement, down: boolean): Generator<HTML
     const frame = down ? walker.nextNode() : walker.previousNode();
     if (!(frame instanceof HTMLElement)) return;
     if (frame.closest(story) !== scope) continue;
-    if (!frame.closest('[data-writer-repeated-headline="true"]')) yield frame;
+    // A page break can expose a covered box at the top of a follow table.
+    // Its layout span paints the border but adds no editable text position.
+    if (!frame.closest('[data-writer-repeated-headline="true"], [data-writer-covered-cell]'))
+      yield frame;
   }
 }
 

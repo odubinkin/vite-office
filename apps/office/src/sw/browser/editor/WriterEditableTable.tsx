@@ -367,6 +367,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                         return (
                           <CellTag
                             data-writer-table-box={cell.GetStartNode().GetIndex()}
+                            data-writer-covered-cell={signedSpan < 1 ? "true" : undefined}
                             data-writer-editor-selected={
                               !isRepeatedHeadline &&
                               selectedBoxes?.includes(cell.GetStartNode().GetIndex()) === true

@@ -1179,8 +1179,8 @@ test("vertical travel from a short paragraph chooses the cell at the actual care
   await travel(page, "ArrowUp", "First");
 });
 
-/** Opens a multi-page table with two repeated heading cells. @param page - Writer window. @returns Canvas and table fragments. */
-async function openPagedTable(page: Page) {
+/** Opens a multi-page table with two repeated heading cells. @param page - Writer window. @param merge - Span the first column across pages. @returns Canvas and table fragments. */
+async function openPagedTable(page: Page, merge = false) {
   await page.setViewportSize({ width: 1100, height: 660 });
   const doc = new SwDoc();
   doc.GetPageDesc().SetValue({
@@ -1202,14 +1202,73 @@ async function openPagedTable(page: Page) {
   table.AddColumnWidth(3300);
   for (let r = 0; r < 48; r++) {
     const row = doc.nodes.AppendTableRow(table, 2);
-    for (const [index, box] of row.GetTabBoxes().entries())
+    for (const [index, box] of row.GetTabBoxes().entries()) {
+      if (merge && index === 0 && r >= 1 && r <= 40) {
+        box.setRowSpan(r === 1 ? 40 : r - 41);
+        if (r > 1) continue;
+      }
       box.GetParagraphs()[0]?.SetText("R" + r + "C" + index);
+    }
   }
   await openTables(page, doc);
   const canvas = page.getByRole("region", { name: "Writer document canvas" });
   const tables = canvas.getByRole("table", { name: "Many", exact: true });
   return { canvas, tables };
 }
+
+for (const down of [true, false])
+  test(`Writer skips covered fragments of a merged cell across pages down=${down}`, /** Checks movement through a vertical merge with repeated headers. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { tables } = await openPagedTable(page, true);
+    const start = down ? "R1C0" : "R41C0";
+    const end = down ? "R41C0" : "R1C0";
+    const source = tables.getByText(start, { exact: true });
+    const target = tables.getByText(end, { exact: true });
+    await expect(tables.nth(1)).toBeAttached({ timeout: 4000 });
+    await source.click();
+    await travel(page, down ? "ArrowDown" : "ArrowUp", end);
+    await expect(target).toBeInViewport();
+    await page.keyboard.press("End");
+    await page.keyboard.insertText("!");
+    await expect(tables.getByText(end + "!", { exact: true })).toBeVisible({ timeout: 2500 });
+  });
+
+test("Writer paragraph arrows skip covered fragments while horizontal travel visits the master", /** Checks the first regular row of a follow page in a spanning column. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page, true);
+  const first = tables
+    .nth(1)
+    .locator("tr:not([data-writer-repeated-headline])")
+    .first()
+    .locator("td")
+    .last();
+  const label = await first.innerText();
+  const row = Number(/^R(\d+)C1$/.exec(label)?.[1]);
+  expect(row).toBeGreaterThan(2);
+  expect(row).toBeLessThan(41);
+  const previous = `R${row - 1}C1`;
+  await first.click();
+  await page.keyboard.press("Home");
+  await travel(page, "Control+ArrowUp", previous);
+  await travel(page, "Control+ArrowDown", label);
+  await travel(page, "ArrowLeft", "R1C0");
+  await travel(page, "ArrowRight", label);
+  await expect(first).toBeInViewport();
+});
+
+test("Writer Shift+Down extends past covered fragments of a split merge", /** Checks that selection reaches the first separate cell in the same column. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page, true);
+  await tables.getByText("R1C0", { exact: true }).click();
+  await page.keyboard.press("Shift+ArrowDown");
+  const selected = tables.locator('[data-writer-editor-selected="true"]');
+  await expect(selected.getByText("R41C0", { exact: true })).toBeInViewport({ timeout: 2500 });
+  await expect(selected.getByText("R1C0", { exact: true })).toBeAttached();
+  await expect(selected.getByText(/C1$/)).toHaveCount(0);
+});
 
 /** Opens the active copy of the heading and checks its editing restrictions. @param page - Writer window. @param reverse - Start in the right cell. @returns Live cell locators and table command. */
 async function focusFollowHeadline(page: Page, reverse: boolean) {
