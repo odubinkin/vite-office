@@ -574,3 +574,56 @@ it("resolves different merge widths along a tall selection without walking every
     controller.Close();
   }
 });
+
+it("skips the shared default column pattern when reversing at a protected sheet edge", /** Checks keyboard navigation across hidden gaps in an otherwise locked sheet. @returns Nothing. */ () => {
+  const controller = fixture(false, true);
+  const doc = controller.shell.GetDocument();
+  const table = doc.FetchTable(0);
+  if (!table) throw new Error("Missing sheet");
+  const probes = vi.spyOn(doc, "HasAttrib");
+  try {
+    doc.SetColHidden(10, 20, 0, true);
+    doc.SetColHidden(512, 2048, 0, true);
+    expect(controller.Select(4, 1)).toBe(true);
+    const allocated = table.GetAllocatedColumnsCount();
+    probes.mockClear();
+    expect(controller.Navigate(1, 0)).toBe(true);
+    expect(controller.Address()).toBe("E2");
+    expect(probes.mock.calls.length).toBeLessThan(2 * allocated + 10);
+    probes.mockClear();
+    expect(controller.GetViewShell().GetRelativeCursor(doc.MaxCol(), 1, -1, 0)).toEqual([4, 1]);
+    expect(probes.mock.calls.length).toBeLessThan(allocated + 10);
+    expect(table.GetAllocatedColumnsCount()).toBe(allocated);
+    expect(controller.Navigate(-1, 0)).toBe(true);
+    expect(controller.Address()).toBe("C2");
+  } finally {
+    probes.mockRestore();
+    controller.Close();
+  }
+});
+
+it("extends a protected selection through visible default columns and stops at the first forbidden cell", /** Exercises Ctrl+Shift travel in both directions over a hidden interval. @returns Nothing. */ () => {
+  const controller = fixture(true, false);
+  const doc = controller.shell.GetDocument();
+  const view = controller.GetViewShell();
+  const probes = vi.spyOn(doc, "HasAttrib");
+  try {
+    doc.SetColHidden(10, 2000, 0, true);
+    expect(view.MoveCursorByProtection(5, 1, doc.MaxCol() - 5, 0)).toEqual([doc.MaxCol(), 1]);
+    expect(view.MoveCursorByProtection(doc.MaxCol(), 1, -doc.MaxCol(), 0)).toEqual([5, 1]);
+    expect(view.MoveCursorByProtection(5, 1, 10, 0)).toEqual([2001, 1]);
+    expect(view.MoveCursorByProtection(2001, 1, -10, 0)).toEqual([9, 1]);
+    expect(probes.mock.calls.length).toBeLessThan(20);
+    expect(controller.Select(5, 1)).toBe(true);
+    expect(controller.Navigate(doc.MaxCol() - 5, 0, true)).toBe(true);
+    const mark = controller.viewData.GetMarkData();
+    expect(mark.GetMarkArea().aEnd.GetVars()).toEqual([doc.MaxCol(), 1, 0]);
+    expect(controller.Navigate(-doc.MaxCol(), 0, true)).toBe(true);
+    expect(mark.GetMarkArea().aStart.GetVars()).toEqual([5, 1, 0]);
+    expect(mark.GetMarkArea().aEnd.GetVars()).toEqual([5, 1, 0]);
+    expect(controller.Address()).toBe("F2");
+  } finally {
+    probes.mockRestore();
+    controller.Close();
+  }
+});

@@ -78,9 +78,10 @@ export function SkipCursorHorizontal(
   const permissions = selectionPermissions(doc, tab);
   if (!permissions.locked && !permissions.unlocked) return old;
   const first: [number] = [0];
+  const allocated = doc.FetchTable(tab)?.GetAllocatedColumnsCount() ?? 0;
   const maximum = Math.max(
     doc.ColHidden(doc.MaxCol(), tab, first) ? first[0] + 1 : doc.MaxCol(),
-    Math.min((doc.FetchTable(tab)?.GetAllocatedColumnsCount() ?? 0) + 1, doc.MaxCol()),
+    Math.min(allocated + 1, doc.MaxCol()),
   );
   const last: [number] = [column];
   let flipped = false;
@@ -95,6 +96,11 @@ export function SkipCursorHorizontal(
       isCellQualified(doc, column, row, tab, permissions)
     )
       return column;
+    else if (column >= allocated && column > 0 && column < maximum) {
+      // All unallocated columns share the rejected pattern at this row.
+      // Hidden intervals cannot make a rejected cell selectable.
+      column = movement > 0 ? maximum : allocated;
+    }
     if (column <= 0 || column >= maximum) {
       if (flipped) return old;
       movement = -movement;
@@ -160,6 +166,8 @@ export function MoveCursorByProtection(
     const restricted = permissions.locked !== permissions.unlocked;
     const patterns =
       restricted && !horizontal ? doc.FetchTable(tab)?.GetColumnData(column) : undefined;
+    const allocated =
+      restricted && horizontal ? doc.FetchTable(tab)?.GetAllocatedColumnsCount() : undefined;
     let coordinate = horizontal ? column : row;
     for (let remaining = Math.abs(delta); remaining > 0;) {
       let next = coordinate + step;
@@ -184,7 +192,10 @@ export function MoveCursorByProtection(
       // column pattern run, but can change independently in every column.
       let span = step > 0 ? last[0] - next : next - first[0];
       if (restricted) {
-        if (patterns?.GetPatternRange(first, last, next))
+        if (allocated !== undefined && next >= allocated) {
+          // Stop at the visibility boundary or the first individually formatted column.
+          if (step < 0) span = Math.min(span, next - allocated);
+        } else if (patterns?.GetPatternRange(first, last, next))
           span = Math.min(span, step > 0 ? last[0] - next : next - first[0]);
         else span = 0;
       }
