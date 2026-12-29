@@ -117,7 +117,6 @@ export class SwWrtShell extends SwFEShell {
   private pendingCharacterItems: SfxItemSet;
   private readonly undoContext: SwUndoRedoContext;
   private historyRevision = 0;
-  private formatCommandRevision = 0;
   /** Creates a shell at the end of the first Writer paragraph. @param docShell - Persistent owning document shell. @param dialogController - Writer dialog lifecycle controller. @param layout - Persistent view layout, or standalone shell layout. @param viewOptions - Existing view options or standalone defaults. @param m_rView - Exact native view, absent for standalone core shells. @returns Nothing. */
   public constructor(
     private readonly docShell: SwDocShell,

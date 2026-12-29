@@ -82,6 +82,7 @@ function fixture(count = 3) {
 }
 it("native row drag shifts following borders and preserves cursor/list/box graph through3UndoRedo and ODT", /** Checks source default tracking and actual attribute history. @returns Completion. */ async () => {
   const f = fixture(),
+    formatRevision = f.shell.GetFormatCommandRevision(),
     cursor = f.shell.CaptureCursorState(),
     boxes = f.lines.map(
       /** Retains each row's actual box. @param line - Original row. @returns Actual first box. */ (
@@ -103,11 +104,14 @@ it("native row drag shifts following borders and preserves cursor/list/box graph
   f.edit.MouseButtonUp(false, { x: 0, y: 183 });
   expect(required(f.lines[0]).GetFormat().frameSize?.GetHeight()).toBe(1200);
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+  expect(f.shell.GetFormatCommandRevision()).toBe(formatRevision);
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
   for (let cycle = 0; cycle < 3; cycle++) {
     expect(f.shell.Undo()).toBe(true);
+    expect(f.shell.GetFormatCommandRevision()).toBe(formatRevision);
     expect(required(f.lines[0]).GetFormat().frameSize?.GetHeight()).toBeUndefined();
     expect(f.shell.Redo()).toBe(true);
+    expect(f.shell.GetFormatCommandRevision()).toBe(formatRevision);
     expect(required(f.lines[0]).GetFormat().frameSize?.GetHeight()).toBe(1200);
     for (let r = 0; r < 3; r++) {
       expect(f.table.GetTabLines()[r]).toBe(f.lines[r]);

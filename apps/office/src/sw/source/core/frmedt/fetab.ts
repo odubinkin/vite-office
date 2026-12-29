@@ -95,6 +95,7 @@ export interface SwFlyNavigationLayout {
 
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
 export abstract class SwFEShell extends SwEditShell {
+  protected formatCommandRevision = 0;
   private selectedFly: SwFlyFrameFormat | undefined;
   private cropFly: SwFlyFrameFormat | undefined;
   private flyNavigationLayout: SwFlyNavigationLayout | undefined;
@@ -696,6 +697,22 @@ export abstract class SwFEShell extends SwEditShell {
     return table.GetTabCols(result, start);
   }
 
+  /** Captures the cursor scroll request with the original history endpoints. @returns Table command cursor state. */
+  private CaptureTableCommandCursor(): SwUndoCursorState {
+    return { ...this.CaptureCursorState(), revealTableFrame: true };
+  }
+
+  /** Ends an explicit sizing action before publishing its notifications. Mouse drags run separately with a locked view. @param apply - Document operation with the original history cursor. @returns Whether accepted. */
+  private RunTableSizeCommand(apply: (cursor: SwUndoCursorState) => boolean): boolean {
+    return this.RunNotificationTransaction(
+      /** Requests cursor reveal only for an admitted sizing operation. @returns Whether accepted. */ () => {
+        const changed = apply(this.CaptureTableCommandCursor());
+        if (changed) ++this.formatCommandRevision;
+        return changed;
+      },
+    );
+  }
+
   /** Delegates native separator changes to document-owned table/history mechanics. @param next - Requested native column geometry. @param currentRowOnly - Independent row graph request. @returns Whether admitted. */
   public SetTabCols(next: SwTabCols, currentRowOnly: boolean): boolean {
     const table = this.IsCursorInTable()?.GetTable();
@@ -713,16 +730,16 @@ export abstract class SwFEShell extends SwEditShell {
           box,
         ) => box.GetParagraphs().includes(this.GetCursor().GetPoint().GetNode() as SwTextNode),
       );
-    return this.RunNotificationTransaction(
-      /** Lets the document own mutation and history without a width-array adapter. @returns Whether admitted. */
-      () =>
+    return this.RunTableSizeCommand(
+      /** Lets the document own mutation and history without a width-array adapter. @param cursor - Original history cursor. @returns Whether admitted. */
+      (cursor) =>
         this.GetDoc().SetTabCols(
           table,
           next,
           previous,
           start as SwTableBox,
           currentRowOnly,
-          this.CaptureCursorState(),
+          cursor,
         ),
     );
   }
@@ -828,21 +845,17 @@ export abstract class SwFEShell extends SwEditShell {
     const lr = table.GetFrameFormat().GetLRSpace();
     const margin = left ? lr.ResolveLeft() : lr.ResolveRight();
     if (column < 0 || !ChangeColumnWidth(columns, column, left, cell, delta, margin)) return false;
-    return this.RunNotificationTransaction(() =>
-      this.GetDoc().SetTabCols(table, columns, previous, box, cell, this.CaptureCursorState()),
+    return this.RunTableSizeCommand((cursor) =>
+      this.GetDoc().SetTabCols(table, columns, previous, box, cell, cursor),
     );
   }
 
   /** Applies a complete native size to current or selected rows. @param size - Native frame-size item. @returns Whether admitted. */
   public SetRowHeight(size: SwFormatFrameSize): boolean {
-    return this.RunNotificationTransaction(
-      /** Forwards native selection and completes the source row-height action before another command reads geometry. @returns Whether admitted. */
-      () => {
-        const result = this.GetDoc().SetRowHeight(
-          this.getShellCursor(),
-          size,
-          this.CaptureCursorState(),
-        );
+    return this.RunTableSizeCommand(
+      /** Forwards native selection and completes the source row-height action before another command reads geometry. @param cursor - Original history cursor. @returns Whether admitted. */
+      (cursor) => {
+        const result = this.GetDoc().SetRowHeight(this.getShellCursor(), size, cursor);
         this.GetLayout().Calc();
         return result;
       },
@@ -852,13 +865,15 @@ export abstract class SwFEShell extends SwEditShell {
   /** Completes each mutating native balancing action before a later optimal-height pass reads frames. @param testOnly - Read-only state query. @param optimize - Source average mode. @returns Whether native multiple-row admission succeeded. */
   public BalanceRowHeight(testOnly: boolean, optimize = false): boolean {
     if (testOnly) return this.GetDoc().BalanceRowHeight(this.getShellCursor(), true, optimize);
-    return this.RunNotificationTransaction(
-      /** Applies original row formats and completes the current root's native layout. @returns Whether admitted. */ () => {
+    return this.RunTableSizeCommand(
+      /** Applies original row formats and completes the current root's native layout. @param cursor - Original history cursor. @returns Whether admitted. */ (
+        cursor,
+      ) => {
         const result = this.GetDoc().BalanceRowHeight(
           this.getShellCursor(),
           false,
           optimize,
-          this.CaptureCursorState(),
+          cursor,
         );
         this.GetLayout().Calc();
         return result;
@@ -1035,7 +1050,7 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Records native frame attributes and invokes the existing shell transaction. @param table - Actual table owner. @param operation - Initial mutation. @returns Whether admitted. */
   private ChangeTable(table: SwTable, operation: () => void): boolean {
-    const action = new SwUndoAttrTable(table, this.CaptureCursorState(), true);
+    const action = new SwUndoAttrTable(table, this.CaptureTableCommandCursor());
     return this.ApplyAction(
       action,
       false,

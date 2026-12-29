@@ -322,6 +322,8 @@ export interface SwUndoCursorPosition {
 
 /** Stores all Writer cursor state needed after Undo or Redo. */
 export interface SwUndoCursorState {
+  /** Request cursor reveal when replaying an explicit table formatting command. Mouse sizing keeps the view locked. */
+  readonly revealTableFrame?: boolean;
   /** Retains native table-mode endpoints separately from editing cell rings. */
   readonly tableSelection?: boolean;
   readonly enhancedSelection?: SwTableSelectionAxis;

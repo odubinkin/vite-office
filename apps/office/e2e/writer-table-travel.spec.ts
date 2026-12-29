@@ -2495,8 +2495,8 @@ test("Shift travel reveals the selected cell frame horizontally on a narrow canv
   await expect(cells.nth(2)).toBeInViewport({ ratio: 0.98, timeout: 2000 });
 });
 
-/** Opens table properties after scrolling away from the active row. @param page - Writer tab. @returns Current cell and scroll helper for replay. */
-async function openDistantCellProperties(page: Page) {
+/** Scrolls away from the active row of a multipage table. @param page - Writer tab. @returns Current cell and scroll helper for replay. */
+async function distantCell(page: Page) {
   const { canvas, tables } = await openPagedTable(page);
   const text = tables.getByText("R41C0", { exact: true });
   await text.click();
@@ -2510,6 +2510,12 @@ async function openDistantCellProperties(page: Page) {
     await expect(text).not.toBeInViewport();
   }
   await scrollAway();
+  return { tables, text, scrollAway };
+}
+
+/** Opens properties while the current cell is out of view. @param page - Writer tab. @returns Cell and scroll helper. */
+async function openDistantCellProperties(page: Page) {
+  const { tables, text, scrollAway } = await distantCell(page);
   await page
     .getByRole("toolbar", { name: "Table options" })
     .getByRole("button", { name: "More Options", exact: true })
@@ -2566,3 +2572,43 @@ test("Writer reveals the active cell after table alignment and history", /** Che
     await expect(text).toBeInViewport({ timeout: 2500 });
   }
 });
+
+for (const [command, field, dimension] of [
+  ["Row Height", "Height (cm)", "height"],
+  ["Column Width", "Width", "width"],
+] as const)
+  test(`Writer reveals the current cell after ${command} and history`, /** Verifies explicit sizing after manual scroll. @param fixtures - Browser. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { tables, text, scrollAway } = await distantCell(page);
+    const cell = tables.locator("[data-writer-table-box]").filter({ hasText: "R41C0" });
+    /** Reads a layout dimension without scrolling the cell into view. @returns CSS pixels. */
+    async function extent() {
+      return cell.evaluate(
+        /** Reads physical size. @param el - Cell. @param side - Axis. @returns Pixel size. */ (
+          el,
+          side,
+        ) => el.getBoundingClientRect()[side],
+        dimension,
+      );
+    }
+    const before = await extent();
+    await openBrowserMenu(page, "Table");
+    await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Size", exact: true }));
+    await page.getByRole("menuitem", { name: command + "…", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: command, exact: true });
+    const metric = dialog.getByRole("spinbutton", { name: field, exact: true });
+    await metric.fill("2 cm");
+    await metric.blur();
+    await expect(text).not.toBeInViewport();
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await expect.poll(extent, { timeout: 3000 }).not.toBe(before);
+    const after = await extent();
+    await expect(text).toBeInViewport({ timeout: 2500 });
+    for (const name of ["Undo", "Redo"]) {
+      await scrollAway();
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect.poll(extent, { timeout: 3000 }).toBe(name === "Undo" ? before : after);
+      await expect(text).toBeInViewport({ timeout: 2500 });
+    }
+  });
