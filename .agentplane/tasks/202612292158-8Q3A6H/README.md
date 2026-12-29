@@ -1,10 +1,11 @@
 ---
 id: "202612292158-8Q3A6H"
 title: "Match Writer comment formatting at the caret to EditEngine"
-status: "DOING"
+result_summary: "Apply Writer comment formatting to the word at an interior caret"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d931bb545d209893621815918024327f7e32ccec"
   findings:
     - "Passed 38 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d931bb545d209893621815918024327f7e32ccec"
+  message: "🐛 8Q3A6H code: Apply Writer comment formatting to the word at an interior caret"
 comments:
   -
     author: "CODER"
     body: "Start: Compare word formatting behavior of existing Writer comment editor with pinned EditEngine and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 38 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 38 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:01:53.599Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 38 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:00:48.652Z"
+doc_updated_at: "2026-12-29T22:01:53.599Z"
 doc_updated_by: "CODER"
 description: "Check existing Writer annotation formatting commands against pinned LibreOffice for collapsed selections, correct confirmed differences and cover word boundaries, undo and typing."
 sections:
