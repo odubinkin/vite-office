@@ -1,10 +1,11 @@
 ---
 id: "202612291005-F4HC3A"
 title: "Audit plain text copies of Writer table selections"
-status: "DOING"
+result_summary: "Preserve table tabs when copying Writer text and tables together"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "40f52a0d8d31ad2f443772a6b8c43d2b7d792c73"
   findings:
     - "Passed 89 targeted Writer tests across 8 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "40f52a0d8d31ad2f443772a6b8c43d2b7d792c73"
+  message: "🐛 F4HC3A code: Preserve table tabs when copying Writer text and tables together"
 comments:
   -
     author: "CODER"
     body: "Start: trace Writer table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 89 targeted Writer tests across 8 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 89 targeted Writer tests across 8 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T10:18:09.766Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 89 targeted Writer tests across 8 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T10:13:48.444Z"
+doc_updated_at: "2026-12-29T10:18:09.768Z"
 doc_updated_by: "CODER"
 description: "Trace existing text clipboard export through Writer table content including nested cells, fix confirmed differences against pinned Writer and add focused checks."
 sections:
