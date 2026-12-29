@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290922-4XHBWR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T09:28:03.700Z",
+  "verdict": "pass",
+  "summary": "Retain merged cells in whole Writer table selection and formatting history",
+  "evaluated_sha": "c4f2964b420b74cc0755d17cd33476ff4a453d6a",
+  "blueprint_digest": "a879947c090b1bca33316b2dbc30e715655561985dc676d3d92a9f461a6195c4",
+  "findings": [
+    "Passed 61 targeted Writer tests and 6 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290922-4XHBWR/README.md",
+    "c4f2964b420b74cc0755d17cd33476ff4a453d6a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
