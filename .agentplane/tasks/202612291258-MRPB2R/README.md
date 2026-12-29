@@ -1,10 +1,11 @@
 ---
 id: "202612291258-MRPB2R"
 title: "Audit Calc cursor travel across merged and hidden cells"
-status: "DOING"
+result_summary: "Clamp Calc data runs at hidden worksheet edges for Ctrl arrow travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "94c41429408fd4520b95a52eaa701e41a19c5a40"
   findings:
     - "Passed 63 Calc cursor, merged selection, protection and formula pointing tests, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "94c41429408fd4520b95a52eaa701e41a19c5a40"
+  message: "🐛 MRPB2R code: Clamp Calc data runs at hidden worksheet edges for Ctrl arrow travel"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Calc merged and hidden cell tracking in existing arrow navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 63 Calc cursor, merged selection, protection and formula pointing tests, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 63 Calc cursor, merged selection, protection and formula pointing tests, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:06:53.269Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 63 Calc cursor, merged selection, protection and formula pointing tests, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:04:48.394Z"
+doc_updated_at: "2026-12-29T13:06:53.270Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc cursor movement around merged cells and hidden rows and columns with pinned ScTabView. Correct confirmed differences and verify with targeted regressions."
 sections:
