@@ -1,10 +1,11 @@
 ---
 id: "202612291459-WVPQ0Q"
 title: "Align Writer Fields and Manage Changes dialog interactions"
-status: "DOING"
+result_summary: "Align Writer Fields and Manage Changes keyboard handling and scrolling"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "91fcd370abc7f557093d535bd64f49dcdf5afe08"
   findings:
     - "Passed 49 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "91fcd370abc7f557093d535bd64f49dcdf5afe08"
+  message: "🐛 WVPQ0Q code: Align Writer Fields and Manage Changes keyboard handling and scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: Compare connected Writer Fields and Manage Changes shortcuts and modeless geometry."
+  -
+    author: "CODER"
+    body: "Verified: Passed 49 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 49 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:05:20.170Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 49 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:03:24.875Z"
+doc_updated_at: "2026-12-29T15:05:20.171Z"
 doc_updated_by: "CODER"
 description: "Check connected notebook controls, keyboard routing, focus and compact layout in Fields and Manage Changes. Repair discrepancies and verify existing document interactions."
 sections:
