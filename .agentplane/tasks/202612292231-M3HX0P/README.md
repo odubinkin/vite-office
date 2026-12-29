@@ -1,10 +1,11 @@
 ---
 id: "202612292231-M3HX0P"
 title: "Guard opaque Calc and Writer dialog surfaces"
-status: "DOING"
+result_summary: "Check opaque vertical dialog panels across Calc and Writer"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e2e18cf1580072452ec6d6ba6643e70ccc621120"
   findings:
     - "Passed 14 targeted Chrome layout scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e2e18cf1580072452ec6d6ba6643e70ccc621120"
+  message: "🐛 M3HX0P code: Check opaque vertical dialog panels across Calc and Writer"
 comments:
   -
     author: "CODER"
     body: "Start: Audit shared dialog styling and guard against transparent and misaligned panels."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 targeted Chrome layout scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 targeted Chrome layout scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:34:38.365Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 targeted Chrome layout scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:33:31.006Z"
+doc_updated_at: "2026-12-29T22:34:38.366Z"
 doc_updated_by: "CODER"
 description: "Audit existing connected dialogs for missing opaque surfaces and horizontal panel layout. Enforce the shared panel contract in real browser layout tests and repair any confirmed regressions."
 sections:
