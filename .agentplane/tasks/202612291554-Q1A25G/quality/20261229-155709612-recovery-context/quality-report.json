@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291554-Q1A25G",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:57:09.612Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc print range selection and apply the active print preset",
+  "evaluated_sha": "37daa9094e87fce5da1bbb7ec31cf7be4f4da708",
+  "blueprint_digest": "ee7780fecd6564c57a0f3b58218684ca439f4d74c9a34e50d94cf94ff66e624f",
+  "findings": [
+    "Passed 6 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291554-Q1A25G/README.md",
+    "37daa9094e87fce5da1bbb7ec31cf7be4f4da708"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
