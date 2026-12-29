@@ -1,10 +1,11 @@
 ---
 id: "202612291642-GA0SPS"
 title: "Respect protected Writer selections in list commands"
-status: "DOING"
+result_summary: "Honor Writer protected selections for list toggles, continuation and level changes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d1ad7d3e9e8bcf5251c1573258f3044048a1215c"
   findings:
     - "Passed 86 targeted Writer tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d1ad7d3e9e8bcf5251c1573258f3044048a1215c"
+  message: "🐛 GA0SPS code: Honor Writer protected selections for list toggles, continuation and level changes"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Writer list command surfaces, protected selections and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 86 targeted Writer tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 86 targeted Writer tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:49:28.289Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 86 targeted Writer tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:48:21.179Z"
+doc_updated_at: "2026-12-29T16:49:28.290Z"
 doc_updated_by: "CODER"
 description: "Audit connected list controls, shortcuts and input in protected Writer table cells against pinned Writer and verify writable behavior."
 sections:
