@@ -1,4 +1,4 @@
-/** @fileoverview VCL dlgctrl.cxx keyboard travel for modal checkbox groups and action buttons. */
+/** @fileoverview VCL dlgctrl.cxx keyboard travel for modal inputs and action buttons. */
 import type { KeyboardEvent } from "react";
 
 /** Keeps Tab inside the dialog, arrows within each group, and Alt letters on enabled controls. @param event - Keyboard input from the modal form. @returns Nothing. */
@@ -9,7 +9,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   const target = event.target;
   const controls = Array.from(
     form.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
-      'input[type="checkbox"]:enabled, .office-dialog-actions button:enabled',
+      "input:enabled:not([type=hidden]), button[aria-keyshortcuts]:enabled, .office-dialog-actions button:enabled",
     ),
   );
   if (event.altKey) {
@@ -46,6 +46,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   if (event.key === "Tab") {
     next = controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length];
   } else if (!event.shiftKey && target instanceof HTMLElement) {
+    if (target instanceof HTMLInputElement && target.type !== "checkbox") return;
     const step =
       event.key === "ArrowLeft" || event.key === "ArrowUp"
         ? -1
@@ -54,7 +55,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
           : 0;
     if (!step) return;
     const sibling = controls[index + step];
-    const group = "fieldset, .office-dialog-actions";
+    const group = 'fieldset, [role="group"], .office-dialog-actions';
     if (sibling?.closest(group) === target.closest(group)) next = sibling;
   } else return;
   event.preventDefault();

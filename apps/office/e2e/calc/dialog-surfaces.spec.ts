@@ -1498,3 +1498,74 @@ test("Calc function wizard finishes manual picking with Enter and restores tempo
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+for (const [width, height] of [
+  [320, 600],
+  [390, 700],
+  [640, 360],
+  [1280, 800],
+] as const) {
+  test(`Calc Data Form keeps fields and record actions reachable at ${width}px`, /** Checks the native record editor and default button. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const header = "CustomerReferenceNumberWithoutSpaces";
+    if (width === 390) {
+      await page
+        .getByRole("grid")
+        .getByRole("gridcell", { name: /^A1(?:\s|$)/u })
+        .click();
+      await page.keyboard.type(header);
+      await page.keyboard.press("Enter");
+    }
+    const box = page.getByRole("textbox", { name: "Name Box" });
+    await box.fill("A1:B4");
+    await box.press("Enter");
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Form…", exact: true }).click();
+    const panel = page.getByRole("dialog", { name: "Data Form" });
+    if (width === 390) {
+      await expect(panel.getByRole("textbox", { name: header })).toBeVisible();
+      await page.addStyleTag({ content: ":root{font-size:22px}" });
+    }
+    await page.setViewportSize({ width, height });
+    const fields = panel.getByRole("textbox");
+    await expect(fields).toHaveCount(2);
+    await expect(fields.first()).toBeFocused();
+    await expect(fields.first()).toBeInViewport({ ratio: 1 });
+    expect(
+      await fields.first().evaluate(
+        /** Checks that labels and the full edit column fit without sideways scrolling. @param field - First edit. @returns Extra horizontal pixels. */
+        (field) => {
+          const grid = field.parentElement?.parentElement;
+          return grid ? grid.scrollWidth - grid.clientWidth : Infinity;
+        },
+      ),
+    ).toBe(0);
+    await checkPanel(panel);
+    await expect(panel.getByText("1 / 3")).toBeVisible();
+    await fields.first().press("Shift+Tab");
+    await expect(panel.getByText("Close", { exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(fields.first()).toBeFocused();
+    await fields.first().fill("First");
+    await fields.first().press("Tab");
+    await expect(fields.last()).toBeFocused();
+    await fields.last().fill("Second");
+    await fields.last().press("ArrowLeft");
+    await expect(fields.last()).toBeFocused();
+    await fields.last().press("Enter");
+    await expect(panel.getByText("2 / 3")).toBeVisible();
+    await expect(fields.first()).toBeFocused();
+    await page.keyboard.press("Alt+p");
+    await expect(fields.first()).toHaveValue("First");
+    await expect(fields.last()).toHaveValue("Second");
+    await fields.last().fill("Draft");
+    await page.keyboard.press("Alt+r");
+    await expect(fields.last()).toHaveValue("Second");
+    await page.keyboard.press("Alt+x");
+    await expect(panel.getByText("2 / 3")).toBeVisible();
+    await page.keyboard.press("Alt+c");
+    await expect(panel).toBeHidden();
+  });
+}
