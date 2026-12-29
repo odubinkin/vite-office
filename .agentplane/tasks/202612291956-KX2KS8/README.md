@@ -1,10 +1,11 @@
 ---
 id: "202612291956-KX2KS8"
 title: "Align Calc sheet selection and keyboard navigation with native controls"
-status: "DOING"
+result_summary: "Align Calc multi-sheet selection shortcuts and compact list layout"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c5c8d09e8063891249d6ce330d629883421e16c2"
   findings:
     - "Passed 9 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c5c8d09e8063891249d6ce330d629883421e16c2"
+  message: "🐛 KX2KS8 code: Align Calc multi-sheet selection shortcuts and compact list layout"
 comments:
   -
     author: "CODER"
     body: "Start: Audit Select Sheets and Show Sheet selection, activation and focus. Align the existing multiselect controls with pinned keyboard behavior and compact layouts and verify resulting worksheet selection and focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:02:22.314Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:01:16.452Z"
+doc_updated_at: "2026-12-29T20:02:22.315Z"
 doc_updated_by: "CODER"
 description: "Check existing Calc sheet selection controls against pinned sources. Correct confirmed selection, focus and keyboard differences and add targeted regressions."
 sections:
