@@ -1,10 +1,11 @@
 ---
 id: "202612290652-ZQ52M2"
 title: "Audit Writer table arrow travel and selection boundaries"
-status: "DOING"
+result_summary: "retain aligned empty Writer caret positions during vertical cell travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0312a77b1d52d1805ff1ebef0af8b9297713ed1a"
   findings:
     - "21 targeted Writer unit tests and 21 browser cases passed. Vite build, TypeScript, scoped ESLint and git diff --check passed."
-commit: null
+commit:
+  hash: "0312a77b1d52d1805ff1ebef0af8b9297713ed1a"
+  message: "🐛 ZQ52M2 code: retain aligned empty Writer caret positions during vertical cell travel"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Writer table cursor movement and selection boundaries with the pinned source."
+  -
+    author: "CODER"
+    body: "Verified: 21 targeted Writer unit tests and 21 browser cases passed. Vite build, TypeScript, scoped ESLint and git diff --check passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "21 targeted Writer unit tests and 21 browser cases passed. Vite build, TypeScript, scoped ESLint and git diff --check passed."
+  -
+    type: "status"
+    at: "2026-12-29T07:00:19.244Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 21 targeted Writer unit tests and 21 browser cases passed. Vite build, TypeScript, scoped ESLint and git diff --check passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T06:58:54.530Z"
+doc_updated_at: "2026-12-29T07:00:19.245Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer table keyboard travel with pinned Writer cursor code and repair reproducible mismatches with focused coverage."
 sections:
