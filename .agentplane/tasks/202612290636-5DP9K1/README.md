@@ -1,10 +1,11 @@
 ---
 id: "202612290636-5DP9K1"
 title: "Audit Writer viewport after document edits"
-status: "DOING"
+result_summary: "follow the Writer list label caret on horizontal arrow travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c40b7b193ffcd18bbd9c315902902a79401e50de"
   findings:
     - "41 targeted Writer unit tests and 10 browser tests passed. Build, scoped ESLint and git diff --check passed."
-commit: null
+commit:
+  hash: "c40b7b193ffcd18bbd9c315902902a79401e50de"
+  message: "🐛 5DP9K1 code: follow the Writer list label caret on horizontal arrow travel"
 comments:
   -
     author: "CODER"
     body: "Start: Audit connected Writer edits for viewport drift with focused regression coverage."
+  -
+    author: "CODER"
+    body: "Verified: 41 targeted Writer unit tests and 10 browser tests passed. Build, scoped ESLint and git diff --check passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "41 targeted Writer unit tests and 10 browser tests passed. Build, scoped ESLint and git diff --check passed."
+  -
+    type: "status"
+    at: "2026-12-29T06:43:50.036Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 41 targeted Writer unit tests and 10 browser tests passed. Build, scoped ESLint and git diff --check passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T06:42:22.393Z"
+doc_updated_at: "2026-12-29T06:43:50.038Z"
 doc_updated_by: "CODER"
 description: "Trace existing Writer edit and layout actions on later pages against pinned SwView behavior, fix confirmed viewport drift and add focused regression coverage."
 sections:
