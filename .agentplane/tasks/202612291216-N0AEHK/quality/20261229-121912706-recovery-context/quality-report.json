@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291216-N0AEHK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T12:19:12.706Z",
+  "verdict": "pass",
+  "summary": "Prevent Space from activating menu bar triggers and popup commands",
+  "evaluated_sha": "b6b7115bde4f778dabb04eab80024ea1f5956f67",
+  "blueprint_digest": "5411a984cd39d8bdaf09ad65c1f5329d681a2a58b026a3348537add1d2bc9e36",
+  "findings": [
+    "Passed 89 shared and 24 Writer menu tests, 7 Chrome menu travel scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291216-N0AEHK/README.md",
+    "b6b7115bde4f778dabb04eab80024ea1f5956f67"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
