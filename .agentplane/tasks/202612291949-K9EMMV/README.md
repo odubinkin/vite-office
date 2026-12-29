@@ -1,10 +1,11 @@
 ---
 id: "202612291949-K9EMMV"
 title: "Restore Calc worksheet keyboard travel after structural modal dialogs"
-status: "DOING"
+result_summary: "Keep Calc sheet selection visible and align modal keyboard travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "7f9a2bd533b934c8bacf0f25c175e8a3f931565c"
   findings:
     - "Passed 21 targeted Calc tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "7f9a2bd533b934c8bacf0f25c175e8a3f931565c"
+  message: "🐛 K9EMMV code: Keep Calc sheet selection visible and align modal keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing worksheet focus restoration after structural dialogs and Go to Sheet. Align sheet list keyboard travel, selected row visibility and modal focus with upstream. Add browser regressions for returning to the grid."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 targeted Calc tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 targeted Calc tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:55:40.231Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 targeted Calc tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:54:35.013Z"
+doc_updated_at: "2026-12-29T19:55:40.232Z"
 doc_updated_by: "CODER"
 description: "Audit focus ownership across existing Calc dialogs and worksheet commands. Correct confirmed keyboard travel regressions on cancellation and acceptance with targeted tests."
 sections:
