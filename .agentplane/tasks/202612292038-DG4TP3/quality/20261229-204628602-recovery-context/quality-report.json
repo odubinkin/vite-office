@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292038-DG4TP3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:46:28.602Z",
+  "verdict": "pass",
+  "summary": "Keep Writer vertical caret travel aligned across manual line breaks",
+  "evaluated_sha": "6a787446dabf0c73931871c3be150436912c4cac",
+  "blueprint_digest": "666de80baaee648f9640f57d1e6a67e43cb2debf8bdc4abb67c910ed278a7ad3",
+  "findings": [
+    "Passed 17 targeted Writer tests, 20 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292038-DG4TP3/README.md",
+    "6a787446dabf0c73931871c3be150436912c4cac"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
