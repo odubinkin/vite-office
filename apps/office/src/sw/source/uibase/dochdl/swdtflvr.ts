@@ -231,12 +231,9 @@ export class SwTransferable {
     try {
       if (expanded) range.Start().Assign(expanded[0]);
       const plainText = asciiWriter.Write(range);
-      if (expanded) {
-        const root = expanded[0];
-        const section = root.GetSectionNode();
-        if (section && range.End().GetNodeIndex() < section.EndOfSectionIndex())
-          range.End().Assign(document.GetNodes().at(section.EndOfSectionIndex() + 1));
-      }
+      // ExtendedSelectedAll starts at the first child of the selected text owner.
+      // Its exclusive end includes the closing nodes after the last cell paragraph.
+      if (expanded) range.End().Assign(expanded[0].StartOfSectionNode().EndOfSectionNode());
       return {
         html: WriteSelectionHtml(range.Start(), range.End()),
         plainText,

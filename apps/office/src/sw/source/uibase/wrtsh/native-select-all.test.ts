@@ -185,6 +185,20 @@ describe("native contextual Select All", /** Registers source-owned range transi
           "Before\nCell0\tCell1\nTail\nCell2\tCell3\nLastTail\nAfter" +
           (edge === "leading" ? "" : "\nTrailing1\nTrailing2\n"),
       );
+      const copied = new DOMParser().parseFromString(transfer.html, "text/html");
+      const expected = [
+        ...(edge === "trailing" ? [] : ["LeadingHeader"]),
+        "Cell0Cell1TailCell2Cell3LastTail",
+        ...(edge === "leading" ? [] : ["Trailing1", "Trailing2"]),
+      ];
+      expect(
+        Array.from(
+          copied.querySelectorAll("table"),
+          /** Checks that every selected table retains its cell contents. @param table - Exported table. @returns Table text. */
+          (table) => table.textContent,
+        ),
+      ).toEqual(expected);
+      if (edge === "both") checkPastedTables(transfer.html, expected);
       const extended = required(f.shell.ExtendedSelectedAll());
       expect(extended[0]).toBe(edge === "trailing" ? f.body : required(tables[0]).GetTableNode());
       expect(extended[1]).toEqual(
@@ -241,6 +255,11 @@ describe("native contextual Select All", /** Registers source-owned range transi
         variant === 1 ? 1 : 0,
       );
       expect(f.shell.ExtendedSelectedAll()).toBeUndefined();
+      const transfer = required(f.shell.CreateTransferable().CreateSelection());
+      const copied = new DOMParser().parseFromString(transfer.html, "text/html");
+      expect(copied.querySelectorAll("table")).toHaveLength(variant === 2 ? 0 : 1);
+      if (variant === 1) expect(copied.body.textContent).toMatch(/^eading/u);
+      if (variant === 3) expect(copied.body.textContent).toMatch(/Af$/u);
       f.shell.Close();
     },
   );
@@ -491,3 +510,47 @@ it("keeps Select Table outside a nested table at the end of the last cell", /** 
   expect(f.shell.GetTableSel()).toHaveLength(4);
   f.shell.Close();
 });
+
+/** Pastes the selected document into an independent Writer model. @param structuralHtml - Exported selection. @param expected - Table text in document order. @returns Nothing. */
+function checkPastedTables(structuralHtml: string, expected: string[]): void {
+  const doc = new SwDoc({
+    defaultFontDevice: {
+      /** Uses Writer font defaults. @returns No override. */
+      getDefaultFont: () => undefined,
+      /** Supplies deterministic text widths. @param _font - Font. @param _text - Source text. @param _start - Offset. @param length - Text length. @returns Width in twips. */
+      measureTextWidth: (_font, _text, _start, length) => length * 30,
+    },
+  });
+  const shell = new SwView(
+    new SwDocShell(doc, createDocument({ id: "target", suiteId: "writer", title: "Target" })),
+  ).GetWrtShell();
+  try {
+    expect(
+      shell.CreateTransferable().Paste({
+        structuralHtml,
+        source: "html",
+        isBlock: true,
+        paragraphs: [],
+      }),
+    ).toBe(true);
+    /** Reads the new table nodes without relying on generated table names. @returns Table text in order. */
+    function contents(): string[] {
+      const result: string[] = [];
+      for (const table of doc.GetTables()) {
+        let text = "";
+        for (const row of table.GetTabLines())
+          for (const box of row.GetTabBoxes())
+            for (const paragraph of box.GetParagraphs()) text += paragraph.GetText();
+        result.push(text);
+      }
+      return result;
+    }
+    expect(contents()).toEqual(expected);
+    expect(shell.Undo()).toBe(true);
+    expect(contents()).toEqual([]);
+    expect(shell.Redo()).toBe(true);
+    expect(contents()).toEqual(expected);
+  } finally {
+    shell.Close();
+  }
+}
