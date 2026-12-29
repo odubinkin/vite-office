@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292338-7RVG07",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T23:44:35.751Z",
+  "verdict": "pass",
+  "summary": "Restore Writer Navigator outline level icon and radio menu",
+  "evaluated_sha": "49c123c8126b57142b0113d47c4edf4fb8a40c95",
+  "blueprint_digest": "adc7e3e099c0838741e2e1971fbdf360e1e11420fadbad85c04726cdb8ca55d2",
+  "findings": [
+    "Passed 18 targeted unit tests and 18 Chrome scenarios, 127 icon placement checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292338-7RVG07/README.md",
+    "49c123c8126b57142b0113d47c4edf4fb8a40c95"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
