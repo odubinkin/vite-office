@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292208-R45H2V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:12:27.952Z",
+  "verdict": "pass",
+  "summary": "Paint the Calc cell cursor in all visible panes with distinct active focus",
+  "evaluated_sha": "4b01d52b09a3ae0cb6132356dab0aaf8cd290097",
+  "blueprint_digest": "b429257d33e12169ed3f1f73cbd94fafdb69dd6b71baff9d3e0f696d5f50bf41",
+  "findings": [
+    "Passed 74 targeted Calc tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292208-R45H2V/README.md",
+    "4b01d52b09a3ae0cb6132356dab0aaf8cd290097"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
