@@ -1,10 +1,11 @@
 ---
 id: "202612292106-TQAAFY"
 title: "Align Calc symbol popup navigation and compact layout"
-status: "DOING"
+result_summary: "Anchor character history menus and restore keyboard context actions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6d6eacce5db31716408772492f3c1de0d07dc97d"
   findings:
     - "Passed 6 targeted Calc character tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6d6eacce5db31716408772492f3c1de0d07dc97d"
+  message: "🐛 TQAAFY code: Anchor character history menus and restore keyboard context actions"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct placement, navigation and dismissal of connected character history menus in the Symbol popup and shared picker. Check compact viewports, retained focus, removal and insertion without expanding commands."
+  -
+    author: "CODER"
+    body: "Verified: Passed 6 targeted Calc character tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 6 targeted Calc character tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:10:45.104Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 6 targeted Calc character tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:09:39.194Z"
+doc_updated_at: "2026-12-29T21:10:45.106Z"
 doc_updated_by: "CODER"
 description: "Audit connected Calc toolbar character popup against pinned source. Correct confirmed sizing, focus and keyboard issues and cover real insertion."
 sections:
