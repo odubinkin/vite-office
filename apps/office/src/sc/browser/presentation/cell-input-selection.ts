@@ -434,15 +434,26 @@ export function handleCellLineBoundary(
 ): boolean {
   const key = event.key;
   const arrow = key === "ArrowUp" || key === "ArrowDown";
+  const horizontal = key === "ArrowLeft" || key === "ArrowRight";
 
   if (
     event.altKey ||
     (controller.mode !== ScInputMode.SC_INPUT_TABLE &&
-      !(arrow && controller.mode === ScInputMode.SC_INPUT_TOP))
+      !((arrow || horizontal) && controller.mode === ScInputMode.SC_INPUT_TOP))
   )
     return false;
   const vertical = event.currentTarget.style.writingMode === "vertical-rl";
-  const across = vertical && (key === "ArrowLeft" || key === "ArrowRight");
+  const across = vertical && horizontal;
+  if (horizontal && !vertical) {
+    // MoveCursor steps from EditSelection::Max() before dropping the anchor.
+    // Give the browser that endpoint for its native grapheme and bidi step.
+    if (!event.shiftKey && !event.ctrlKey && !event.metaKey) {
+      const range = readSelection(event.currentTarget, true);
+      if (range && range[0] !== range[1])
+        setCellInputSelection(event.currentTarget, [range[1], range[1]]);
+    }
+    return false;
+  }
   if (!across && !["Home", "End", "ArrowUp", "ArrowDown"].includes(key)) return false;
   const selection = readSelection(event.currentTarget, true);
   if (!selection) return false;
@@ -462,6 +473,8 @@ export function handleCellLineBoundary(
     if (!across || adjacent) {
       const native = event.currentTarget.ownerDocument.getSelection();
       if (!native?.modify) return false;
+      if (!across && !event.shiftKey && !whole && anchor !== focus)
+        native.collapse(native.focusNode, native.focusOffset);
       native.modify(
         event.shiftKey ? "extend" : "move",
         forward ? "forward" : "backward",

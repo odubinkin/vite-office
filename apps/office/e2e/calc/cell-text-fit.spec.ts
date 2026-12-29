@@ -140,7 +140,10 @@ for (const asian of [true, false])
     const base = await editor.boundingBox();
     if (!base) throw Error("Missing edit view");
     await page.keyboard.press("Home");
-    await page.keyboard.press(asian ? "ArrowDown" : "ArrowRight");
+    // Step back from the moving edge of a two-character selection.
+    await page.keyboard.press(asian ? "Shift+ArrowDown" : "Shift+ArrowRight");
+    await page.keyboard.press(asian ? "Shift+ArrowDown" : "Shift+ArrowRight");
+    await page.keyboard.press(asian ? "ArrowUp" : "ArrowLeft");
     if (asian) await page.keyboard.press("ArrowRight");
     await page.keyboard.press(asian ? "Shift+ArrowDown" : "Shift+ArrowRight");
     await page.keyboard.insertText("語");

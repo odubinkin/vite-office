@@ -1300,3 +1300,35 @@ for (const top of [false, true])
       await page.keyboard.type("Y");
       await expect(line).toHaveValue("123Y345", { timeout: 1500 });
     });
+
+for (const top of [false, true])
+  for (const reverse of [false, true])
+    test(`Calc EditEngine character travel after ${reverse ? "backward" : "forward"} selection in ${top ? "the input line" : "a cell"}`, /** Checks the moving endpoint across graphemes and paragraph breaks. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const line = page.getByRole("textbox", { name: "Input line" });
+      const original = "Ae\u0301\n😀B";
+      await line.fill(original);
+      await line.press("Enter");
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press(top ? "Control+Shift+F2" : "F2");
+      await expect(top ? line : page.getByRole("textbox", { name: "Edit cell A1" })).toBeFocused();
+      const edge = reverse ? "Control+End" : "Control+Home";
+      const step = reverse ? "ArrowLeft" : "ArrowRight";
+      const back = reverse ? "ArrowRight" : "ArrowLeft";
+      for (const key of [edge, "Shift+" + step, "Shift+" + step, back])
+        await page.keyboard.press(key);
+      await page.keyboard.type("X");
+      await expect(line).toHaveValue(reverse ? "Ae\u0301\n😀XB" : "AXe\u0301\n😀B", {
+        timeout: 1500,
+      });
+      for (const key of [edge, "Shift+" + step, "Shift+" + step, "Shift+" + step, step])
+        await page.keyboard.press(key);
+      await page.keyboard.type("Y");
+      await expect(line).toHaveValue(reverse ? "Ae\u0301Y\n😀XB" : "AXe\u0301\nY😀B", {
+        timeout: 1500,
+      });
+      await page.keyboard.press("Escape");
+      await expect(line).toHaveValue(original);
+    });

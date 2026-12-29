@@ -144,6 +144,10 @@ for (const vertical of [false, true]) {
     await expect.poll(selected, { timeout: 2000 }).toEqual({ text: "End", visible: true });
     await line.press("ControlOrMeta+a");
     await line.press("ArrowLeft");
+    // SID_SELECTALL ends at the document end. Left steps back from that endpoint.
+    await line.press("Shift+ArrowRight");
+    await expect.poll(selected, { timeout: 2000 }).toEqual({ text: "d", visible: true });
+    await line.press("Control+Home");
     for (let i = 0; i < 7; i++) await line.press("Shift+ArrowRight");
     await expect.poll(selected, { timeout: 2000 }).toEqual({ text: "Start 😀", visible: true });
     await expect(line).toBeFocused();
@@ -151,6 +155,9 @@ for (const vertical of [false, true]) {
     await line.press("ArrowRight");
     await expect.poll(selected).toBeNull();
     await line.press("Shift+ArrowLeft");
+    await expect.poll(selected).toEqual({ text: vertical ? "\n" : " ", visible: true });
+    await line.press("ArrowLeft");
+    await line.press("Shift+ArrowRight");
     await expect.poll(selected).toEqual({ text: "😀", visible: true });
     await line.press("Escape");
     await expect(surface).toHaveCount(0);
