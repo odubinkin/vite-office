@@ -1,10 +1,11 @@
 ---
 id: "202612291649-BFK2J0"
 title: "Align Writer break commands at protected table positions"
-status: "DOING"
+result_summary: "Respect protected Writer table selections in break commands"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c1422ab3d92553d33dddb691db55ba01ddb10153"
   findings:
     - "Passed 52 targeted Writer tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c1422ab3d92553d33dddb691db55ba01ddb10153"
+  message: "🐛 BFK2J0 code: Respect protected Writer table selections in break commands"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Writer break command surfaces, protected selections and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 52 targeted Writer tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 52 targeted Writer tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:54:58.769Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 52 targeted Writer tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:53:52.157Z"
+doc_updated_at: "2026-12-29T16:54:58.769Z"
 doc_updated_by: "CODER"
 description: "Audit connected break command enablement and keyboard handling in protected and editable Writer table text against pinned sources. Verify with targeted tests."
 sections:
