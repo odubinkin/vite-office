@@ -5,6 +5,7 @@ import type { ScTable } from "../../../inc/table";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScViewData } from "./viewdata";
 import { CellsAt } from "./viewdata.page";
+import { GetFollowOrigin } from "./tabview.page";
 
 /** Creates a source sheet with known twenty-pixel geometry in both axes. @returns Document, sheet and view. */
 function fixture() {
@@ -37,4 +38,17 @@ it("preserves the source terminal-row correction for the first overflowing cell"
   expect(CellsAt(view, doc.MaxCol(), 1, 5, true)).toBe(0);
   expect(CellsAt(view, 1, -1, 5, false)).toBe(1);
   expect(CellsAt(view, 1, -1, 5, true)).toBe(0);
+});
+
+it("skips a hidden origin before recounting the pane across a resized cell", /** Checks AlignToCursor on both axes. @returns Nothing. */ () => {
+  const { table, view } = fixture();
+  table.SetColWidth(10, 300);
+  table.SetColHidden(6, 6, true);
+  table.SetRowHidden(6, 6, true);
+  table.SetColWidth(7, 1200);
+  table.SetRowHeightOnly(7, 7, 1200);
+  for (const horizontal of [true, false]) {
+    // Five cells fit initially. Starting at visible index 7 only two fit.
+    expect(GetFollowOrigin(view, 0, 9, 10, 100, horizontal, "line", 20, false, 0)).toBe(9);
+  }
 });

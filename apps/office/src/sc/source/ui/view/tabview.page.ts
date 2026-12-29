@@ -73,6 +73,18 @@ export function GetFollowOrigin(
   }
   while (first < target && target >= first + visible) {
     first = target - Math.max(0, visible - 1);
+    // AlignToCursor skips hidden indices before measuring the new pane.
+    // CellsAt includes them in its count even though they consume no pixels.
+    const doc = view.GetDocument();
+    const tab = view.CurrentTabForData();
+    const last: [number] = [first];
+    if (
+      horizontal
+        ? doc.ColHidden(first, tab, undefined, last)
+        : doc.RowHidden(first, tab, undefined, last)
+    ) {
+      first = Math.min(target, last[0] + 1);
+    }
     visible = CellsAt(view, first, 1, size, horizontal);
   }
   return Math.min(first, target);
