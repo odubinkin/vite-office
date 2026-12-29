@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291512-DGW122",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:16:20.990Z",
+  "verdict": "pass",
+  "summary": "Align Calc deletion dialog focus travel, mnemonics and default actions",
+  "evaluated_sha": "d440dc54165eaefaf77f615e7f705a7d168e9d48",
+  "blueprint_digest": "48790afb690a9eb1eb50bdce88b7668c638f21cda84bba94bfe2d42bf617e5f6",
+  "findings": [
+    "Passed 33 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291512-DGW122/README.md",
+    "d440dc54165eaefaf77f615e7f705a7d168e9d48"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
