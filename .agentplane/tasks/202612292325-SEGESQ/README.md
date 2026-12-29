@@ -1,10 +1,11 @@
 ---
 id: "202612292325-SEGESQ"
 title: "Align Calc visual line boundary navigation"
-status: "DOING"
+result_summary: "Respect visual line boundaries for Home and End in the Calc formula bar"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a915ddd30deb87e23d4fda582203a3126915ed43"
   findings:
     - "Passed 56 targeted Calc unit tests, 48 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a915ddd30deb87e23d4fda582203a3126915ed43"
+  message: "🐛 SEGESQ code: Respect visual line boundaries for Home and End in the Calc formula bar"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Calc line start and end navigation in both edit surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 56 targeted Calc unit tests, 48 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 56 targeted Calc unit tests, 48 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:30:26.263Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 56 targeted Calc unit tests, 48 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:29:20.796Z"
+doc_updated_at: "2026-12-29T23:30:26.264Z"
 doc_updated_by: "CODER"
 description: "Review existing Calc Home and End navigation and selection across line wraps and paragraphs in cell and formula bar against pinned EditEngine. Fix confirmed mismatches with targeted tests."
 sections:
