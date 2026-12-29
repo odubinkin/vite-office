@@ -67,7 +67,7 @@ export function ScSortListsPage({ model, refresh, setPrompt }: Props): React.JSX
 
   return (
     <section aria-label="Sort Lists" className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block space-y-1">
           <span>Lists</span>
           <select
@@ -266,7 +266,7 @@ export function ScSortListsPrompt({ prompt, close }: PromptProps): React.JSX.Ele
           </label>
         </fieldset>
       ) : (
-        <p className="office-dialog-content whitespace-pre-line">
+        <p className="office-dialog-content whitespace-pre-line [overflow-wrap:anywhere]">
           {prompt.kind === "delete"
             ? `Should the entry\n${prompt.entry}\nbe deleted?`
             : prompt.message}

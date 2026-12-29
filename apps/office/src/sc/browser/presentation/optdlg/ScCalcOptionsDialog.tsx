@@ -19,8 +19,8 @@ import {
 } from "../../../source/ui/optdlg/tpview";
 
 const buttonClass = "rounded border border-slate-300 px-3 py-1";
-const inputClass = "rounded border border-slate-300 px-2 py-1";
-const groupClass = "space-y-2 rounded border border-slate-200 px-3 pb-3";
+const inputClass = "max-w-full rounded border border-slate-300 px-2 py-1";
+const groupClass = "min-w-0 space-y-2 rounded border border-slate-200 px-3 pb-3";
 const criteria = [
   ["wildcards", "Enable wildcards in formulas"],
   ["regexp", "Enable regular expressions in formulas"],
@@ -75,13 +75,13 @@ export function ScCalcOptionsDialog({
   }
 
   return (
-    <>
+    <div data-office-modal="true" className="fixed inset-0 z-[60]">
       <form
         role="dialog"
         aria-label={title}
         aria-modal={!details && !sortPrompt}
         inert={details || Boolean(sortPrompt)}
-        className="fixed left-1/2 top-1/2 z-50 w-[52rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+        className="office-dialog-panel w-[52rem]"
         noValidate
         onKeyDown={
           /** Closes the active dialog. @param event - Browser event. @returns Nothing. */ (
@@ -103,7 +103,7 @@ export function ScCalcOptionsDialog({
         }
       >
         <DialogHeader title={title} onClose={onCancel} />
-        <div className="grid max-h-[70vh] grid-cols-[minmax(7rem,1fr)_3fr] gap-3 overflow-auto">
+        <div className="office-dialog-body grid grid-cols-1 items-start gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
           <div
             role="tree"
             aria-label="Options categories"
@@ -242,10 +242,9 @@ export function ScCalcOptionsDialog({
             )}
           </div>
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="office-dialog-actions">
           <button
             type="button"
-            className={buttonClass}
             onClick={
               /** Activates the "Reset" control. @returns Nothing. */ () => {
                 if (page === "Calculate") calculate.Reset();
@@ -260,10 +259,10 @@ export function ScCalcOptionsDialog({
           >
             Reset
           </button>
-          <button type="button" className={buttonClass} onClick={onCancel}>
+          <button type="button" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className={buttonClass}>
+          <button type="submit" className="office-dialog-primary">
             OK
           </button>
         </div>
@@ -283,7 +282,7 @@ export function ScCalcOptionsDialog({
           close={/** Updates the details. @returns Nothing. */ () => setDetails(false)}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -433,7 +432,7 @@ function CalculatePage({
   values.GetDate([0], [0], year);
   const dateIndex = year[0] === 1900 ? 1 : year[0] === 1904 ? 2 : 0;
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
       <fieldset className={groupClass}>
         <legend className="font-medium">General Calculations</legend>
         <Check
@@ -667,7 +666,7 @@ function FormulaDetails({
       role="dialog"
       aria-label={title}
       aria-modal="true"
-      className="fixed left-1/2 top-1/2 z-[51] w-[25rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed left-1/2 z-[61] w-[25rem]"
       onKeyDown={
         /** Closes the active dialog. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -689,71 +688,73 @@ function FormulaDetails({
       }
     >
       <DialogHeader title={title} onClose={close} />
-      <fieldset className={groupClass}>
-        <legend className="font-medium">Contents to Numbers</legend>
-        <label className="block">
-          Conversion from text to number
-          <select
-            autoFocus
-            value={conversion}
-            className={`block ${inputClass}`}
-            onChange={
-              /** Updates the conversion. @param event - Control change event. @returns Nothing. */ (
-                event,
-              ) => setConversion(Number(event.target.value))
-            }
+      <div className="office-dialog-body">
+        <fieldset className={groupClass}>
+          <legend className="font-medium">Contents to Numbers</legend>
+          <label className="block">
+            Conversion from text to number
+            <select
+              autoFocus
+              value={conversion}
+              className={`block ${inputClass}`}
+              onChange={
+                /** Updates the conversion. @param event - Control change event. @returns Nothing. */ (
+                  event,
+                ) => setConversion(Number(event.target.value))
+              }
+            >
+              {conversions.map(
+                /** Renders the `index` option for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
+                  label,
+                  index,
+                ) => (
+                  <option key={label} value={index}>
+                    {label}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <Check
+            disabled={conversion === ILLEGAL || conversion === ZERO}
+            checked={conversion === ZERO || (conversion !== ILLEGAL && empty)}
+            set={setEmpty}
           >
-            {conversions.map(
-              /** Renders the `index` option for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
-                label,
-                index,
-              ) => (
-                <option key={label} value={index}>
-                  {label}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-        <Check
-          disabled={conversion === ILLEGAL || conversion === ZERO}
-          checked={conversion === ZERO || (conversion !== ILLEGAL && empty)}
-          set={setEmpty}
-        >
-          Treat empty string as zero
-        </Check>
-        <label className="block">
-          Reference syntax for string reference
-          <select
-            value={syntax}
-            className={`block ${inputClass}`}
-            onChange={
-              /** Updates the syntax. @param event - Control change event. @returns Nothing. */ (
-                event,
-              ) => setSyntax(Number(event.target.value) as AddressConvention)
-            }
-          >
-            {referenceSyntaxes.map(
-              /** Renders the `value` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                value,
-                label,
-              ]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-        <Check checked={onlyDocument} set={setOnlyDocument}>
-          Apply those settings to current document only
-        </Check>
-      </fieldset>
-      <div className="flex justify-end gap-2">
-        <button type="button" className={buttonClass} onClick={close}>
+            Treat empty string as zero
+          </Check>
+          <label className="block">
+            Reference syntax for string reference
+            <select
+              value={syntax}
+              className={`block ${inputClass}`}
+              onChange={
+                /** Updates the syntax. @param event - Control change event. @returns Nothing. */ (
+                  event,
+                ) => setSyntax(Number(event.target.value) as AddressConvention)
+              }
+            >
+              {referenceSyntaxes.map(
+                /** Renders the `value` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                  value,
+                  label,
+                ]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <Check checked={onlyDocument} set={setOnlyDocument}>
+            Apply those settings to current document only
+          </Check>
+        </fieldset>
+      </div>
+      <div className="office-dialog-actions">
+        <button type="button" onClick={close}>
           Cancel
         </button>
-        <button type="submit" className={buttonClass}>
+        <button type="submit" className="office-dialog-primary">
           OK
         </button>
       </div>

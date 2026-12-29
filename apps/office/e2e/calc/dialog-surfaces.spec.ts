@@ -45,7 +45,7 @@ for (const [width, height] of [
     const contents = page.getByRole("dialog", { name: "Delete Contents" });
     await checkPanel(contents);
     const last = contents.getByRole("checkbox", { name: "Objects" });
-    await last.scrollIntoViewIfNeeded();
+    await last.evaluate((field) => field.scrollIntoView({ block: "center" }));
     await expect(last).toBeInViewport();
     await expect(contents.getByRole("button", { name: "OK" })).toBeInViewport();
     await contents.getByRole("checkbox", { name: "Delete all" }).check();
@@ -243,3 +243,83 @@ test("Calc keeps Consolidate references and actions usable on compact screens", 
   await panel.getByRole("button", { name: "Cancel" }).click();
   await expect(panel).toBeHidden();
 });
+
+/** Checks that an open category fits and its actions remain reachable after scrolling. @param panel - Current Calc window. @returns Completion. */
+async function checkSettings(panel: Locator) {
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  await expect(ok).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await checkPanel(panel);
+  const body = panel.locator(".office-dialog-body");
+  expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  const last = body.locator("input:visible, select:visible, textarea:visible").last();
+  await last.evaluate((field) => field.scrollIntoView({ block: "center" }));
+  await expect(last).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await expect(ok).toBeInViewport({ ratio: 1, timeout: 1500 });
+}
+
+for (const title of ["Options", "Validity"]) {
+  test(`Calc keeps ${title} settings and actions accessible at compact sizes`, /** Exercises each settings page and the nested calculation or range controls. @param fixtures - Playwright fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await page.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+    await page
+      .getByRole("menubar")
+      .getByRole("menuitem", { name: title === "Options" ? "Tools" : "Data", exact: true })
+      .click();
+    await page.getByRole("menuitem", { name: new RegExp("^" + title, "u") }).click();
+    const panel = page.getByRole("dialog", { name: title, exact: true });
+    await expect(panel).toBeVisible();
+    for (const [width, height] of [
+      [640, 360],
+      [320, 600],
+      [1280, 800],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      if (title === "Options") {
+        for (const name of ["Calculate", "General", "View", "Sort Lists", "Formula"]) {
+          await panel.getByRole("treeitem", { name, exact: true }).click();
+          await checkSettings(panel);
+          if (name === "Sort Lists") {
+            if (width === 640) {
+              await panel.getByRole("button", { name: "New", exact: true }).click();
+              await panel
+                .getByRole("textbox", { name: "Entries", exact: true })
+                .fill("LongEntry".repeat(10) + "\nFinish");
+              await panel.getByRole("button", { name: "Add", exact: true }).click();
+            }
+            await panel.getByRole("button", { name: "Delete", exact: true }).click();
+            const question = page.getByRole("alertdialog", { name: "Sort Lists" });
+            await checkPanel(question);
+            const message = question.locator("p");
+            await expect(message).toContainText("Finish");
+            expect(await message.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+            await question.getByRole("button", { name: "No", exact: true }).click();
+            await expect(panel).toHaveAttribute("aria-modal", "true");
+          }
+        }
+        await panel.getByRole("radio", { name: /^Custom/ }).check();
+        await panel.getByRole("button", { name: /^Details/ }).click();
+        const details = page.getByRole("dialog", { name: "Detailed Calculation Settings" });
+        await checkSettings(details);
+        await details.getByRole("button", { name: "Cancel" }).click();
+        await expect(panel).toHaveAttribute("aria-modal", "true");
+      } else {
+        for (const name of ["Input Help", "Error Alert", "Criteria"]) {
+          await panel.getByRole("tab", { name }).click();
+          await checkSettings(panel);
+        }
+        await panel
+          .getByRole("combobox", { name: "Allow", exact: true })
+          .selectOption({ label: "Cell range" });
+        await checkSettings(panel);
+        await panel.getByRole("button", { name: "Select source range" }).click();
+        await expect(panel.getByRole("textbox")).toBeInViewport({ ratio: 1 });
+        await panel.getByRole("button", { name: "Expand dialog" }).click();
+        await checkSettings(panel);
+      }
+    }
+    await panel.getByRole("button", { name: "Cancel" }).click();
+    await expect(panel).toBeHidden();
+  });
+}

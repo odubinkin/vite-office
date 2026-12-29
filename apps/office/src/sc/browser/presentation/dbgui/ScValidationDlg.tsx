@@ -203,7 +203,7 @@ export function ScValidationDlg({
     <form
       role="dialog"
       aria-label="Validity"
-      className="fixed right-4 top-24 z-50 max-h-[calc(100dvh-7rem)] w-[30rem] max-w-[calc(100vw-2rem)] space-y-3 overflow-auto rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed right-4 top-24 z-[60] w-[30rem]"
       onSubmit={
         /** Returns accepted criteria and message values. @param event - Form event. @returns Nothing. */ (
           event,
@@ -224,139 +224,57 @@ export function ScValidationDlg({
       }
     >
       {!collapsed && <DialogHeader title="Validity" onClose={onCancel} />}
-      {!collapsed && (
-        <div
-          role="tablist"
-          aria-label="Validity pages"
-          className="flex gap-2 border-b border-slate-200"
-        >
-          {pages.map(
-            /** Renders a native validation tab. @param name - Page caption. @returns Tab control. */ (
-              name,
-            ) => (
-              <button
-                key={name}
-                type="button"
-                role="tab"
-                aria-selected={page === name}
-                className="border-b-2 border-transparent px-2 py-1 aria-selected:border-indigo-500 aria-selected:font-semibold"
-                onClick={/** Activates this native tab. @returns Nothing. */ () => changePage(name)}
-              >
-                {name}
-              </button>
-            ),
-          )}
-        </div>
-      )}
-      {page === "Criteria" && (
-        <div role="tabpanel" aria-label="Criteria" className="space-y-2">
-          {!collapsed && (
-            <>
-              <label className="block">
-                Allow
-                <select
-                  ref={allowInput}
-                  className={fieldStyle}
-                  value={draft.allow}
-                  onChange={
-                    /** Applies the selected Criteria mode. @param event - Select event. @returns Nothing. */ (
-                      event,
-                    ) =>
-                      update(
-                        "allow",
-                        event.currentTarget.value === "literal-list"
-                          ? "literal-list"
-                          : (Number(event.currentTarget.value) as ScValidationMode),
-                      )
+      <div className="office-dialog-body space-y-3">
+        {!collapsed && (
+          <div
+            role="tablist"
+            aria-label="Validity pages"
+            className="flex flex-wrap gap-2 border-b border-slate-200"
+          >
+            {pages.map(
+              /** Renders a native validation tab. @param name - Page caption. @returns Tab control. */ (
+                name,
+              ) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  aria-selected={page === name}
+                  className="border-b-2 border-transparent px-2 py-1 aria-selected:border-indigo-500 aria-selected:font-semibold"
+                  onClick={
+                    /** Activates this native tab. @returns Nothing. */ () => changePage(name)
                   }
                 >
-                  {allowModes.map(
-                    /** Emits a native Criteria option. @param item - Original value and name. @returns Option. */ ([
-                      value,
-                      label,
-                    ]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </label>
-              <label className="flex gap-2">
-                <input
-                  type="checkbox"
-                  checked={draft.ignoreBlank}
-                  disabled={!enabled}
-                  onChange={
-                    /** Updates the original blank setting. @param event - Check event. @returns Nothing. */ (
-                      event,
-                    ) => update("ignoreBlank", event.currentTarget.checked)
-                  }
-                />
-                Allow empty cells
-              </label>
-              {(listMode || custom) && (
-                <label className="flex gap-2">
-                  <input
-                    type="checkbox"
-                    checked={draft.caseSensitive}
-                    onChange={
-                      /** Updates comparison case sensitivity. @param event - Check event. @returns Nothing. */ (
-                        event,
-                      ) => update("caseSensitive", event.currentTarget.checked)
-                    }
-                  />
-                  Case sensitive
-                </label>
-              )}
-              {listMode && (
-                <>
-                  <label className="flex gap-2">
-                    <input
-                      type="checkbox"
-                      checked={draft.showList}
-                      onChange={
-                        /** Updates list visibility. @param event - Check event. @returns Nothing. */ (
-                          event,
-                        ) => update("showList", event.currentTarget.checked)
-                      }
-                    />
-                    Show selection list
-                  </label>
-                  <label className="flex gap-2">
-                    <input
-                      type="checkbox"
-                      checked={draft.sortList}
-                      disabled={!draft.showList}
-                      onChange={
-                        /** Updates the native sort setting. @param event - Check event. @returns Nothing. */ (
-                          event,
-                        ) => update("sortList", event.currentTarget.checked)
-                      }
-                    />
-                    Sort entries ascending
-                  </label>
-                </>
-              )}
-              {!listMode && !custom && (
+                  {name}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+        {page === "Criteria" && (
+          <div role="tabpanel" aria-label="Criteria" className="space-y-2">
+            {!collapsed && (
+              <>
                 <label className="block">
-                  Data
+                  Allow
                   <select
+                    ref={allowInput}
                     className={fieldStyle}
-                    value={
-                      draft.operation === ScConditionMode.Direct
-                        ? ScConditionMode.Equal
-                        : draft.operation
-                    }
-                    disabled={!enabled}
+                    value={draft.allow}
                     onChange={
-                      /** Sets the original comparison operator. @param event - Select event. @returns Nothing. */ (
+                      /** Applies the selected Criteria mode. @param event - Select event. @returns Nothing. */ (
                         event,
-                      ) => update("operation", Number(event.currentTarget.value) as ScConditionMode)
+                      ) =>
+                        update(
+                          "allow",
+                          event.currentTarget.value === "literal-list"
+                            ? "literal-list"
+                            : (Number(event.currentTarget.value) as ScValidationMode),
+                        )
                     }
                   >
-                    {comparisons.map(
-                      /** Emits a native comparison choice. @param item - Operator and caption. @returns Option. */ ([
+                    {allowModes.map(
+                      /** Emits a native Criteria option. @param item - Original value and name. @returns Option. */ ([
                         value,
                         label,
                       ]) => (
@@ -367,223 +285,300 @@ export function ScValidationDlg({
                     )}
                   </select>
                 </label>
-              )}
-            </>
-          )}
-          {literal ? (
-            <label className="block">
-              Entries
-              <textarea
-                className={fieldStyle}
-                rows={6}
-                value={draft.list}
-                onChange={
-                  /** Stores the explicit list editor text. @param event - Input event. @returns Nothing. */ (
-                    event,
-                  ) => update("list", event.currentTarget.value)
-                }
-              />
-            </label>
-          ) : (
-            <div className="flex items-end gap-1">
-              <label className="block grow">
-                {operandLabel}
-                <input
-                  ref={firstInput}
-                  className={fieldStyle}
-                  value={draft.first}
-                  disabled={!enabled}
-                  onChange={
-                    /** Stores the first operand. @param event - Input event. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      update("first", event.currentTarget.value);
-                      onReference(undefined);
+                <label className="flex gap-2">
+                  <input
+                    type="checkbox"
+                    checked={draft.ignoreBlank}
+                    disabled={!enabled}
+                    onChange={
+                      /** Updates the original blank setting. @param event - Check event. @returns Nothing. */ (
+                        event,
+                      ) => update("ignoreBlank", event.currentTarget.checked)
                     }
+                  />
+                  Allow empty cells
+                </label>
+                {(listMode || custom) && (
+                  <label className="flex gap-2">
+                    <input
+                      type="checkbox"
+                      checked={draft.caseSensitive}
+                      onChange={
+                        /** Updates comparison case sensitivity. @param event - Check event. @returns Nothing. */ (
+                          event,
+                        ) => update("caseSensitive", event.currentTarget.checked)
+                      }
+                    />
+                    Case sensitive
+                  </label>
+                )}
+                {listMode && (
+                  <>
+                    <label className="flex gap-2">
+                      <input
+                        type="checkbox"
+                        checked={draft.showList}
+                        onChange={
+                          /** Updates list visibility. @param event - Check event. @returns Nothing. */ (
+                            event,
+                          ) => update("showList", event.currentTarget.checked)
+                        }
+                      />
+                      Show selection list
+                    </label>
+                    <label className="flex gap-2">
+                      <input
+                        type="checkbox"
+                        checked={draft.sortList}
+                        disabled={!draft.showList}
+                        onChange={
+                          /** Updates the native sort setting. @param event - Check event. @returns Nothing. */ (
+                            event,
+                          ) => update("sortList", event.currentTarget.checked)
+                        }
+                      />
+                      Sort entries ascending
+                    </label>
+                  </>
+                )}
+                {!listMode && !custom && (
+                  <label className="block">
+                    Data
+                    <select
+                      className={fieldStyle}
+                      value={
+                        draft.operation === ScConditionMode.Direct
+                          ? ScConditionMode.Equal
+                          : draft.operation
+                      }
+                      disabled={!enabled}
+                      onChange={
+                        /** Sets the original comparison operator. @param event - Select event. @returns Nothing. */ (
+                          event,
+                        ) =>
+                          update("operation", Number(event.currentTarget.value) as ScConditionMode)
+                      }
+                    >
+                      {comparisons.map(
+                        /** Emits a native comparison choice. @param item - Operator and caption. @returns Option. */ ([
+                          value,
+                          label,
+                        ]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                )}
+              </>
+            )}
+            {literal ? (
+              <label className="block">
+                Entries
+                <textarea
+                  className={fieldStyle}
+                  rows={6}
+                  value={draft.list}
+                  onChange={
+                    /** Stores the explicit list editor text. @param event - Input event. @returns Nothing. */ (
+                      event,
+                    ) => update("list", event.currentTarget.value)
                   }
                 />
               </label>
-              {cellRange && (
-                <button
-                  type="button"
-                  aria-label={collapsed ? "Expand dialog" : "Select source range"}
-                  className="rounded border border-slate-300 px-2 py-1"
-                  onClick={
-                    /** Toggles the source picker and preserves grid reference ownership. @returns Nothing. */ () => {
-                      setCollapsed(!collapsed);
-                      firstInput.current?.focus();
+            ) : (
+              <div className="flex items-end gap-1">
+                <label className="block grow">
+                  {operandLabel}
+                  <input
+                    ref={firstInput}
+                    className={fieldStyle}
+                    value={draft.first}
+                    disabled={!enabled}
+                    onChange={
+                      /** Stores the first operand. @param event - Input event. @returns Nothing. */ (
+                        event,
+                      ) => {
+                        update("first", event.currentTarget.value);
+                        onReference(undefined);
+                      }
                     }
+                  />
+                </label>
+                {cellRange && (
+                  <button
+                    type="button"
+                    aria-label={collapsed ? "Expand dialog" : "Select source range"}
+                    className="rounded border border-slate-300 px-2 py-1"
+                    onClick={
+                      /** Toggles the source picker and preserves grid reference ownership. @returns Nothing. */ () => {
+                        setCollapsed(!collapsed);
+                        firstInput.current?.focus();
+                      }
+                    }
+                  >
+                    {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+                  </button>
+                )}
+              </div>
+            )}
+            {cellRange && !collapsed && (
+              <p className="text-xs text-slate-600">
+                A valid source can only consist of a contiguous selection of rows and columns, or a
+                formula that results in an area or array.
+              </p>
+            )}
+            {!listMode && !custom && between && (
+              <label className="block">
+                Maximum
+                <input
+                  className={fieldStyle}
+                  value={draft.second}
+                  disabled={!enabled}
+                  onChange={
+                    /** Stores the second operand. @param event - Input event. @returns Nothing. */ (
+                      event,
+                    ) => update("second", event.currentTarget.value)
+                  }
+                />
+              </label>
+            )}
+          </div>
+        )}
+        {page === "Input Help" && (
+          <div role="tabpanel" aria-label="Input Help" className="space-y-2">
+            <label className="flex gap-2">
+              <input
+                type="checkbox"
+                checked={draft.showHelp}
+                onChange={
+                  /** Enables display of the input help. @param event - Check event. @returns Nothing. */ (
+                    event,
+                  ) => update("showHelp", event.currentTarget.checked)
+                }
+              />
+              Show input help when cell is selected
+            </label>
+            <fieldset disabled={!draft.showHelp} className="space-y-2">
+              <legend>Contents</legend>
+              <label className="block">
+                Title
+                <input
+                  className={fieldStyle}
+                  value={draft.helpTitle}
+                  onChange={
+                    /** Stores the input help title. @param event - Input event. @returns Nothing. */ (
+                      event,
+                    ) => update("helpTitle", event.currentTarget.value)
+                  }
+                />
+              </label>
+              <label className="block">
+                Input help
+                <textarea
+                  className={fieldStyle}
+                  rows={5}
+                  value={draft.helpText}
+                  onChange={
+                    /** Stores the input help body. @param event - Input event. @returns Nothing. */ (
+                      event,
+                    ) => update("helpText", event.currentTarget.value)
+                  }
+                />
+              </label>
+            </fieldset>
+          </div>
+        )}
+        {page === "Error Alert" && (
+          <div role="tabpanel" aria-label="Error Alert" className="space-y-2">
+            <label className="flex gap-2">
+              <input
+                type="checkbox"
+                checked={draft.showError}
+                onChange={
+                  /** Enables the saved alert. @param event - Check event. @returns Nothing. */ (
+                    event,
+                  ) => update("showError", event.currentTarget.checked)
+                }
+              />
+              Handle invalid values
+            </label>
+            <fieldset disabled={!draft.showError} className="space-y-2">
+              <label className="block">
+                Action
+                <select
+                  className={fieldStyle}
+                  value={draft.errorStyle}
+                  onChange={
+                    /** Chooses the native alert mode. @param event - Select event. @returns Nothing. */ (
+                      event,
+                    ) =>
+                      update("errorStyle", Number(event.currentTarget.value) as ScValidErrorStyle)
                   }
                 >
-                  {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+                  {actions.map(
+                    /** Emits a native error action. @param action - Caption. @param index - Native mode. @returns Option. */ (
+                      action,
+                      index,
+                    ) => (
+                      <option key={action} value={index}>
+                        {action}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <label className="block">
+                Title
+                <input
+                  className={fieldStyle}
+                  value={draft.errorTitle}
+                  disabled={silent}
+                  onChange={
+                    /** Stores the error title or macro reference. @param event - Input event. @returns Nothing. */ (
+                      event,
+                    ) => update("errorTitle", event.currentTarget.value)
+                  }
+                />
+              </label>
+              {macro && (
+                <button
+                  type="button"
+                  disabled
+                  className="rounded border border-slate-300 px-2 py-1 text-slate-500"
+                >
+                  Browse…
                 </button>
               )}
-            </div>
-          )}
-          {cellRange && !collapsed && (
-            <p className="text-xs text-slate-600">
-              A valid source can only consist of a contiguous selection of rows and columns, or a
-              formula that results in an area or array.
-            </p>
-          )}
-          {!listMode && !custom && between && (
-            <label className="block">
-              Maximum
-              <input
-                className={fieldStyle}
-                value={draft.second}
-                disabled={!enabled}
-                onChange={
-                  /** Stores the second operand. @param event - Input event. @returns Nothing. */ (
-                    event,
-                  ) => update("second", event.currentTarget.value)
-                }
-              />
-            </label>
-          )}
-        </div>
-      )}
-      {page === "Input Help" && (
-        <div role="tabpanel" aria-label="Input Help" className="space-y-2">
-          <label className="flex gap-2">
-            <input
-              type="checkbox"
-              checked={draft.showHelp}
-              onChange={
-                /** Enables display of the input help. @param event - Check event. @returns Nothing. */ (
-                  event,
-                ) => update("showHelp", event.currentTarget.checked)
-              }
-            />
-            Show input help when cell is selected
-          </label>
-          <fieldset disabled={!draft.showHelp} className="space-y-2">
-            <legend>Contents</legend>
-            <label className="block">
-              Title
-              <input
-                className={fieldStyle}
-                value={draft.helpTitle}
-                onChange={
-                  /** Stores the input help title. @param event - Input event. @returns Nothing. */ (
-                    event,
-                  ) => update("helpTitle", event.currentTarget.value)
-                }
-              />
-            </label>
-            <label className="block">
-              Input help
-              <textarea
-                className={fieldStyle}
-                rows={5}
-                value={draft.helpText}
-                onChange={
-                  /** Stores the input help body. @param event - Input event. @returns Nothing. */ (
-                    event,
-                  ) => update("helpText", event.currentTarget.value)
-                }
-              />
-            </label>
-          </fieldset>
-        </div>
-      )}
-      {page === "Error Alert" && (
-        <div role="tabpanel" aria-label="Error Alert" className="space-y-2">
-          <label className="flex gap-2">
-            <input
-              type="checkbox"
-              checked={draft.showError}
-              onChange={
-                /** Enables the saved alert. @param event - Check event. @returns Nothing. */ (
-                  event,
-                ) => update("showError", event.currentTarget.checked)
-              }
-            />
-            Handle invalid values
-          </label>
-          <fieldset disabled={!draft.showError} className="space-y-2">
-            <label className="block">
-              Action
-              <select
-                className={fieldStyle}
-                value={draft.errorStyle}
-                onChange={
-                  /** Chooses the native alert mode. @param event - Select event. @returns Nothing. */ (
-                    event,
-                  ) => update("errorStyle", Number(event.currentTarget.value) as ScValidErrorStyle)
-                }
-              >
-                {actions.map(
-                  /** Emits a native error action. @param action - Caption. @param index - Native mode. @returns Option. */ (
-                    action,
-                    index,
-                  ) => (
-                    <option key={action} value={index}>
-                      {action}
-                    </option>
-                  ),
-                )}
-              </select>
-            </label>
-            <label className="block">
-              Title
-              <input
-                className={fieldStyle}
-                value={draft.errorTitle}
-                disabled={silent}
-                onChange={
-                  /** Stores the error title or macro reference. @param event - Input event. @returns Nothing. */ (
-                    event,
-                  ) => update("errorTitle", event.currentTarget.value)
-                }
-              />
-            </label>
-            {macro && (
-              <button
-                type="button"
-                disabled
-                className="rounded border border-slate-300 px-2 py-1 text-slate-500"
-              >
-                Browse…
-              </button>
-            )}
-            <label className="block">
-              Error message
-              <textarea
-                className={fieldStyle}
-                rows={5}
-                value={draft.errorText}
-                disabled={silent || macro}
-                onChange={
-                  /** Stores the message for invalid input. @param event - Input event. @returns Nothing. */ (
-                    event,
-                  ) => update("errorText", event.currentTarget.value)
-                }
-              />
-            </label>
-          </fieldset>
-        </div>
-      )}
+              <label className="block">
+                Error message
+                <textarea
+                  className={fieldStyle}
+                  rows={5}
+                  value={draft.errorText}
+                  disabled={silent || macro}
+                  onChange={
+                    /** Stores the message for invalid input. @param event - Input event. @returns Nothing. */ (
+                      event,
+                    ) => update("errorText", event.currentTarget.value)
+                  }
+                />
+              </label>
+            </fieldset>
+          </div>
+        )}
+      </div>
       {!collapsed && (
-        <footer className="flex justify-end gap-2">
-          <button
-            type="button"
-            className="rounded border border-slate-300 px-3 py-1"
-            onClick={reset}
-          >
+        <footer className="office-dialog-actions">
+          <button type="button" onClick={reset}>
             Reset
           </button>
-          <button
-            type="submit"
-            className="rounded bg-indigo-600 px-3 py-1 font-semibold text-white"
-          >
+          <button type="submit" className="office-dialog-primary">
             OK
           </button>
-          <button
-            type="button"
-            className="rounded border border-slate-300 px-3 py-1"
-            onClick={onCancel}
-          >
+          <button type="button" onClick={onCancel}>
             Cancel
           </button>
         </footer>
