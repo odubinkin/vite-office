@@ -1,10 +1,11 @@
 ---
 id: "202612292244-FJMYWC"
 title: "Audit Writer table cursor movement at cell boundaries"
-status: "DOING"
+result_summary: "Use Writer language rules for word arrows and deletion in table cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "9e469b18060b38885b73594e01028772f3b9ca0b"
   findings:
     - "Passed 22 targeted Writer unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "9e469b18060b38885b73594e01028772f3b9ca0b"
+  message: "🐛 FJMYWC code: Use Writer language rules for word arrows and deletion in table cells"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Writer modified arrow stops against source and test keyboard travel across cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 22 targeted Writer unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 22 targeted Writer unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:51:11.769Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 22 targeted Writer unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:50:07.465Z"
+doc_updated_at: "2026-12-29T22:51:11.770Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer arrow travel and selection around table cells with pinned cursor code. Repair confirmed differences and cover actual keyboard navigation."
 sections:
