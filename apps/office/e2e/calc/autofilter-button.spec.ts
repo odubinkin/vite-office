@@ -162,3 +162,47 @@ test("AutoFilter date keys expand and collapse without changing checks and retur
   await page.keyboard.press("Escape");
   await expect(grid).toBeFocused();
 });
+
+test("AutoFilter keeps expanded conditions and actions reachable in short windows", /** Checks a growing filter at the viewport edges. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const header = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await header.click();
+  for (const value of ["Quantity", "2", "5"]) {
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  await header.click();
+  await page.getByRole("button", { name: "AutoFilter", exact: true }).click();
+  const trigger = grid.getByRole("button", { name: "AutoFilter A1" });
+  await page.setViewportSize({ width: 640, height: 360 });
+  await trigger.click();
+  const popup = page.getByRole("dialog", { name: "AutoFilter A1" });
+  await expect(popup).toBeInViewport({ ratio: 1, timeout: 2000 });
+  await expect(popup).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const search = popup.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await expect(search).toBeInViewport({ ratio: 1, timeout: 1800 });
+  const conditions = popup.getByRole("button", { name: "Filter by Condition" });
+  await conditions.click();
+  const ok = popup.getByRole("button", { name: "OK", exact: true });
+  for (const [width, height] of [
+    [320, 600],
+    [1280, 800],
+    [480, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(popup).toBeInViewport({ ratio: 1, timeout: 1800 });
+    await expect(ok).toBeInViewport({ ratio: 1, timeout: 1800 });
+    expect(await popup.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await search.focus();
+  await page.keyboard.press("Tab");
+  const all = popup.getByRole("checkbox", { name: "All", exact: true });
+  await expect(all).toBeFocused();
+  await expect(all).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+});

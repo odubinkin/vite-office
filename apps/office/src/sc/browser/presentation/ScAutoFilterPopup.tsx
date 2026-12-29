@@ -1,5 +1,5 @@
 /** @fileoverview Browser presentation of the native Calc AutoFilter checklist. */
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { EDIT_UPDATEDATA_TIMEOUT } from "../../../vcl/inc/timer";
 import { createPortal } from "react-dom";
 import { FilterMemberMatches, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
@@ -191,19 +191,45 @@ export function ScAutoFilterPopup({
     );
   }
 
-  const rect = anchor.getBoundingClientRect();
-  const view = anchor.ownerDocument.defaultView;
-  const left = Math.max(8, Math.min(rect.left, (view?.innerWidth ?? 1024) - 328));
-  const below = rect.bottom + 368 <= (view?.innerHeight ?? 720);
+  useLayoutEffect(
+    /** Tracks the actual filter size as condition groups and checklist entries change. @returns Listener cleanup. */
+    () => {
+      const popup = panel.current;
+      const view = anchor.ownerDocument.defaultView;
+      if (!popup || !view) return;
+      /** Prefers the space below the header, then above, keeping the panel on screen. @returns Nothing. */
+      function place(): void {
+        if (!popup || !view) return;
+        const rect = anchor.getBoundingClientRect();
+        const margin = 16;
+        const lastTop = view.innerHeight - margin - popup.offsetHeight;
+        const top =
+          rect.bottom > lastTop && rect.top >= margin + popup.offsetHeight
+            ? rect.top - popup.offsetHeight
+            : rect.bottom;
+        popup.style.top = `${Math.max(margin, Math.min(top, lastTop))}px`;
+        popup.style.left = `${Math.max(margin, Math.min(rect.left, view.innerWidth - margin - popup.offsetWidth))}px`;
+      }
+      place();
+      const observer = view.ResizeObserver && new view.ResizeObserver(place);
+      observer?.observe(popup);
+      view.addEventListener("resize", place);
+      view.addEventListener("scroll", place, true);
+      return /** Releases popup geometry tracking. @returns Nothing. */ () => {
+        observer?.disconnect();
+        view.removeEventListener("resize", place);
+        view.removeEventListener("scroll", place, true);
+      };
+    },
+    [anchor],
+  );
   return createPortal(
     <form
       ref={panel}
       role="dialog"
       aria-label={`AutoFilter ${label}`}
-      className="fixed z-[70] w-80 max-w-[calc(100vw-1rem)] space-y-2 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm shadow-xl"
-      style={
-        below ? { left, top: rect.bottom } : { left, bottom: (view?.innerHeight ?? 720) - rect.top }
-      }
+      className="office-dialog-panel z-[70] w-80"
+      style={{ position: "fixed" }}
       onSubmit={
         /** Applies checked members. @param event - Form event. @returns Nothing. */ (event) => {
           event.preventDefault();
@@ -227,289 +253,293 @@ export function ScAutoFilterPopup({
         }
       }
     >
-      <div className="border-b border-slate-200 pb-1">
-        <button className={itemClass} type="button" disabled>
-          Sort Ascending
-        </button>
-        <button className={itemClass} type="button" disabled>
-          Sort Descending
-        </button>
-        <button className={itemClass} type="button" disabled>
-          Sort by Color
-        </button>
-        <button
-          className={itemClass}
-          type="button"
-          disabled={!colors.length}
-          aria-expanded={showColors}
-          onClick={
-            /** Toggles the native color sections. @returns Nothing. */ () => {
-              setShowColors(!showColors);
-              setConditions(false);
-            }
-          }
-        >
-          Filter by Color
-        </button>
-        {showColors && (
-          <div className="max-h-40 overflow-auto pl-4">
-            {(["background-color", "text-color"] as const).map(
-              /** Groups native fill and font colors independently. @param type - Criterion family. @returns Source submenu section. */ (
-                type,
-              ) => (
-                <div
-                  key={type}
-                  role="group"
-                  aria-label={type === "background-color" ? "Background color" : "Font color"}
-                >
-                  {colors
-                    .filter(
-                      /** Selects the colors in this source section. @param color - Defined color. @returns Membership. */ (
-                        color,
-                      ) => color.type === type,
-                    )
-                    .map(
-                      /** Displays a color and its checked native state. @param color - Source color. @returns Color action. */ (
-                        color,
-                      ) => (
-                        <button
-                          key={color.value.toUInt32()}
-                          type="button"
-                          className={itemClass}
-                          aria-pressed={
-                            currentColor?.type === type && currentColor.value.equals(color.value)
-                          }
-                          onClick={
-                            /** Applies or removes the selected original criterion. @returns Nothing. */ () =>
-                              onAccept({ kind: "color", color })
-                          }
-                        >
-                          <span className="flex items-center gap-2">
-                            <ScFilterColor color={color} />
-                            {FilterColorLabel(color)}
-                          </span>
-                        </button>
-                      ),
-                    )}
-                </div>
-              ),
-            )}
-          </div>
-        )}
-        <button
-          className={itemClass}
-          type="button"
-          aria-expanded={conditions}
-          onClick={
-            /** Toggles the native condition list. @returns Nothing. */ () => {
-              setConditions(!conditions);
-              setShowColors(false);
-            }
-          }
-        >
-          Filter by Condition
-        </button>
-        {conditions && (
-          <div className="pl-4">
-            <button
-              className={itemClass}
-              type="button"
-              onClick={
-                /** Queries empty cells. @returns Nothing. */ () => onAccept({ kind: "empty" })
-              }
-            >
-              Empty
-            </button>
-            <button
-              className={itemClass}
-              type="button"
-              onClick={
-                /** Queries nonempty cells. @returns Nothing. */ () =>
-                  onAccept({ kind: "nonempty" })
-              }
-            >
-              Not Empty
-            </button>
-            <button
-              className={itemClass}
-              type="button"
-              onClick={
-                /** Applies the native inclusive Top 10 threshold. @returns Nothing. */ () =>
-                  onAccept({ kind: "top" })
-              }
-            >
-              Top 10
-            </button>
-            <button
-              className={itemClass}
-              type="button"
-              onClick={
-                /** Applies the native inclusive Bottom 10 threshold. @returns Nothing. */ () =>
-                  onAccept({ kind: "bottom" })
-              }
-            >
-              Bottom 10
-            </button>
-            <button
-              className={itemClass}
-              type="button"
-              onClick={
-                /** Opens the original Standard Filter child. @returns Nothing. */ () =>
-                  onAccept({ kind: "standard" })
-              }
-            >
-              Standard Filter…
-            </button>
-          </div>
-        )}
-        {hasCriterion && (
+      <div className="office-dialog-scroll space-y-2 p-2">
+        <div className="border-b border-slate-200 pb-1">
+          <button className={itemClass} type="button" disabled>
+            Sort Ascending
+          </button>
+          <button className={itemClass} type="button" disabled>
+            Sort Descending
+          </button>
+          <button className={itemClass} type="button" disabled>
+            Sort by Color
+          </button>
           <button
             className={itemClass}
             type="button"
+            disabled={!colors.length}
+            aria-expanded={showColors}
             onClick={
-              /** Clears the current field. @returns Nothing. */ () => onAccept({ kind: "clear" })
+              /** Toggles the native color sections. @returns Nothing. */ () => {
+                setShowColors(!showColors);
+                setConditions(false);
+              }
             }
           >
-            Clear Filter
+            Filter by Color
           </button>
-        )}
-      </div>
-      <FilterSearch onUpdate={updateSearch} />
-      <div className="flex items-center justify-between gap-2 px-1">
-        <label className="flex gap-1">
-          <input
-            ref={all}
-            type="checkbox"
-            checked={every}
-            disabled={visible.length === 0}
-            onChange={
-              /** Toggles all currently available search matches. @returns Nothing. */ () => {
-                const next = new Set(chosen);
-                for (const member of available) {
-                  if (previousAll.current) next.delete(member.id);
-                  else next.add(member.id);
+          {showColors && (
+            <div className="max-h-40 overflow-auto pl-4">
+              {(["background-color", "text-color"] as const).map(
+                /** Groups native fill and font colors independently. @param type - Criterion family. @returns Source submenu section. */ (
+                  type,
+                ) => (
+                  <div
+                    key={type}
+                    role="group"
+                    aria-label={type === "background-color" ? "Background color" : "Font color"}
+                  >
+                    {colors
+                      .filter(
+                        /** Selects the colors in this source section. @param color - Defined color. @returns Membership. */ (
+                          color,
+                        ) => color.type === type,
+                      )
+                      .map(
+                        /** Displays a color and its checked native state. @param color - Source color. @returns Color action. */ (
+                          color,
+                        ) => (
+                          <button
+                            key={color.value.toUInt32()}
+                            type="button"
+                            className={itemClass}
+                            aria-pressed={
+                              currentColor?.type === type && currentColor.value.equals(color.value)
+                            }
+                            onClick={
+                              /** Applies or removes the selected original criterion. @returns Nothing. */ () =>
+                                onAccept({ kind: "color", color })
+                            }
+                          >
+                            <span className="flex items-center gap-2">
+                              <ScFilterColor color={color} />
+                              {FilterColorLabel(color)}
+                            </span>
+                          </button>
+                        ),
+                      )}
+                  </div>
+                ),
+              )}
+            </div>
+          )}
+          <button
+            className={itemClass}
+            type="button"
+            aria-expanded={conditions}
+            onClick={
+              /** Toggles the native condition list. @returns Nothing. */ () => {
+                setConditions(!conditions);
+                setShowColors(false);
+              }
+            }
+          >
+            Filter by Condition
+          </button>
+          {conditions && (
+            <div className="pl-4">
+              <button
+                className={itemClass}
+                type="button"
+                onClick={
+                  /** Queries empty cells. @returns Nothing. */ () => onAccept({ kind: "empty" })
                 }
-                previousAll.current = !previousAll.current;
-                setAllOverride(previousAll.current);
-                setChosen(next);
+              >
+                Empty
+              </button>
+              <button
+                className={itemClass}
+                type="button"
+                onClick={
+                  /** Queries nonempty cells. @returns Nothing. */ () =>
+                    onAccept({ kind: "nonempty" })
+                }
+              >
+                Not Empty
+              </button>
+              <button
+                className={itemClass}
+                type="button"
+                onClick={
+                  /** Applies the native inclusive Top 10 threshold. @returns Nothing. */ () =>
+                    onAccept({ kind: "top" })
+                }
+              >
+                Top 10
+              </button>
+              <button
+                className={itemClass}
+                type="button"
+                onClick={
+                  /** Applies the native inclusive Bottom 10 threshold. @returns Nothing. */ () =>
+                    onAccept({ kind: "bottom" })
+                }
+              >
+                Bottom 10
+              </button>
+              <button
+                className={itemClass}
+                type="button"
+                onClick={
+                  /** Opens the original Standard Filter child. @returns Nothing. */ () =>
+                    onAccept({ kind: "standard" })
+                }
+              >
+                Standard Filter…
+              </button>
+            </div>
+          )}
+          {hasCriterion && (
+            <button
+              className={itemClass}
+              type="button"
+              onClick={
+                /** Clears the current field. @returns Nothing. */ () => onAccept({ kind: "clear" })
+              }
+            >
+              Clear Filter
+            </button>
+          )}
+        </div>
+        <FilterSearch onUpdate={updateSearch} />
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <label className="flex gap-1">
+            <input
+              ref={all}
+              type="checkbox"
+              checked={every}
+              disabled={visible.length === 0}
+              onChange={
+                /** Toggles all currently available search matches. @returns Nothing. */ () => {
+                  const next = new Set(chosen);
+                  for (const member of available) {
+                    if (previousAll.current) next.delete(member.id);
+                    else next.add(member.id);
+                  }
+                  previousAll.current = !previousAll.current;
+                  setAllOverride(previousAll.current);
+                  setChosen(next);
+                }
+              }
+            />
+            All
+          </label>
+          <label className="flex gap-1">
+            <input
+              type="checkbox"
+              checked={locked !== undefined}
+              onChange={
+                /** Locks the currently checked values across searches. @returns Nothing. */ () => {
+                  const marks = new Set(chosen);
+                  setRetained(marks);
+                  setLocked(locked ? undefined : marks);
+                  setCurrent(undefined);
+                }
+              }
+            />
+            Lock
+          </label>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            disabled={!currentMembers.length}
+            aria-label="Show only the current item"
+            onClick={
+              /** Keeps the current choice and all locked values. @returns Nothing. */ () => {
+                const next = new Set(locked);
+                for (const member of currentMembers) next.add(member.id);
+                checkMembers(next);
               }
             }
-          />
-          All
-        </label>
-        <label className="flex gap-1">
-          <input
-            type="checkbox"
-            checked={locked !== undefined}
-            onChange={
-              /** Locks the currently checked values across searches. @returns Nothing. */ () => {
-                const marks = new Set(chosen);
-                setRetained(marks);
-                setLocked(locked ? undefined : marks);
-                setCurrent(undefined);
+          >
+            Only
+          </button>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            disabled={!currentMembers.length}
+            aria-label="Hide only the current item"
+            onClick={
+              /** Selects all available options except the current one. @returns Nothing. */ () => {
+                const next = new Set(locked);
+                for (const member of available)
+                  if (!currentMembers.includes(member)) next.add(member.id);
+                checkMembers(next);
               }
             }
-          />
-          Lock
-        </label>
-        <button
-          type="button"
-          className="office-dialog-secondary"
-          disabled={!currentMembers.length}
-          aria-label="Show only the current item"
-          onClick={
-            /** Keeps the current choice and all locked values. @returns Nothing. */ () => {
-              const next = new Set(locked);
-              for (const member of currentMembers) next.add(member.id);
-              checkMembers(next);
-            }
-          }
-        >
-          Only
-        </button>
-        <button
-          type="button"
-          className="office-dialog-secondary"
-          disabled={!currentMembers.length}
-          aria-label="Hide only the current item"
-          onClick={
-            /** Selects all available options except the current one. @returns Nothing. */ () => {
-              const next = new Set(locked);
-              for (const member of available)
-                if (!currentMembers.includes(member)) next.add(member.id);
-              checkMembers(next);
-            }
-          }
-        >
-          Hide
-        </button>
-      </div>
-      <fieldset
-        aria-label="Filter values"
-        onKeyDown={
-          /** Moves the checklist cursor independently from its check marks. @param event - Focused list or tree cell. @returns Nothing. */
-          (event) => {
-            const target = event.target;
-            if (!(target instanceof HTMLInputElement) || event.nativeEvent.isComposing) return;
-            if (event.key === "Enter" || event.key === " ") {
+          >
+            Hide
+          </button>
+        </div>
+        <fieldset
+          aria-label="Filter values"
+          onKeyDown={
+            /** Moves the checklist cursor independently from its check marks. @param event - Focused list or tree cell. @returns Nothing. */
+            (event) => {
+              const target = event.target;
+              if (!(target instanceof HTMLInputElement) || event.nativeEvent.isComposing) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                target.click();
+                return;
+              }
+              if (
+                !["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)
+              )
+                return;
               event.preventDefault();
-              target.click();
-              return;
+              const paging = event.key.startsWith("Page");
+              if (paging && (event.ctrlKey || event.metaKey)) return;
+              const list = event.currentTarget;
+              const rows = [
+                ...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+              ].filter(
+                /** Ignores collapsed date branches. @param input - Candidate checkbox. @returns Whether expanded. */ (
+                  input,
+                ) => !input.closest("[hidden]") && (paging || !input.disabled),
+              );
+              const index = rows.indexOf(target);
+              // SvImpLBox counts all painted rows for a page, then backs up
+              // toward the original cursor when the landing row is insensitive.
+              const step = Math.max(
+                1,
+                Math.floor(list.clientHeight / (target.parentElement?.offsetHeight || 1)) - 2,
+              );
+              const next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? rows.length - 1
+                    : index + (event.key.endsWith("Up") ? -1 : 1) * (paging ? step : 1);
+              let destination = Math.max(0, Math.min(next, rows.length - 1));
+              while (destination !== index && rows[destination]?.disabled)
+                destination += Math.sign(index - destination);
+              const row = rows[destination];
+              row?.focus({ preventScroll: true });
+              row?.scrollIntoView?.({ block: "nearest" });
             }
-            if (!["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key))
-              return;
-            event.preventDefault();
-            const paging = event.key.startsWith("Page");
-            if (paging && (event.ctrlKey || event.metaKey)) return;
-            const list = event.currentTarget;
-            const rows = [
-              ...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
-            ].filter(
-              /** Ignores collapsed date branches. @param input - Candidate checkbox. @returns Whether expanded. */ (
-                input,
-              ) => !input.closest("[hidden]") && (paging || !input.disabled),
-            );
-            const index = rows.indexOf(target);
-            // SvImpLBox counts all painted rows for a page, then backs up
-            // toward the original cursor when the landing row is insensitive.
-            const step = Math.max(
-              1,
-              Math.floor(list.clientHeight / (target.parentElement?.offsetHeight || 1)) - 2,
-            );
-            const next =
-              event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? rows.length - 1
-                  : index + (event.key.endsWith("Up") ? -1 : 1) * (paging ? step : 1);
-            let destination = Math.max(0, Math.min(next, rows.length - 1));
-            while (destination !== index && rows[destination]?.disabled)
-              destination += Math.sign(index - destination);
-            const row = rows[destination];
-            row?.focus({ preventScroll: true });
-            row?.scrollIntoView?.({ block: "nearest" });
           }
-        }
-        className="max-h-40 min-h-16 overflow-auto rounded border border-slate-200 px-2 py-1"
-      >
-        <ScAutoFilterDates
-          members={visible}
-          chosen={chosen}
-          locked={locked}
-          searching={search.length > 0}
-          onToggle={change}
-          onFocus={focusMembers}
-          renderLeaf={renderLeaf}
-        />
-        {visible
-          .filter(
-            /** Leaves non-date values in the original flat checklist. @param member - Visible member. @returns Whether flat. */ (
-              member,
-            ) => member.value.date === undefined,
-          )
-          .map(renderLeaf)}
-      </fieldset>
-      <div className="flex justify-end gap-2">
+          className="max-h-40 min-h-16 min-w-0 overflow-auto rounded border border-slate-200 px-2 py-1"
+        >
+          <ScAutoFilterDates
+            members={visible}
+            chosen={chosen}
+            locked={locked}
+            searching={search.length > 0}
+            onToggle={change}
+            onFocus={focusMembers}
+            renderLeaf={renderLeaf}
+          />
+          {visible
+            .filter(
+              /** Leaves non-date values in the original flat checklist. @param member - Visible member. @returns Whether flat. */ (
+                member,
+              ) => member.value.date === undefined,
+            )
+            .map(renderLeaf)}
+        </fieldset>
+      </div>
+      <div className="office-dialog-actions">
         <button type="button" className="office-dialog-secondary" onClick={onCancel}>
           Cancel
         </button>
