@@ -383,6 +383,32 @@ body:has([aria-label="Writer workspace"]) {
   opacity: 0.5;
 }
 
+/* Keep the scrolling body usable when enlarged text would otherwise
+   push the fixed title and action rows together. */
+@media (max-width: 480px), (max-height: 420px) {
+  .office-dialog-panel.fixed[aria-modal="true"] {
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .office-dialog-panel > :is(.office-dialog-header, .office-dialog-actions) {
+    padding: 0.5rem 0.75rem;
+    gap: 0.375rem;
+  }
+
+  .office-dialog-panel > .office-dialog-actions button {
+    padding: 0.375rem 0.5rem;
+  }
+
+  .office-dialog-panel > .office-dialog-content:not(.office-dialog-tabbed) {
+    padding: 0.75rem;
+  }
+
+  .office-dialog-panel > .office-dialog-content > fieldset {
+    padding: 0.5rem;
+  }
+}
+
 /* Below the desktop breakpoint the stacked sidebar can consume every
    worksheet row on short screens. Keep the rail beside the cells instead. */
 @media (max-height: 32rem) and (width < 64rem) {

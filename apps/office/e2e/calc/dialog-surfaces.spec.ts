@@ -1142,3 +1142,77 @@ for (const [title, field, picker] of [
     await expect(dialog).toBeHidden();
   });
 }
+
+test("Calc deletion dialogs keep enlarged text and controls inside compact panels", /** Verifies both dialog variants after text and viewport resizing. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("button", { name: "Insert Sheet" }).click();
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Enter");
+  await grid.press("Backspace");
+  const contents = page.getByRole("dialog", { name: "Delete Contents" });
+  await checkPanel(contents);
+  const style = await page.addStyleTag({ content: ":root{font-size:24px}" });
+  for (const [width, height] of [
+    [320, 480],
+    [480, 320],
+    [390, 420],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(contents);
+    const body = contents.locator(".office-dialog-content");
+    expect(
+      await body.evaluate(
+        /** Measures horizontal overflow. @param el - Scrolling pane. @returns Overflow in pixels. */ (
+          el,
+        ) => el.scrollWidth - el.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      await body.evaluate(
+        /** Reads available space. @param el - Scrolling pane. @returns Height in pixels. */ (el) =>
+          el.clientHeight,
+      ),
+    ).toBeGreaterThanOrEqual(96);
+    const last = contents.getByRole("checkbox", { name: "Objects" });
+    await last.evaluate(
+      /** Centers the entire option in the scrolling pane. @param field - Objects checkbox. @returns Nothing. */
+      (field) => field.closest("label")?.scrollIntoView({ block: "center" }),
+    );
+    await expect(contents.locator("label:has(#objects)")).toBeInViewport({ ratio: 1 });
+    await expect(last).toBeInViewport({ ratio: 1, timeout: 800 });
+    await expect(contents.getByRole("button", { name: "OK" })).toBeInViewport({
+      ratio: 1,
+      timeout: 800,
+    });
+  }
+  await contents.getByRole("button", { name: "Cancel" }).click();
+  await style.evaluate(
+    /** Restores normal text for the menu. @param el - Custom rule. @returns Nothing. */ (el) => {
+      el.parentNode?.removeChild(el);
+    },
+  );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("tab", { name: "Sheet2", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Delete Sheet…", exact: true }).click();
+  const question = page.getByRole("alertdialog", { name: "Delete Sheet" });
+  await page.addStyleTag({ content: ":root{font-size:24px}" });
+  await page.setViewportSize({ width: 320, height: 400 });
+  await checkPanel(question);
+  expect(
+    await question
+      .locator(".office-dialog-content")
+      .evaluate(
+        /** Checks the full deletion warning. @param el - Message pane. @returns Hidden height. */ (
+          el,
+        ) => el.scrollHeight - el.clientHeight,
+      ),
+  ).toBeLessThanOrEqual(1);
+  await expect(question.getByRole("button", { name: "No", exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  await question.getByRole("button", { name: "No", exact: true }).click();
+});
