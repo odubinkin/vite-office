@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291005-F4HC3A",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T10:13:50.765Z",
+  "verdict": "pass",
+  "summary": "Preserve table tabs when copying Writer text and tables together",
+  "evaluated_sha": "40f52a0d8d31ad2f443772a6b8c43d2b7d792c73",
+  "blueprint_digest": "b9e80e1e8b9fcf61822688a76bc70df1b0073ddda4139242864866704fbdfded",
+  "findings": [
+    "Passed 89 targeted Writer tests across 8 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291005-F4HC3A/README.md",
+    "40f52a0d8d31ad2f443772a6b8c43d2b7d792c73"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
