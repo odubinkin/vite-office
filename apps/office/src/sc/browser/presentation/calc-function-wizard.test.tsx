@@ -60,6 +60,9 @@ it("selects an actual function, calculates arguments, and writes the document on
   expect(dialog.getByRole("button", { name: "Favorite function" })).toBePressed();
   fireEvent.click(dialog.getByRole("button", { name: "Next >" }));
   expect(dialog.getByRole("textbox", { name: "Formula" })).toHaveValue("=SUM()");
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Row 2" }), { button: 0, pointerId: 1 });
+  fireEvent.pointerUp(window, { pointerId: 1 });
+  expect(dialog.getByRole("textbox", { name: "Number 1" })).toHaveValue("$A2:$XFD2");
   fireEvent.change(dialog.getByRole("textbox", { name: "Number 1" }), { target: { value: "3" } });
   fireEvent.change(dialog.getByRole("textbox", { name: "Number 2" }), { target: { value: "5" } });
   expect(dialog.getByRole("textbox", { name: "Function result" })).toHaveValue("8");

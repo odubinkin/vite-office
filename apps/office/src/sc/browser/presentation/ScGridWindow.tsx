@@ -641,7 +641,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     /** ScCornerButton selects on press and never takes focus from a formula editor. @param event - Header press. @returns Nothing. */
                     (event) => {
                       event.preventDefault();
-                      if (!props.referenceMode) grid.current?.focus();
+                      if (props.referenceMode) return;
+                      grid.current?.focus();
                       props.onHeader("all", 0, event);
                     }
                   }
@@ -649,7 +650,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     /** Handles keyboard activation without repeating pointer selection. @param event - Platform click. @returns Nothing. */
                     (event) => {
                       if (event.detail !== 0) return;
-                      if (!props.referenceMode) grid.current?.focus();
+                      if (props.referenceMode) return;
+                      grid.current?.focus();
                       props.onHeader("all", 0, event);
                     }
                   }

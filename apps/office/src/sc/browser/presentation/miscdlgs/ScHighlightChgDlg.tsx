@@ -1,13 +1,14 @@
 /** @fileoverview Native Show Changes modeless dialog and original redline filter controls. */
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
-import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScAddress, ScRange } from "../../../inc/address";
 import {
   FormatChangeDateTime,
   ScChangeDateMode,
   ScChangeViewSettings,
 } from "../../../source/core/tool/chgviset";
 import type { ScHighlightChgDlg as Model } from "../../../source/ui/miscdlgs/highred";
+import { referenceRange, type ReferenceAnchor } from "../reference-range";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
 const dateModes = ["earlier than", "since", "equal to", "not equal to", "between", "since saving"];
@@ -86,7 +87,7 @@ export function ScHighlightChgDlg({
   const [picking, setPicking] = useState(false);
   const panel = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const anchor = useRef<ScAddress>(undefined);
+  const anchor = useRef<ReferenceAnchor>(undefined);
 
   /** Mutates the draft without changing the document until OK. @param key - Changed setting. @param value - New value. @returns Nothing. */
   function update<Key extends keyof ScChangeViewSettings>(
@@ -99,9 +100,8 @@ export function ScHighlightChgDlg({
   }
 
   /** Copies the native pointed range into the active reference edit. @param from - First cell. @param to - Last cell. @returns Nothing. */
-  function showRange(from: ScAddress, to: ScAddress): void {
-    const selection = new ScRange(from, to);
-    selection.PutInOrder();
+  function showRange(from: ReferenceAnchor, to: ScAddress): void {
+    const selection = referenceRange(model.document, from, to);
     setRange(model.Format(selection));
     onReference(selection);
   }
@@ -113,16 +113,16 @@ export function ScHighlightChgDlg({
   useImperativeHandle(
     referenceInput,
     /** Routes grid gestures to the permitted range filter. @returns Native reference input. */ () => ({
-      /** Starts the range edit selection. @param position - Pointed cell. @returns Nothing. */
-      Start(position) {
+      /** Starts the range edit selection. @param position - Pointed cell. @param kind - Initial sheet hit. @returns Nothing. */
+      Start(position, kind) {
         if (
           !draft.showChanges ||
           !draft.hasRange ||
           (!picking && input.current?.ownerDocument.activeElement !== input.current)
         )
           return;
-        anchor.current = position;
-        showRange(position, position);
+        anchor.current = { position, kind };
+        showRange(anchor.current, position);
       },
       /** Extends the selected range. @param position - Last pointed cell. @returns Nothing. */
       Move(position) {

@@ -977,6 +977,17 @@ test("Calc print range picker replaces only the selected area and restores focus
     const select = dialog.getByRole("button", { name: "Select " + name, exact: true });
     await select.click();
     await expect(field).toBeFocused();
+    const before = await field.inputValue();
+    const corner = page.getByRole("button", { name: "Select all cells", exact: true });
+    await corner.click();
+    await expect(field).toHaveValue(before, { timeout: 1500 });
+    await expect(field).toBeFocused();
+    await corner.evaluate(
+      /** Activates the keyboard click path. @param button - Sheet corner. @returns Nothing. */ (
+        button: HTMLElement,
+      ) => button.click(),
+    );
+    await expect(field).toHaveValue(before, { timeout: 1500 });
     await page
       .getByRole("gridcell", { name: /^D4(?:\s|$)/ })
       .dragTo(page.getByRole("gridcell", { name: /^B2(?:\s|$)/ }));

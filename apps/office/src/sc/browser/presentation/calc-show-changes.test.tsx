@@ -121,6 +121,13 @@ it("keeps the original author, date, comment and selected range filters through 
   fireEvent.change(dialog.getByLabelText("Start Date"), { target: { value: "2000-01-01" } });
   fireEvent.click(dialog.getByRole("checkbox", { name: "Filter by range" }));
   fireEvent.click(dialog.getByRole("button", { name: "Select range" }));
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Column B" }), {
+    button: 0,
+    pointerId: 1,
+  });
+  fireEvent.pointerUp(window, { pointerId: 1 });
+  expect(dialog.getByRole("textbox", { name: "Range" })).toHaveValue("$Tabelle1.$B$1:$B$1048576");
+  fireEvent.click(dialog.getByRole("button", { name: "Select range" }));
   const cell = screen.getByRole("gridcell", { name: /^A1(?:\s|$)/u });
   fireEvent(cell, new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
   fireEvent(window, new MouseEvent("pointerup", { bubbles: true, button: 0 }));

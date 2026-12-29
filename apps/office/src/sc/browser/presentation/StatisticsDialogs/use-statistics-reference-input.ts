@@ -1,6 +1,7 @@
 /** @fileoverview Original worksheet reference input gestures for Calc statistical windows. */
 import { useImperativeHandle, useRef, type Ref } from "react";
-import { ScAddress, ScRange } from "../../../inc/address";
+import { referenceRange, type ReferenceAnchor } from "../reference-range";
+import type { ScAddress, ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
@@ -11,30 +12,13 @@ export function useStatisticsReferenceInput(
   accept: (range: ScRange) => void,
   focus: () => void,
 ): void {
-  const anchor = useRef<
-    | {
-        position: ScAddress;
-        kind: Parameters<ScPrintReferenceInput["Start"]>[1];
-      }
-    | undefined
-  >(undefined);
+  const anchor = useRef<ReferenceAnchor>(undefined);
 
   /** Extends the original worksheet picking scope to the current target. @param position - Last pointed cell. @returns Nothing. */
   function Move(position: ScAddress): void {
     const first = anchor.current;
     if (!first) return;
-    const rows = first.kind === "row" || first.kind === "all";
-    const columns = first.kind === "column" || first.kind === "all";
-    const range = new ScRange(
-      rows ? 0 : first.position.Col(),
-      columns ? 0 : first.position.Row(),
-      first.position.Tab(),
-      rows ? doc.MaxCol() : position.Col(),
-      columns ? doc.MaxRow() : position.Row(),
-      position.Tab(),
-    );
-    range.PutInOrder();
-    accept(range);
+    accept(referenceRange(doc, first, position));
   }
 
   useImperativeHandle(

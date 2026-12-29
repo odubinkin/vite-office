@@ -9,7 +9,7 @@ import {
   officeToolbarButtonClassName,
 } from "../../../../framework/browser/presentation/office-control-styles";
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
-import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
+import { type ScAddress, type ScRange, ScRefFlags } from "../../../inc/address";
 import type { ScFormulaTreeNode } from "../../../source/ui/formdlg/formula.structure";
 import type { ScFuncDesc } from "../../../source/core/data/funcdesc";
 import {
@@ -17,6 +17,7 @@ import {
   type ScFormulaDlg,
   type ScFormulaDialogResult,
 } from "../../../source/ui/formdlg/formula";
+import { referenceRange, type ReferenceAnchor } from "../reference-range";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
 /** Formula Wizard binding to the active modeless reference child. */
@@ -30,7 +31,7 @@ interface ScFormulaDialogProps {
 
 /** Current sheet pointer gesture and destination argument. */
 interface ReferenceGesture {
-  readonly anchor: ScAddress;
+  readonly anchor: ReferenceAnchor;
   readonly argument: number;
   readonly prefix: string;
   readonly suffix: string;
@@ -133,8 +134,7 @@ export function ScFormulaDialog({
     const currentGesture = gesture.current;
     if (!currentGesture) return;
     const { anchor, argument, prefix, suffix } = currentGesture;
-    const range = new ScRange(anchor, position);
-    range.PutInOrder();
+    const range = referenceRange(model.document, anchor, position);
     let flags = ScRefFlags.VALID;
     if (range.aStart.Col() !== range.aEnd.Col()) flags |= ScRefFlags.COL_ABS | ScRefFlags.COL2_ABS;
     if (range.aStart.Row() !== range.aEnd.Row()) flags |= ScRefFlags.ROW_ABS | ScRefFlags.ROW2_ABS;
@@ -151,15 +151,15 @@ export function ScFormulaDialog({
   useImperativeHandle(
     referenceInput,
     /** Exposes the active original argument RefEdit to the Calc grid. @returns Grid reference callbacks. */ () => ({
-      /** Starts the actual pointer reference. @param position - Clicked cell. @returns Nothing. */
-      Start(position) {
+      /** Starts the actual pointer reference. @param position - Clicked cell. @param kind - Initial sheet hit. @returns Nothing. */
+      Start(position, kind) {
         if (active === undefined || !model.GetActiveFunction()) return;
         const entry = getArgumentInput(active);
         const value = model.GetArgument(active);
         const start = entry?.selectionStart ?? 0;
         const end = entry?.selectionEnd ?? value.length;
         gesture.current = {
-          anchor: position,
+          anchor: { position, kind },
           argument: active,
           prefix: value.slice(0, start),
           suffix: value.slice(end),
