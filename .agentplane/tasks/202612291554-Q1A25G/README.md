@@ -1,10 +1,11 @@
 ---
 id: "202612291554-Q1A25G"
 title: "Align Calc print range editing and picker behavior"
-status: "DOING"
+result_summary: "Preserve Calc print range selection and apply the active print preset"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "37daa9094e87fce5da1bbb7ec31cf7be4f4da708"
   findings:
     - "Passed 6 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "37daa9094e87fce5da1bbb7ec31cf7be4f4da708"
+  message: "🐛 Q1A25G code: Preserve Calc print range selection and apply the active print preset"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc print range reference picker surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 6 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 6 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:58:13.557Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 6 targeted Calc tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:57:09.148Z"
+doc_updated_at: "2026-12-29T15:58:13.558Z"
 doc_updated_by: "CODER"
 description: "Compare the connected print ranges dialog with pinned Calc, audit range replacement, keyboard focus, icon buttons and compact layout. Fix confirmed discrepancies and add targeted tests."
 sections:
