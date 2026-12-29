@@ -1,10 +1,11 @@
 ---
 id: "202612290759-AG123S"
 title: "Audit remaining text glyphs on connected office toolbars"
-status: "DOING"
+result_summary: "Restore Colibre icons for Calc header and footer tools"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c871c99577c21e894e2a799f157b7eb377b1dcab"
   findings:
     - "Passed four Calc header and footer tests, two Chromium toolbar scenarios, Vite build, scoped ESLint, git diff --check and byte comparisons for all ten pinned images."
-commit: null
+commit:
+  hash: "c871c99577c21e894e2a799f157b7eb377b1dcab"
+  message: "🐛 AG123S code: Restore Colibre icons for Calc header and footer tools"
 comments:
   -
     author: "CODER"
     body: "Start: Audit connected toolbar buttons for text substitutions."
+  -
+    author: "CODER"
+    body: "Verified: Passed four Calc header and footer tests, two Chromium toolbar scenarios, Vite build, scoped ESLint, git diff --check and byte comparisons for all ten pinned images."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed four Calc header and footer tests, two Chromium toolbar scenarios, Vite build, scoped ESLint, git diff --check and byte comparisons for all ten pinned images."
+  -
+    type: "status"
+    at: "2026-12-29T08:16:33.610Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed four Calc header and footer tests, two Chromium toolbar scenarios, Vite build, scoped ESLint, git diff --check and byte comparisons for all ten pinned images."
 doc_version: 3
-doc_updated_at: "2026-12-29T08:09:53.054Z"
+doc_updated_at: "2026-12-29T08:16:33.612Z"
 doc_updated_by: "CODER"
 description: "Compare Calc and Writer toolbar projections with pinned UI resources, correct confirmed icon substitutions and verify existing actions."
 sections:
