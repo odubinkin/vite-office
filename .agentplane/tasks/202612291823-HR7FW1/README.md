@@ -1,10 +1,11 @@
 ---
 id: "202612291823-HR7FW1"
 title: "Check Writer Navigator jumps to table cells"
-status: "DOING"
+result_summary: "Return to the original table heading on Writer Navigator jumps"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e9e38162fb5816824ba88a5e6fd9ca7ea733fa45"
   findings:
     - "Passed 53 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e9e38162fb5816824ba88a5e6fd9ca7ea733fa45"
+  message: "🐛 HR7FW1 code: Return to the original table heading on Writer Navigator jumps"
 comments:
   -
     author: "CODER"
     body: "Start: Trace and test direct Navigator table jumps from repeated table rows against pinned Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 53 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 53 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:28:00.625Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 53 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:27:08.607Z"
+doc_updated_at: "2026-12-29T18:28:00.625Z"
 doc_updated_by: "CODER"
 description: "Compare table activation, selection and viewport handling with pinned Writer. Correct mismatches in existing navigation and cover with targeted tests."
 sections:
