@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291828-FFNVQP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:32:54.542Z",
+  "verdict": "pass",
+  "summary": "Keep Navigator body anchors out of leading table edits",
+  "evaluated_sha": "b7acd68ee520da7752c4656be87383a5713978f8",
+  "blueprint_digest": "67d8ef78ec1b2802b74d80e7ef21080a4f3e8f3e004552dd53d987afa04098a8",
+  "findings": [
+    "Passed 37 targeted Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291828-FFNVQP/README.md",
+    "b7acd68ee520da7752c4656be87383a5713978f8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
