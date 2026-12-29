@@ -1,5 +1,5 @@
 /** @fileoverview Checks the actual Calc dialog surfaces above an editable worksheet. */
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** Checks the opaque panel and its vertical layout independently of the worksheet. @param panel - Visible dialog. @returns Completion. */
 async function checkPanel(panel: Locator) {
@@ -660,3 +660,103 @@ for (const [title, tabs] of [
     await expect(dialog).toBeHidden();
   });
 }
+
+test("Calc document properties switch from a field without losing the draft", /** Checks native page travel and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Properties/ }).click();
+  const dialog = page.getByRole("dialog", { name: /^Properties of/ });
+  await dialog.getByRole("tab", { name: "Description" }).click();
+  const title = dialog.getByRole("textbox", { name: "Title", exact: true });
+  await title.fill("Draft title");
+  await page.keyboard.press("Control+PageDown");
+  await expect(dialog.getByRole("tab", { name: "Custom Properties" })).toBeFocused({
+    timeout: 1800,
+  });
+  await page.keyboard.press("Control+PageUp");
+  await expect(title).toHaveValue("Draft title");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+/** Opens a real SUM draft. @param page - Calc window. @returns Wizard and first argument field. */
+async function openSumDraft(page: Page) {
+  await page.goto("/calc");
+  await page.getByRole("button", { name: "Function Wizard", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Function Wizard" });
+  await expect(dialog).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await dialog.getByRole("combobox", { name: "Category" }).selectOption("2");
+  await dialog.getByRole("textbox", { name: "Search" }).fill("SUM");
+  await dialog.getByRole("listbox", { name: "Function" }).selectOption("SUM");
+  await dialog.getByRole("button", { name: "Next >" }).click();
+  const argument = dialog.getByRole("textbox", { name: "Number 1", exact: true });
+  return { dialog, argument };
+}
+
+test("Calc function wizard keeps the formula visible on compact pages", /** Checks keyboard navigation and wizard geometry. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { dialog, argument } = await openSumDraft(page);
+  await argument.fill("23");
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(dialog);
+    const body = dialog.locator(".office-dialog-content");
+    expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await argument.scrollIntoViewIfNeeded();
+    await expect(argument).toBeInViewport({ ratio: 1, timeout: 1500 });
+    expect((await argument.boundingBox())?.width).toBeGreaterThan(60);
+    const formula = dialog.getByRole("textbox", { name: "Formula", exact: true });
+    await formula.scrollIntoViewIfNeeded();
+    await expect(formula).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await expect
+      .soft(dialog.getByRole("button", { name: "Cancel" }))
+      .toBeInViewport({ ratio: 1, timeout: 1000 });
+  }
+  await argument.focus();
+  await page.keyboard.press("Control+PageDown");
+  await expect(dialog.getByRole("tab", { name: "Structure" })).toBeFocused({ timeout: 1800 });
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("tab", { name: "Functions" })).toBeFocused();
+  await expect(argument).toHaveValue("23");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Calc function wizard replaces only selected argument text when picking a cell", /** Checks RefInputStartBefore and RefInputDoneAfter. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { dialog, argument } = await openSumDraft(page);
+  await argument.fill("23+45");
+  await argument.press("End");
+  await argument.press("Shift+ArrowLeft");
+  await argument.press("Shift+ArrowLeft");
+  await dialog.getByRole("button", { name: "Select range for Number 1", exact: true }).click();
+  await expect(argument).toBeFocused();
+  await page.getByRole("gridcell", { name: /^B3(?:\s|$)/ }).click();
+  await expect(argument).toHaveValue("23+B3", { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByRole("tab", { name: "Functions" })).toBeVisible();
+  await expect(argument).toBeFocused();
+  await expect(dialog.getByRole("textbox", { name: "Formula", exact: true })).toHaveValue(
+    "=SUM(23+B3)",
+  );
+  await argument.fill("12+34+56");
+  await argument.press("End");
+  for (let i = 0; i < 5; i++) await argument.press("ArrowLeft");
+  await argument.press("Shift+ArrowRight");
+  await argument.press("Shift+ArrowRight");
+  await expect(argument).toHaveJSProperty("selectionStart", 3, { timeout: 1000 });
+  await expect(argument).toHaveJSProperty("selectionEnd", 5, { timeout: 1000 });
+  await dialog.getByRole("button", { name: "Select range for Number 1", exact: true }).click();
+  await expect(argument).toHaveJSProperty("selectionStart", 3, { timeout: 1000 });
+  await expect(argument).toHaveJSProperty("selectionEnd", 5, { timeout: 1000 });
+  await page.getByRole("gridcell", { name: /^C4(?:\s|$)/ }).click();
+  await dialog.getByRole("button", { name: "Expand formula dialog" }).click();
+  await expect(argument).toBeFocused();
+  await expect(argument).toHaveValue("12+C4+56");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

@@ -1,5 +1,6 @@
 /** @fileoverview Browser projection of the original modeless Calc Function Wizard. */
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
 import { ChevronUp, ChevronDown, Star } from "lucide-react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import {
@@ -49,6 +50,8 @@ export function ScFormulaDialog({
   const [collapsed, setCollapsed] = useState(false);
   const [version, setVersion] = useState(0);
   const dialog = useRef<HTMLElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const referenceSelection = useRef<[number, number] | undefined>(undefined);
   const requestArgumentFocus = useRef(false);
   const formula = useRef<HTMLTextAreaElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -83,12 +86,25 @@ export function ScFormulaDialog({
 
   useLayoutEffect(
     /** Focuses the original parameter after insertion or collapse. @returns Nothing. */ () => {
-      if (active !== undefined && (collapsed || requestArgumentFocus.current))
-        getArgumentInput(active)?.focus();
+      if (active !== undefined && (collapsed || requestArgumentFocus.current)) {
+        const field = getArgumentInput(active);
+        field?.focus();
+        if (referenceSelection.current) field?.setSelectionRange(...referenceSelection.current);
+      }
+      referenceSelection.current = undefined;
       requestArgumentFocus.current = false;
     },
     [active, collapsed, version],
   );
+
+  /** Carries the native RefEdit selection across the two editor layouts. @param index - Active argument. @returns Nothing. */
+  function toggleReference(index: number): void {
+    const field = getArgumentInput(index);
+    if (field) referenceSelection.current = [field.selectionStart ?? 0, field.selectionEnd ?? 0];
+    requestArgumentFocus.current = true;
+    setActive(index);
+    setCollapsed(!collapsed);
+  }
 
   /** Activates a selected function in the Functions list. @returns Nothing. */
   function insertFunction(): void {
@@ -178,7 +194,7 @@ export function ScFormulaDialog({
     return (
       <div
         key={index}
-        className="grid grid-cols-[minmax(5rem,auto)_minmax(0,1fr)_auto] items-center gap-2"
+        className="grid grid-cols-[minmax(5rem,auto)_minmax(0,1fr)_auto] [overflow-wrap:anywhere] items-center gap-2"
       >
         <label
           className={optional ? "" : "font-semibold"}
@@ -207,10 +223,7 @@ export function ScFormulaDialog({
           aria-label={collapsed ? "Expand formula dialog" : `Select range for ${name.trim()}`}
           onClick={
             /** Toggles the original collapsible reference field. @returns Nothing. */ () => {
-              setActive(index);
-              setCollapsed(!collapsed);
-              getArgumentInput(index)?.focus();
-              getArgumentInput(index)?.select();
+              toggleReference(index);
             }
           }
         >
@@ -231,6 +244,11 @@ export function ScFormulaDialog({
       role="dialog"
       aria-label="Function Wizard"
       className={`office-dialog-form fixed right-5 z-[60] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${collapsed ? "top-20 w-96 p-3" : "top-20 flex max-h-[calc(100dvh-6rem)] w-[48rem] flex-col"}`}
+      onKeyDownCapture={
+        /** Routes VCL notebook keys while the wizard is expanded. @param event - Dialog key. @returns Nothing. */ (
+          event,
+        ) => handleTabControlKey(event, tabs.current)
+      }
       onKeyDown={
         /** Routes native child cancellation before the Calc grid receives Escape. @param event - Dialog key. @returns Nothing. */ (
           event,
@@ -238,7 +256,7 @@ export function ScFormulaDialog({
           if (event.key !== "Escape") return;
           event.preventDefault();
           event.stopPropagation();
-          if (collapsed) setCollapsed(false);
+          if (collapsed && active !== undefined) toggleReference(active);
           else onCancel();
         }
       }
@@ -250,13 +268,14 @@ export function ScFormulaDialog({
       ) : (
         <>
           <DialogHeader title="Function Wizard" onClose={onCancel} />
-          <div className="office-dialog-content grid min-h-0 grid-cols-2 gap-4 overflow-auto px-6 py-4 text-sm text-slate-700">
+          <div className="office-dialog-content grid min-h-0 grid-cols-1 sm:grid-cols-2 gap-4 overflow-auto px-6 py-4 text-sm text-slate-700">
             <div className="min-w-0">
-              <div role="tablist" aria-label="Formula pages" className="mb-3 flex gap-2">
+              <div ref={tabs} role="tablist" aria-label="Formula pages" className="mb-3 flex gap-2">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={page === "functions"}
+                  tabIndex={page === "functions" ? 0 : -1}
                   className="border px-3 py-1.5 text-sm"
                   onClick={
                     /** Shows the source Functions page. @returns Nothing. */ () =>
@@ -269,6 +288,7 @@ export function ScFormulaDialog({
                   type="button"
                   role="tab"
                   aria-selected={page === "structure"}
+                  tabIndex={page === "structure" ? 0 : -1}
                   className="border px-3 py-1.5 text-sm"
                   onClick={
                     /** Shows the source Structure page. @returns Nothing. */ () =>
@@ -392,7 +412,7 @@ export function ScFormulaDialog({
                 </ul>
               )}
             </div>
-            <div className="grid min-w-0 content-start gap-3">
+            <div className="grid min-w-0 content-start gap-3 [overflow-wrap:anywhere]">
               <label className="grid gap-1">
                 Function result
                 <input

@@ -1,5 +1,6 @@
 /** @fileoverview Browser notebook for the native Sfx document information and Calc statistics pages. */
-import { useId, useReducer, useRef, useState } from "react";
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
+import { useId, useReducer, useState } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { descriptionFields } from "../../../sfx2/source/dialog/dinfdlg";
 import {
@@ -25,23 +26,28 @@ interface Props {
 
 /** Renders the native page order and stages edits until OK. @param props - Notebook request and responses. @returns Modal. */
 export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Props) {
-  const id = useId(),
-    tabList = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState(0),
-    [error, setError] = useState("");
+  const {
+    tabIdentity: id,
+    list: tabList,
+    panel,
+    activeTab: page,
+    setActiveTab: setPage,
+    onKeyDownCapture,
+  } = useDialogTabs<(typeof tabs)[number]>("General");
+  const tab = tabs.indexOf(page);
+  const [error, setError] = useState("");
   const [, refresh] = useReducer(
     /** Refreshes after a change to the short-lived notebook draft. @param value - Revision. @returns Next revision. */
     (value: number) => value + 1,
     0,
   );
-  const page = tabs[tab];
   const title = `Properties of “${model.title}”`;
 
   /** Accepts only a valid complete notebook. @returns Nothing. */
   function apply() {
     const invalid = model.readOnly ? "" : model.custom.Validate();
     setError(invalid);
-    if (invalid) setTab(2);
+    if (invalid) setPage("Custom Properties");
     else onAccept();
   }
 
@@ -59,6 +65,7 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
           apply();
         }
       }
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={
         /** Cancels the current notebook. @param event - Key event. @returns Nothing. */
         (event) => {
@@ -77,26 +84,7 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
         ref={tabList}
         role="tablist"
         aria-label="Document properties pages"
-        className="flex shrink-0 flex-wrap gap-1 border-b border-slate-200 px-3"
-        onKeyDown={
-          /** Implements roving tab focus and activation. @param event - Key event. @returns Nothing. */
-          (event) => {
-            const next =
-              event.key === "ArrowRight"
-                ? (tab + 1) % tabs.length
-                : event.key === "ArrowLeft"
-                  ? (tab + tabs.length - 1) % tabs.length
-                  : event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? tabs.length - 1
-                      : undefined;
-            if (next === undefined) return;
-            event.preventDefault();
-            setTab(next);
-            tabList.current?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
-          }
-        }
+        className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-3 sm:flex-wrap"
       >
         {tabs.map(
           /** Renders a source notebook tab. @param label - Tab title. @param index - Tab index. @returns Tab. */
@@ -108,10 +96,9 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
               id={`${id}-tab-${index}`}
               aria-controls={`${id}-panel-${index}`}
               aria-selected={index === tab}
-              autoFocus={index === 0}
               tabIndex={index === tab ? 0 : -1}
               className="rounded-t px-3 py-2 aria-selected:bg-slate-100"
-              onClick={/** Selects this page. @returns Nothing. */ () => setTab(index)}
+              onClick={/** Selects this page. @returns Nothing. */ () => setPage(label)}
             >
               {label}
             </button>
@@ -120,6 +107,7 @@ export function CalcDocumentPropertiesDialog({ model, onAccept, onCancel }: Prop
       </div>
       <div
         role="tabpanel"
+        ref={panel}
         id={`${id}-panel-${tab}`}
         aria-labelledby={`${id}-tab-${tab}`}
         tabIndex={0}
