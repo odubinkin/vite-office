@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290839-7SQQYF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T08:43:10.635Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer caret after cell border changes and history",
+  "evaluated_sha": "2c9cfb59f1140186ad517e35d0b41753695955e6",
+  "blueprint_digest": "88ae75f8bf1ded6640e6ec134e3c2e00a181ab036e99270d12a3516d542ce5e1",
+  "findings": [
+    "Passed 23 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290839-7SQQYF/README.md",
+    "2c9cfb59f1140186ad517e35d0b41753695955e6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
