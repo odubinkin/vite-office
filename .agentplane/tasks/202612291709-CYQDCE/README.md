@@ -1,10 +1,11 @@
 ---
 id: "202612291709-CYQDCE"
 title: "Align Writer arrow travel across mixed table and cell writing modes"
-status: "DOING"
+result_summary: "Align Writer arrow travel between vertical tables with mixed text directions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5613d29f279d19c8fdcde438b55aa7420f12d58c"
   findings:
     - "Passed 52 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5613d29f279d19c8fdcde438b55aa7420f12d58c"
+  message: "🐛 CYQDCE code: Align Writer arrow travel between vertical tables with mixed text directions"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer navigation across mixed table and cell directions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 52 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 52 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:15:44.852Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 52 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:14:47.693Z"
+doc_updated_at: "2026-12-29T17:15:44.853Z"
 doc_updated_by: "CODER"
 description: "Check existing arrow paths across tables and cells with different writing directions against LibreOffice, correct discrepancies and cover them in focused tests."
 sections:
