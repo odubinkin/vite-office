@@ -6,6 +6,7 @@ import { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
 import { useRef, useState } from "react";
 import { WriterInsertTableDialog } from "./WriterInsertTableDialog";
 import type { SwTable, SwTableBox } from "../../source/core/table/swtable";
@@ -210,9 +211,14 @@ function WriterTablePropertiesDialog({
     initial.verticalAlign,
   );
   const [error, setError] = useState<string>();
-  const [activeTab, setActiveTab] = useState<
-    "table" | "columns" | "text-flow" | "borders" | "background"
-  >("table");
+  const {
+    tabIdentity,
+    activeTab,
+    setActiveTab,
+    list: tabList,
+    panel: tabPanel,
+    onKeyDownCapture,
+  } = useDialogTabs<"table" | "columns" | "text-flow" | "borders" | "background">("table");
   const unitLabel =
     unit === FieldUnit.CM ? "cm" : unit === FieldUnit.INCH ? "in" : FieldUnit[unit].toLowerCase();
   /** Reads rounded native output without a second centimetre conversion formula. @param twips - Physical value. @returns Display magnitude. */
@@ -256,6 +262,16 @@ function WriterTablePropertiesDialog({
       role="dialog"
     >
       <form
+        onKeyDownCapture={onKeyDownCapture}
+        onKeyDown={
+          /** Cancels after nested controls have handled Escape. @param event - Dialog input. @returns Nothing. */
+          (event) => {
+            if (event.key !== "Escape" || event.defaultPrevented) return;
+            event.preventDefault();
+            event.stopPropagation();
+            onCancel();
+          }
+        }
         data-writer-modal-panel="true"
         className="w-full max-w-2xl bg-white"
         onSubmit={
@@ -341,6 +357,7 @@ function WriterTablePropertiesDialog({
             <div
               aria-label="Table Properties settings"
               className="writer-dialog-tablist flex shrink-0 border-b border-slate-300 sm:w-36 sm:flex-col sm:border-b-0 sm:border-r"
+              ref={tabList}
               role="tablist"
             >
               {(
@@ -357,6 +374,9 @@ function WriterTablePropertiesDialog({
                   label,
                 ]) => (
                   <button
+                    id={`${tabIdentity}-${id}`}
+                    aria-controls={`${tabIdentity}-panel`}
+                    tabIndex={activeTab === id ? 0 : -1}
                     aria-selected={activeTab === id}
                     className={`shrink-0 border-b-2 px-3 py-2 text-left text-sm sm:border-b-0 sm:border-r-2 ${activeTab === id ? "border-indigo-700 font-semibold" : "border-transparent"}`}
                     key={id}
@@ -375,6 +395,7 @@ function WriterTablePropertiesDialog({
                         if (id === "columns") columnPage.ActivatePage();
                         if (id === "table") formatPage.ActivatePage();
                         if (id === "borders") borderPageActivated.current = true;
+                        setError(undefined);
                         setActiveTab(id);
                         refreshPage(
                           /** Presents accepted shared geometry. @param version - Display version. @returns Next version. */
@@ -390,7 +411,13 @@ function WriterTablePropertiesDialog({
                 ),
               )}
             </div>
-            <div className="writer-dialog-scroll grid min-w-0 content-start gap-3" role="tabpanel">
+            <div
+              className="writer-dialog-scroll grid min-w-0 content-start gap-3"
+              id={`${tabIdentity}-panel`}
+              aria-labelledby={`${tabIdentity}-${activeTab}`}
+              ref={tabPanel}
+              role="tabpanel"
+            >
               {activeTab === "table" ? (
                 <>
                   <label className="grid gap-1 text-sm font-medium text-slate-700">
@@ -404,6 +431,7 @@ function WriterTablePropertiesDialog({
                         /** Changes the native name widget. @param event - Field event. @returns Nothing. */
                         (event) => {
                           formatPage.SetName(event.target.value);
+                          if (!event.target.value.includes(" ")) setError(undefined);
                           refreshPage(
                             /** Presents the current draft name. @param version - Prior revision. @returns Next revision. */
                             (version) => version + 1,

@@ -186,3 +186,57 @@ for (const viewport of [1280, 390]) {
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
   });
 }
+
+test("Table Properties keyboard navigation respects name validation and page scroll", /** Exercises a compact table notebook. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await open(page);
+  await columns(page);
+  const dialog = page.getByRole("dialog", { name: "Table Properties" });
+  const table = dialog.getByRole("tab", { name: "Table", exact: true });
+  await table.click();
+  await page.setViewportSize({ width: 390, height: 480 });
+  const name = dialog.getByRole("textbox", { name: "Name", exact: true });
+  await name.fill("Invalid name");
+  await name.press("Control+PageDown");
+  await expect(dialog.getByText("The name of the table must not contain spaces.")).toBeVisible({
+    timeout: 2000,
+  });
+  await expect(name).toBeFocused();
+  await expect(table).toHaveAttribute("aria-selected", "true");
+  await name.fill("Updated");
+  await expect(dialog.getByText("The name of the table must not contain spaces.")).toBeHidden();
+  const panel = dialog.getByRole("tabpanel");
+  await panel.evaluate(
+    /** Moves down the Table page. @param el - Page element. @returns Scroll offset. */ (el) =>
+      (el.scrollTop = 70),
+  );
+  await expect(panel).toHaveJSProperty("scrollTop", 70);
+  await page.keyboard.press("Control+PageDown");
+  const flow = dialog.getByRole("tab", { name: "Text Flow" });
+  await expect(flow).toBeFocused();
+  await expect(panel).toHaveJSProperty("scrollTop", 0);
+  await flow.press("ArrowLeft");
+  await expect(table).toBeFocused();
+  await expect(panel).toHaveJSProperty("scrollTop", 70);
+  await expect(name).toHaveValue("Updated");
+  await table.press("ArrowLeft");
+  await expect(dialog.getByRole("tab", { name: "Background" })).toBeFocused();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Updated", exact: true })).toBeVisible();
+});
+
+test("Table Properties Escape discards pending edits from another page", /** Checks keyboard cancellation. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  const rendered = await open(page);
+  await columns(page);
+  const dialog = page.getByRole("dialog", { name: "Table Properties" });
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  const name = dialog.getByRole("textbox", { name: "Name", exact: true });
+  await name.fill("Discarded");
+  await name.press("Control+PageDown");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden({ timeout: 2000 });
+  await expect(rendered).toBeVisible();
+});

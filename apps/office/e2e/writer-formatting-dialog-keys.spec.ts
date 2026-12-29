@@ -36,6 +36,24 @@ for (const width of [1280, 390])
       area = dialog.getByRole("tab", { name: "Area", exact: true }),
       transparency = dialog.getByRole("tab", { name: "Transparency", exact: true });
     await expect(spacing).toBeFocused();
+    if (width === 390) {
+      await page.setViewportSize({ width, height: 480 });
+      const panel = dialog.getByRole("tabpanel", { name: "Indents & Spacing" });
+      await panel.evaluate(
+        /** Scrolls the narrow page. @param el - Page panel. @returns Offset. */ (el) =>
+          (el.scrollTop = 60),
+      );
+      await expect(panel).toHaveJSProperty("scrollTop", 60);
+      await spacing.press("End");
+      await expect(transparency).toBeFocused();
+      await expect(dialog.getByRole("tabpanel", { name: "Transparency" })).toHaveJSProperty(
+        "scrollTop",
+        0,
+      );
+      await transparency.press("Home");
+      await expect(panel).toHaveJSProperty("scrollTop", 60);
+      await page.setViewportSize({ width, height: 900 });
+    }
     const oldAbove = await dialog
       .getByRole("spinbutton", { name: "Above paragraph (cm)", exact: true })
       .inputValue();

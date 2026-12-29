@@ -40,8 +40,8 @@ import { WriterDialogHeader } from "./WriterDialogHeader";
 import { SvxExtParagraphTabPage } from "../../../cui/source/tabpages/paragrph";
 import { WriterParagraphBreakControls } from "./WriterParagraphBreakControls";
 import { WriterParagraphSplitControls } from "./WriterParagraphSplitControls";
-import { tabControlDirection } from "../../../vcl/source/control/tabctrl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
+import { useEffect, useRef, useState } from "react";
 import type { WriterParagraphFormatValue } from "../../source/uibase/shells/textsh1";
 import type {
   WriterListStyleTemplateRequest,
@@ -152,15 +152,14 @@ export function WriterParagraphDialog({
   const title = style?.title ?? "Paragraph";
   const form = useRef<HTMLFormElement>(null);
   const collectCharacter = useRef<(element: HTMLFormElement) => SfxItemSet>(null);
-  const [activeTab, setActiveTab] = useState<WriterParagraphPage>(style?.page ?? "spacing");
-  const tabIdentity = useId(),
-    tabRefs = useRef<Partial<Record<(typeof tabIds)[number], HTMLButtonElement | null>>>({});
-  useEffect(
-    /** Focuses the opening or restored native tab. @returns Nothing. */ () => {
-      tabRefs.current[style?.page ?? "spacing"]?.focus();
-    },
-    [style?.page],
-  );
+  const {
+    tabIdentity,
+    activeTab,
+    setActiveTab,
+    list: tabList,
+    panel: tabPanel,
+    onKeyDownCapture,
+  } = useDialogTabs<WriterParagraphPage>(style?.page ?? "spacing");
   const [showLineNumbersDraft, setShowLineNumbersDraft] = useState(
     dialogRequest.request.paintLineNumbers,
   );
@@ -297,26 +296,7 @@ export function WriterParagraphDialog({
             else accept();
           }
         }
-        onKeyDownCapture={
-          /** Gives original tab shortcuts priority over page spin keys. @param event - Key input. @returns Nothing. */ (
-            event,
-          ) => {
-            const direction = tabControlDirection(
-              event.key,
-              event.ctrlKey || event.metaKey,
-              event.shiftKey,
-              (event.target as HTMLElement).getAttribute("role") === "tab",
-            );
-            if (direction === undefined) return;
-            event.preventDefault();
-            event.stopPropagation();
-            const next = tabIds[
-              (tabIds.indexOf(activeTab) + direction + tabIds.length) % tabIds.length
-            ] as (typeof tabIds)[number];
-            activate(next);
-            tabRefs.current[next]?.focus();
-          }
-        }
+        onKeyDownCapture={onKeyDownCapture}
         onKeyDown={
           /** Cancels only unconsumed Escape from this modal. @param event - Key input. @returns Nothing. */ (
             event,
@@ -347,6 +327,7 @@ export function WriterParagraphDialog({
             <div
               aria-label="Paragraph settings"
               className="writer-dialog-tablist flex shrink-0 border-b border-slate-300 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r"
+              ref={tabList}
               role="tablist"
             >
               {tabIds.map(
@@ -357,13 +338,6 @@ export function WriterParagraphDialog({
                     id={`${tabIdentity}-${id}`}
                     aria-controls={`${tabIdentity}-panel`}
                     tabIndex={activeTab === id ? 0 : -1}
-                    ref={
-                      /** Retains only the actual mounted tab control. @param element - Button. @returns Nothing. */ (
-                        element,
-                      ) => {
-                        tabRefs.current[id] = element;
-                      }
-                    }
                     aria-selected={activeTab === id}
                     className={`shrink-0 border-b-2 px-3 py-2 text-left text-sm sm:border-b-0 sm:border-r-2 ${activeTab === id ? "border-indigo-700 font-semibold" : "border-transparent"}`}
                     key={id}
@@ -404,6 +378,7 @@ export function WriterParagraphDialog({
               className="writer-dialog-scroll grid min-w-0 grid-cols-1 content-start gap-3 text-sm sm:grid-cols-2"
               id={`${tabIdentity}-panel`}
               aria-labelledby={`${tabIdentity}-${activeTab}`}
+              ref={tabPanel}
               role="tabpanel"
             >
               {style && (

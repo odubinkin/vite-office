@@ -1,5 +1,5 @@
 /** @fileoverview Keyboard routing for horizontal VCL notebook tabs in a browser dialog. */
-import type { KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { tabControlDirection } from "../source/control/tabctrl";
 
 /** Activates the next native page using its existing click handler. @param event - Key from a page or tab. @param list - Notebook that owns page changes. @returns Nothing. */
@@ -36,6 +36,35 @@ export function handleTabControlKey(
   if (!next) return;
   event.preventDefault();
   event.stopPropagation();
-  next.click();
+  // Match pointer activation so validation can redirect focus to an invalid field.
   next.focus();
+  next.click();
+}
+
+/** Keeps a single shared panel at the last scroll position of each notebook page. @param initial - Opening page. @returns Page state and bindings for the dialog. */
+export function useDialogTabs<Page extends string>(initial: Page) {
+  const tabIdentity = useId();
+  const [activeTab, select] = useState<Page>(initial);
+  const list = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const offsets = useRef(new Map<Page, number>());
+  useLayoutEffect(
+    /** Restores the page before paint. @returns Nothing. */ () => {
+      list.current
+        ?.querySelector<HTMLButtonElement>(':scope > [role="tab"][aria-selected="true"]')
+        ?.focus();
+      if (panel.current) panel.current.scrollTop = offsets.current.get(activeTab) ?? 0;
+    },
+    [activeTab],
+  );
+  /** Switches after successful deactivation. @param next - Accepted page. @returns Nothing. */
+  function setActiveTab(next: Page): void {
+    if (panel.current) offsets.current.set(activeTab, panel.current.scrollTop);
+    select(next);
+  }
+  /** Routes notebook shortcuts within this dialog. @param event - Keyboard input. @returns Nothing. */
+  function onKeyDownCapture(event: KeyboardEvent<HTMLElement>): void {
+    handleTabControlKey(event, list.current);
+  }
+  return { tabIdentity, activeTab, setActiveTab, list, panel, onKeyDownCapture };
 }
