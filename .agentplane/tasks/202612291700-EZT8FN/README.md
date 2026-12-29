@@ -1,10 +1,11 @@
 ---
 id: "202612291700-EZT8FN"
 title: "Align vertical Writer table travel with rendered cells"
-status: "DOING"
+result_summary: "Keep the source travel axis when entering vertical Writer tables"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cfe1a1fc28f9981a629f32052ed8a1c9d0110fb2"
   findings:
     - "Passed 52 targeted Writer tests, 38 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "cfe1a1fc28f9981a629f32052ed8a1c9d0110fb2"
+  message: "🐛 EZT8FN code: Keep the source travel axis when entering vertical Writer tables"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer vertical travel across table cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 52 targeted Writer tests, 38 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 52 targeted Writer tests, 38 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:09:16.052Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 52 targeted Writer tests, 38 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:08:15.178Z"
+doc_updated_at: "2026-12-29T17:09:16.053Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer arrow navigation across uneven and merged cells with upstream, correct discrepancies and verify through targeted tests."
 sections:
