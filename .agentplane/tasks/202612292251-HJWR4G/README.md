@@ -1,10 +1,11 @@
 ---
 id: "202612292251-HJWR4G"
 title: "Match Writer mouse word selection to pinned cursor boundaries"
-status: "DOING"
+result_summary: "Use Writer word boundaries for double clicks and restore the anchor on empty drags"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "fbcb641a388c7789cf9789e4e41253d13012ce56"
   findings:
     - "Passed 23 targeted Writer unit tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "fbcb641a388c7789cf9789e4e41253d13012ce56"
+  message: "🐛 HJWR4G code: Use Writer word boundaries for double clicks and restore the anchor on empty drags"
 comments:
   -
     author: "CODER"
     body: "Start: Trace Writer word mouse selection and test punctuation, whitespace and drag endpoints."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted Writer unit tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted Writer unit tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:56:35.995Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted Writer unit tests, 18 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:55:31.881Z"
+doc_updated_at: "2026-12-29T22:56:35.996Z"
 doc_updated_by: "CODER"
 description: "Audit double click and whole-word dragging in connected Writer body and table cells against pinned selection logic. Correct confirmed mismatches and cover browser and geometry cases."
 sections:
