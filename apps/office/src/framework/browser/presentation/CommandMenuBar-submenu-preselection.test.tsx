@@ -129,10 +129,13 @@ describe("submenu preselection", /** Groups pointer and keyboard opening contrac
     expect(fixture.execute).not.toHaveBeenCalled();
   });
 
-  for (const key of ["ArrowRight", "Enter", " "]) {
+  for (const key of ["ArrowRight", "Enter"]) {
     it(`preselects the first command when opened with ${JSON.stringify(key)}`, /** Verifies retained keyboard opening. @returns Nothing. */ function preselectsKeyboardItem(): void {
       const fixture = renderPreselectionMenu();
       fixture.trigger.focus();
+      expect(fireEvent.keyDown(fixture.trigger, { key: " " })).toBe(false);
+      expect(fixture.trigger).toHaveFocus();
+      expect(screen.queryByRole("menu", { name: "Text menu" })).not.toBeInTheDocument();
       fireEvent.keyDown(fixture.trigger, { key });
       expect(screen.getByRole("menuitem", { name: "First" })).toHaveFocus();
       expect(fixture.execute).not.toHaveBeenCalled();

@@ -91,24 +91,25 @@ function openNestedMenu(): void {
 
 describe("popup keyboard ownership", /** Groups event ownership regressions. @returns Nothing. */ function defineOwnershipTests(): void {
   for (const semantics of ["action", "check", "radio"] as const) {
-    for (const key of ["Enter", " "]) {
-      it(`executes a nested ${semantics} once with ${JSON.stringify(key)}`, /** Verifies one dispatch with the exact command and arguments. @returns Nothing. */ function activatesNestedOnce(): void {
-        const fixture = renderOwnedMenu(semantics);
-        openNestedMenu();
-        const role =
-          semantics === "action"
-            ? "menuitem"
-            : semantics === "check"
-              ? "menuitemcheckbox"
-              : "menuitemradio";
-        const command = screen.getByRole(role, { name: "Beta" });
-        command.focus();
-        fireEvent.keyDown(command, { key });
-        expect(fixture.execute).toHaveBeenCalledTimes(1);
-        expect(fixture.execute).toHaveBeenCalledWith("beta", fixture.arguments_);
-        expect(screen.queryAllByRole("menu")).toHaveLength(0);
-      });
-    }
+    it(`executes a nested ${semantics} once with Enter after ignoring Space`, /** Verifies one dispatch with the exact command and arguments. @returns Nothing. */ function activatesNestedOnce(): void {
+      const fixture = renderOwnedMenu(semantics);
+      openNestedMenu();
+      const role =
+        semantics === "action"
+          ? "menuitem"
+          : semantics === "check"
+            ? "menuitemcheckbox"
+            : "menuitemradio";
+      const command = screen.getByRole(role, { name: "Beta" });
+      command.focus();
+      expect(fireEvent.keyDown(command, { key: " " })).toBe(false);
+      expect(command).toHaveFocus();
+      expect(fixture.execute).not.toHaveBeenCalled();
+      fireEvent.keyDown(command, { key: "Enter" });
+      expect(fixture.execute).toHaveBeenCalledTimes(1);
+      expect(fixture.execute).toHaveBeenCalledWith("beta", fixture.arguments_);
+      expect(screen.queryAllByRole("menu")).toHaveLength(0);
+    });
   }
 
   it("keeps top-level and pointer activation single", /** Verifies ancestor-owned keyboard and direct click controls. @returns Nothing. */ function retainsDirectActivation(): void {

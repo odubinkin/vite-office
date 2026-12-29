@@ -223,7 +223,7 @@ describe("root popup opening", /** Groups opening and reuse contracts. @returns 
     });
   }
 
-  for (const key of ["ArrowDown", "ArrowUp", "Enter", " "]) {
+  for (const key of ["ArrowDown", "ArrowUp", "Enter"]) {
     it(`preselects the first root command on ${JSON.stringify(key)} and executes it once`, /** Checks keyboard opening and subsequent command dispatch. @returns Nothing. */ function opensFromKeyboard(): void {
       const fixture = mountMenus();
       fixture.trigger.focus();
@@ -280,14 +280,17 @@ describe("root popup opening", /** Groups opening and reuse contracts. @returns 
     expect(screen.getByRole("menuitem", { name: "Alpha" })).toHaveFocus();
   });
 
-  for (const key of ["Enter", " "]) {
-    it(`closes the active popup from its trigger with ${JSON.stringify(key)}`, /** Checks keyboard toggling without execution. @returns Nothing. */ function togglesKeyboardPopup(): void {
-      const fixture = mountMenus();
-      fireEvent.keyDown(fixture.trigger, { key: "ArrowDown" });
-      fireEvent.keyDown(fixture.trigger, { key });
-      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-      expect(fixture.trigger).toHaveFocus();
-      expect(fixture.execute).not.toHaveBeenCalled();
-    });
-  }
+  it("ignores Space on both closed and open triggers and closes with Enter", /** Checks trigger activation separately from popup item handling. @returns Nothing. */ function togglesKeyboardPopup(): void {
+    const fixture = mountMenus();
+    fixture.trigger.focus();
+    expect(fireEvent.keyDown(fixture.trigger, { key: " " })).toBe(false);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    fireEvent.keyDown(fixture.trigger, { key: "ArrowDown" });
+    expect(fireEvent.keyDown(fixture.trigger, { key: " " })).toBe(false);
+    expect(screen.getByRole("menuitem", { name: "Alpha" })).toHaveFocus();
+    fireEvent.keyDown(fixture.trigger, { key: "Enter" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(fixture.trigger).toHaveFocus();
+    expect(fixture.execute).not.toHaveBeenCalled();
+  });
 });

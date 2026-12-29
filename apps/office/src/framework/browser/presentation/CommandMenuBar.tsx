@@ -344,7 +344,9 @@ function CommandMenuBarContent({
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       openMenu(index, true);
-    } else if (event.key === "Enter" || event.key === " ") {
+    } else if (event.key === " ") {
+      event.preventDefault();
+    } else if (event.key === "Enter") {
       event.preventDefault();
       if (openMenuIndex === index) closeMenu(true);
       else openMenu(index, true);
@@ -372,10 +374,12 @@ function CommandMenuBarContent({
       (item): item is Extract<CommandMenuItemPlacement, { kind: "submenu" }> =>
         item.kind === "submenu" && item.id === target.dataset.submenuTrigger,
     );
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.key === " ") {
+      event.preventDefault();
+    } else if (event.key === "Enter") {
       event.preventDefault();
       if (target === menu || target.hasAttribute("disabled")) {
-        if (event.key === "Enter") closePopup(menu);
+        closePopup(menu);
       } else if (target.getAttribute("aria-haspopup") === "menu") {
         if (child !== undefined) openSubmenu(child, true, target, Number(menu.dataset.menuDepth));
       } else target.click();

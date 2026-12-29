@@ -88,3 +88,30 @@ for (const suite of ["writer", "calc"] as const)
     await page.keyboard.press("Enter");
     await expect(menu).toHaveCount(0);
   });
+
+for (const suite of ["writer", "calc"]) {
+  test(`${suite} keeps the menu trigger and selected command unchanged on Space`, /** Exercises real keyup and browser button activation. @param fixtures - Browser fixture. @param fixtures.page - Office window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/" + suite);
+    const trigger = page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true });
+    const menu = page.getByRole("menu", { name: "Edit menu", exact: true });
+    await trigger.press("Space");
+    await expect(trigger).toBeFocused();
+    await expect(menu).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    const command = menu.locator('[role^="menuitem"]:enabled').first();
+    await expect(command).toBeVisible();
+    const entries = menu.locator('[role^="menuitem"]');
+    for (let index = 0; index < (await entries.count()); index++) {
+      if (await entries.nth(index).isEnabled()) break;
+      await page.keyboard.press("ArrowDown");
+    }
+    await expect(command).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(command).toBeFocused();
+    await expect(command).toHaveAttribute("data-popup-highlighted", "true");
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  });
+}
