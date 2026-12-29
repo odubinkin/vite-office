@@ -1,10 +1,11 @@
 ---
 id: "202612291614-8P393H"
 title: "Audit custom Writer and Calc dialog surfaces and correct compact layout defects"
-status: "DOING"
+result_summary: "Keep the Calc AutoFilter popup and actions visible as conditions and viewport change"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "efeb1dc144a0ee966cdeda72840a7d5aab9530b4"
   findings:
     - "Passed 21 targeted Calc tests, four Chrome scenarios, a focused keyboard rerun, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "efeb1dc144a0ee966cdeda72840a7d5aab9530b4"
+  message: "🐛 8P393H code: Keep the Calc AutoFilter popup and actions visible as conditions and viewport change"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing custom Writer and Calc dialog surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 targeted Calc tests, four Chrome scenarios, a focused keyboard rerun, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 targeted Calc tests, four Chrome scenarios, a focused keyboard rerun, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:17:47.230Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 targeted Calc tests, four Chrome scenarios, a focused keyboard rerun, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:16:40.969Z"
+doc_updated_at: "2026-12-29T16:17:47.231Z"
 doc_updated_by: "CODER"
 description: "Identify existing dialog surface or control layout gaps, align affected panels with application conventions and verify in a browser."
 sections:
