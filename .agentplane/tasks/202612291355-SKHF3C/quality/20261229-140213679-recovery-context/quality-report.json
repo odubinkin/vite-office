@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291355-SKHF3C",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:02:13.679Z",
+  "verdict": "pass",
+  "summary": "Align special character grid navigation and repeat insertion with LibreOffice",
+  "evaluated_sha": "8a43f545dffd46f5574f3ae8bf3acb4fdd16f30a",
+  "blueprint_digest": "176a5680cf9246e2cc64b6fac0639779988b68537d79fb5df1a15ed342d735c8",
+  "findings": [
+    "Passed 10 targeted Calc and Writer tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291355-SKHF3C/README.md",
+    "8a43f545dffd46f5574f3ae8bf3acb4fdd16f30a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
