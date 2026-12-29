@@ -112,6 +112,14 @@ for (const action of ["cancel", "insert"])
       await key.press("Backspace");
       await expect(rows).toHaveValue("");
       await key.type("5");
+      const header = dialog.getByRole("checkbox", { name: "Header", exact: true });
+      await header.focus();
+      await key.down("Space");
+      await key.press("Escape");
+      await key.up("Space");
+      await expect(header).toBeFocused({ timeout: 1500 });
+      await expect(header).not.toBeChecked();
+      await expect(rows).toHaveValue("5");
       await key.press("Alt+d");
       await expect(repeat).toBeEnabled();
       await key.press("Alt+w");

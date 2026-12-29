@@ -2,7 +2,7 @@
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 
-import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { useId, useState } from "react";
 import { SwInsTableDlg } from "../../source/ui/table/instable";
 import { SwInsertTableFlags } from "../../inc/itabenum";
@@ -46,6 +46,7 @@ export function WriterInsertTableDialog({
       ) => value + 1,
     );
   }
+  const { handlers } = useDialogButtonKeys();
   return (
     <div
       aria-label="Insert Table"
@@ -57,7 +58,7 @@ export function WriterInsertTableDialog({
       <form
         data-writer-modal-panel="true"
         className="office-dialog-panel w-full max-w-lg!"
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         onKeyDown={
           /** Cancels keyboard editing. @param event - Dialog key. @returns Nothing. */ (event) => {
             if (event.key === "Escape" && !event.nativeEvent.isComposing) {

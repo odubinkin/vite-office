@@ -1,6 +1,6 @@
 /** @fileoverview React presentation of native ColWidthDialog/RowHeightDialog over the source ScMetricInputDlg and shared Writer dialog styling. */
 import { SpinArrows } from "../../../svtools/browser/control/SpinArrows";
-import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { useEffect, useRef, useState, useId } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { FieldUnit } from "../../../tools/inc/fldunit";
@@ -41,6 +41,7 @@ export function ScMetricInputDlg({
       (model.unit === FieldUnit.INCH ? "″" : " cm")
     );
   }
+  const { handlers } = useDialogButtonKeys();
   const [text, setText] = useState(format),
     [isDefault, setDefault] = useState(model.IsDefault());
   useEffect(
@@ -80,7 +81,7 @@ export function ScMetricInputDlg({
       }
     >
       <form
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         data-office-modal-panel="true"
         className="office-dialog-form office-dialog-panel w-full max-w-md!"
         onSubmit={

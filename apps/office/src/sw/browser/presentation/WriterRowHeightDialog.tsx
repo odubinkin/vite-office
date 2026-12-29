@@ -1,5 +1,5 @@
 /** @fileoverview Presents the native SwTableHeightDlg controls from Writer rowheight.ui. */
-import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterDialogHeader } from "./WriterDialogHeader";
@@ -20,6 +20,7 @@ export function WriterRowHeightDialog({
 }>): React.JSX.Element {
   const [, refresh] = useState(0);
   const [help, setHelp] = useState(false);
+  const { handlers } = useDialogButtonKeys();
   return (
     <div
       role="dialog"
@@ -39,7 +40,7 @@ export function WriterRowHeightDialog({
       }
     >
       <form
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         data-writer-modal-panel="true"
         className="office-dialog-panel w-full max-w-sm!"
         onSubmit={

@@ -51,6 +51,12 @@ for (const width of [1280, 390])
       await expect(fit).not.toBeChecked();
       await height.fill("15.9 mm");
       await fit.check();
+      await fit.focus();
+      await page.keyboard.down("Space");
+      await page.keyboard.press("Escape");
+      await page.keyboard.up("Space");
+      await expect(fit).toBeFocused({ timeout: 1500 });
+      await expect(fit).toBeChecked();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog", { name: "Row Height", exact: true })).toBeHidden();
       await expect(first.locator("[data-writer-fixed-row-content]")).toHaveCSS("height", "40px");

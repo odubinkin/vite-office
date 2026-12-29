@@ -120,17 +120,18 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   if (next) focusDialogControl(next);
 }
 
-/** Holds a VCL dialog response until key release. Unmarked buttons (including the title close button) cancel. @param onCancel - Negative response. @returns Form handlers and visual button state. */
-export function useDialogButtonKeys(onCancel: () => void) {
+/** Tracks checkbox presses and optionally holds button responses until key release. @param onCancel - Enables response handling for simple confirmation forms. @returns Form handlers and visual button state. */
+export function useDialogButtonKeys(onCancel?: () => void) {
   const [pressed, setPressed] = useState<{ key: string; cancel?: boolean }>();
   /** Tracks Space on checkboxes and buttons until release or cancellation. @param event - Dialog key. @returns Whether to handle the response here. */
   function responseKey(event: KeyboardEvent<HTMLFormElement>): boolean {
+    if (event.key === " " && event.target instanceof HTMLInputElement)
+      return event.target.type === "checkbox";
+    if (event.key === "Escape") return Boolean(pressed || onCancel);
+    // Forms with editable fields keep their existing submission and cancellation logic.
     return (
-      event.key === "Enter" ||
-      event.key === "Escape" ||
-      (event.key === " " &&
-        (event.target instanceof HTMLButtonElement ||
-          (event.target instanceof HTMLInputElement && event.target.type === "checkbox")))
+      Boolean(onCancel) &&
+      (event.key === "Enter" || (event.key === " " && event.target instanceof HTMLButtonElement))
     );
   }
   return {
@@ -168,7 +169,7 @@ export function useDialogButtonKeys(onCancel: () => void) {
         event.stopPropagation();
         if (pressed?.key !== event.key) return;
         setPressed(undefined);
-        if (event.key === "Escape") onCancel();
+        if (event.key === "Escape") onCancel?.();
         else if (
           event.target instanceof HTMLButtonElement ||
           (event.key === " " && event.target instanceof HTMLInputElement)

@@ -8,7 +8,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ValidTabName } from "../../source/core/data/document.sheet-names";
@@ -111,10 +111,11 @@ export function ScInsertSheetDlg({
     }
   }
 
+  const { handlers } = useDialogButtonKeys();
   return (
     <>
       <form
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         className="office-dialog-panel fixed left-1/2 top-24 z-[60] w-[min(31rem,calc(100vw-2rem))] -translate-x-1/2"
         role="dialog"
         aria-label="Insert Sheet"
