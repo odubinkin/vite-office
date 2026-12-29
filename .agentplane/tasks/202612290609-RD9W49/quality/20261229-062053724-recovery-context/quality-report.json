@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290609-RD9W49",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T06:20:53.724Z",
+  "verdict": "pass",
+  "summary": "restore opaque dialog panels and responsive Calc selection controls",
+  "evaluated_sha": "15fe4a83f2ef06c90c1c86987010fa75ea7afa7e",
+  "blueprint_digest": "1d570cdeff5b2a66a2d3c85ebd34158050627e5ca0cb3b8b5b2755c307f0d618",
+  "findings": [
+    "20 Calc unit checks, 5 Calc surface tests, 3 Writer layout tests and 2 sheet menu tests passed. Build, scoped lint and whitespace passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290609-RD9W49/README.md",
+    "15fe4a83f2ef06c90c1c86987010fa75ea7afa7e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
