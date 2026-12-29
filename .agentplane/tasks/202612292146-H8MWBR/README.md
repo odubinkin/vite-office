@@ -1,10 +1,11 @@
 ---
 id: "202612292146-H8MWBR"
 title: "Audit Writer viewport stability during editing in long documents"
-status: "DOING"
+result_summary: "Restore Writer comment edit positions and reveal the active line in long notes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "69f10ab24c1cac04c83ca537e5923a6547962813"
   findings:
     - "Passed 35 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "69f10ab24c1cac04c83ca537e5923a6547962813"
+  message: "🐛 H8MWBR code: Restore Writer comment edit positions and reveal the active line in long notes"
 comments:
   -
     author: "CODER"
     body: "Start: align Writer comment scrolling and history caret restoration."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:52:19.145Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:51:13.439Z"
+doc_updated_at: "2026-12-29T21:52:19.145Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer edit and focus paths to pinned LibreOffice and correct confirmed viewport or caret jumps in multipage documents. Verify with focused regressions."
 sections:
