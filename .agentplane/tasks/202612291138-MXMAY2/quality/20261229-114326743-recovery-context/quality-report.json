@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291138-MXMAY2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T11:43:26.743Z",
+  "verdict": "pass",
+  "summary": "Join adjacent Writer cell selection outlines across merged edges",
+  "evaluated_sha": "32ccdaf8abf83b7fb3123d9fecd59b75662f1e2a",
+  "blueprint_digest": "07f70071f66ffd1c85588461739faeb458af39854a1eee8e8c97e7004bf49e04",
+  "findings": [
+    "Passed 113 targeted Writer tests in 12 files, 12 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291138-MXMAY2/README.md",
+    "32ccdaf8abf83b7fb3123d9fecd59b75662f1e2a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
