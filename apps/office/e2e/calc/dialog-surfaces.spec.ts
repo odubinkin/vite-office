@@ -895,3 +895,73 @@ test("Calc database range picker preserves draft and compact actions", /** Check
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
 });
+
+/** Opens the modeless print range editor. @param page - Calc sheet. @returns Editor. */
+async function openPrintRanges(page: Page) {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Print Ranges", exact: true }).click();
+  await page
+    .getByRole("menu", { name: "Print Ranges menu" })
+    .getByRole("menuitem", { name: "Edit…", exact: true })
+    .click();
+  return page.getByRole("dialog", { name: "Edit Print Ranges" });
+}
+
+test("Calc print range picker replaces only the selected area and restores focus", /** Checks native multi-area replacement and repeat references. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openPrintRanges(page);
+  const area = dialog.getByRole("textbox", { name: "Print Range", exact: true });
+  await area.fill("$A$1;$B$2;$C$3");
+  await area.press("End");
+  for (let i = 0; i < 5; i++) await area.press("ArrowLeft");
+  for (let i = 0; i < 4; i++) await area.press("Shift+ArrowLeft");
+  await expect(area).toHaveJSProperty("selectionStart", 5);
+  await expect(area).toHaveJSProperty("selectionEnd", 9);
+  for (const [name, value, key] of [
+    ["Print Range", "$A$1;$B$2:$D$4;$C$3", "Enter"],
+    ["Rows to Repeat", "$2:$4", "Escape"],
+    ["Columns to Repeat", "$B:$D", "Enter"],
+  ] as const) {
+    const field = dialog.getByRole("textbox", { name, exact: true });
+    const select = dialog.getByRole("button", { name: "Select " + name, exact: true });
+    await select.click();
+    await expect(field).toBeFocused();
+    await page
+      .getByRole("gridcell", { name: /^D4(?:\s|$)/ })
+      .dragTo(page.getByRole("gridcell", { name: /^B2(?:\s|$)/ }));
+    await expect(field).toHaveValue(value, { timeout: 2000 });
+    if (name === "Print Range") {
+      await expect(field).toHaveJSProperty("selectionStart", 5);
+      await expect(field).toHaveJSProperty("selectionEnd", 14);
+    }
+    if (name === "Rows to Repeat")
+      await dialog.getByRole("button", { name: "Expand Edit Print Ranges" }).focus();
+    await page.keyboard.press(key);
+    await expect(select).toBeVisible({ timeout: 2000 });
+    await expect(field).toBeFocused({ timeout: 2000 });
+    await expect(field).toHaveValue(value);
+  }
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("Calc print range controls fit compact windows", /** Checks readable reference inputs and reachable actions. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openPrintRanges(page);
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(dialog);
+    for (const field of await dialog.getByRole("textbox").all()) {
+      await field.scrollIntoViewIfNeeded();
+      await expect(field).toBeInViewport({ ratio: 1, timeout: 1500 });
+      expect((await field.boundingBox())?.width).toBeGreaterThan(115);
+    }
+    await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({
+      ratio: 1,
+      timeout: 1500,
+    });
+  }
+});

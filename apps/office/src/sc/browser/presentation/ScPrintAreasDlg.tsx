@@ -1,6 +1,6 @@
 /** @fileoverview Browser widgets for the modeless Calc printareasdialog.ui child window. */
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ScReferenceRow } from "./ScReferenceRow";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { ScAddress, ScRange } from "../../inc/address";
@@ -192,7 +192,7 @@ export function ScPrintAreasDlg({
     <form
       role="dialog"
       aria-label="Edit Print Ranges"
-      className="office-dialog-form fixed right-4 top-4 z-[60] w-[min(29rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      className="office-dialog-panel fixed right-4 top-24 z-[60] w-[29rem]"
       onSubmit={
         /** Submits the "Edit Print Ranges" control. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -236,26 +236,27 @@ export function ScPrintAreasDlg({
             return (
               <fieldset key={field} className="min-w-0 text-sm text-slate-700">
                 <legend className="mb-1 font-semibold">{title}</legend>
-                <div className="flex items-center gap-2">
+                <ScReferenceRow
+                  collapsed={collapsed}
+                  label={collapsed ? "Expand Edit Print Ranges" : "Select " + title}
+                  onCollapse={setCollapsed}
+                >
                   {collapsed ? null : (
                     <select
                       aria-label={title + " preset"}
-                      className="w-[44%] rounded-md border border-slate-300 bg-white p-2"
+                      className="min-w-0 max-sm:col-span-2 max-sm:row-start-2"
                       value={presetsSelected[field] ?? selectedPreset(draft, field, presets)}
                       onFocus={
                         /** Records the focused field for the next range selection. @returns Nothing. */ () =>
                           setActive(field)
                       }
                       onChange={
-                        /** Focuses the input and selects the input text and updates the presets selected. @param event - Browser event. @returns Nothing. */ (
+                        /** Applies the active preset while retaining custom input. @param event - Browser event. @returns Nothing. */ (
                           event,
                         ) => {
                           const selected = event.target.value;
-                          const input = entries.current[field];
-                          if (selected === "user") {
-                            input?.focus();
-                            input?.select();
-                          } else if (selected === "none" || selected === "entire")
+                          if (selected === "user") update(field, draft[field]);
+                          else if (selected === "none" || selected === "entire")
                             update(field, "", selected === "entire");
                           else update(field, presets[Number(selected)]?.reference ?? "");
                           setPresetsSelected(
@@ -293,7 +294,7 @@ export function ScPrintAreasDlg({
                     aria-label={title}
                     aria-invalid={invalid === field}
                     spellCheck={false}
-                    className="min-w-0 flex-1 rounded-md border border-slate-300 p-2"
+                    className="office-dialog-input min-w-0 flex-1"
                     value={draft[field]}
                     onFocus={
                       /** Records the focused field for the next range selection. @returns Nothing. */ () =>
@@ -308,27 +309,7 @@ export function ScPrintAreasDlg({
                       }
                     }
                   />
-                  <button
-                    type="button"
-                    aria-label={collapsed ? "Expand Edit Print Ranges" : "Select " + title}
-                    className="rounded-md border border-slate-300 p-2 hover:bg-slate-100"
-                    onClick={
-                      /** Updates the active and updates the collapsed and focuses the input. @returns Nothing. */ () => {
-                        const input = entries.current[field];
-                        setActive(field);
-                        setCollapsed(!collapsed);
-                        input?.focus();
-                        if (!collapsed) input?.select();
-                      }
-                    }
-                  >
-                    {collapsed ? (
-                      <ChevronDown size={16} aria-hidden />
-                    ) : (
-                      <ChevronUp size={16} aria-hidden />
-                    )}
-                  </button>
-                </div>
+                </ScReferenceRow>
               </fieldset>
             );
           },

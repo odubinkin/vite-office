@@ -239,3 +239,23 @@ it("retains the native A1 repeat separator and length rules and R1C1 bounds", /*
   expect(ParseRepeatRange("c1:C2", document, "columns")).toEqual(new ScRange(0, 0, 0, 1, 0, 0));
   session.Close();
 });
+
+it("leaves entire-sheet printing when the user-defined preset is accepted without typing", /** Checks the active preset, independent of the unchanged empty entry. @returns Completion. */ async () => {
+  const session = mountPrintAreas();
+  const sheet = session.controller.shell.GetDocument().FetchTable(0);
+  assert(sheet);
+  expect(sheet.IsPrintEntireSheet()).toBe(true);
+  fireEvent.click(printCommand("Edit…"));
+  fireEvent.change(screen.getByRole("combobox", { name: "Print Range preset" }), {
+    target: { value: "user" },
+  });
+  expect(areaPreset()).toBe("- user defined -");
+  fireEvent.click(screen.getByRole("button", { name: "OK" }));
+  await waitFor(
+    /** Waits for the dialog request to finish. @returns Assertion result. */ () =>
+      expect(screen.queryByRole("dialog")).toBeNull(),
+  );
+  expect(sheet.IsPrintEntireSheet()).toBe(false);
+  cleanup();
+  session.Close();
+});
