@@ -1240,3 +1240,73 @@ test("Writer table metric column entry accepts replacement typing and resets una
   await expect(width).toHaveValue(initial);
   await page.keyboard.press("Escape");
 });
+
+for (const kind of ["blank", "terminal", "formatted", "wrapped", "end", "body"])
+  test(`Writer caret reveal line ${kind} after manual scrolling`, /** Verifies actual line visibility before typing. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1200, height: 460 });
+    await page.goto("/writer");
+    if (kind !== "body") {
+      await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    }
+    const cell =
+      kind === "body"
+        ? page.getByRole("textbox", { name: "Writer document text", exact: true })
+        : page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    await cell.click();
+    const key = page.keyboard;
+    for (let i = 0; i < 8; i++) {
+      await key.insertText("prefix");
+      await key.press("Shift+Enter");
+    }
+    const wrapped = kind === "wrapped" || kind === "end";
+    await key.insertText(wrapped ? "W".repeat(14) + " " : "top");
+    if (!wrapped) await key.press("Shift+Enter");
+    if (wrapped || kind === "formatted") await key.press("Control+b");
+    if (kind !== "terminal") {
+      if (!wrapped) await key.press("Shift+Enter");
+      await key.insertText(wrapped ? "M".repeat(14) : "below");
+    } else await key.press("ArrowUp");
+    if (kind === "end") {
+      await key.press("Home");
+      await key.press("ArrowUp");
+    }
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    await canvas.evaluate(
+      /** Scrolls without touching the insertion point. @param el - Canvas. @returns Nothing. */ (
+        el,
+      ) => {
+        el.scrollTop = el.scrollHeight;
+      },
+    );
+    await expect(cell).not.toBeInViewport({ timeout: 2000 });
+    await key.press(
+      kind === "end" ? "End" : wrapped ? "Home" : kind === "terminal" ? "ArrowDown" : "ArrowUp",
+    );
+    const fraction =
+      /** Measures the expected line against the canvas. @returns Relative offset. */ () =>
+        cell.evaluate(
+          /** Reads the target line. @param el - Cell paragraph. @param kind - Line fixture. @returns Fraction of viewport height. */ (
+            el,
+            kind,
+          ) => {
+            const canvas = el.closest('[data-layout-mode="paged"]') as HTMLElement;
+            const rect = el.getBoundingClientRect();
+            const lines = kind === "terminal" || kind === "wrapped" || kind === "end" ? 10 : 11;
+            return (
+              (rect.top +
+                (rect.height * (kind === "end" ? 8 : 9)) / lines -
+                canvas.getBoundingClientRect().top) /
+              canvas.clientHeight
+            );
+          },
+          kind,
+        );
+    await expect.poll(fraction, { timeout: 2200 }).toBeCloseTo(0.3, 1);
+    await key.type("!");
+    expect(await cell.textContent()).toContain(
+      kind === "end" ? "W! M" : wrapped ? " !M" : kind === "terminal" ? "top\n!" : "top\n!\nbelow",
+    );
+  });

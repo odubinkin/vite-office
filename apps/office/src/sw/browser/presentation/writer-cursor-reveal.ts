@@ -7,7 +7,8 @@ import type { SvxBrushItem } from "../../../editeng/source/items/frmitems.brush"
 import { RES_BACKGROUND } from "../../inc/hintids";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
 import type { WriterParagraphProjection } from "./writer-view-projection";
-import { writerEmptyCaretRect } from "../editor/writer-empty-caret";
+import { getWriterDomPosition, getWriterTextCaretPoint } from "../editor/writer-selection";
+import { writerEmptyCaretRect, writerTextCaretRect } from "../editor/writer-empty-caret";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { SwDoc } from "../../source/core/doc/doc";
@@ -181,9 +182,26 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
   }
   const range = host.ownerDocument.createRange();
   range.setStart(point, selection.focusOffset);
+  // The selection may belong to the end of a formatted run even when
+  // Writer measures the start of the next line (CharCursorToLine).
+  if (
+    point instanceof Text &&
+    selection.focusOffset === point.length &&
+    (downstream || point.data.endsWith("\n"))
+  ) {
+    const paragraph = point.parentElement?.closest<HTMLElement>("[data-writer-paragraph-id]");
+    const position = paragraph && getWriterDomPosition(point, selection.focusOffset);
+    if (paragraph && position) {
+      const start = getWriterTextCaretPoint(
+        paragraph,
+        position.offset - Number(paragraph.dataset.writerFragmentStart ?? 0),
+        true,
+      );
+      range.setStart(start.node, start.offset);
+    }
+  }
   range.collapse(true);
-  const rects = downstream ? range.getClientRects?.() : undefined;
-  let caret = rects?.[rects.length - 1] ?? range.getBoundingClientRect?.();
+  let caret = writerTextCaretRect(range, downstream);
   // Chrome may keep the caret on the paragraph boundary when a tracked
   // deletion wraps the text in a strikeout span. Measure the adjacent text
   // without changing the live selection.
@@ -200,7 +218,7 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
     if (edge instanceof Text) {
       range.setStart(edge, next ? 0 : edge.length);
       range.collapse(true);
-      caret = range.getBoundingClientRect?.();
+      caret = writerTextCaretRect(range, downstream);
     }
   }
   // A new empty paragraph has no text range, but its line box is already painted.

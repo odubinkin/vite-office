@@ -687,7 +687,7 @@ export class BrowserWriterEditWindow {
             )
           ) {
             this.editWindow.MoveLineBoundary(event.key === "Home", event.shiftKey);
-            this.RevealTravel();
+            this.RevealTravel(event.key === "Home");
             event.preventDefault();
           }
         }

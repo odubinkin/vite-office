@@ -3,7 +3,7 @@ import { browserTextLineRect } from "../../../vcl/browser/text-line-measurement"
 import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwCursor } from "../../source/core/crsr/swcrsr";
 import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
-import { writerEmptyCaretRect } from "./writer-empty-caret";
+import { writerEmptyCaretRect, writerTextCaretRect } from "./writer-empty-caret";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "./writer-selection";
@@ -197,25 +197,7 @@ function inlineCaret(
   const range = paragraph.ownerDocument.createRange();
   range.setStart(node, index);
   range.collapse(true);
-  // A collapsed range at a soft wrap also exposes the previous line's trailing edge.
-  let rects = range.getClientRects();
-  // Chromium supplies no collapsed rectangle between consecutive breaks.
-  // The break itself paints at the aligned caret of the empty line.
-  if (!rects.length && node instanceof Text) {
-    if (node.data[index] === "\n") {
-      range.setEnd(node, index + 1);
-      rects = range.getClientRects();
-    } else if (
-      index === node.length &&
-      node.data[index - 1] === "\n" &&
-      paragraph.lastChild instanceof HTMLBRElement &&
-      offset === paragraph.textContent.length
-    ) {
-      // The trailing BR paints the paragraph mark after a final manual break.
-      rects = paragraph.lastChild.getClientRects();
-    }
-  }
-  const rect = rects[edge === "end" ? 0 : rects.length - 1];
+  const rect = writerTextCaretRect(range, edge !== "end");
   if (vertical)
     return (
       rect?.top ??
