@@ -1312,7 +1312,20 @@ test("Writer Shift+Down extends past covered fragments of a split merge", /** Ch
   const selected = tables.locator('[data-writer-editor-selected="true"]');
   await expect(selected.getByText("R41C0", { exact: true })).toBeInViewport({ timeout: 2500 });
   await expect(selected.getByText("R1C0", { exact: true })).toBeAttached();
+  const fragments = tables.locator("[data-writer-covered-cell]");
+  const painted = tables.locator("[data-writer-covered-cell][data-writer-editor-selected]");
+  const count = await fragments.count();
+  expect(count).toBeGreaterThan(0);
+  await expect(painted).toHaveCount(count, { timeout: 2000 });
   await expect(selected.getByText(/C1$/)).toHaveCount(0);
+  await travel(page, "Shift+ArrowUp", "R1C0");
+  await expect(selected.getByText("R41C0", { exact: true })).toHaveCount(0);
+  await expect(selected.getByText("R1C0", { exact: true })).toBeInViewport();
+  await expect(painted).toHaveCount(count, { timeout: 2000 });
+  await travel(page, "Shift+ArrowDown", "R41C0");
+  await expect(selected.getByText("R41C0", { exact: true })).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(selected).toHaveCount(0);
 });
 
 /** Opens the active copy of the heading and checks its editing restrictions. @param page - Writer window. @param reverse - Start in the right cell. @returns Live cell locators and table command. */

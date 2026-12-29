@@ -100,6 +100,7 @@ import {
 import { projectWriterParagraphList, type WriterParagraphList } from "../../source/core/doc/list";
 import type { WriterParagraphStyle } from "../../source/core/doc/fmtcol";
 import type { SwPaM } from "../../source/core/crsr/pam";
+import { GetAllMergedBoxes } from "../../source/core/table/swnewtable";
 import { SwTableCursor } from "../../source/core/crsr/swcrsr";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { SvxTabStopItem, SvxTabAdjust } from "../../../editeng/inc/tstpitem";
@@ -229,6 +230,27 @@ export interface WriterTextPortion extends WriterInlineFlyProjection {
   readonly hyperlink?: Readonly<{ url: string; targetFrame?: string }>;
   readonly startOffset: number;
   readonly text: string;
+}
+
+/** Projects every painted continuation of a selected cell, like SwShellTableCursor::FillRects.
+ * A reversed selection can retain only the master in the logical cursor.
+ * @param cursor - Current Writer cursor.
+ * @returns Box indices for painting without expanding the editing selection.
+ */
+function selectedBoxFrames(cursor: SwPaM): readonly number[] {
+  const indices = new Set<number>();
+  if (cursor instanceof SwTableCursor) {
+    for (const box of cursor.GetSelectedBoxes()) {
+      const start = box.GetStartNode();
+      indices.add(start.GetIndex());
+      if (box.getRowSpan() <= 1) continue;
+      const table = start.FindTableNode()?.GetTable();
+      if (table)
+        for (const fragment of GetAllMergedBoxes(table, box))
+          indices.add(fragment.GetStartNode().GetIndex());
+    }
+  }
+  return Object.freeze([...indices]);
 }
 
 /** Immutable browser presentation value with no mutable model references. */
@@ -572,17 +594,7 @@ export class WriterViewProjection {
       for (let range = cursor.GetNext(); range !== cursor; range = range.GetNext())
         if (range.HasMark()) additionalSelections.push(projectSelection(range));
     return Object.freeze({
-      selectedTableBoxes: Object.freeze(
-        cursor instanceof SwTableCursor
-          ? cursor
-              .GetSelectedBoxes()
-              .map(
-                /** Projects actual native table ownership. @param box - Current owner. @returns Operation result. */ (
-                  box,
-                ) => box.GetStartNode().GetIndex(),
-              )
-          : [],
-      ),
+      selectedTableBoxes: selectedBoxFrames(cursor),
       activeParagraph: textNodes[nodes.indexOf(activeParagraph)] as WriterParagraphProjection,
       activeParagraphIndex,
       cursorSelection: projectSelection(cursor, inFrontOfLabel),
