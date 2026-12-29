@@ -1,10 +1,11 @@
 ---
 id: "202612291153-MZW1MX"
 title: "Audit connected Writer and Calc toolbar icon fallbacks"
-status: "DOING"
+result_summary: "Restore Colibre command images in Writer and Calc toolbar overflow"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0c8134c730eef05dd09c85b9ea96f8fe62ea25de"
   findings:
     - "Passed 37 targeted shared tests in 5 files, 19 Chrome toolbar scenarios, Vite build, exact SVG comparisons, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0c8134c730eef05dd09c85b9ea96f8fe62ea25de"
+  message: "🐛 MZW1MX code: Restore Colibre command images in Writer and Calc toolbar overflow"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct existing toolbar icon mismatches."
+  -
+    author: "CODER"
+    body: "Verified: Passed 37 targeted shared tests in 5 files, 19 Chrome toolbar scenarios, Vite build, exact SVG comparisons, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 37 targeted shared tests in 5 files, 19 Chrome toolbar scenarios, Vite build, exact SVG comparisons, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T12:06:14.621Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 37 targeted shared tests in 5 files, 19 Chrome toolbar scenarios, Vite build, exact SVG comparisons, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T12:02:45.225Z"
+doc_updated_at: "2026-12-29T12:06:14.622Z"
 doc_updated_by: "CODER"
 description: "Identify remaining text substitutions and missing or incorrect icons on existing Writer and Calc toolbar controls. Compare with pinned toolbar definitions and icon resources, repair confirmed gaps and verify accessible names and rendering."
 sections:
