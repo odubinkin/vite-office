@@ -1,10 +1,11 @@
 ---
 id: "202612291811-1KJ5WA"
 title: "Align Writer Navigator page control with visible pages"
-status: "DOING"
+result_summary: "Apply Writer Navigator page changes on spin and focus loss"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "311e59f6666f8b2e96802305abd732db4c63e048"
   findings:
     - "Passed 20 targeted Writer tests, 4 Chrome scenarios twice, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "311e59f6666f8b2e96802305abd732db4c63e048"
+  message: "🐛 1KJ5WA code: Apply Writer Navigator page changes on spin and focus loss"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer Navigator page entry behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 20 targeted Writer tests, 4 Chrome scenarios twice, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 20 targeted Writer tests, 4 Chrome scenarios twice, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:18:04.931Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 20 targeted Writer tests, 4 Chrome scenarios twice, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:16:58.579Z"
+doc_updated_at: "2026-12-29T18:18:04.931Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer Navigator page field updates, cursor-independent scrolling and page entry behavior against pinned Writer. Correct discrepancies with targeted coverage."
 sections:
