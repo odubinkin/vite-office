@@ -1,10 +1,11 @@
 ---
 id: "202612292338-7RVG07"
 title: "Audit connected Writer and Calc toolbar icon presentation"
-status: "DOING"
+result_summary: "Restore Writer Navigator outline level icon and radio menu"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "49c123c8126b57142b0113d47c4edf4fb8a40c95"
   findings:
     - "Passed 18 targeted unit tests and 18 Chrome scenarios, 127 icon placement checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "49c123c8126b57142b0113d47c4edf4fb8a40c95"
+  message: "🐛 7RVG07 code: Restore Writer Navigator outline level icon and radio menu"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Writer Navigator icon menu and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 18 targeted unit tests and 18 Chrome scenarios, 127 icon placement checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 18 targeted unit tests and 18 Chrome scenarios, 127 icon placement checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:45:42.933Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 18 targeted unit tests and 18 Chrome scenarios, 127 icon placement checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:44:35.283Z"
+doc_updated_at: "2026-12-29T23:45:42.934Z"
 doc_updated_by: "CODER"
 description: "Compare existing toolbar controls to pinned UI resources, correct verified icon or label presentation mismatches and guard accessible button names. No new commands."
 sections:
