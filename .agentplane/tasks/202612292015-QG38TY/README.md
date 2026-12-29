@@ -1,10 +1,11 @@
 ---
 id: "202612292015-QG38TY"
 title: "Align Calc row height and column width dialogs with native metric controls"
-status: "DOING"
+result_summary: "Align Calc dimension steps, bounds and keyboard focus with VCL"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b7ae31f0cd6d01a9603da99693e698dbf38bb029"
   findings:
     - "Passed 16 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b7ae31f0cd6d01a9603da99693e698dbf38bb029"
+  message: "🐛 QG38TY code: Align Calc dimension steps, bounds and keyboard focus with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: Align existing row and column size forms with the VCL backend including step boundaries, keyboard modifiers, focus, wheel, defaults and compact layout. Correct conflicting test expectations against pinned source and cover worksheet results."
+  -
+    author: "CODER"
+    body: "Verified: Passed 16 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 16 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:20:23.994Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 16 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:19:18.556Z"
+doc_updated_at: "2026-12-29T20:20:23.995Z"
 doc_updated_by: "CODER"
 description: "Verify existing Calc size dialog editing, default toggling, keyboard travel and compact presentation against pinned LibreOffice and fix confirmed deviations with focused tests."
 sections:
