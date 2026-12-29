@@ -1,10 +1,11 @@
 ---
 id: "202612291524-R4BB6W"
 title: "Audit Calc page style dialog layout and keyboard travel"
-status: "DOING"
+result_summary: "Align Calc Page Style and nested header dialog tab travel and compact layouts"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "38b86810efac791cdca5268d13ec2bc3b9ac822b"
   findings:
     - "Passed 9 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "38b86810efac791cdca5268d13ec2bc3b9ac822b"
+  message: "🐛 R4BB6W code: Align Calc Page Style and nested header dialog tab travel and compact layouts"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc page style surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:30:16.692Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:28:32.843Z"
+doc_updated_at: "2026-12-29T15:30:16.695Z"
 doc_updated_by: "CODER"
 description: "Check existing Calc page style dialog surfaces, compact layout and tab shortcuts against app conventions and pinned upstream. Repair verified discrepancies with targeted tests."
 sections:
