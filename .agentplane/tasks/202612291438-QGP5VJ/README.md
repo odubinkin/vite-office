@@ -1,10 +1,11 @@
 ---
 id: "202612291438-QGP5VJ"
 title: "Align Writer paragraph and table dialog tab behavior"
-status: "DOING"
+result_summary: "Align Writer table and paragraph dialog tab navigation and cancellation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "9bc228f32732dc2105aeba32cbd7eb7233f33ba7"
   findings:
     - "Passed 13 Writer tests and 10 targeted Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "9bc228f32732dc2105aeba32cbd7eb7233f33ba7"
+  message: "🐛 QGP5VJ code: Align Writer table and paragraph dialog tab navigation and cancellation"
 comments:
   -
     author: "CODER"
     body: "Start: Trace Writer paragraph and table page focus and shortcuts through existing property dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 Writer tests and 10 targeted Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 Writer tests and 10 targeted Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:43:57.438Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 Writer tests and 10 targeted Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:42:44.332Z"
+doc_updated_at: "2026-12-29T14:43:57.439Z"
 doc_updated_by: "CODER"
 description: "Verify and repair existing Writer paragraph and table property notebooks, including shortcut routing, retained controls and compact geometry."
 sections:
