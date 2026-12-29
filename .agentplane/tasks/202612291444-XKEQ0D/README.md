@@ -1,10 +1,11 @@
 ---
 id: "202612291444-XKEQ0D"
 title: "Align Writer page and list style notebook navigation"
-status: "DOING"
+result_summary: "Align Writer page and list style shortcuts and compact layouts"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "887637be333a24ed3b11f09a6ac4f85f65ac8e67"
   findings:
     - "Passed 35 Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "887637be333a24ed3b11f09a6ac4f85f65ac8e67"
+  message: "🐛 XKEQ0D code: Align Writer page and list style shortcuts and compact layouts"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect keyboard routing and retained page state for both Writer style dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:52:24.965Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:51:06.163Z"
+doc_updated_at: "2026-12-29T14:52:24.966Z"
 doc_updated_by: "CODER"
 description: "Audit existing page and list style controls, repair shortcut routing and page scrolling, and verify compact dialogs and draft retention."
 sections:
