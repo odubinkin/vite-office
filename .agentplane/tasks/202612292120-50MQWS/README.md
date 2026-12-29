@@ -1,10 +1,11 @@
 ---
 id: "202612292120-50MQWS"
 title: "Align Calc sheet confirmation key activation and cancellation with VCL"
-status: "DOING"
+result_summary: "Disarm held Calc confirmation buttons on Escape"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b3a07e6b22e8d26a80f32e86df4a28e0c6af79bf"
   findings:
     - "Passed 28 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b3a07e6b22e8d26a80f32e86df4a28e0c6af79bf"
+  message: "🐛 50MQWS code: Disarm held Calc confirmation buttons on Escape"
 comments:
   -
     author: "CODER"
     body: "Start: align keyboard press and release behavior and selection travel with VCL in the Calc sheet confirmation dialog."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 28 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:25:11.540Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:24:05.776Z"
+doc_updated_at: "2026-12-29T21:25:11.541Z"
 doc_updated_by: "CODER"
 description: "Audit connected Calc sheet question keyboard handling, share deletion dialog key logic where appropriate and verify focus and data retention in Chrome."
 sections:
