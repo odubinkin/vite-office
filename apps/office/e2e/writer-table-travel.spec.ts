@@ -3053,3 +3053,64 @@ for (const [direction, left, right] of [
     await page.keyboard.press("End");
     await travel(page, "ArrowUp", `R${right}C2`);
   });
+
+for (const direction of [
+  SvxFrameDirection.Vertical_LR_TB,
+  SvxFrameDirection.Vertical_RL_TB,
+] as const)
+  test(`Writer leaves a bottom-up table cell using the bottom edge direction=${direction}`, /** Checks travel into a taller adjacent table with either row direction. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    for (const [name, mode, count] of [
+      ["Short", SvxFrameDirection.Vertical_LR_TB, 1],
+      ["Tall", direction, 3],
+    ] as const) {
+      const table = doc.nodes.MakeTableNode(name, { width: 3600 });
+      const item = new SvxFrameDirectionItem(mode, RES_FRAMEDIR);
+      table.GetFrameFormat().SetFormatAttr(item);
+      item.Dispose();
+      table.SetRowsToRepeat(0);
+      for (let i = 0; i < count; i++) table.AddColumnWidth(3600 / count);
+      for (const [index, box] of doc.nodes.AppendTableRow(table, count).GetTabBoxes().entries()) {
+        if (name === "Short") {
+          const rotated = new SvxFrameDirectionItem(SvxFrameDirection.Vertical_LR_BT, RES_FRAMEDIR);
+          box.GetFrameFormat().SetFormatAttr(rotated);
+          rotated.Dispose();
+        }
+        box.GetParagraphs()[0]?.SetText(name === "Short" ? "AB" : "Destination" + index);
+      }
+    }
+    await openTables(page, doc);
+    const source = page.getByText("AB", { exact: true });
+    await expect(source).toHaveCSS("writing-mode", "sideways-lr", { timeout: 2200 });
+    await source.click();
+    await page.keyboard.press("Home");
+    await travel(page, "ArrowRight", "Destination2");
+  });
+
+test("Writer keeps the physical hit when scanning past an adjacent vertical table", /** Checks the second table encountered during a single line move. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  doc.paragraphs[0]?.SetText("Before vertical tables");
+  for (const name of ["First", "Next"]) {
+    const table = doc.nodes.MakeTableNode(name, { width: 3600 });
+    const item = new SvxFrameDirectionItem(SvxFrameDirection.Vertical_RL_TB, RES_FRAMEDIR);
+    table.GetFrameFormat().SetFormatAttr(item);
+    item.Dispose();
+    table.SetRowsToRepeat(0);
+    table.AddColumnWidth(1800);
+    table.AddColumnWidth(1800);
+    for (const [index, box] of doc.nodes.AppendTableRow(table, 2).GetTabBoxes().entries())
+      box.GetParagraphs()[0]?.SetText(name + index);
+  }
+  doc.nodes.MakeTextNode("After vertical tables");
+  await openTables(page, doc);
+  // The next box is still in this table. After testing it, lcl_UpDown
+  // adjusts only for the physical left offset of any further table.
+  await page.getByText("First0", { exact: true }).click();
+  await travel(page, "ArrowLeft", "After vertical tables");
+  await page.getByText("Next1", { exact: true }).click();
+  await travel(page, "ArrowRight", "Before vertical tables");
+});

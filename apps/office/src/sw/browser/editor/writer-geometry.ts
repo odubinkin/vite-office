@@ -309,18 +309,23 @@ function adjacentFrame(
   const cell = source.closest("[data-writer-table-box]");
   const table = source.closest<HTMLElement>("[data-writer-table-node]");
   // lcl_UpDown keeps one coordinate system throughout the frame walk.
-  // A body caret approaching a vertical table still supplies a screen X.
-  const vertical = writingMode(table ?? source) !== "horizontal-tb";
+  // A rotated cell in a horizontal grid still moves between physical rows.
+  const gridMode = writingMode(table ?? source);
+  const vertical = gridMode !== "horizontal-tb";
   const low = vertical ? "top" : "left",
     high = vertical ? "bottom" : "right";
+  // SwRectFnSet::GetLeft maps to the bottom edge for bottom-to-top text.
+  // Box selections take their direction from the table instead of its text.
+  const origin =
+    vertical && (selecting ? gridMode : writingMode(source)) === "sideways-lr" ? "bottom" : low;
   const bounds = cell?.getBoundingClientRect();
   const middle =
     bounds && table && !table.parentElement?.closest("[data-writer-table-box]")
-      ? (bounds[low] + bounds[high]) / 2 - table.getBoundingClientRect()[low]
+      ? (bounds[low] + bounds[high]) / 2 - table.getBoundingClientRect()[origin]
       : undefined;
   let target: number | undefined;
   let previousTable: HTMLElement | undefined;
-  let previousOrigin: number | undefined;
+  let previousLeft: number | undefined;
   for (const frame of adjacentTextFrames(source, down)) {
     const owner = frame.closest<HTMLElement>("[data-writer-table-node]");
     if (!owner) return cell || x !== undefined ? frame : undefined;
@@ -342,13 +347,14 @@ function adjacentFrame(
           ? x
           : Math.max(
               bounds[low] + 1,
-              Math.min(bounds[high] - 1, middle === undefined ? x : bounds[low] + middle),
+              Math.min(bounds[high] - 1, middle === undefined ? x : bounds[origin] + middle),
             );
-      } else if (!nested && previousOrigin !== undefined) {
-        target += bounds[low] - previousOrigin;
+      } else if (!nested && previousLeft !== undefined) {
+        // Later transitions in lcl_UpDown use SwRect::Left directly.
+        target += bounds.left - previousLeft;
       }
       previousTable = owner;
-      previousOrigin = nested ? undefined : bounds[low];
+      previousLeft = nested ? undefined : bounds.left;
     }
     if (rect[low] <= target && target < rect[high]) return frame;
   }
