@@ -1,10 +1,11 @@
 ---
 id: "202612292058-PZW6MV"
 title: "Audit office dialog panel consistency and compact layout"
-status: "DOING"
+result_summary: "Align Calc Function Wizard compact layout and dialog mnemonics"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b3b1c0624b9b59be4c2d02fb4a66af8f800047ee"
   findings:
     - "Passed 6 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b3b1c0624b9b59be4c2d02fb4a66af8f800047ee"
+  message: "🐛 PZW6MV code: Align Calc Function Wizard compact layout and dialog mnemonics"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect existing dialog presenters. Correct compact layout, panel consistency and keyboard gaps in the Calc Function Wizard, preserve range picking, and cover the confirmed failures with browser checks."
+  -
+    author: "CODER"
+    body: "Verified: Passed 6 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 6 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:05:44.376Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 6 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:04:37.435Z"
+doc_updated_at: "2026-12-29T21:05:44.376Z"
 doc_updated_by: "CODER"
 description: "Inspect existing Calc and Writer dialog presenters and shared styles. Reproduce and correct confirmed background, clipping or control accessibility issues without adding commands."
 sections:
