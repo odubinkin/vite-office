@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291018-YNC347",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T10:23:55.134Z",
+  "verdict": "pass",
+  "summary": "Retain trailing Writer tables in HTML after Select All",
+  "evaluated_sha": "dfe7fa35e781858dc480f4bdb5ea1eae71bcf630",
+  "blueprint_digest": "2277bd09bbdca0f03e913f6bfa30148ce55d0a0cca9f03b9d1066c4bc2a3429e",
+  "findings": [
+    "Passed 80 targeted Writer tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291018-YNC347/README.md",
+    "dfe7fa35e781858dc480f4bdb5ea1eae71bcf630"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
