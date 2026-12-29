@@ -1908,3 +1908,92 @@ test("Calc sheet chooser selects multiple hidden sheets and restores them togeth
   ]);
   await expect(page.getByRole("grid")).toBeFocused();
 });
+
+/** Opens the existing tab color dialog from the first sheet. @param page - Calc tab. @returns Color panel. */
+async function tabColorDialog(page: Page) {
+  await page.getByRole("tab", { name: "Sheet1", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Tab Color…", exact: true }).click();
+  return page.getByRole("dialog", { name: "Tab Color" });
+}
+
+test("Calc tab color arrows track the grid and Space applies the selected swatch", /** Verifies vertical travel, focus-only movement and activation on the sheet. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = await tabColorDialog(page);
+  const colors = dialog.getByRole("radio");
+  await expect(dialog.getByRole("button", { name: "Default" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(colors.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(colors.nth(12)).toBeChecked({ timeout: 1500 });
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(colors.nth(13)).toBeFocused();
+  await expect(colors.nth(12)).toBeChecked();
+  await expect(colors.nth(12)).toHaveAccessibleName("Yellow");
+  await expect(colors.nth(12)).toHaveAttribute("title", "Yellow");
+  await expect(colors.nth(12)).toHaveAccessibleDescription("#ffff00");
+  await page.keyboard.press("Space");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Sheet1" })).toHaveCSS(
+    "box-shadow",
+    /rgb\(255, 255, 0\).*inset/u,
+  );
+  await expect(page.getByRole("grid")).toBeFocused();
+});
+
+test("Calc tab color remembers the palette but cancels a pending color", /** Checks profile selection, the short last row and reset state. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = await tabColorDialog(page);
+  const colors = dialog.getByRole("radio");
+  const palette = dialog.getByRole("combobox");
+  const reset = dialog.getByRole("button", { name: "Default" });
+  await colors.nth(2).click();
+  await palette.selectOption("LibreOffice");
+  await expect(reset).toHaveAttribute("aria-pressed", "true");
+  await colors.nth(23).click();
+  await page.keyboard.press("Escape");
+  await tabColorDialog(page);
+  await expect(palette).toHaveValue("LibreOffice", { timeout: 1500 });
+  await expect(reset).toHaveAttribute("aria-pressed", "true");
+  await colors.nth(23).click();
+  await page.keyboard.press("ArrowDown");
+  await expect(colors.last()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(colors.last()).toBeChecked();
+  await page.keyboard.press("ArrowUp");
+  await expect(colors.nth(19)).toBeChecked();
+  await reset.click();
+  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+});
+
+test("Calc tab color keeps keyboard travel inside a compact palette", /** Checks scrolling, page keys, boundaries and action cycling. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = await tabColorDialog(page);
+  await page.setViewportSize({ width: 390, height: 400 });
+  const colors = dialog.getByRole("radio");
+  await colors.first().click();
+  await page.keyboard.press("End");
+  await expect(colors.last()).toBeFocused({ timeout: 1500 });
+  await expect(colors.last()).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("PageUp");
+  await expect(colors.last()).not.toBeChecked();
+  await page.keyboard.press("PageDown");
+  await expect(colors.last()).toBeChecked();
+  await page.keyboard.press("Home");
+  await expect(colors.first()).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await expect(colors.first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+});

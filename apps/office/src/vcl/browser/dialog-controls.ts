@@ -15,7 +15,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   const target = event.target;
   const controls = Array.from(
     form.querySelectorAll<HTMLElement>(
-      "input:enabled:not([type=hidden]), select[multiple]:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
+      "input:enabled:not([type=hidden]), select:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
     ),
   ).filter(
     /** Tab enters a named radio group at its selection, while mnemonics can select any choice. @param control - Enabled widget. @returns Whether this key can reach it. */
@@ -61,7 +61,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
     next = controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length];
   } else if (!event.shiftKey && target instanceof HTMLElement) {
     if (
-      target.matches('select[multiple], [role="listbox"]') ||
+      target.matches('select, [role="listbox"], [role="radio"]') ||
       (target instanceof HTMLInputElement && target.type !== "checkbox")
     )
       return;

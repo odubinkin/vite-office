@@ -1,8 +1,14 @@
 /** @fileoverview Browser presentation of showsheetdialog.ui and tabcolordialog.ui. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { ScGroupDlg } from "./ScGroupDlg";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
+import {
+  getPaletteColors,
+  getPaletteName,
+  setPaletteName,
+} from "../../../svx/browser/tbxctrls/palette-manager";
+import { movePopupFocus } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import palettes from "../../../svx/browser/tbxctrls/color-palettes.json" with { type: "json" };
 import type { CalcSheetTabDialog } from "../workflows/calc-sheet-workflows";
 
@@ -31,13 +37,19 @@ function ScSheetChooser({
 }: Omit<ScSheetTabDialogProps, "model"> & {
   readonly model: Exclude<CalcSheetTabDialog, { readonly kind: "group" | "ungroup" }>;
 }): React.JSX.Element {
-  const [palette, setPalette] = useState<keyof typeof palettes>("Standard");
+  const [palette, setPalette] = useState<keyof typeof palettes>(
+    /** Uses the shared profile when the requested palette is available here. @returns Installed palette. */
+    () => {
+      const name = getPaletteName();
+      return Object.hasOwn(palettes, name) ? (name as keyof typeof palettes) : "Standard";
+    },
+  );
   const [color, setColor] = useState("auto");
   const title =
     model.kind === "color" ? "Tab Color" : model.kind === "show" ? "Show Sheet" : "Select Sheets";
   const list = useRef<HTMLSelectElement>(null),
     defaultButton = useRef<HTMLButtonElement>(null);
-  const group = useId();
+  const [cursor, setCursor] = useState(0);
   useLayoutEffect(
     /** Moves focus into the active dialog. @returns Nothing. */
     () => (list.current ?? defaultButton.current)?.focus(),
@@ -71,13 +83,9 @@ function ScSheetChooser({
       }
     >
       <form
-        onKeyDownCapture={model.kind === "color" ? undefined : handleDialogControls}
+        onKeyDownCapture={handleDialogControls}
         data-office-modal-panel="true"
-        className={
-          model.kind === "color"
-            ? "office-dialog-form w-full max-w-md"
-            : "office-dialog-form office-dialog-panel w-full max-w-md!"
-        }
+        className="office-dialog-form office-dialog-panel w-full max-w-md!"
         onSubmit={
           /** Accepts the current widget selection. @param event - Native form submit. @returns Nothing. */
           (event) => {
@@ -104,7 +112,10 @@ function ScSheetChooser({
                   onChange={
                     /** Resets the active swatch when the palette reloads. @param event - Selected palette. @returns Nothing. */
                     (event) => {
-                      setPalette(event.target.value as keyof typeof palettes);
+                      const name = event.target.value as keyof typeof palettes;
+                      setPaletteName(name);
+                      setPalette(name);
+                      setCursor(0);
                       setColor("auto");
                     }
                   }
@@ -121,7 +132,7 @@ function ScSheetChooser({
                 type="button"
                 ref={defaultButton}
                 aria-pressed={color === "auto"}
-                className="office-dialog-secondary mt-3"
+                className="office-dialog-secondary aria-pressed:border-indigo-600! aria-pressed:bg-indigo-50!"
                 onClick={
                   /** Chooses the native automatic tab color. @returns Nothing. */ () =>
                     setColor("auto")
@@ -129,37 +140,63 @@ function ScSheetChooser({
               >
                 Default
               </button>
-              <fieldset className="mt-3">
-                <legend className="sr-only">Tab colors</legend>
-                <div className="grid max-h-56 grid-cols-12 gap-1 overflow-y-auto p-1">
-                  {palettes[palette].map(
-                    /** Uses native single-choice keyboard and pointer behavior for each palette swatch. @param swatch - Palette entry. @param index - Palette position. @returns Swatch. */
-                    (swatch, index) => (
-                      <label key={index} title={swatch} className="relative block aspect-square">
-                        <input
-                          type="radio"
-                          name={group}
-                          aria-label={swatch}
-                          className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                          checked={color === swatch && palettes[palette].indexOf(swatch) === index}
-                          onChange={
-                            /** Chooses this color. @returns Nothing. */ () => setColor(swatch)
-                          }
-                          onDoubleClick={
-                            /** Accepts an activated swatch. @returns Nothing. */ () =>
-                              onSubmit(swatch)
-                          }
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="block h-full rounded border border-slate-300 peer-checked:ring-2 peer-checked:ring-indigo-600 peer-focus-visible:outline peer-focus-visible:outline-offset-2"
-                          style={{ backgroundColor: swatch }}
-                        />
-                      </label>
-                    ),
-                  )}
-                </div>
-              </fieldset>
+              <div
+                key={palette}
+                role="radiogroup"
+                aria-label="Tab colors"
+                className="relative grid max-h-56 grid-cols-12 gap-1 overflow-y-auto p-1"
+                onKeyDown={
+                  /** Moves the icon cursor independently of the committed tab color. @param event - Palette key. @returns Nothing. */
+                  (event) => {
+                    if (event.altKey || event.nativeEvent.isComposing) return;
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      if (!event.repeat) onSubmit(color);
+                      return;
+                    }
+                    movePopupFocus(event, 12, "IconView");
+                    if (event.defaultPrevented && !event.ctrlKey && !event.metaKey) {
+                      const target =
+                        event.currentTarget.querySelector<HTMLButtonElement>(
+                          'button[tabindex="0"]',
+                        );
+                      if (target) setColor(target.value);
+                    }
+                  }
+                }
+              >
+                {getPaletteColors(palette).map(
+                  /** Presents one swatch in the shared icon grid. @param swatch - RGB color. @param index - Grid position. @returns Swatch. */
+                  ({ rgb: swatch, name }, index) => (
+                    <button
+                      key={swatch}
+                      type="button"
+                      role="radio"
+                      aria-checked={color === swatch}
+                      title={name}
+                      aria-label={name}
+                      aria-description={swatch}
+                      value={swatch}
+                      tabIndex={cursor === index ? 0 : -1}
+                      className="aspect-square min-w-0 rounded border border-slate-300 aria-checked:ring-2 aria-checked:ring-indigo-600 focus-visible:outline-offset-2"
+                      style={{ backgroundColor: swatch }}
+                      onFocus={
+                        /** Tracks focus-only movement. @returns Nothing. */ () => setCursor(index)
+                      }
+                      onClick={
+                        /** Selects without accepting the dialog. @returns Nothing. */ () => {
+                          setCursor(index);
+                          setColor(swatch);
+                        }
+                      }
+                      onDoubleClick={
+                        /** Accepts an activated swatch. @returns Nothing. */ () => onSubmit(swatch)
+                      }
+                    />
+                  ),
+                )}
+              </div>
             </>
           ) : (
             <label className="grid grid-rows-[auto_minmax(0,1fr)] gap-1 text-sm font-semibold text-slate-700">

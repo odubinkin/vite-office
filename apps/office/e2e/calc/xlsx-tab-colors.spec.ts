@@ -38,7 +38,7 @@ test("Calc keeps worksheet colors across XLSX, browser storage and a mobile reop
   await yellow.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Tab Color…" }).click();
   const colors = page.getByRole("dialog", { name: "Tab Color" });
-  await colors.getByRole("radio", { name: "#2a6099", exact: true }).first().click();
+  await colors.getByRole("radio", { name: "Blue", exact: true }).first().click();
   await colors.getByRole("button", { name: "OK" }).click();
   await expect(yellow).toHaveCSS("box-shadow", /rgb\(42, 96, 153\).*inset/u);
   await red.click();

@@ -169,7 +169,7 @@ it("ports testSetBackgroundColor and restores per-sheet tab colors for a group",
     "aria-pressed",
     "true",
   );
-  fireEvent.click(within(dialog).getByRole("radio", { name: "#ff0000" }));
+  fireEvent.click(within(dialog).getByRole("radio", { name: "Red" }));
   await respond(dialog, "OK");
   expect(doc.GetTabBgColor(0).toUInt32()).toBe(0xff0000);
   expect(doc.GetTabBgColor(1).equals(COL_AUTO)).toBe(true);
