@@ -225,3 +225,26 @@ it("updates the position box on repeated Shift selections and exact named ranges
   fireEvent.keyDown(grid, { key: "Backspace", shiftKey: true });
   expect(field).toHaveValue("B2");
 });
+
+it("starts arrow travel at the merge origin while retaining the typed range", /** Checks SID_CURRENTCELL with hidden neighbors and a covered address. @returns Completion. */ async () => {
+  const controller = await mount();
+  enter("C3:D4");
+  await act(
+    /** Creates the merge via the connected toolbar. @returns Completion. */ async () =>
+      fireEvent.click(screen.getByRole("button", { name: "Merge Cells" })),
+  );
+  const table = controller.shell.GetDocument().FetchTable(0);
+  table?.SetColHidden(4, 4, true);
+  table?.SetRowHidden(4, 4, true);
+  enter("A1");
+  enter("D4:F7");
+  checkRange(controller, new ScRange(3, 3, 0, 5, 6, 0));
+  expect(controller.Address()).toBe("C3");
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "ArrowRight" });
+  expect(controller.Address()).toBe("F3");
+  enter("D4");
+  expect(controller.Address()).toBe("C3");
+  fireEvent.keyDown(grid, { key: "ArrowDown" });
+  expect(controller.Address()).toBe("C6");
+});

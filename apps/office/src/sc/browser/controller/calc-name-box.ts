@@ -60,7 +60,10 @@ export function GoToAddress(this: CalcViewController): boolean {
     this.SelectTab(start.Tab());
     if (this.Position().Tab() !== start.Tab()) return false;
   }
-  if (!this.Select(start.Col(), start.Row())) return false;
+  // SID_CURRENTCELL resolves the cursor to the merge origin independently
+  // of the requested rectangle. Arrow travel starts at that origin.
+  const [column, row] = doc.SkipOverlapped(start.Col(), start.Row(), start.Tab());
+  if (!this.Select(column, row)) return false;
   if (action.kind === "name" || action.kind === "database" || action.kind === "range")
     this.GetViewShell().MarkRange(range, false);
   this.SyncSheetView();

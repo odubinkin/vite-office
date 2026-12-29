@@ -1118,3 +1118,42 @@ test("Calc traversal keeps the block endpoint independent of the active cell", /
   await page.keyboard.press("ArrowDown");
   await expect(name).toHaveValue("C3");
 });
+
+for (const destination of ["D4", "D4:F7", "AZ500"]) {
+  test(`Calc address jumps focus the correct visible cursor at ${destination}`, /** Verifies merged anchors, selection and viewport following. @param fixtures - Browser session. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    /** Jumps through the position box. @param address - Target address. @returns Completion. */
+    async function jump(address: string) {
+      await name.fill(address);
+      await name.press("Enter");
+      await expect(grid).toBeFocused();
+    }
+    await jump("C3:D4");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    await jump("A1");
+    await jump(destination);
+    if (destination === "AZ500") {
+      await expect(grid.getByRole("gridcell", { name: "AZ500", exact: true })).toBeInViewport({
+        ratio: 1,
+        timeout: 1800,
+      });
+      await jump("D4");
+    }
+    await expect(name).toHaveValue(destination === "D4:F7" ? destination : "C3:D4", {
+      timeout: 1800,
+    });
+    await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-2$/, { timeout: 1800 });
+    await expect(grid.getByRole("gridcell", { name: "C3", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await page.keyboard.press("ArrowRight");
+    await expect(name).toHaveValue("E3");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowDown");
+    await expect(name).toHaveValue("C5");
+  });
+}
