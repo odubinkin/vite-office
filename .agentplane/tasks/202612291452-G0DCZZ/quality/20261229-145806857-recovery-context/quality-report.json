@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291452-G0DCZZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:58:06.857Z",
+  "verdict": "pass",
+  "summary": "Align Writer frame and image dialog navigation and compact wrap and crop layouts",
+  "evaluated_sha": "c6dd89e6111fac0a355999d08f4a8a135e4eb1b1",
+  "blueprint_digest": "9ff9892b5e374c14f6af3e3a59a4df5f9f62ed49e1e0ea30893846acb37e6c1e",
+  "findings": [
+    "Passed 15 Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291452-G0DCZZ/README.md",
+    "c6dd89e6111fac0a355999d08f4a8a135e4eb1b1"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
