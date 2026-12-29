@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290652-ZQ52M2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T06:58:55.946Z",
+  "verdict": "pass",
+  "summary": "retain aligned empty Writer caret positions during vertical cell travel",
+  "evaluated_sha": "0312a77b1d52d1805ff1ebef0af8b9297713ed1a",
+  "blueprint_digest": "ce4df5b51a02fc144f19e55e74b5013f33ffab98485599444aa63daba8c23aca",
+  "findings": [
+    "21 targeted Writer unit tests and 21 browser cases passed. Vite build, TypeScript, scoped ESLint and git diff --check passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290652-ZQ52M2/README.md",
+    "0312a77b1d52d1805ff1ebef0af8b9297713ed1a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
