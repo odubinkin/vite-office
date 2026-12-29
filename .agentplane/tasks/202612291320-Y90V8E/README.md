@@ -1,10 +1,11 @@
 ---
 id: "202612291320-Y90V8E"
 title: "Audit remaining office dialog surfaces and compact layouts"
-status: "DOING"
+result_summary: "Keep Writer review and word count panels and Calc Consolidate usable on compact screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "df7452f7238e183efa3f671ed107316d80564147"
   findings:
     - "Passed 24 targeted component tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "df7452f7238e183efa3f671ed107316d80564147"
+  message: "🐛 Y90V8E code: Keep Writer review and word count panels and Calc Consolidate usable on compact screens"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct existing office dialog layout issues."
+  -
+    author: "CODER"
+    body: "Verified: Passed 24 targeted component tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 24 targeted component tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:27:05.409Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 24 targeted component tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:25:56.802Z"
+doc_updated_at: "2026-12-29T13:27:05.410Z"
 doc_updated_by: "CODER"
 description: "Inspect existing Calc and Writer dialog styling, reproduce clipping or transparency in browser, fix confirmed problems and add targeted coverage."
 sections:
