@@ -1,10 +1,11 @@
 ---
 id: "202612291103-2X6BQG"
 title: "Align Calc formula reference boundary tracking with upstream"
-status: "DOING"
+result_summary: "Paint Calc reference edges across hidden rows and columns"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0708b0224bec511d1bbc63d84b0be170b9349de0"
   findings:
     - "Passed 41 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0708b0224bec511d1bbc63d84b0be170b9349de0"
+  message: "🐛 2X6BQG code: Paint Calc reference edges across hidden rows and columns"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct reference boundary tracking in existing Calc drags."
+  -
+    author: "CODER"
+    body: "Verified: Passed 41 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 41 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:09:53.032Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 41 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:08:01.614Z"
+doc_updated_at: "2026-12-29T11:09:53.035Z"
 doc_updated_by: "CODER"
 description: "Audit and correct existing Calc range finder hit testing and range updates at reference and sheet boundaries, including hidden cells and mouse release."
 sections:
