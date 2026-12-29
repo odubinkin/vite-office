@@ -449,12 +449,8 @@ body:has([aria-label="Writer workspace"]) {
     display: none !important;
   }
 
-  [data-writer-page] [data-writer-editor-selected="true"] {
-    background-color: transparent !important;
-    outline: none !important;
-  }
-
   [data-writer-page] [data-writer-border-guide="true"] {
+    outline: none !important;
     border: 0 !important;
   }
 
@@ -490,6 +486,29 @@ a {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* SwSelPaintRects draws the selection above cell content at 75% transparency.
+   Keep the authored brush and borders intact for printing and deselection. */
+@media screen {
+  [data-writer-editor-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: color-mix(in srgb, Highlight 25%, transparent);
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+@media screen and (forced-colors: active) {
+  [data-writer-editor-selected="true"]::after {
+    forced-color-adjust: none;
+    background-color: transparent;
+    backdrop-filter: invert(1);
+    outline: none;
   }
 }
 

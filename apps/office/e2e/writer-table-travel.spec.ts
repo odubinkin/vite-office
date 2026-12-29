@@ -14,7 +14,9 @@ import { nativeBoxFormat } from "../src/test/table-box-test-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { SvxFrameDirectionItem } from "../src/editeng/inc/frmdiritem";
 import { SvxFrameDirection } from "../src/editeng/inc/frmdir";
-import { RES_PRINT, RES_FRAMEDIR } from "../src/sw/inc/hintids";
+import { SvxBrushItem } from "../src/editeng/source/items/frmitems.brush";
+import { Color } from "../src/tools/inc/color";
+import { RES_BACKGROUND, RES_PRINT, RES_FRAMEDIR } from "../src/sw/inc/hintids";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { createDocument } from "../src/sfx2/source/doc/objsh";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
@@ -2786,4 +2788,70 @@ test("vertical travel skips a narrow intervening table outside the merged cell c
   await page.keyboard.press("End");
   await page.keyboard.type("!");
   await expect(page.getByText("Before1!", { exact: true })).toBeVisible();
+});
+
+test("Writer paints selection over authored fills and preserves them for print and Escape", /** Verifies real screen pixels and print CSS. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Filled", { width: 6000 });
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(6000);
+  for (const [index, rgb] of [0xeab073, 0x6cc3be].entries()) {
+    const [box] = doc.nodes
+      .AppendTableRow(table, 1, {}, [
+        nativeBoxFormat({ border: index ? "1pt solid #112233" : "none", padding: 80 }),
+      ])
+      .GetTabBoxes();
+    if (!box) throw Error("Missing cell");
+    const brush = new SvxBrushItem(new Color(rgb), RES_BACKGROUND);
+    try {
+      box.GetFrameFormat().SetFormatAttr(brush);
+    } finally {
+      brush.Dispose();
+    }
+    box.GetParagraphs()[0]?.SetText("Filled" + index);
+  }
+  await openTables(page, doc);
+  const cells = page.getByRole("table", { name: "Filled" }).locator("[data-writer-table-box]");
+  await page.getByText("Filled0", { exact: true }).click();
+  const fills = ["rgb(234, 176, 115)", "rgb(108, 195, 190)"];
+  /** Samples a clean strip of cell background away from the text and edges. @param index - Row. @returns Rendered pixels. */
+  async function strip(index: number) {
+    const rect = await cells.nth(index).boundingBox();
+    if (!rect) throw Error("Missing cell geometry");
+    return page.screenshot({
+      clip: {
+        x: Math.floor(rect.x + rect.width - 30),
+        y: Math.floor(rect.y + rect.height / 2),
+        width: 10,
+        height: 2,
+      },
+    });
+  }
+  for (const [index, fill] of fills.entries())
+    await expect(cells.nth(index)).toHaveCSS("background-color", fill);
+  const before = [await strip(0), await strip(1)];
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(2);
+  for (const [index, pixels] of before.entries())
+    expect.soft((await strip(index)).equals(pixels)).toBe(false);
+  await page.emulateMedia({ media: "print" });
+  for (const [index, fill] of fills.entries())
+    await expect.soft(cells.nth(index)).toHaveCSS("background-color", fill, { timeout: 1000 });
+  await expect(
+    cells.first().evaluate(
+      /** Checks that the selection layer does not print. @param cell - Selected table cell. @returns Generated content. */
+      (cell) => getComputedStyle(cell, "::after").content,
+    ),
+  ).resolves.toBe("none");
+  await page.emulateMedia({ media: "screen", forcedColors: "active" });
+  const inverted = await strip(0);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+  expect((await strip(0)).equals(inverted)).toBe(false);
+  await page.emulateMedia({ media: "screen", forcedColors: "none" });
+  for (const [index, pixels] of before.entries())
+    expect((await strip(index)).equals(pixels)).toBe(true);
 });

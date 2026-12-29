@@ -383,12 +383,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                 ? "true"
                                 : undefined
                             }
-                            className={
-                              !isRepeatedHeadline &&
-                              selectedBoxes?.includes(cell.GetStartNode().GetIndex()) === true
-                                ? "relative bg-indigo-50 outline outline-1 outline-indigo-300"
-                                : "relative"
-                            }
+                            className="relative"
                             colSpan={grid.GetColumnSpan(cell)}
                             rowSpan={rowSpan > 1 ? rowSpan : undefined}
                             key={cellIndex}
