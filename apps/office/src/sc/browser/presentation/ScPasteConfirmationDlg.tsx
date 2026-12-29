@@ -38,7 +38,7 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
       aria-modal="true"
       aria-label={title}
       aria-describedby={message}
-      className="m-auto w-[min(24rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-[2px]"
+      className="office-dialog-panel m-auto w-96 p-0 backdrop:bg-slate-950/50 backdrop:backdrop-blur-[2px]"
       onCancel={
         /** Reports native modal cancellation. @param event - Browser event. @returns Nothing. */ (
           event,

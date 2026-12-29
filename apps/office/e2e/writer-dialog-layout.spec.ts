@@ -467,3 +467,20 @@ for (const viewport of [
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 }
+
+test("Writer Field Names confirmation keeps actions visible on short screens", /** Checks confirmation layout and default answer. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await openBrowserMenu(page, "View");
+  await page.getByRole("menuitemcheckbox", { name: "Field Names", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "You activated Field Names" });
+  const no = panel.getByRole("button", { name: "No" });
+  await expect(no).toBeFocused();
+  await page.setViewportSize({ width: 360, height: 280 });
+  await expect(no).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await panel.getByRole("checkbox").scrollIntoViewIfNeeded();
+  await expect(no).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});

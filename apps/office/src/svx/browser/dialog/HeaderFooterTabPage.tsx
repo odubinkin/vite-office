@@ -1,5 +1,6 @@
 /** @fileoverview Browser controls and confirmation for the native Header and Footer format pages. */
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import type { SvxHFPageState } from "../../source/dialog/hdft";
@@ -37,16 +38,20 @@ export function HeaderFooterTabPage({
   label: (key: string, fallback: string) => string;
 }>): React.JSX.Element {
   const [confirm, setConfirm] = useState(false);
+  const negative = useRef<HTMLButtonElement>(null);
   const confirmation = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLInputElement>(null);
-  useEffect(
+  useLayoutEffect(
     /** Opens the native child modal over the page-style notebook. @returns Nothing. */
     () => {
-      if (confirm) confirmation.current?.showModal?.();
+      if (!confirm) return;
+      confirmation.current?.showModal?.();
+      negative.current?.focus();
     },
     [confirm],
   );
   const kind = header ? "header" : "footer";
+  const questionTitle = label(`delete-${kind}`, header ? "Delete header?" : "Delete footer?");
   const title = header ? label("header", "Header") : label("footer", "Footer");
   const height = geometry.height - geometry.topMargin - geometry.bottomMargin;
   const width = geometry.width - geometry.leftMargin - geometry.rightMargin;
@@ -190,8 +195,9 @@ export function HeaderFooterTabPage({
         <dialog
           ref={confirmation}
           role="alertdialog"
-          aria-label={label(`delete-${kind}`, header ? "Delete header?" : "Delete footer?")}
-          className="m-auto max-w-sm rounded border border-slate-300 bg-white p-4"
+          aria-label={questionTitle}
+          aria-modal="true"
+          className="office-dialog-panel m-auto w-96 p-0 backdrop:bg-slate-950/50"
           open={typeof globalThis.HTMLDialogElement?.prototype.showModal !== "function"}
           onCancel={
             /** Cancels only this child confirmation. @param event - Browser cancel event. @returns Nothing. */
@@ -212,23 +218,27 @@ export function HeaderFooterTabPage({
             }
           }
         >
-          <p>
+          <DialogHeader
+            title={questionTitle}
+            onClose={/** Retains the page story. @returns Nothing. */ () => finish(false)}
+          />
+          <p className="office-dialog-body">
             {header
               ? label("delete-header-question", "Are you sure you want to delete the header?")
               : label("delete-footer-question", "Are you sure you want to delete the footer?")}
           </p>
-          <div className="mt-3 flex justify-end gap-2">
+          <div className="office-dialog-actions">
             <button
               type="button"
-              className="rounded border px-3 py-1"
-              autoFocus
+              className="office-dialog-secondary"
+              ref={negative}
               onClick={/** Retains the existing story. @returns Nothing. */ () => finish(false)}
             >
               {label("no", "No")}
             </button>
             <button
               type="button"
-              className="rounded border px-3 py-1"
+              className="office-dialog-danger"
               onClick={
                 /** Confirms removal if Page Style is accepted. @returns Nothing. */ () =>
                   finish(true)

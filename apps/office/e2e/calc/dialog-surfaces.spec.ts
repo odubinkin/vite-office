@@ -445,3 +445,54 @@ test("Calc text import keeps locale controls and pasted columns reachable", /** 
   await ok.click();
   await expect(grid.getByRole("gridcell", { name: "B2 40", exact: true })).toHaveText("40");
 });
+
+test("Calc paste confirmation keeps its warning and buttons reachable", /** Checks overwrite confirmation without system clipboard access. @param fixtures - Browser fixtures. @param fixtures.page - Spreadsheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await page.keyboard.type("41");
+  await page.keyboard.press("Enter");
+  const cell = grid.getByRole("gridcell", { name: "A1 41", exact: true });
+  await grid.getByRole("gridcell", { name: "B1", exact: true }).click();
+  await page.keyboard.type("42");
+  await page.keyboard.press("Enter");
+  await grid.getByRole("gridcell", { name: "B1 42", exact: true }).click();
+  const transfer = await grid.evaluateHandle(
+    /** Copies the active selection into a page-local clipboard. @param el - Worksheet. @returns Native clipboard payload. */ (
+      el,
+    ) => {
+      const clipboardData = new DataTransfer();
+      el.dispatchEvent(
+        new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }),
+      );
+      return clipboardData;
+    },
+  );
+  await cell.click();
+  await grid.evaluate(
+    /** Pastes the original range. @param el - Worksheet. @param clipboardData - Page-local transfer. @returns Nothing. */ (
+      el,
+      clipboardData,
+    ) => {
+      el.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+      );
+    },
+    transfer,
+  );
+  await transfer.dispose();
+  const panel = page.getByRole("alertdialog", { name: "Paste" });
+  const yes = panel.getByRole("button", { name: "Yes" });
+  await expect(yes).toBeFocused();
+  for (const [width, height] of [[360, 280], ...dialogSizes] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(yes).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await checkPanel(panel);
+    await panel.getByRole("checkbox").scrollIntoViewIfNeeded();
+    await expect(yes).toBeInViewport({ ratio: 1 });
+  }
+  await panel.getByRole("button", { name: "No" }).click();
+  await expect(cell).toHaveText("41");
+});

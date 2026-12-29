@@ -152,6 +152,38 @@ test("Writer contour toolbar displays distinct command images for selection and 
   const rectangle = tools.getByRole("button", { name: "Rectangle" });
   await rectangle.click();
   await expect(rectangle).toHaveAttribute("aria-pressed", "true");
+  const panel = page.getByRole("dialog", { name: "Contour Editor", exact: true });
+  const cancel = panel.getByRole("button", { name: "Cancel", exact: true });
+  for (const [width, height] of [
+    [640, 360],
+    [320, 600],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(cancel).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await expect(tools).toBeInViewport({ ratio: 1 });
+    await expect(panel.getByLabel("Contour workspace")).toBeInViewport({ ratio: 1 });
+    expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  const box = await panel.getByLabel("Contour workspace").boundingBox();
+  if (!box) throw new Error("Missing contour workspace");
+  await page.mouse.move(box.x + box.width / 4, box.y + box.height / 4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.up();
+  await cancel.click();
+  const question = page.getByRole("dialog", { name: "Save contour changes?" });
+  await expect(question).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(question.getByRole("button", { name: "No" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(cancel).toBeFocused();
+  await tools.getByRole("button", { name: "Workspace", exact: true }).click();
+  const remove = page.getByRole("dialog", { name: "Delete the contour?" });
+  await expect(remove.getByRole("button", { name: "No" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(remove).toBeHidden();
+  await expect(tools.getByRole("button", { name: "Apply" })).toBeEnabled();
 });
 
 test("flows through both sides of a native contour and edits the right span at its source offset", /** Checks visible geometry and a trusted browser edit across fly-separated portions. @param fixtures - Browser fixture. @param fixtures.page - Active Chromium page. @returns Completion. */ async ({

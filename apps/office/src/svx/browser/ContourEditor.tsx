@@ -1,5 +1,5 @@
 /** @fileoverview Modeless SVX contour toolbar, workspace, and native confirmation flows. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from "react";
 import { glyph } from "../../framework/browser/presentation/colibre-icon";
 import ApplyImage from "../../icon-themes/colibre_svg/cmd/sc_ok.svg";
 import WorkspaceImage from "../../icon-themes/colibre_svg/svx/res/cd02.svg";
@@ -109,6 +109,17 @@ export function ContourEditor<Object>({
   );
   const color = tool === "pipette" && position ? sample?.(position) : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
+  const negative = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(
+    /** Opens after the responses mount so the native No default can receive focus. @returns Nothing. */ () => {
+      const element = dialog.current;
+      if (!element || !question) return;
+      if (typeof element.showModal === "function") element.showModal();
+      else element.open = true;
+      negative.current?.focus();
+    },
+    [question],
+  );
   const active = tool !== "workspace" && tool !== "pipette";
   const editingPoints = tool === "move" || tool === "insert";
   const bitmap =
@@ -135,22 +146,16 @@ export function ContourEditor<Object>({
     }
   }
 
-  /** Shows one of the native confirmation prompts. @param value - Original question. @returns Nothing. */
-  function ask(value: ContourQuestion) {
-    setQuestion(value);
-    dialog.current?.showModal?.();
-  }
-
   /** Closes the child or prompts when Apply would currently be sensitive. @returns Nothing. */
   function close() {
-    if (enabled) ask("close");
+    if (enabled) setQuestion("close");
     else onClose();
   }
 
   /** Closes or activates the workspace selector. @returns Nothing. */
   function toggleWorkspace() {
     if (tool === "workspace") setTool("select");
-    else if (draft.changed && draft.polygons.length) ask("workspace");
+    else if (draft.changed && draft.polygons.length) setQuestion("workspace");
     else setTool("workspace");
   }
 
@@ -168,7 +173,7 @@ export function ContourEditor<Object>({
     setBusy(true);
     try {
       const graphic = await maskBitmapColor(draft.graphic, point, tolerance);
-      if (graphic && owner.GetDraft() === draft) ask(graphic);
+      if (graphic && owner.GetDraft() === draft) setQuestion(graphic);
     } finally {
       setBusy(false);
     }
@@ -252,11 +257,12 @@ export function ContourEditor<Object>({
     <section
       aria-label={title}
       role="dialog"
-      className="fixed right-4 top-28 z-40 w-[min(44rem,calc(100vw-2rem))] rounded-lg border border-slate-300 bg-white shadow-xl"
+      className="office-dialog-panel fixed right-4 top-28 z-40 w-[44rem]"
       onKeyDown={
         /** Closes the child or deletes a selected contour point. @param event - Native key event. @returns Nothing. */
         (event) => {
-          if (event.key === "Escape" && !question) {
+          if (question) return;
+          if (event.key === "Escape") {
             event.stopPropagation();
             close();
           } else if (editingPoints && event.key === "Delete") deletePoint();
@@ -267,7 +273,7 @@ export function ContourEditor<Object>({
       <div
         role="toolbar"
         aria-label="Contour tools"
-        className="flex flex-wrap items-center px-2 pt-2"
+        className="flex shrink-0 flex-wrap items-center px-2 pt-2"
       >
         {button("Apply", <ApplyIcon />, onApply, enabled)}
         {divider()}
@@ -383,8 +389,8 @@ export function ContourEditor<Object>({
         onPipette={pipette}
         onPointerPosition={setPosition}
       />
-      <div className="flex items-center justify-between gap-2 border-t border-slate-200 px-3 py-2 text-xs tabular-nums">
-        <div role="status" className="flex items-center gap-4">
+      <div className="office-dialog-actions items-center justify-between text-xs tabular-nums">
+        <div role="status" className="mr-auto flex flex-wrap items-center gap-2">
           <span
             role="img"
             aria-label="Sampled color"
@@ -402,56 +408,61 @@ export function ContourEditor<Object>({
             </span>
           )}
         </div>
-        <button
-          className="rounded border border-slate-300 px-3 py-1.5 hover:bg-slate-50"
-          type="button"
-          onClick={close}
-        >
+        <button className="office-dialog-secondary" type="button" onClick={close}>
           Cancel
         </button>
       </div>
-      <dialog
-        ref={dialog}
-        aria-label={questionTitle}
-        className="rounded-lg border border-slate-300 p-4 shadow-xl backdrop:bg-slate-950/30"
-        onCancel={
-          /** Cancels the current query without closing the contour editor. @param event - Dialog cancel event. @returns Nothing. */
-          (event) => {
-            event.preventDefault();
-            answer("cancel");
+      {question && (
+        <dialog
+          ref={dialog}
+          aria-modal="true"
+          aria-label={questionTitle}
+          className="office-dialog-panel m-auto w-md p-0 backdrop:bg-slate-950/50"
+          onCancel={
+            /** Cancels the current query without closing the contour editor. @param event - Dialog cancel event. @returns Nothing. */
+            (event) => {
+              event.preventDefault();
+              answer("cancel");
+            }
           }
-        }
-      >
-        {question && (
-          <>
-            <h2 className="mb-2 font-semibold">{questionTitle}</h2>
-            <p className="mb-4 text-sm">
-              {question === "close"
-                ? "The contour has been modified. Do you want to save the changes?"
-                : question === "workspace"
-                  ? "Setting a new workspace will delete the contour. Are you sure you want to continue?"
-                  : "Do you want to create a new contour?"}
-            </p>
-            <div className="flex justify-end gap-2">
-              {(["yes", "no", ...(question === "close" ? (["cancel"] as const) : [])] as const).map(
-                /** Shows each original response. @param choice - Original question button. @returns Response control. */
-                (choice) => (
-                  <button
-                    className="rounded border border-slate-300 px-3 py-1.5"
-                    type="button"
-                    key={choice}
-                    onClick={
-                      /** Returns the selected response. @returns Nothing. */ () => answer(choice)
-                    }
-                  >
-                    {choice.charAt(0).toUpperCase() + choice.slice(1)}
-                  </button>
-                ),
-              )}
-            </div>
-          </>
-        )}
-      </dialog>
+        >
+          {renderHeader(
+            questionTitle,
+            /** Cancels the child prompt. @returns Nothing. */ () => answer("cancel"),
+          )}
+          <p className="office-dialog-body">
+            {question === "close"
+              ? "The contour has been modified. Do you want to save the changes?"
+              : question === "workspace"
+                ? "Setting a new workspace will delete the contour. Are you sure you want to continue?"
+                : "Do you want to create a new contour?"}
+          </p>
+          <div className="office-dialog-actions">
+            {([...(question === "close" ? (["cancel"] as const) : []), "no", "yes"] as const).map(
+              /** Shows each original response. @param choice - Original question button. @returns Response control. */
+              (choice) => (
+                <button
+                  ref={choice === "no" ? negative : undefined}
+                  className={
+                    choice === "yes"
+                      ? question === "workspace"
+                        ? "office-dialog-danger"
+                        : "office-dialog-primary"
+                      : "office-dialog-secondary"
+                  }
+                  type="button"
+                  key={choice}
+                  onClick={
+                    /** Returns the selected response. @returns Nothing. */ () => answer(choice)
+                  }
+                >
+                  {choice.charAt(0).toUpperCase() + choice.slice(1)}
+                </button>
+              ),
+            )}
+          </div>
+        </dialog>
+      )}
     </section>
   );
 }

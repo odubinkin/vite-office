@@ -185,7 +185,7 @@ export function ContourWindow({
       : polygon;
   const work = tool === "workspace" && rect ? rect : area;
   return (
-    <div className="mx-3 my-2 flex min-h-56 items-center justify-center overflow-hidden rounded border border-slate-300 bg-slate-100 p-2">
+    <div className="mx-3 my-2 flex h-[max(14rem,46dvh)] min-h-16 [container-type:size] items-center justify-center overflow-hidden rounded border border-slate-300 bg-slate-100 p-2">
       <svg
         ref={svg}
         aria-label="Contour workspace"
@@ -194,7 +194,7 @@ export function ContourWindow({
         preserveAspectRatio="none"
         className="block touch-none bg-white"
         style={{
-          width: `min(100%, ${(42 * width) / height}vh)`,
+          width: `min(100%, ${(100 * width) / height}cqh)`,
           aspectRatio: width / height,
           cursor: tool === "select" ? "default" : "crosshair",
         }}

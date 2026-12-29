@@ -742,7 +742,7 @@ function WriterConfirmationQuery({
       ref={dialog}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      className="m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/40"
+      className="office-dialog-panel m-auto w-md p-0 backdrop:bg-slate-950/50"
       onCancel={
         /** Routes Escape as a negative answer. @param event - Native cancel event. @returns Nothing. */
         (event) => {
@@ -751,7 +751,7 @@ function WriterConfirmationQuery({
         }
       }
     >
-      <div className="writer-dialog-content grid-cols-[auto_1fr] gap-3">
+      <div className="writer-dialog-content grid-cols-[auto_minmax(0,1fr)] [overflow-wrap:anywhere] gap-3">
         <CircleHelp className="mt-1 shrink-0 text-slate-600" aria-hidden="true" />
         <div>
           <h2 id={titleId} className="font-semibold">

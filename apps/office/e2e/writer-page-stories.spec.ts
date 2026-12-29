@@ -38,6 +38,13 @@ test("Writer Page Style enables both stories and confirms removal of an existing
   await dialog.getByRole("checkbox", { name: "Header on" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Delete header?" });
   await expect(confirm).toBeVisible();
+  await expect(confirm).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(confirm).toHaveCSS("flex-direction", "column", { timeout: 1500 });
+  await expect(confirm.getByRole("button", { name: "No" })).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 480 });
+  await expect(confirm.getByRole("button", { name: "Yes" })).toBeInViewport({ ratio: 1 });
+  expect(await confirm.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
   await confirm.getByRole("button", { name: "No" }).press("Escape");
   await expect(confirm).toBeHidden();
   await expect(dialog.getByRole("checkbox", { name: "Header on" })).toBeChecked();
