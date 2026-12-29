@@ -1,4 +1,5 @@
 /** @fileoverview Calc cell-edit Character dialog over the original three native pages. */
+import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
@@ -66,7 +67,12 @@ export function ScCharDlg({
       ref={dialog}
       aria-label="Character"
       aria-modal="true"
-      className="m-auto w-[min(46rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-slate-950/50"
+      className="office-dialog-panel m-auto w-[46rem] p-0 backdrop:bg-slate-950/50"
+      onKeyDownCapture={
+        /** Routes native page shortcuts from the whole dialog. @param event - Keyboard input. @returns Nothing. */ (
+          event,
+        ) => handleTabControlKey(event, tabList.current)
+      }
       onCancel={
         /** Ends the source request after native Escape. @param event - Cancel event. @returns Nothing. */ (
           event,
@@ -77,8 +83,7 @@ export function ScCharDlg({
       }
     >
       <form
-        data-office-modal-panel="true"
-        className="office-dialog-form flex max-h-[calc(100dvh-2rem)] flex-col"
+        className="office-dialog-form"
         onSubmit={
           /** Accepts the current native output set. @param event - Form event. @returns Nothing. */ (
             event,
@@ -93,27 +98,7 @@ export function ScCharDlg({
           ref={tabList}
           role="tablist"
           aria-label="Character tabs"
-          className="flex gap-1 border-b border-slate-200 px-4 pt-2"
-          onKeyDown={
-            /** Selects the adjacent or end tab with the keyboard. @param event - Notebook key. @returns Nothing. */ (
-              event,
-            ) => {
-              const count = characterPages.length;
-              const next =
-                event.key === "ArrowRight"
-                  ? (tab + 1) % count
-                  : event.key === "ArrowLeft"
-                    ? (tab + count - 1) % count
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? count - 1
-                        : undefined;
-              if (next === undefined) return;
-              event.preventDefault();
-              setTab(next);
-            }
-          }
+          className="flex shrink-0 flex-wrap gap-1 border-b border-slate-200 px-4 py-2"
         >
           {characterPages.map(
             /** Places an original notebook tab. @param entry - Native page and label. @param index - Source order. @returns Tab. */ (
@@ -128,7 +113,7 @@ export function ScCharDlg({
                 aria-selected={tab === index}
                 aria-controls={id + "-" + page}
                 tabIndex={tab === index ? 0 : -1}
-                className="rounded-t px-3 py-2 text-sm hover:bg-slate-100 aria-selected:bg-indigo-50 aria-selected:font-semibold aria-selected:text-indigo-900"
+                className="rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
                 onClick={
                   /** Selects the clicked native page. @returns Nothing. */ () => setTab(index)
                 }
@@ -138,37 +123,36 @@ export function ScCharDlg({
             ),
           )}
         </div>
-        <div className="min-h-0 overflow-auto px-4 py-3">
-          {characterPages.map(
-            /** Retains the stage of each source page. @param entry - Native page. @param index - Source order. @returns Tab panel. */ (
-              [page],
-              index,
-            ) => (
-              <div
-                key={page}
-                role="tabpanel"
-                id={id + "-" + page}
-                aria-labelledby={id + "-tab-" + page}
-                hidden={tab !== index}
-              >
-                {page === "font" ? (
-                  <FontTabPage
-                    key={resetFont}
-                    model={model}
-                    groups={editFontGroups}
-                    heightMetric={model.items.GetPool().GetMetric(EE_CHAR_FONTHEIGHT)}
-                    onChange={stage}
-                  />
-                ) : page === "fonteffects" ? (
-                  <FontEffectsTabPage model={model} items={editFontEffects} onChange={stage} />
-                ) : (
-                  <CharacterPositionTabPage key={resetPosition} model={model} onChange={stage} />
-                )}
-              </div>
-            ),
-          )}
-        </div>
-        <div className="flex gap-2 border-t border-slate-200 px-4 py-3">
+        {characterPages.map(
+          /** Retains the stage of each source page. @param entry - Native page. @param index - Source order. @returns Tab panel. */ (
+            [page],
+            index,
+          ) => (
+            <div
+              key={page}
+              role="tabpanel"
+              className={tab === index ? "office-dialog-content grid-cols-1" : undefined}
+              id={id + "-" + page}
+              aria-labelledby={id + "-tab-" + page}
+              hidden={tab !== index}
+            >
+              {page === "font" ? (
+                <FontTabPage
+                  key={resetFont}
+                  model={model}
+                  groups={editFontGroups}
+                  heightMetric={model.items.GetPool().GetMetric(EE_CHAR_FONTHEIGHT)}
+                  onChange={stage}
+                />
+              ) : page === "fonteffects" ? (
+                <FontEffectsTabPage model={model} items={editFontEffects} onChange={stage} />
+              ) : (
+                <CharacterPositionTabPage key={resetPosition} model={model} onChange={stage} />
+              )}
+            </div>
+          ),
+        )}
+        <div className="office-dialog-actions">
           <button type="button" className="office-dialog-secondary" onClick={reset}>
             Reset
           </button>

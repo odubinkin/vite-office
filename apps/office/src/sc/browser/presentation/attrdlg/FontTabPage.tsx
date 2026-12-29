@@ -1,4 +1,5 @@
 /** @fileoverview Calc presentation of the source character-name page over all three script item groups. */
+import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
 import { useEffect, useId, useState } from "react";
 import { SvxPostureItem, SvxWeightItem } from "../../../../editeng/source/items/textitem";
 import { SvxFontItem } from "../../../../editeng/source/items/textitem.font";
@@ -80,13 +81,23 @@ export function FontTabPage(props: Props): React.JSX.Element {
         <FontGroupFields {...props} group={groups[0]} list={list} />
       </fieldset>
       <div className="min-w-0 rounded border p-3">
-        <div role="tablist" aria-label="Asian and Complex scripts" className="flex gap-2 border-b">
+        <div
+          role="tablist"
+          onKeyDown={
+            /** Moves between the two script tabs. @param event - Notebook key. @returns Nothing. */ (
+              event,
+            ) => handleTabControlKey(event, event.currentTarget)
+          }
+          aria-label="Asian and Complex scripts"
+          className="flex gap-2 border-b"
+        >
           <button
             type="button"
             role="tab"
             id={id + "-asian"}
             aria-controls={id + "-other"}
             aria-selected={!complex}
+            tabIndex={complex ? -1 : 0}
             className="px-2 py-1 aria-selected:border-b-2"
             onClick={/** Shows the Asian script page. @returns Nothing. */ () => setComplex(false)}
           >
@@ -98,6 +109,7 @@ export function FontTabPage(props: Props): React.JSX.Element {
             id={id + "-complex"}
             aria-controls={id + "-other"}
             aria-selected={complex}
+            tabIndex={complex ? 0 : -1}
             className="px-2 py-1 aria-selected:border-b-2"
             onClick={/** Shows the Complex script page. @returns Nothing. */ () => setComplex(true)}
           >

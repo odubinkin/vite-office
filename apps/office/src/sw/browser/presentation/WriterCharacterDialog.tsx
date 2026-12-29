@@ -1,4 +1,5 @@
 /** @fileoverview Browser presentation of Writer's standard and annotation Character modes. */
+import { handleTabControlKey } from "../../../vcl/browser/tab-control";
 import { useId, useLayoutEffect, useImperativeHandle, useRef, useState } from "react";
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import { WriterBorderPage } from "./WriterBorderPage";
@@ -501,13 +502,16 @@ export function WriterCharacterDialog({
     exchangeStyle("inherit");
   }
 
+  // Each standalone page owns its scroll position. Embedded pages use the template scroll pane.
+  const pageClass = embedded ? undefined : "office-dialog-content grid-cols-1";
   const pages = (
-    <div className="px-5 py-4">
+    <div className={embedded ? "px-5 py-4" : "contents"}>
       {style && (
         <section
           role={embedded ? undefined : "tabpanel"}
           id={`${formId}-page-organizer`}
           aria-labelledby={embedded ? undefined : `${formId}-tab-organizer`}
+          className={activePage === -1 ? pageClass : undefined}
           hidden={activePage !== -1}
         >
           {style.organizer}
@@ -517,6 +521,7 @@ export function WriterCharacterDialog({
         role={embedded ? undefined : "tabpanel"}
         id={`${formId}-page-0`}
         aria-labelledby={embedded ? undefined : `${formId}-tab-0`}
+        className={activePage === 0 ? pageClass : undefined}
         hidden={activePage !== 0}
         key={`font-${resets[0]}`}
       >
@@ -565,6 +570,7 @@ export function WriterCharacterDialog({
         role={embedded ? undefined : "tabpanel"}
         id={`${formId}-page-1`}
         aria-labelledby={embedded ? undefined : `${formId}-tab-1`}
+        className={activePage === 1 ? pageClass : undefined}
         hidden={activePage !== 1}
         key={`effects-${resets[1]}`}
       >
@@ -726,6 +732,7 @@ export function WriterCharacterDialog({
         role={embedded ? undefined : "tabpanel"}
         id={`${formId}-page-2`}
         aria-labelledby={embedded ? undefined : `${formId}-tab-2`}
+        className={activePage === 2 ? pageClass : undefined}
         hidden={activePage !== 2}
         key={`position-${resets[2]}`}
       >
@@ -842,6 +849,7 @@ export function WriterCharacterDialog({
         role={embedded ? undefined : "tabpanel"}
         id={`${formId}-page-3`}
         aria-labelledby={embedded ? undefined : `${formId}-tab-3`}
+        className={activePage === 3 ? pageClass : undefined}
         hidden={activePage !== 3}
         key={`background-${resets[3]}`}
       >
@@ -868,6 +876,7 @@ export function WriterCharacterDialog({
           role={embedded ? undefined : "tabpanel"}
           id={`${formId}-page-4`}
           aria-labelledby={embedded ? undefined : `${formId}-tab-4`}
+          className={activePage === 4 ? pageClass : undefined}
           hidden={activePage !== 4}
           key={`borders-${resets[4]}`}
         >
@@ -894,7 +903,13 @@ export function WriterCharacterDialog({
     <dialog
       ref={dialog}
       aria-label={title}
-      className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/40"
+      aria-modal="true"
+      className="office-dialog-panel m-auto w-xl p-0 backdrop:bg-slate-950/50"
+      onKeyDownCapture={
+        /** Routes native page shortcuts from the whole dialog. @param event - Keyboard input. @returns Nothing. */ (
+          event,
+        ) => handleTabControlKey(event, tabs.current)
+      }
       onCancel={
         /** Routes Escape through the matching request. @param event - Native cancel event. @returns Nothing. */
         (event) => {
@@ -906,6 +921,7 @@ export function WriterCharacterDialog({
       <WriterDialogHeader title={title} onClose={cancel} />
       <form
         ref={form}
+        className="office-dialog-form"
         onSubmit={submit}
         onChange={
           /** Rebases the template controls when General selects a different parent. @param event - Form edit. @returns Nothing. */ (
@@ -924,19 +940,7 @@ export function WriterCharacterDialog({
           role="tablist"
           aria-label={title}
           ref={tabs}
-          className="flex flex-wrap gap-2 border-b border-slate-200 px-4 py-2"
-          onKeyDown={
-            /** Navigates the original tabs within the modal. @param event - Tab control key. @returns Nothing. */
-            (event) => {
-              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-              event.preventDefault();
-              const offset = style ? 1 : 0;
-              const count = characterTabs.length + offset;
-              const next = (tab + offset + (event.key === "ArrowRight" ? 1 : -1) + count) % count;
-              setTab(next - offset);
-              tabs.current?.querySelectorAll("button")[next]?.focus();
-            }
-          }
+          className="flex shrink-0 flex-wrap gap-1 border-b border-slate-200 px-4 py-2"
         >
           {style && (
             <button
@@ -947,7 +951,7 @@ export function WriterCharacterDialog({
               aria-controls={`${formId}-page-organizer`}
               aria-selected={tab === -1}
               tabIndex={tab === -1 ? 0 : -1}
-              className="rounded px-2 py-1 text-sm aria-selected:bg-slate-100"
+              className="rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
               onClick={/** Opens the native General page. @returns Nothing. */ () => setTab(-1)}
             >
               {localization.GetText("writer.style.general", "General")}
@@ -964,7 +968,7 @@ export function WriterCharacterDialog({
                 aria-controls={`${formId}-page-${index}`}
                 aria-selected={index === tab}
                 tabIndex={index === tab ? 0 : -1}
-                className="rounded px-2 py-1 text-sm aria-selected:bg-slate-100"
+                className="rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
                 onClick={/** Switches the selected page. @returns Nothing. */ () => setTab(index)}
               >
                 {style && id === "background"
