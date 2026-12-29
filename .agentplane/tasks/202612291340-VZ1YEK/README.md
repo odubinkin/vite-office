@@ -1,10 +1,11 @@
 ---
 id: "202612291340-VZ1YEK"
 title: "Keep Writer search and field dialogs accessible over the document"
-status: "DOING"
+result_summary: "Keep Writer search and field dialog actions visible while scrolling"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "42b5423a49e80296f029d7b2fc6c46c8441c8ca1"
   findings:
     - "Passed 43 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "42b5423a49e80296f029d7b2fc6c46c8441c8ca1"
+  message: "🐛 VZ1YEK code: Keep Writer search and field dialog actions visible while scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer search and field panel clipping or stacking."
+  -
+    author: "CODER"
+    body: "Verified: Passed 43 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 43 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:47:26.664Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 43 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:46:09.445Z"
+doc_updated_at: "2026-12-29T13:47:26.664Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer Find and Replace and Fields panels, correct clipping and stacking, verify commands and focus with targeted tests."
 sections:
