@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291110-T5ZTSP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T11:20:45.646Z",
+  "verdict": "pass",
+  "summary": "Retain Writer arrow coordinates across intervening narrow tables",
+  "evaluated_sha": "7799afd07754962f0b49b390c11d46fa0c6e7b02",
+  "blueprint_digest": "c943d32eecd99bb7480a2c079ef6f1e76c48d70b5ebcbfb349d5cdadc5041102",
+  "findings": [
+    "Passed 22 related Writer browser cases and the corrected regression separately, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291110-T5ZTSP/README.md",
+    "7799afd07754962f0b49b390c11d46fa0c6e7b02"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
