@@ -1,4 +1,5 @@
 /** @fileoverview Browser widgets for validationdialog.ui and its three native pages. */
+import { useDialogTabs } from "../../../../vcl/browser/tab-control";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
@@ -58,7 +59,13 @@ export function ScValidationDlg({
   onSubmit,
 }: ValidationDialogProps): React.JSX.Element {
   const [draft, setDraft] = useState(model.initial);
-  const [page, setPage] = useState<(typeof pages)[number]>("Criteria");
+  const {
+    activeTab: page,
+    setActiveTab: setPage,
+    list,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<(typeof pages)[number]>(pages[0]);
   const [visitedError, setVisitedError] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const firstInput = useRef<HTMLInputElement>(null);
@@ -212,6 +219,7 @@ export function ScValidationDlg({
           if (!collapsed) onSubmit(draft);
         }
       }
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={
         /** Ends a picker or dismisses the dialog. @param event - Keyboard event. @returns Nothing. */ (
           event,
@@ -224,33 +232,33 @@ export function ScValidationDlg({
       }
     >
       {!collapsed && <DialogHeader title="Validity" onClose={onCancel} />}
-      <div className="office-dialog-body space-y-3">
-        {!collapsed && (
-          <div
-            role="tablist"
-            aria-label="Validity pages"
-            className="flex flex-wrap gap-2 border-b border-slate-200"
-          >
-            {pages.map(
-              /** Renders a native validation tab. @param name - Page caption. @returns Tab control. */ (
-                name,
-              ) => (
-                <button
-                  key={name}
-                  type="button"
-                  role="tab"
-                  aria-selected={page === name}
-                  className="border-b-2 border-transparent px-2 py-1 aria-selected:border-indigo-500 aria-selected:font-semibold"
-                  onClick={
-                    /** Activates this native tab. @returns Nothing. */ () => changePage(name)
-                  }
-                >
-                  {name}
-                </button>
-              ),
-            )}
-          </div>
-        )}
+      {!collapsed && (
+        <div
+          role="tablist"
+          ref={list}
+          aria-label="Validity pages"
+          className="flex shrink-0 gap-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-5"
+        >
+          {pages.map(
+            /** Renders a native validation tab. @param name - Page caption. @returns Tab control. */ (
+              name,
+            ) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                tabIndex={page === name ? 0 : -1}
+                aria-selected={page === name}
+                className="border-b-2 border-transparent px-2 py-1 aria-selected:border-indigo-500 aria-selected:font-semibold"
+                onClick={/** Activates this native tab. @returns Nothing. */ () => changePage(name)}
+              >
+                {name}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+      <div ref={panel} className="office-dialog-body space-y-3">
         {page === "Criteria" && (
           <div role="tabpanel" aria-label="Criteria" className="space-y-2">
             {!collapsed && (

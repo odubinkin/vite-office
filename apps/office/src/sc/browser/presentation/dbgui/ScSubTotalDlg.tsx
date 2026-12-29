@@ -1,5 +1,6 @@
 /** @fileoverview Browser tabs for the original Calc Subtotals dialog and delete question. */
-import { useReducer, useState } from "react";
+import { useDialogTabs } from "../../../../vcl/browser/tab-control";
+import { useLayoutEffect, useReducer, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScSubTotalFunc } from "../../../inc/global";
 import type { ScSubTotalDlg } from "../../../source/ui/dbgui/subtdlg";
@@ -81,7 +82,19 @@ interface DialogProps {
 
 /** Displays original grouping pages, Options and their shared dialog actions. @param props - Current native tab dialog. @returns Subtotals dialog. */
 function SubTotalDialog({ workflow, id, model, cancel }: DialogProps): React.JSX.Element {
-  const [page, setPage] = useState(0);
+  const {
+    activeTab: active,
+    setActiveTab: setPage,
+    list,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<(typeof pages)[number]>(pages[0]);
+  useLayoutEffect(
+    /** Focuses the first field only when the dialog opens. @returns Nothing. */ () =>
+      panel.current?.querySelector("select")?.focus(),
+    [panel],
+  );
+  const page = pages.indexOf(active);
   const [visitedOptions, visitOptions] = useState(false);
   const [, refresh] = useReducer(
     /** Repaints the changed native page. @param revision - Last revision. @returns Updated revision. */ (
@@ -96,7 +109,8 @@ function SubTotalDialog({ workflow, id, model, cancel }: DialogProps): React.JSX
     if (next === page) return;
     if (!group) model.options.FillItemSet();
     if (next === model.groups.length) visitOptions(true);
-    setPage(next);
+    const name = pages[next];
+    if (name) setPage(name);
   }
 
   return (
@@ -113,6 +127,7 @@ function SubTotalDialog({ workflow, id, model, cancel }: DialogProps): React.JSX
           workflow.dialogs.Complete(id, model.GetOutputItem(visitedOptions));
         }
       }
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={
         /** Dismisses the active source modal. @param event - Browser key. @returns Nothing. */
         (event) => {
@@ -126,8 +141,9 @@ function SubTotalDialog({ workflow, id, model, cancel }: DialogProps): React.JSX
       <DialogHeader title="Subtotals" onClose={cancel} />
       <div
         role="tablist"
+        ref={list}
         aria-label="Subtotals pages"
-        className="flex gap-2 border-b border-slate-200 px-5"
+        className="flex shrink-0 gap-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-5"
       >
         {pages.map(
           /** Renders an original Subtotals page selector. @param name - Native caption. @param index - Tab position. @returns Tab button. */
@@ -136,6 +152,7 @@ function SubTotalDialog({ workflow, id, model, cancel }: DialogProps): React.JSX
               key={name}
               type="button"
               role="tab"
+              tabIndex={page === index ? 0 : -1}
               aria-selected={page === index}
               className="border-b-2 border-transparent px-2 py-1 aria-selected:border-indigo-500 aria-selected:font-semibold"
               onClick={/** Activates the native tab. @returns Nothing. */ () => changePage(index)}
@@ -147,8 +164,9 @@ function SubTotalDialog({ workflow, id, model, cancel }: DialogProps): React.JSX
       </div>
       <div
         role="tabpanel"
+        ref={panel}
         aria-label={pages[page]}
-        className="max-h-[65vh] overflow-auto px-5 py-4"
+        className="office-dialog-body overscroll-contain"
       >
         {group ? (
           <SubTotalGroupPage model={group} update={refresh} />
@@ -210,7 +228,6 @@ function SubTotalGroupPage({
       <label className="flex items-center gap-3">
         Group by:
         <select
-          autoFocus
           className="office-input flex-1"
           value={model.field ?? ""}
           onChange={
@@ -233,10 +250,10 @@ function SubTotalGroupPage({
           )}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 gap-4">
         <fieldset className="space-y-2">
           <legend>Calculate subtotals for:</legend>
-          <div className="h-48 overflow-auto rounded border border-slate-200 p-1">
+          <div className="h-[min(12rem,35dvh)] overflow-auto rounded border border-slate-200 p-1">
             {model.columns.map(
               /** Renders the original selectable checkbox row. @param column - Original calculation field. @returns Checklist row. */
               (column) => (
@@ -287,7 +304,7 @@ function SubTotalGroupPage({
         <label className="space-y-2">
           <span>Use function:</span>
           <select
-            className="office-input block h-48 w-full"
+            className="office-input block h-[min(12rem,35dvh)] w-full"
             size={8}
             value={model.GetFunction()}
             onChange={

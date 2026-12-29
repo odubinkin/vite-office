@@ -1,5 +1,6 @@
 /** @fileoverview Browser presentation of the original Calc Sort Criteria and Options tabs. */
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useDialogTabs } from "../../../../vcl/browser/tab-control";
+import { useLayoutEffect, useEffect, useReducer, useRef, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { LANGUAGE_SYSTEM } from "../../../../i18nlangtag/inc/lang";
 import { ScSortNumberBehavior } from "../../../source/core/data/sortparam";
@@ -33,7 +34,18 @@ type SortDialogProps = {
 
 /** Presents the source two-page dialog and validates the destination before applying. @param props - Native sort request. @returns Sort dialog. */
 function ScSortDialog({ workflow, id, model }: SortDialogProps): React.JSX.Element {
-  const [page, setPage] = useState<(typeof pages)[number]>(pages[0]);
+  const {
+    activeTab: page,
+    setActiveTab: setPage,
+    list,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<(typeof pages)[number]>(pages[0]);
+  useLayoutEffect(
+    /** Focuses the first field only when the dialog opens. @returns Nothing. */ () =>
+      panel.current?.querySelector("select")?.focus(),
+    [panel],
+  );
   const [error, setError] = useState(false);
   const [, update] = useReducer(
     /** Refreshes current page bindings. @param state - Render counter. @returns New counter. */ (
@@ -74,6 +86,7 @@ function ScSortDialog({ workflow, id, model }: SortDialogProps): React.JSX.Eleme
           workflow.dialogs.Complete(id, model.GetOutputItem());
         }
       }
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={
         /** Dismisses the native modal when Escape is pressed. @param event - Browser key. @returns Nothing. */
         (event) => {
@@ -87,8 +100,9 @@ function ScSortDialog({ workflow, id, model }: SortDialogProps): React.JSX.Eleme
       <DialogHeader title="Sort" onClose={cancel} />
       <div
         role="tablist"
+        ref={list}
         aria-label="Sort pages"
-        className="flex gap-2 border-b border-slate-200 px-5"
+        className="flex shrink-0 gap-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-5"
       >
         {pages.map(
           /** Mounts one original page tab. @param name - Original tab caption. @returns Tab control. */
@@ -97,6 +111,7 @@ function ScSortDialog({ workflow, id, model }: SortDialogProps): React.JSX.Eleme
               type="button"
               role="tab"
               key={name}
+              tabIndex={page === name ? 0 : -1}
               aria-selected={page === name}
               className="border-b-2 border-transparent px-2 py-1 aria-selected:border-indigo-500 aria-selected:font-semibold"
               onClick={
@@ -111,7 +126,12 @@ function ScSortDialog({ workflow, id, model }: SortDialogProps): React.JSX.Eleme
           ),
         )}
       </div>
-      <div role="tabpanel" aria-label={page} className="max-h-[65vh] overflow-auto px-5 py-4">
+      <div
+        role="tabpanel"
+        ref={panel}
+        aria-label={page}
+        className="office-dialog-body overscroll-contain"
+      >
         {page === "Sort Criteria" ? (
           <SortCriteria model={model.criteria} update={update} />
         ) : (
@@ -164,7 +184,7 @@ function SortCriteria({
                 {data.bByRow ? "Column:" : "Row:"}
                 <select
                   className={fieldStyle}
-                  autoFocus={index === 0}
+
                   value={key.bDoSort ? key.nField : ""}
                   onChange={
                     /** Sets the original key field and activates its successor. @param event - Field selection. @returns Nothing. */
@@ -186,7 +206,7 @@ function SortCriteria({
                   )}
                 </select>
               </label>
-              <div className="flex gap-5">
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
                 {[true, false].map(
                   /** Binds the original key ascending flag. @param ascending - Key direction. @returns Radio button. */
                   (ascending) => (
@@ -381,7 +401,7 @@ function SortOptions({ model, update, destination, error }: OptionsProps): React
           }
         }
       />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid sm:grid-cols-2 gap-2">
         <select
           aria-label="Named destination"
           className={fieldStyle}
@@ -476,7 +496,7 @@ function SortOptions({ model, update, destination, error }: OptionsProps): React
           ),
         )}
       </select>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid sm:grid-cols-2 gap-2">
         <label>
           Locale
           <select

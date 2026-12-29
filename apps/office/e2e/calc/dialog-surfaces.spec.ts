@@ -603,3 +603,60 @@ test("Calc sheet question moves between answers without activating them", /** Ch
   await sheet.click();
   await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toBeVisible();
 });
+
+for (const [title, tabs] of [
+  ["Sort", ["Sort Criteria", "Options"]],
+  ["Subtotals", ["1st Group", "2nd Group", "3rd Group", "Options"]],
+  ["Validity", ["Criteria", "Input Help", "Error Alert"]],
+] as const) {
+  test(`Calc data notebook ${title} routes field shortcuts and keeps actions visible`, /** Checks keyboard travel, validation and compact settings. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+    for (const key of ["3", "Tab", "2", "Enter", "1", "Tab", "4", "Enter"])
+      await page.keyboard.press(key);
+    await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+    await page.getByRole("gridcell", { name: /^B2(?:\s|$)/ }).click({ modifiers: ["Shift"] });
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+    await page
+      .getByRole("menuitem", {
+        name: title === "Sort" ? /^Sort(…|\.\.\.|$)/ : new RegExp("^" + title),
+      })
+      .click({ timeout: 3000 });
+    const dialog = page.getByRole("dialog", { name: title, exact: true });
+    await expect(dialog).toBeVisible({ timeout: 3000 });
+    await dialog.getByRole("combobox").first().focus();
+    await page.keyboard.press("Control+PageUp");
+    await expect(dialog.getByRole("tab").last()).toBeFocused({ timeout: 2000 });
+    if (title === "Sort") {
+      const copy = dialog.getByRole("checkbox", { name: /Copy sort results/ });
+      await copy.check();
+      const destination = dialog.getByRole("textbox", { name: "Destination" });
+      await destination.fill("???");
+      await page.keyboard.press("Control+PageDown");
+      await expect(destination).toBeFocused();
+      await expect(destination).toHaveAttribute("aria-invalid", "true");
+      await destination.fill("D1");
+      await dialog.getByRole("tab").last().focus();
+    }
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("tab").first()).toBeFocused();
+    for (const [width, height] of [
+      [320, 600],
+      [640, 360],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      for (const name of tabs) {
+        await expect(dialog.getByRole("tab", { name, exact: true })).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await checkSettings(dialog);
+        await page.keyboard.press("Control+PageDown");
+      }
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+}
