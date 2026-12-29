@@ -1,10 +1,11 @@
 ---
 id: "202612290931-0QQE98"
 title: "Audit Writer merge of whole selections with existing spans"
-status: "DOING"
+result_summary: "Merge the full Writer table across covered corners and replay the logical range"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2e18d7550d9a3dc1eb1a1c75e897596ba62c1373"
   findings:
     - "Passed 46 targeted Writer tests, 6 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "2e18d7550d9a3dc1eb1a1c75e897596ba62c1373"
+  message: "🐛 0QQE98 code: Merge the full Writer table across covered corners and replay the logical range"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer merge and history across existing spans."
+  -
+    author: "CODER"
+    body: "Verified: Passed 46 targeted Writer tests, 6 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 46 targeted Writer tests, 6 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T09:37:55.423Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 46 targeted Writer tests, 6 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T09:36:16.743Z"
+doc_updated_at: "2026-12-29T09:37:55.424Z"
 doc_updated_by: "CODER"
 description: "Check merge membership, content, undo and redo in existing Writer table commands. Correct verified mismatches while retaining partial selection behavior."
 sections:
