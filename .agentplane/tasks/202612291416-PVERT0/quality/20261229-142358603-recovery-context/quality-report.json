@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291416-PVERT0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:23:58.603Z",
+  "verdict": "pass",
+  "summary": "Keep office confirmations and contour controls visible on compact screens",
+  "evaluated_sha": "46a50e44c93aae5dc1dd077b6f91197c597077af",
+  "blueprint_digest": "1a5c82c0d8178d5bcb9e13a27fe55e0114523aac76aa524f5fefd62085e18c06",
+  "findings": [
+    "Passed 13 targeted Writer and Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291416-PVERT0/README.md",
+    "46a50e44c93aae5dc1dd077b6f91197c597077af"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
