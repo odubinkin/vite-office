@@ -1,4 +1,5 @@
 /** @fileoverview Editable browser combo for original absolute FontSizeBox and SvxFontSizeBox_Base controllers. */
+import commandImage from "../../../icon-themes/colibre_svg/cmd/sc_scaletext.svg";
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { positionToolboxPanel } from "./use-toolbox-popup";
 import { comboTravel } from "../../../vcl/browser/combobox-travel";
@@ -168,6 +169,7 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
         disabled={!props.enabled}
         tabIndex={-1}
         data-office-combobox-toggle="true"
+        data-office-command-image={commandImage}
         aria-label={`Show ${props.label}`}
         aria-expanded={open}
         aria-controls={listId}

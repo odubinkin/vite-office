@@ -390,3 +390,67 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " retains combo command images in the formatting overflow menu",
+    /** Checks both ends of the strip and the stock overflow indicator. @param fixtures - Browser fixtures. @param fixtures.page - Office. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 660 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const strip = bar.locator("[data-toolbar-strip]");
+      const more = bar.getByRole("button", { name: "More Commands" });
+      await expectCommandImages(more);
+      const viewBox = await more.locator("svg image").evaluate(
+        /** Reads the decoded stock chevron view box. @param image - Mounted menu glyph. @returns Source dimensions. */
+        async (image) => {
+          const resource = await fetch((image as SVGImageElement).href.baseVal);
+          return new DOMParser()
+            .parseFromString(await resource.text(), "image/svg+xml")
+            .documentElement.getAttribute("viewBox");
+        },
+      );
+      expect.soft(viewBox).toBe("0 0 14 16");
+      await strip.evaluate(
+        /** Clips the style and font selectors as a group. @param row - Scroll port. @returns Nothing. */
+        (row) => {
+          row.scrollLeft = row.scrollWidth;
+        },
+      );
+      await expect
+        .poll(() =>
+          strip.evaluate(
+            /** Waits for the leading controls to leave the scroll port. @param row - Scroll port. @returns Horizontal offset. */
+            (row) => row.scrollLeft,
+          ),
+        )
+        .toBeGreaterThan(200);
+      await more.click();
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      const combos = menu.getByRole("menuitem", { name: /^Show / });
+      await expect(combos).toHaveCount(suite === "Writer" ? 3 : 2);
+      const missing = await combos.evaluateAll(
+        /** Finds missing, empty or broken command images. @param buttons - Combo menu entries. @returns Failed accessible names. */
+        async (buttons) => {
+          const failures = [];
+          for (const button of buttons) {
+            const image = button.querySelector("img");
+            if (image) await image.decode();
+            if (
+              !image ||
+              !image.naturalWidth ||
+              image.width !== 16 ||
+              image.height !== 16 ||
+              image.alt !== ""
+            )
+              failures.push(button.textContent);
+          }
+          return failures;
+        },
+      );
+      expect(missing).toEqual([]);
+    },
+  );
+}

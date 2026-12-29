@@ -1,4 +1,5 @@
 /** @fileoverview Actual Writer font-family/point-size widgets shared with Calc;the frame supplies selected value,availability and acceptance ports. */
+import commandImage from "../../../icon-themes/colibre_svg/cmd/sc_charfontname.svg";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {
   makeFontListSearchString,
@@ -140,6 +141,7 @@ export function FontNameSelect({
   return (
     <span className="contents">
       <ComboBox
+        commandImage={commandImage}
         {...(unknown
           ? {
               savedWarning: "Font Name. The current font is not available and will be substituted.",

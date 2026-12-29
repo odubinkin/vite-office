@@ -15,6 +15,8 @@ import { ChevronDown } from "lucide-react";
 
 /** Browser widget ports; document commands and focus ownership belong to the calling controller. */
 export interface ComboBoxProps<T> {
+  /** The command image used when this editable selector is clipped into a toolbar menu. */
+  readonly commandImage?: string;
   readonly savedWarning?: string;
   readonly popupWidth?: number;
   readonly options: readonly T[];
@@ -187,6 +189,7 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
         aria-expanded={open}
         aria-controls={listId}
         data-office-combobox-toggle="true"
+        data-office-command-image={props.commandImage}
         className="grid w-5 shrink-0 place-items-center rounded-r-md border border-l-0 border-slate-300 bg-white"
         onMouseDown={
           /** Retains entry focus before popup pick. @param event - Pointer. @returns Nothing. */

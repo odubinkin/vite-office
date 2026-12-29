@@ -1,4 +1,5 @@
 /** @fileoverview SvxStyleBox controller acceptance and saved-value focus contracts from pinned tbcontrl.cxx. */
+import commandImage from "../../../icon-themes/colibre_svg/cmd/sc_styleapply.svg";
 import type { ReactNode } from "react";
 import { ComboBox } from "../../../vcl/browser/ComboBox";
 import type { StyleToolboxEntry } from "./style-toolbox-control";
@@ -29,6 +30,7 @@ export function StyleToolboxSelect(props: StyleToolboxSelectProps): React.JSX.El
   const rows = more ? [...props.options, more] : props.options;
   return (
     <ComboBox
+      commandImage={commandImage}
       {...(props.popupWidth === undefined ? {} : { popupWidth: props.popupWidth })}
       resetKey={props.options}
       options={rows}

@@ -5,11 +5,10 @@ import { CommandMenuPopup } from "./CommandMenuBar";
 import { focusPopupEntry, popupDestination } from "./menu-popup-navigation";
 import { clipped, toolbarPlacement, toolbarCommands, fitToolbarEdges } from "./toolbar-clipping";
 
-const indicator =
-  "data:image/svg+xml," +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="m3 4 4 4-4 4m6-8 4 4-4 4" stroke="#334155" stroke-width="2" fill="none"/></svg>',
-  );
+import indicator from "../../../icon-themes/colibre_svg/sfx2/res/chevron.svg";
+import { glyph } from "./colibre-icon";
+
+const MoreIndicator = glyph(indicator);
 
 /** Projects clipped command buttons in placement order. @param props - Mounted controls. @param props.children - Source row. @returns Scroll port and native More indicator. */
 export function ToolbarOverflow({ children }: { children: ReactNode }): React.JSX.Element {
@@ -109,9 +108,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
             if (event.detail === 0) toggle();
           }}
         >
-          <svg width="16" height="16" aria-hidden="true">
-            <image width="16" height="16" href={indicator} />
-          </svg>
+          <MoreIndicator aria-hidden size={16} />
         </button>
       )}
       {overflow && open && (
@@ -150,7 +147,9 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
         >
           {popup.items.map((item, index) => {
             const checked = item.getAttribute("aria-pressed"),
-              icon = item.querySelector("svg image")?.getAttribute("href");
+              icon =
+                item.dataset.officeCommandImage ??
+                item.querySelector("svg image")?.getAttribute("href");
             return (
               <button
                 type="button"
