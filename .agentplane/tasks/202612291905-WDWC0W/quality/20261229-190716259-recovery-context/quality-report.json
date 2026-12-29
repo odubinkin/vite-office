@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291905-WDWC0W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:07:16.259Z",
+  "verdict": "pass",
+  "summary": "Discard pending Calc number format catalog changes on page reset",
+  "evaluated_sha": "48286f0a8c5ca1d1fac8c98f923eb05079244a57",
+  "blueprint_digest": "676ad2310a5eeadb8f652bf4bd1cf6b907dd59fd06be59a9d974f5b16096fd10",
+  "findings": [
+    "Passed 23 targeted tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291905-WDWC0W/README.md",
+    "48286f0a8c5ca1d1fac8c98f923eb05079244a57"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
