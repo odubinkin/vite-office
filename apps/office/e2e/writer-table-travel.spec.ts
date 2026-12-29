@@ -2856,6 +2856,56 @@ test("Writer reveals the active cell after table alignment and history", /** Che
   }
 });
 
+for (const row of [true, false])
+  test(
+    "Writer reveals a keyboard sizing limit without adding history for the " +
+      (row ? "row" : "column"),
+    /** Checks a minimum row and the outer edge of the first cell after manual scrolling. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+      page,
+    }) => {
+      const { tables, text, scrollAway } = await distantCell(page);
+      const cell = tables.locator("[data-writer-table-box]").filter({ hasText: "R41C0" });
+      const focused = page.locator(":focus");
+      const undo = page.getByRole("button", { name: "Undo", exact: true });
+      const redo = page.getByRole("button", { name: "Redo", exact: true });
+      const size =
+        /** Reads the cell size without moving the viewport. @returns CSS pixels. */ async () => {
+          const bounds = await cell.boundingBox();
+          return row ? bounds?.height : bounds?.width;
+        };
+      const initial = await size();
+      await expect(undo).toBeDisabled();
+      const offset = await caretIndex(page);
+      await focused.dispatchEvent("keydown", {
+        key: row ? "ArrowUp" : "ArrowLeft",
+        altKey: true,
+        ctrlKey: !row,
+        shiftKey: !row,
+        modifierCapsLock: true,
+      });
+      await expect(text).toBeInViewport({ timeout: 2500 });
+      expect(await size()).toBe(initial);
+      await expect(undo).toBeDisabled();
+      expect(await caretIndex(page)).toBe(offset);
+      await scrollAway();
+      await focused.dispatchEvent("keydown", {
+        key: row ? "ArrowDown" : "ArrowRight",
+        altKey: true,
+        modifierCapsLock: true,
+      });
+      await expect.poll(size, { timeout: 2500 }).not.toBe(initial);
+      const changed = await size();
+      await expect(text).toBeInViewport({ timeout: 2500 });
+      for (const button of [undo, redo]) {
+        await scrollAway();
+        await button.click();
+        await expect.poll(size, { timeout: 2500 }).toBe(button === undo ? initial : changed);
+        await expect(text).toBeInViewport({ timeout: 2500 });
+        expect(await caretIndex(page)).toBe(offset);
+      }
+    },
+  );
+
 for (const [command, field, dimension] of [
   ["Row Height", "Height (cm)", "height"],
   ["Column Width", "Width", "width"],

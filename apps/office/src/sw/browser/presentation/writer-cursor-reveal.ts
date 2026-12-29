@@ -287,7 +287,14 @@ export function queueWriterCaretReveal(
   if (!browser?.requestAnimationFrame) return;
   const frame = browser.requestAnimationFrame(
     /** Leaves other editing hosts and detached documents untouched. @returns Nothing. */ () => {
-      if (body.ownerDocument.activeElement === body) revealWriterCaret(body, downstream);
+      const active = body.ownerDocument.activeElement;
+      // Clicking a cell can leave focus on its paragraph until the next selection update.
+      if (
+        active === body ||
+        (active?.matches("[data-writer-paragraph-id]") &&
+          active.closest("[data-writer-editing-host]") === body)
+      )
+        revealWriterCaret(body, downstream);
     },
   );
   return /** Cancels a superseded cursor update. @returns Nothing. */ () =>

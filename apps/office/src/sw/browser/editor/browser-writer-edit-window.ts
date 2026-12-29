@@ -514,8 +514,17 @@ export class BrowserWriterEditWindow {
           if (key === "ArrowLeft") key = "ArrowRight";
           else if (key === "ArrowRight") key = "ArrowLeft";
         }
+        const reveal = shell.GetCursorRevealRevision();
         if (this.editWindow.ResizeTableByKey(key, event.shiftKey, event.ctrlKey || event.metaKey)) {
           event.preventDefault();
+          // EndAllActionAndCall still reveals the caret at a size limit. Successful
+          // changes already request a reveal after the new layout is painted.
+          if (
+            shell.GetCursorRevealRevision() === reveal &&
+            !shell.GetViewOptions().IsReadonly() &&
+            !shell.HasReadonlySel()
+          )
+            this.RevealTravel();
           return;
         }
       }
