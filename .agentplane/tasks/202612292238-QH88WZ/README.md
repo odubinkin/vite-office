@@ -1,10 +1,11 @@
 ---
 id: "202612292238-QH88WZ"
 title: "Align checkbox keyboard cancellation across table and cell dialogs"
-status: "DOING"
+result_summary: "Preserve Writer and Calc dialog drafts when cancelling a checkbox press"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1c71df1e20305de47003455c487759873c90aa8c"
   findings:
     - "Passed 35 targeted Writer and Calc unit tests, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1c71df1e20305de47003455c487759873c90aa8c"
+  message: "🐛 QH88WZ code: Preserve Writer and Calc dialog drafts when cancelling a checkbox press"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce checkbox cancellation in Writer and Calc and share the verified behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Writer and Calc unit tests, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Writer and Calc unit tests, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:44:10.714Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Writer and Calc unit tests, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:43:05.056Z"
+doc_updated_at: "2026-12-29T22:44:10.715Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer and Calc dialog checkbox press, cancellation and focus loss against pinned VCL. Share verified keyboard handling across connected table and cell dialogs and test it without adding commands."
 sections:
