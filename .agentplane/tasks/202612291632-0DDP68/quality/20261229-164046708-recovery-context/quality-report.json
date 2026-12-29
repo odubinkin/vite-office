@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291632-0DDP68",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:40:46.708Z",
+  "verdict": "pass",
+  "summary": "Respect protected Writer table selections in formatting and browser shortcuts",
+  "evaluated_sha": "6cef56bbaa8195b30293633e285416c77dd0cc9f",
+  "blueprint_digest": "1d28a353d7d8d4d9f1579a14f0d4351f5be4d7e2cc41c6689d17370fec92ddbe",
+  "findings": [
+    "Passed 81 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291632-0DDP68/README.md",
+    "6cef56bbaa8195b30293633e285416c77dd0cc9f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
