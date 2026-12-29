@@ -214,9 +214,10 @@ it("repeats native out-of-pane scrolling until cancellation and keeps frozen row
     start.clientX += 12;
     fireEvent.pointerDown(grid, { ...start, button: 0 });
     expect(controller.viewData.GetActivePart()).toBe(0);
+    const first = controller.viewport.firstRow;
     fireEvent.pointerMove(window, { ...start, clientY: 250 });
     expect(controller.viewData.GetActivePart()).toBe(2);
-    const first = controller.viewport.firstRow;
+    expect(controller.viewport.firstRow).toBe(first);
     act(
       /** Lets the source scroll timer deliver its next tick. @returns Nothing. */
       () => vi.advanceTimersByTime(10),

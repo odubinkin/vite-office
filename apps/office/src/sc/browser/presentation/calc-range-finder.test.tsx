@@ -226,3 +226,45 @@ it.each([
     }
   },
 );
+
+it.each([false, true])(
+  "transfers a reference drag across a frozen corner in native order rtl=%s",
+  /** Checks the active window on each tracking sample. @param rtl - Mirrored worksheet. @returns Nothing. */
+  (rtl) => {
+    vi.useFakeTimers();
+    const { controller, grid, frame, point, Close } = setup();
+    try {
+      act(
+        /** Locks the first three rows and columns around B2. @returns Nothing. */
+        () => {
+          controller.shell.GetDocument().SetLayoutRTL(0, rtl);
+          controller.Select(3, 3);
+          frame.GetDispatcher().Execute(".uno:FreezePanes");
+          controller.Select(5, 5);
+        },
+      );
+      const editor = screen.getByRole("textbox", { name: "Input line" });
+      fireEvent.focus(editor);
+      const from = point(1, 1, 0.96);
+      const outside = point(4, 4);
+      fireEvent.pointerDown(grid, { ...from, button: 0 });
+      expect(controller.viewData.GetActivePart()).toBe(0);
+      fireEvent.pointerMove(window, outside);
+      expect(controller.viewData.GetActivePart()).toBe(2);
+      expect(editor).toHaveValue("=SUM($A$1:E5)+C3");
+      act(
+        /** Replays the stationary pointer in the newly active pane. @returns Nothing. */
+        () => vi.advanceTimersByTime(10),
+      );
+      expect(controller.viewData.GetActivePart()).toBe(3);
+      fireEvent.pointerUp(window, outside);
+      expect(editor).toHaveValue("=SUM($A$1:E5)+C3");
+      expect(controller.viewport.firstColumn).toBe(3);
+      expect(controller.viewport.firstRow).toBe(3);
+    } finally {
+      cleanup();
+      Close();
+      vi.useRealTimers();
+    }
+  },
+);

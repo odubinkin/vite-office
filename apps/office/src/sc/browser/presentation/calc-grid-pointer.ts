@@ -102,7 +102,7 @@ export function measureCalcGridPointer(
     height: yAxis.Extent(row, snap && merge ? merge.aEnd.Row() : row),
     rtl: grid.dir === "rtl",
   };
-  // SetCursorAtPoint tests both fixed axes against the original window.
+  // SetCursorAtPoint, RFMouseMove and PagebreakMove test both fixed axes against the original window.
   // The vertical ActivatePart call runs last on a diagonal crossing.
   const across = dx > 0 && xBand.leading && xBand.clipEnd === undefined;
   const down = dy > 0 && yBand.leading && yBand.clipEnd === undefined;
@@ -302,34 +302,26 @@ export function calcGridDrag(
   const fixedX = layout?.horizontalMode === SheetSplitMode.FIX;
   const fixedY = layout?.verticalMode === SheetSplitMode.FIX;
   const origin = calcGridBodyPoint(grid, start, geometry);
-  let leadingX = geometry.xAxis.BandAt(origin.x).leading;
-  let leadingY = geometry.yAxis.BandAt(origin.y).leading;
+  const leadingX = geometry.xAxis.BandAt(origin.x).leading;
+  const leadingY = geometry.yAxis.BandAt(origin.y).leading;
   let pane = ((!leadingX && layout?.horizontalMode ? 1 : 0) | (!leadingY ? 2 : 0)) as ScSplitPos;
   return {
     pane,
     /** Scroll before hit testing, including on mouse up. @param pointer - Current event. @param current - Latest rendered axes. @returns Snapped cell and repeat flag. */
     sample(pointer: CalcGridClientPoint, current: CalcGridPointerGeometry) {
       const { x, y, width, height } = calcGridBodyPoint(grid, pointer, current);
-      const right = fixedX && leadingX && !current.xAxis.BandAt(x).leading;
-      const down = fixedY && leadingY && !current.yAxis.BandAt(y).leading;
-      if (pane === view.GetActivePart() && (right || down)) {
-        pane = (pane |
-          (right ? ScSplitPos.SC_SPLIT_TOPRIGHT : 0) |
-          (down ? ScSplitPos.SC_SPLIT_BOTTOMLEFT : 0)) as ScSplitPos;
-        view.SetActivePart(pane);
-      }
-      if (right) leadingX = false;
-      if (down) leadingY = false;
-      // RFMouseMove and PagebreakMove scroll the window that captured the press.
-      // Normal split panes keep independent origins on both sides of the divider.
+      // Scroll and hit-test in the window receiving this event. Activation
+      // transfers tracking only for the next move, timer tick or release.
       const captured = selectionPane(current, pane);
+      const leftPane = !!captured.xBand?.leading;
+      const topPane = !!captured.yBand?.leading;
       const dx = x < captured.left ? -1 : x >= (captured.right ?? width) ? 1 : 0;
       const dy = y < captured.top ? -1 : y >= (captured.bottom ?? height) ? 1 : 0;
       const repeat = !!(dx || dy);
       const axes = repeat
-        ? pan(grid, fixedX && leadingX ? 0 : dx, fixedY && leadingY ? 0 : dy, leadingX, leadingY)
+        ? pan(grid, fixedX && leftPane ? 0 : dx, fixedY && topPane ? 0 : dy, leftPane, topPane)
         : undefined;
-      const { point } = measureCalcGridPointer(
+      const { point, switchTo } = measureCalcGridPointer(
         grid,
         pointer,
         axes ? { ...current, ...axes } : current,
@@ -337,6 +329,10 @@ export function calcGridDrag(
         true,
         pane,
       );
+      if (switchTo !== undefined) {
+        pane = switchTo;
+        view.SetActivePart(pane);
+      }
       return { point, repeat };
     },
   };
