@@ -1,10 +1,11 @@
 ---
 id: "202612291239-12WS71"
 title: "Align Writer and Calc context menu access keys with VCL"
-status: "DOING"
+result_summary: "Resolve Writer and Calc popup access keys using native context labels"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a5d9bd2fd8ae5a1ce568363b4566f5b0b950982a"
   findings:
     - "Passed 99 Writer, 3 Calc and 91 shared menu tests, 13 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a5d9bd2fd8ae5a1ce568363b4566f5b0b950982a"
+  message: "🐛 12WS71 code: Resolve Writer and Calc popup access keys using native context labels"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct existing context menu letter handling."
+  -
+    author: "CODER"
+    body: "Verified: Passed 99 Writer, 3 Calc and 91 shared menu tests, 13 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 99 Writer, 3 Calc and 91 shared menu tests, 13 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T12:57:35.014Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 99 Writer, 3 Calc and 91 shared menu tests, 13 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T12:48:58.970Z"
+doc_updated_at: "2026-12-29T12:57:35.019Z"
 doc_updated_by: "CODER"
 description: "Audit existing context menu resources, mnemonic lookup, activation and child focus in both editors. Restore pinned access keys and verify with targeted unit and browser tests."
 sections:
