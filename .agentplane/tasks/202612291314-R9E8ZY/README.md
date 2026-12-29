@@ -1,10 +1,11 @@
 ---
 id: "202612291314-R9E8ZY"
 title: "Align Writer viewport during formatting reset and style changes"
-status: "DOING"
+result_summary: "Cover Writer viewport and direct formatting resets on style reapplication"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "29836962eef1d496253b55498ecd277fd429be47"
   findings:
     - "Passed 121 targeted Writer tests, 10 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "29836962eef1d496253b55498ecd277fd429be47"
+  message: "🧪 R9E8ZY code: Cover Writer viewport and direct formatting resets on style reapplication"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer viewport changes during formatting reset and history."
+  -
+    author: "CODER"
+    body: "Verified: Passed 121 targeted Writer tests, 10 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 121 targeted Writer tests, 10 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:19:34.674Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 121 targeted Writer tests, 10 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:18:28.380Z"
+doc_updated_at: "2026-12-29T13:19:34.675Z"
 doc_updated_by: "CODER"
 description: "Trace cursor visibility through Writer formatting and reset commands and history in text and tables. Verify confirmed fixes with targeted long document browser tests."
 sections:
