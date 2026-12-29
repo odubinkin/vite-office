@@ -137,7 +137,11 @@ it("applies author and regex filters to Accept All and groups the decision for U
     fireEvent.change(dialog().getByRole("textbox", { name: "Comment pattern" }), {
       target: { value: "^beta\\s+note$" },
     });
-    fireEvent.click(dialog().getByRole("tab", { name: "List" }));
+    fireEvent.keyDown(dialog().getByRole("textbox", { name: "Comment pattern" }), {
+      ctrlKey: true,
+      key: "PageUp",
+    });
+    expect(dialog().getByRole("tab", { name: "List" })).toHaveFocus();
     expect(dialog().queryByText("Alpha note")).toBeNull();
     expect(dialog().getAllByText("Beta note")).toHaveLength(2);
     fireEvent.change(dialog().getByRole("combobox", { name: "Sort by:" }), {

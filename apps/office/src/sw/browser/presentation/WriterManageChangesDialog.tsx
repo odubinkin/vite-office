@@ -1,5 +1,6 @@
 /** @fileoverview Presents Writer's modeless Manage Changes child and its List and Filter pages. */
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, CircleHelp } from "lucide-react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import type { SwRedlineAcceptChild, SwRedlineDialogRow } from "../../source/uibase/misc/redlndlg";
@@ -28,9 +29,15 @@ export function WriterManageChangesDialog({
   onClose: () => void;
   onEditComment: (row: SwRedlineDialogRow) => Promise<boolean>;
 }>): React.JSX.Element {
-  const id = useId();
   const localization = useBrowserLocalization();
-  const [page, setPage] = useState<Page>("List");
+  const {
+    tabIdentity: id,
+    activeTab: page,
+    setActiveTab: setPage,
+    list,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<Page>("List");
   const [sort, setSort] = useState<Sort>("Document Position");
   const [ascending, setAscending] = useState(true);
   const [draft, setDraft] = useState(initialRedlineFilter);
@@ -54,7 +61,6 @@ export function WriterManageChangesDialog({
   const [contextRow, setContextRow] = useState<SwRedlineDialogRow>();
   const [anchor, setAnchor] = useState<string | undefined>(selection[0]);
   const listTab = useRef<HTMLButtonElement>(null);
-  const filterTab = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const dialog = useRef<HTMLDivElement>(null);
 
@@ -147,8 +153,7 @@ export function WriterManageChangesDialog({
       owner.Activate(),
   );
   useEffect(
-    /** Gives the notebook initial focus and stops deferred navigation on close. @returns Cleanup callback. */ () => {
-      listTab.current?.focus();
+    /** Stops deferred navigation on close. @returns Cleanup callback. */ () => {
       return /** Cancels deferred navigation when the dialog closes. @returns Nothing. */ () =>
         clearTimeout(timer.current);
     },
@@ -386,6 +391,7 @@ export function WriterManageChangesDialog({
   return (
     <div
       ref={dialog}
+      onKeyDownCapture={onKeyDownCapture}
       role="dialog"
       aria-label={title}
       className="office-dialog-panel fixed top-28 right-4 z-[55] w-[min(43rem,calc(100vw-2rem))]"
@@ -401,52 +407,39 @@ export function WriterManageChangesDialog({
       }
     >
       <WriterDialogHeader title={title} onClose={onClose} />
-      <div className="writer-dialog-content grid-cols-1 max-sm:!px-3">
-        <div
-          role="tablist"
-          aria-label={title}
-          className="mb-3 flex gap-1"
-          onKeyDown={
-            /** Moves focus between the notebook tabs. @param e - Browser event. @returns Nothing. */ (
-              e,
-            ) => {
-              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-              e.preventDefault();
-              if (page === "List") {
-                switchPage("Filter");
-                filterTab.current?.focus();
-              } else {
-                switchPage("List");
-                listTab.current?.focus();
-              }
-            }
-          }
+      <div
+        ref={list}
+        role="tablist"
+        aria-label={title}
+        className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2"
+      >
+        <button
+          ref={listTab}
+          role="tab"
+          className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
+          id={`${id}-list`}
+          aria-controls={`${id}-list-page`}
+          aria-selected={page === "List"}
+          tabIndex={page === "List" ? 0 : -1}
+          type="button"
+          onClick={/** Activates the List page. @returns Nothing. */ () => switchPage("List")}
         >
-          <button
-            ref={listTab}
-            role="tab"
-            id={`${id}-list`}
-            aria-controls={`${id}-list-page`}
-            aria-selected={page === "List"}
-            tabIndex={page === "List" ? 0 : -1}
-            type="button"
-            onClick={/** Activates the List page. @returns Nothing. */ () => switchPage("List")}
-          >
-            {text("list", "List")}
-          </button>
-          <button
-            ref={filterTab}
-            role="tab"
-            id={`${id}-filter`}
-            aria-controls={`${id}-filter-page`}
-            aria-selected={page === "Filter"}
-            tabIndex={page === "Filter" ? 0 : -1}
-            type="button"
-            onClick={/** Activates the Filter page. @returns Nothing. */ () => switchPage("Filter")}
-          >
-            {text("filter", "Filter")}
-          </button>
-        </div>
+          {text("list", "List")}
+        </button>
+        <button
+          role="tab"
+          className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
+          id={`${id}-filter`}
+          aria-controls={`${id}-filter-page`}
+          aria-selected={page === "Filter"}
+          tabIndex={page === "Filter" ? 0 : -1}
+          type="button"
+          onClick={/** Activates the Filter page. @returns Nothing. */ () => switchPage("Filter")}
+        >
+          {text("filter", "Filter")}
+        </button>
+      </div>
+      <div ref={panel} className="writer-dialog-content grid-cols-1 max-sm:!px-3">
         <div
           role="tabpanel"
           id={`${id}-list-page`}

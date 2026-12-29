@@ -26,6 +26,7 @@ for (const title of ["Word Count", "Manage Changes"]) {
     await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
     const close = panel.getByRole("button", { name: "Close", exact: true }).last();
     const content = panel.locator(".writer-dialog-content");
+    let filterOffset = 0;
     for (const [width, height] of [
       [640, 360],
       [320, 600],
@@ -42,7 +43,12 @@ for (const title of ["Word Count", "Manage Changes"]) {
       await expect(end).toBeInViewport({ ratio: 1, timeout: 1500 });
       await expect(close).toBeInViewport({ ratio: 1 });
       if (title === "Manage Changes") {
-        await panel.getByRole("tab", { name: "Filter" }).click();
+        const listTab = panel.getByRole("tab", { name: "List" });
+        const filterTab = panel.getByRole("tab", { name: "Filter" });
+        await expect(listTab).toBeInViewport({ ratio: 1, timeout: 1000 });
+        await listTab.press("Control+PageDown");
+        await expect(filterTab).toBeFocused({ timeout: 1500 });
+        await expect(content).toHaveJSProperty("scrollTop", filterOffset);
         await panel.getByRole("checkbox", { name: "Date", exact: true }).check();
         await panel.getByRole("combobox", { name: "Date Condition" }).selectOption("between");
         for (const field of ["Start Date", "Start Time", "End Date", "End Time", "Action type"]) {
@@ -52,11 +58,29 @@ for (const title of ["Word Count", "Manage Changes"]) {
         }
         expect(await content.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
         await expect(close).toBeInViewport({ ratio: 1 });
-        await panel.getByRole("tab", { name: "List" }).click();
+        const condition = panel.getByRole("combobox", { name: "Date Condition" });
+        await condition.focus();
+        await content.evaluate(
+          /** Moves into the filter panel. @param el - Scroll region. @returns Scroll offset. */ (
+            el,
+          ) => (el.scrollTop = 50),
+        );
+        filterOffset = 50;
+        await expect(content).toHaveJSProperty("scrollTop", filterOffset);
+        await page.keyboard.press("Control+PageUp");
+        await expect(listTab).toBeFocused();
+        await listTab.press("End");
+        await expect(filterTab).toBeFocused();
+        await expect(content).toHaveJSProperty("scrollTop", filterOffset);
+        await expect(condition).toHaveValue("between");
+        await filterTab.press("Home");
+        await expect(listTab).toBeFocused();
       }
     }
     await close.click();
     await expect(panel).toBeHidden();
+    if (title === "Manage Changes")
+      await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
   });
 }
 
@@ -139,6 +163,13 @@ test("Writer compact field pages keep the current actions visible", /** Checks e
           await dialog.getByRole("textbox", { name: "Item", exact: true }).fill("First");
           await dialog.getByRole("button", { name: "Add", exact: true }).click();
         }
+        const item = dialog.getByRole("textbox", { name: "Item", exact: true });
+        await item.press("Control+PageDown");
+        await expect(dialog.getByRole("tab", { name: "DocInformation" })).toBeFocused({
+          timeout: 1500,
+        });
+        await page.keyboard.press("Control+PageUp");
+        await expect(dialog.getByRole("tab", { name: "Functions" })).toBeFocused();
         await expect(dialog.getByRole("listbox", { name: "Items on list" })).toHaveText("First");
       }
       const body = dialog

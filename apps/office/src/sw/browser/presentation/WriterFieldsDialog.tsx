@@ -1,4 +1,5 @@
 /** @fileoverview Browser controls for the represented native Fields pages and Input list editor. */
+import { handleTabControlKey } from "../../../vcl/browser/tab-control";
 import { useEffect, useId, useRef, useState } from "react";
 import { pageNumberingOptions } from "../../../cui/source/tabpages/page";
 import { SvxNumType as Numbering } from "../../../editeng/inc/svxenum";
@@ -678,6 +679,7 @@ export function WriterFieldsDialog({
   )
     ? page
     : "document";
+  const tabs = useRef<HTMLDivElement>(null);
   const initialTabId = useRef(`${id}-${active}`);
   useEffect(
     /** Focuses the current tab when the child opens. @returns Nothing. */ () => {
@@ -691,6 +693,10 @@ export function WriterFieldsDialog({
       role="dialog"
       aria-label={title}
       className="office-dialog-panel fixed right-4 top-28 z-50 w-[34rem]"
+      onKeyDownCapture={
+        /** Routes page shortcuts from any field control. @param event - Browser input. @returns Nothing. */
+        (event) => handleTabControlKey(event, tabs.current)
+      }
       onKeyDown={
         /** Closes the child on Escape from within it. @param event - Key event. @returns Nothing. */ (
           event,
@@ -707,13 +713,14 @@ export function WriterFieldsDialog({
         <div
           role="tablist"
           aria-label={title}
-          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b px-3 py-2"
+          ref={tabs}
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2"
         >
           {pages.map(
-            /** Renders a notebook tab with keyboard travel. @param tab - Page and caption. @param index - Tab position. @returns Tab button. */ (
-              [pageId, caption],
-              index,
-            ) => (
+            /** Renders a notebook tab with keyboard travel. @param tab - Page and caption. @returns Tab button. */ ([
+              pageId,
+              caption,
+            ]) => (
               <button
                 role="tab"
                 key={pageId}
@@ -721,23 +728,10 @@ export function WriterFieldsDialog({
                 aria-selected={pageId === active}
                 aria-controls={`${id}-panel-${pageId}`}
                 tabIndex={pageId === active ? 0 : -1}
-                className={button}
+                className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
                 onClick={
                   /** Activates and retains this page. @returns Nothing. */ () => {
                     owner.SetPage(pageId);
-                  }
-                }
-                onKeyDown={
-                  /** Moves focus and activation to a neighboring tab. @param event - Tab key event. @returns Nothing. */ (
-                    event,
-                  ) => {
-                    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-                    const step = event.key === "ArrowLeft" ? -1 : 1;
-                    const next = pages[(index + pages.length + step) % pages.length]?.[0];
-                    if (next === undefined) return;
-                    event.preventDefault();
-                    owner.SetPage(next);
-                    window.document.getElementById(`${id}-${next}`)?.focus();
                   }
                 }
               >
