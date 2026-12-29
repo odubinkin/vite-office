@@ -1,10 +1,11 @@
 ---
 id: "202612292330-3FEG9D"
 title: "Align Calc page navigation while editing text"
-status: "DOING"
+result_summary: "Align Calc editor page travel with visible text area and writing direction"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "3ca64aad0d2bf0d5e6c97b533c9321219c949007"
   findings:
     - "Passed 89 Calc unit tests, 56 targeted Chrome scenarios, both vertical draft tests and a 15-case focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "3ca64aad0d2bf0d5e6c97b533c9321219c949007"
+  message: "🐛 3FEG9D code: Align Calc editor page travel with visible text area and writing direction"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Calc page travel in both edit surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 89 Calc unit tests, 56 targeted Chrome scenarios, both vertical draft tests and a 15-case focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 89 Calc unit tests, 56 targeted Chrome scenarios, both vertical draft tests and a 15-case focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:38:27.450Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 89 Calc unit tests, 56 targeted Chrome scenarios, both vertical draft tests and a 15-case focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:37:35.366Z"
+doc_updated_at: "2026-12-29T23:38:27.450Z"
 doc_updated_by: "CODER"
 description: "Audit existing Page Up and Page Down behavior in Calc cell and input line editing against pinned Calc and EditEngine. Preserve grid navigation, test modifiers and selection."
 sections:
