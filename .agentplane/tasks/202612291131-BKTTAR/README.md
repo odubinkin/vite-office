@@ -1,10 +1,11 @@
 ---
 id: "202612291131-BKTTAR"
 title: "Preserve Writer selection visibility over authored table backgrounds"
-status: "DOING"
+result_summary: "Paint Writer cell selections above document fills and preserve print colors"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ac672ad9d9d185ddae2663c9388cbe00146b26a2"
   findings:
     - "Passed 113 targeted Writer tests in 12 files, 8 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ac672ad9d9d185ddae2663c9388cbe00146b26a2"
+  message: "🐛 BKTTAR code: Paint Writer cell selections above document fills and preserve print colors"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer selection visibility over formatted cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 113 targeted Writer tests in 12 files, 8 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 113 targeted Writer tests in 12 files, 8 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:38:32.701Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 113 targeted Writer tests in 12 files, 8 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:36:39.277Z"
+doc_updated_at: "2026-12-29T11:38:32.702Z"
 doc_updated_by: "CODER"
 description: "Check existing Writer table selection paint over cell and row fills and borders against pinned overlay behavior. Correct visual conflicts and verify selection dismissal without mutating document formatting."
 sections:
