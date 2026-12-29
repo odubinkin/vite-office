@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291852-17PV56",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:54:49.835Z",
+  "verdict": "pass",
+  "summary": "Respect number format syntax offsets and preserve other Calc tab edits",
+  "evaluated_sha": "42f426ff7a058e5868e4dd0b96553dc6a0abd440",
+  "blueprint_digest": "51b6f977356e720480937d85c548d345b30b53a15b1f966fdc0e521795ca6f44",
+  "findings": [
+    "Passed 21 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291852-17PV56/README.md",
+    "42f426ff7a058e5868e4dd0b96553dc6a0abd440"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
