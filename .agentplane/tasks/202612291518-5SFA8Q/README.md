@@ -1,10 +1,11 @@
 ---
 id: "202612291518-5SFA8Q"
 title: "Audit Calc cursor travel through marked cells"
-status: "DOING"
+result_summary: "Cover Calc marked travel across input modes and block extension"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "3d5d395e63ce65f93b881240684d476bd223ffde"
   findings:
     - "Passed 40 targeted Calc tests, 6 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "3d5d395e63ce65f93b881240684d476bd223ffde"
+  message: "🧪 5SFA8Q code: Cover Calc marked travel across input modes and block extension"
 comments:
   -
     author: "CODER"
     body: "Start: Review selected range keyboard travel against pinned Calc source and exercise actual grid."
+  -
+    author: "CODER"
+    body: "Verified: Passed 40 targeted Calc tests, 6 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 40 targeted Calc tests, 6 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:24:15.867Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 40 targeted Calc tests, 6 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:23:46.690Z"
+doc_updated_at: "2026-12-29T15:24:15.868Z"
 doc_updated_by: "CODER"
 description: "Compare existing Tab, Enter and arrow travel in marked cells with pinned Calc. Repair confirmed differences in movement and selection retention with focused regression tests."
 sections:
