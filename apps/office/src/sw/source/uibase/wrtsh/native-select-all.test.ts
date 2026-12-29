@@ -1,6 +1,7 @@
 /** @fileoverview Checks contextual Select All with real native ranges and literal section boundaries without upstream execution. */
 import { describe, expect, it, vi } from "vitest";
 import { SwDoc } from "../../core/doc/doc";
+import { projectWriterCharacterAttributes } from "../../core/txtnode/txatbase";
 import { SwPosition } from "../../core/crsr/pam";
 import { SwTableCursor } from "../../core/crsr/swcrsr";
 import { SwDocShell } from "../app/docsh";
@@ -451,6 +452,18 @@ it("keeps Select Table on the last rendered cell before a covered box", /** Chec
   expect(f.shell.SelectTable()).toBe(true);
   expect(f.shell.getShellCursor().GetPoint().GetNode().GetIndex()).toBe(last.GetIndex());
   point(f, last, last.Len());
+  const merged = required(f.cells[1]);
+  for (const op of ["select", "bold", "undo", "redo"]) {
+    if (op === "bold") expect(f.shell.ToggleCharacterFormat("bold")).toBe(true);
+    if (op === "undo") expect(f.shell.Undo()).toBe(true);
+    if (op === "redo") expect(f.shell.Redo()).toBe(true);
+    expect(f.shell.GetTableSel()).toHaveLength(4);
+    expect(f.shell.HasWholeTabSelection()).toBe(true);
+    point(f, last, last.Len());
+    expect(projectWriterCharacterAttributes(merged.GetCharacterItemsAt(1)).bold).toBe(
+      op === "bold" || op === "redo",
+    );
+  }
   f.shell.Close();
 });
 

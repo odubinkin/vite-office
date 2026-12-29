@@ -519,6 +519,8 @@ export type SwTableSelectionAxis = typeof SwTable.SEARCH_ROW | typeof SwTable.SE
 export class SwTableCursor extends SwCursor {
   /** Axis selected from a table edge, independent of the rectangle's dimensions. */
   public enhancedSelection: SwTableSelectionAxis | undefined;
+  /** The visible point can precede covered boxes at the end of a whole-table selection. */
+  public wholeTableSelection = false;
   private readonly selectedBoxes: SwTableBox[] = [];
   private changed = false;
   private tablePointNode = 0;
@@ -543,6 +545,7 @@ export class SwTableCursor extends SwCursor {
     // NewTableSelection uses SEARCH_NONE once either endpoint moves off
     // the range originally selected by a row or column edge gesture.
     this.enhancedSelection = undefined;
+    this.wholeTableSelection = false;
     this.tablePointNode = point.GetNodeIndex();
     this.tableMarkNode = mark.GetNodeIndex();
     this.tablePointContent = point.GetContentIndex();
@@ -650,9 +653,14 @@ export class SwTableCursor extends SwCursor {
     const table = start.StartOfSectionNode() as SwTableNode;
     if (table !== end.StartOfSectionNode()) return false;
     const boxes: SwTableBox[] = [];
-    table
-      .GetTable()
-      .CreateSelection(start, end, boxes, this.enhancedSelection ?? SwTable.SEARCH_NONE);
+    if (this.wholeTableSelection) {
+      // Preserve row order, including the covered members of vertical merges.
+      for (const row of table.GetTable().GetTabLines()) boxes.push(...row.GetTabBoxes());
+    } else {
+      table
+        .GetTable()
+        .CreateSelection(start, end, boxes, this.enhancedSelection ?? SwTable.SEARCH_NONE);
+    }
     this.ActualizeSelection(boxes);
     return true;
   }

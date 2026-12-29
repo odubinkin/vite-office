@@ -327,6 +327,7 @@ export interface SwUndoCursorState {
   /** Retains native table-mode endpoints separately from editing cell rings. */
   readonly tableSelection?: boolean;
   readonly enhancedSelection?: SwTableSelectionAxis;
+  readonly wholeTableSelection?: boolean;
   /** Command-target paragraph identity. */
   readonly activeParagraph: SwTextNode;
   /** Optional fixed selection endpoint; its presence retains direction. */
@@ -625,6 +626,7 @@ interface SwUndoCursorRange {
   readonly pendingCharacterItems: SfxItemSet;
   readonly tableSelection?: boolean;
   readonly enhancedSelection?: SwTableSelectionAxis;
+  readonly wholeTableSelection?: boolean;
 }
 
 /** Captures absolute coordinates without registering predicted post-action offsets in live text. @param state - Current shell boundary. @returns Owned numeric history. */
@@ -649,6 +651,7 @@ function captureCursorRange(state: SwUndoCursorState): SwUndoCursorRange {
   }
   return {
     ...(state.tableSelection === undefined ? {} : { tableSelection: state.tableSelection }),
+    ...(state.wholeTableSelection ? { wholeTableSelection: true } : {}),
     ...(state.enhancedSelection ? { enhancedSelection: state.enhancedSelection } : {}),
     range,
     pointIsStart,
@@ -666,6 +669,7 @@ function restoreCursorRange(document: SwDoc, state: SwUndoCursorRange): SwUndoCu
     if (state.pointIsStart) pam.Exchange();
     return {
       ...(state.tableSelection === undefined ? {} : { tableSelection: state.tableSelection }),
+      ...(state.wholeTableSelection ? { wholeTableSelection: true } : {}),
       ...(state.enhancedSelection ? { enhancedSelection: state.enhancedSelection } : {}),
       activeParagraph: document.GetNodes().at(state.activeNode) as SwTextNode,
       ...(pam.HasMark()

@@ -275,6 +275,11 @@ export class SwWrtShell extends SwFEShell {
       this.cursor.Assign(selection.GetMark());
       this.tableCursor = selection;
     }
+    // Keep GotoCurrTable endpoints for navigation without reducing the
+    // selected boxes to the rectangle between the visible paragraphs.
+    this.tableCursor.IsCursorMovedUpdate();
+    this.tableCursor.wholeTableSelection = true;
+    this.tableCursor.NewTableSelection();
     this.UpdateTableCursor();
     return true;
   }
@@ -1051,6 +1056,7 @@ export class SwWrtShell extends SwFEShell {
     const mark = this.getShellCursor().HasMark() ? this.getShellCursor().GetMark() : undefined;
     return {
       ...(this.tableCursor === undefined ? {} : { tableSelection: true }),
+      ...(this.tableCursor?.wholeTableSelection ? { wholeTableSelection: true } : {}),
       ...(this.tableCursor?.enhancedSelection
         ? { enhancedSelection: this.tableCursor.enhancedSelection }
         : {}),
@@ -1088,6 +1094,7 @@ export class SwWrtShell extends SwFEShell {
       this.tableCursor.Assign(point, mark);
       this.tableCursor.IsCursorMovedUpdate();
       this.tableCursor.enhancedSelection = state.enhancedSelection;
+      this.tableCursor.wholeTableSelection = state.wholeTableSelection === true;
       this.tableCursor.NewTableSelection();
       this.cursor.DeleteMark();
     }

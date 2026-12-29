@@ -2360,6 +2360,14 @@ test("Writer Select Table skips the last covered box for arrow travel", /** Chec
   const selected = page.locator('[data-writer-editor-selected="true"]');
   await expect(selected.getByText("Destination", { exact: true })).toBeAttached({ timeout: 2500 });
   await expectEndpoint(page, "Destination");
+  const merged = selected.locator("[data-writer-paragraph-id]").filter({ hasText: "Merged" });
+  await expect(merged).toBeVisible({ timeout: 2500 });
+  await page.keyboard.press("Control+b");
+  await expect(merged.locator("strong")).toHaveText("Merged", { timeout: 2500 });
+  await page.keyboard.press("Control+z");
+  await expect(merged).toBeVisible();
+  await expect(merged.locator("strong")).toHaveCount(0);
+  await expectEndpoint(page, "Destination");
   await travel(page, "ArrowLeft", "Destination");
   await expect(selected).toHaveCount(0);
   await page.keyboard.insertText("X");
