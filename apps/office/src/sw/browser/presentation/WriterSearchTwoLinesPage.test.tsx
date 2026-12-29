@@ -208,7 +208,16 @@ it("loads the native favorites and retains the recent order and font across open
     expect(
       within(picker.getByRole("group", { name: "Recent Characters" })).queryAllByRole("button"),
     ).toHaveLength(0);
-    fireEvent.click(shipped.getByRole("button", { name: "€ — Liberation Serif" }));
+    const euro = shipped.getByRole("button", { name: "€ — Liberation Serif" });
+    const yen = shipped.getByRole("button", { name: "¥ — Liberation Serif" });
+    fireEvent.keyDown(euro, { key: "ArrowRight" });
+    expect(yen).toHaveFocus();
+    expect(picker.getByRole("textbox", { name: "Hexadecimal" })).toHaveValue("A5");
+    fireEvent.doubleClick(yen);
+    fireEvent.keyDown(yen, { key: "Enter" });
+    expect(readCharacterList("recent")).toEqual([]);
+    fireEvent.keyDown(yen, { key: "ArrowLeft" });
+    expect(euro).toHaveFocus();
     expect(picker.getByRole("textbox", { name: "Font" })).toHaveValue("Liberation Serif");
     expect(picker.getByRole("textbox", { name: "Hexadecimal" })).toHaveValue("20AC");
     fireEvent.change(picker.getByRole("textbox", { name: "Hexadecimal" }), {

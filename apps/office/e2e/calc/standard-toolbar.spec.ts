@@ -357,3 +357,44 @@ test("Calc character grid inserts repeatedly before Enter closes the picker", /*
   await page.keyboard.press("Enter");
   await expect(page.getByRole("gridcell", { name: "A1 ABC", exact: true })).toHaveText("ABC");
 });
+
+test("Calc history previews on focus and activates only on Enter, Space or double click", /** Checks dialog selection and repeated frame dispatch. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page
+    .getByRole("toolbar", { name: "Calc standard toolbar" })
+    .getByRole("button", { name: "Symbol", exact: true })
+    .click();
+  await page.getByRole("button", { name: "More Characters…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Special Characters", exact: true });
+  const favorites = dialog.getByRole("group", { name: "Favorite Characters" }).getByRole("button");
+  const recent = dialog.getByRole("group", { name: "Recent Characters" }).getByRole("button");
+  const hex = dialog.getByRole("textbox", { name: "Hexadecimal" });
+  await hex.fill("41");
+  await dialog.getByRole("button", { name: "U+0041" }).click();
+  await page.keyboard.press("Space");
+  await expect(recent).toHaveCount(1);
+  await favorites.first().click();
+  await expect(hex).toHaveValue("20AC");
+  await page.keyboard.press("ArrowRight");
+  await expect(favorites.nth(1)).toBeFocused();
+  await expect(hex).toHaveValue("A5", { timeout: 1800 });
+  await expect(dialog.getByRole("textbox", { name: "Decimal", exact: true })).toHaveValue("165");
+  await favorites.nth(1).click({ button: "right" });
+  await expect(dialog.getByRole("menuitem", { name: "Remove" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(favorites.nth(1)).toBeFocused();
+  await favorites.nth(3).hover();
+  await expect(hex).toHaveValue("A5");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await favorites.nth(3).dblclick();
+  await recent.first().dblclick();
+  await expect(recent).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("gridcell", { name: "A1 A¥£©A", exact: true })).toHaveText("A¥£©A");
+});

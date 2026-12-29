@@ -491,8 +491,8 @@ export function SpecialCharacterDialog({
               rows={list === "recent" ? recent : favorites}
               resources={resources}
               label={label}
-              onChoose={chooseHistory}
-              onContext={chooseHistory}
+              onSelect={chooseHistory}
+              onActivate={insert}
               onChange={
                 /** Saves changes made from the context menu. @param rows - Updated list. @returns Nothing. */ (
                   rows,
@@ -554,9 +554,10 @@ export function CharacterHistoryGroup({
   rows,
   label,
   resources,
-  onChoose,
+  activateOnSingleClick = false,
   onInspect,
-  onContext,
+  onSelect,
+  onActivate,
   onChange,
   focusFallback,
 }: Readonly<{
@@ -565,18 +566,26 @@ export function CharacterHistoryGroup({
   rows: readonly CharAndFont[];
   label: CharacterDialogLabel;
   resources?: SvxCharacterMap | undefined;
-  onChoose: (choice: CharAndFont) => void;
+  activateOnSingleClick?: boolean;
   onInspect?: (choice: CharAndFont) => void;
-  onContext?: (choice: CharAndFont) => void;
+  onSelect: (choice: CharAndFont) => void;
+  onActivate?: ((choice: CharAndFont) => void) | undefined;
   onChange: (rows: readonly CharAndFont[]) => void;
   focusFallback: () => void;
 }>): React.JSX.Element {
   const [context, setContext] = useState<CharAndFont>();
   const menuOrigin = useRef<HTMLButtonElement>(null);
   const [cursor, setCursor] = useState(0);
-  /** Moves the icon view cursor without activating the character. @param event - Focused glyph key. @param index - Current history position. @returns Nothing. */
+  /** Handles native icon view travel and full-dialog activation. @param event - Focused glyph key. @param index - Current history position. @returns Nothing. */
   function travel(event: React.KeyboardEvent<HTMLButtonElement>, index: number): void {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      const choice = rows[index];
+      if (choice) onActivate?.(choice);
+      return;
+    }
     const last = rows.length - 1;
     const start = index - (index % columns);
     let next: number;
@@ -638,11 +647,21 @@ export function CharacterHistoryGroup({
                   ) => travel(event, index)
                 }
                 aria-label={`${row.character} — ${row.font}`}
-                onClick={/** Selects the saved character. @returns Nothing. */ () => onChoose(row)}
+                onDoubleClick={
+                  /** Dispatches to the live document frame. @returns Nothing. */ () => {
+                    if (!activateOnSingleClick) onActivate?.(row);
+                  }
+                }
+                onClick={
+                  /** Selects the saved character. @returns Nothing. */ () => {
+                    if (activateOnSingleClick) onActivate?.(row);
+                    else onSelect(row);
+                  }
+                }
                 onFocus={
                   /** Keeps one tab stop at the current icon. @returns Nothing. */ () => {
                     setCursor(index);
-                    onInspect?.(row);
+                    onSelect(row);
                   }
                 }
                 onPointerEnter={
@@ -653,7 +672,7 @@ export function CharacterHistoryGroup({
                   /** Shows the source Remove and Clear All actions. @param event - Pointer or keyboard context event. @returns Nothing. */
                   (event) => {
                     event.preventDefault();
-                    onContext?.(row);
+                    onSelect(row);
                     menuOrigin.current = event.currentTarget;
                     setContext(row);
                   }

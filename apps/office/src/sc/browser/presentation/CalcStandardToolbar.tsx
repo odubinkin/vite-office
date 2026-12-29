@@ -187,7 +187,9 @@ function CalcCharacterMapControl({
             rows={favorites}
             label={sourceLabel}
             resources={resources}
-            onChoose={dispatch}
+            activateOnSingleClick
+            onActivate={dispatch}
+            onSelect={setInspected}
             onInspect={setInspected}
             onChange={
               /** Saves the edited favorites list. @param rows - Remaining favorites. @returns Nothing. */ (
@@ -205,7 +207,9 @@ function CalcCharacterMapControl({
             rows={recent}
             label={sourceLabel}
             resources={resources}
-            onChoose={dispatch}
+            activateOnSingleClick
+            onActivate={dispatch}
+            onSelect={setInspected}
             onInspect={setInspected}
             onChange={
               /** Saves the edited recent list. @param rows - Remaining recent entries. @returns Nothing. */ (
