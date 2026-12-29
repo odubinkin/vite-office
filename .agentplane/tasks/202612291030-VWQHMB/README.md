@@ -1,10 +1,11 @@
 ---
 id: "202612291030-VWQHMB"
 title: "Check Calc keyboard travel across hidden and merged cells"
-status: "DOING"
+result_summary: "Skip redundant Calc protection checks across shared default columns"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0591ee459425aed04d78f715590a44ca0526be12"
   findings:
     - "Passed 66 targeted Calc tests across 6 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0591ee459425aed04d78f715590a44ca0526be12"
+  message: "🐛 VWQHMB code: Skip redundant Calc protection checks across shared default columns"
 comments:
   -
     author: "CODER"
     body: "Start: trace Calc table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 66 targeted Calc tests across 6 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 66 targeted Calc tests across 6 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T10:41:51.699Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 66 targeted Calc tests across 6 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T10:38:40.193Z"
+doc_updated_at: "2026-12-29T10:41:51.701Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc cursor and selection movement with pinned upstream on hidden and merged grid edges. Correct verified discrepancies and cover them with focused tests."
 sections:
