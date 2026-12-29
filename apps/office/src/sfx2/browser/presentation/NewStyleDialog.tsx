@@ -1,4 +1,5 @@
 /** @fileoverview Browser SfxNewStyleDlg from pinned sfx2/source/dialog/newstyle.cxx and sfx/ui/newstyle.ui. */
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { useLayoutEffect, useRef, useState } from "react";
 
 /** Presents native user-style list, protected builtin names and overwrite confirmation. @param props - Actual family pool projection and completion. @returns New Style from Selection dialog. */
@@ -20,17 +21,14 @@ export function NewStyleDialog({
   onSubmit: (name: string) => void;
 }>): React.JSX.Element {
   const entry = useRef<HTMLInputElement>(null),
-    messageBox = useRef<HTMLDivElement>(null);
+    response = useRef<HTMLButtonElement>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState<"reserved" | "overwrite">();
   useLayoutEffect(
     /** Native child message dialogs take focus and return it to the naming entry when dismissed. @returns Nothing. */
     () => {
-      if (message === undefined) (entry.current as HTMLInputElement).focus();
-      else
-        (
-          (messageBox.current as HTMLDivElement).querySelector("button") as HTMLButtonElement
-        ).focus();
+      if (message === undefined) entry.current?.focus();
+      else response.current?.focus();
     },
     [message],
   );
@@ -46,6 +44,11 @@ export function NewStyleDialog({
     if (reservedNames.includes(name)) setMessage("reserved");
     else if (names.includes(name)) setMessage("overwrite");
     else submit();
+  }
+  /** Activates the actual list row even if it was reached without a preceding click. @param selected - User style name. @returns Nothing. */
+  function activateStyle(selected: string): void {
+    setName(selected);
+    setMessage("overwrite");
   }
   return (
     <div
@@ -63,6 +66,7 @@ export function NewStyleDialog({
         /** Cancels the child confirmation before its parent dialog. @param event - Native key. @returns Nothing. */
         (event) => {
           if (event.key === "Escape") {
+            event.preventDefault();
             event.stopPropagation();
             if (message !== undefined) setMessage(undefined);
             else onCancel();
@@ -71,13 +75,10 @@ export function NewStyleDialog({
       }
     >
       <form
+        inert={message !== undefined}
         data-office-modal-panel={office || undefined}
         data-writer-modal-panel={!office || undefined}
-        className={
-          office
-            ? "office-dialog-form relative w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-2xl"
-            : "w-full max-w-sm bg-white"
-        }
+        className="office-dialog-panel w-96"
         onSubmit={
           /** Accepts only explicit user submission. @param event - Form event. @returns Nothing. */
           (event) => {
@@ -87,7 +88,7 @@ export function NewStyleDialog({
         }
       >
         {header}
-        <div className={office ? "px-4 py-3" : "writer-dialog-content"}>
+        <div className="office-dialog-content">
           <label className="block text-sm">
             {getText("sfx.new-style.prompt", "Enter new style name:")}
             <input
@@ -101,13 +102,13 @@ export function NewStyleDialog({
               }
             />
           </label>
-          <p className="mt-2 text-sm">
+          <p className="text-sm">
             {getText("sfx.new-style.category", "Custom styles for current document")}
           </p>
           <div
             role="listbox"
             aria-label={getText("sfx.new-style.styles", "Styles")}
-            className="mt-2 h-48 overflow-auto border border-slate-300"
+            className="h-48 overflow-auto rounded-lg border border-slate-300"
           >
             {names.map(
               /** Lists actual user-defined family names only. @param entry - Original name. @returns Selectable style. */
@@ -117,14 +118,24 @@ export function NewStyleDialog({
                   type="button"
                   role="option"
                   aria-selected={name === entry}
-                  className="block w-full px-2 text-left"
+                  className="block w-full wrap-anywhere px-2 text-left aria-selected:bg-indigo-50 aria-selected:text-indigo-800"
+                  onKeyDown={
+                    /** Native tree activation validates the chosen row on Enter. @param event - Row key. @returns Nothing. */
+                    (event) => {
+                      if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                      event.preventDefault();
+                      activateStyle(entry);
+                    }
+                  }
                   onClick={
                     /** Selects an existing user style without accepting. @returns Nothing. */
                     () => setName(entry)
                   }
                   onDoubleClick={
                     /** Original row activation requests overwrite approval. @returns Nothing. */
-                    () => setMessage("overwrite")
+                    () => {
+                      activateStyle(entry);
+                    }
                   }
                 >
                   {entry}
@@ -133,85 +144,73 @@ export function NewStyleDialog({
             )}
           </div>
         </div>
-        <div className={office ? "office-dialog-actions" : "writer-dialog-actions"}>
-          <button
-            type="button"
-            disabled
-            className={office ? "office-dialog-secondary mr-auto" : "mr-auto disabled:opacity-50"}
-          >
+        <div className="office-dialog-actions">
+          <button type="button" disabled className="office-dialog-secondary mr-auto">
             {getText("writer.common.help", "Help")}
           </button>
-          <button
-            type="button"
-            className={office ? "office-dialog-secondary" : undefined}
-            onClick={onCancel}
-          >
+          <button type="button" className="office-dialog-secondary" onClick={onCancel}>
             {getText("writer.common.cancel", "Cancel")}
           </button>
           <button
             type="submit"
-            className={office ? "office-dialog-primary" : "writer-dialog-primary"}
+            className="office-dialog-primary"
             disabled={name.replaceAll(" ", "").length === 0}
           >
             {getText("writer.common.ok", "OK")}
           </button>
         </div>
-        {message !== undefined && (
-          <div
-            ref={messageBox}
-            onKeyDown={
-              /** Keeps native child-message Tab navigation inside its own button row. @param event - Message key. @returns Nothing. */
-              (event) => {
-                if (event.key !== "Tab") return;
-                event.preventDefault();
-                event.stopPropagation();
-                const buttons = [
-                  ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
-                ];
-                const index = buttons.indexOf(
-                  event.currentTarget.ownerDocument.activeElement as HTMLButtonElement,
-                );
-                (
-                  buttons[
-                    (index + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length
-                  ] as HTMLButtonElement
-                ).focus();
-              }
-            }
+      </form>
+      {message !== undefined && (
+        <div className="absolute inset-0 z-10 grid place-items-center bg-slate-950/40">
+          <form
             role="alertdialog"
             aria-modal="true"
             aria-label={message === "reserved" ? "Style name is reserved" : "Overwrite style?"}
-            className="absolute inset-0 z-10 grid place-items-center bg-slate-950/40"
+            className="office-dialog-panel w-96"
+            onKeyDownCapture={handleDialogControls}
+            onSubmit={
+              /** VCL YesNo defaults to No. Both default responses return to the name field. @param event - Default response. @returns Nothing. */
+              (event) => {
+                event.preventDefault();
+                setMessage(undefined);
+              }
+            }
           >
-            <div className="max-w-sm space-y-4 bg-white p-6">
-              <p className="whitespace-pre-line">
-                {message === "reserved"
-                  ? getText(
-                      "sfx.new-style.reserved",
-                      "Name already exists as a default Style.\nPlease choose another name.",
-                    )
-                  : getText("sfx.new-style.overwrite", "Style already exists. Overwrite?")}
-              </p>
-              {message === "overwrite" && (
-                <button type="button" onClick={submit}>
-                  {getText("sfx.new-style.yes", "Yes")}
-                </button>
-              )}
+            <p className="office-dialog-content whitespace-pre-line wrap-anywhere">
+              {message === "reserved"
+                ? getText(
+                    "sfx.new-style.reserved",
+                    "Name already exists as a default Style.\nPlease choose another name.",
+                  )
+                : getText("sfx.new-style.overwrite", "Style already exists. Overwrite?")}
+            </p>
+            <div className="office-dialog-actions">
               <button
-                type="button"
-                onClick={
-                  /** Rejects overwrite or dismisses information without closing the parent. @returns Nothing. */
-                  () => setMessage(undefined)
+                ref={response}
+                type="submit"
+                className={
+                  message === "overwrite" ? "office-dialog-secondary" : "office-dialog-primary"
                 }
+                aria-keyshortcuts={message === "overwrite" ? "Alt+N" : undefined}
               >
                 {message === "overwrite"
                   ? getText("sfx.new-style.no", "No")
                   : getText("writer.common.ok", "OK")}
               </button>
+              {message === "overwrite" && (
+                <button
+                  type="button"
+                  className="office-dialog-primary"
+                  aria-keyshortcuts="Alt+Y"
+                  onClick={submit}
+                >
+                  {getText("sfx.new-style.yes", "Yes")}
+                </button>
+              )}
             </div>
-          </div>
-        )}
-      </form>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
