@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292120-50MQWS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:24:06.246Z",
+  "verdict": "pass",
+  "summary": "Disarm held Calc confirmation buttons on Escape",
+  "evaluated_sha": "b3a07e6b22e8d26a80f32e86df4a28e0c6af79bf",
+  "blueprint_digest": "473b7c0efbf62cf536c52a93813c2e0bf8c803bd5befe1ca8f04929bf6cb0f82",
+  "findings": [
+    "Passed 28 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292120-50MQWS/README.md",
+    "b3a07e6b22e8d26a80f32e86df4a28e0c6af79bf"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
