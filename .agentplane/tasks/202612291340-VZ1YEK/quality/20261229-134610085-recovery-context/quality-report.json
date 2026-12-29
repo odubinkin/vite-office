@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291340-VZ1YEK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T13:46:10.085Z",
+  "verdict": "pass",
+  "summary": "Keep Writer search and field dialog actions visible while scrolling",
+  "evaluated_sha": "42b5423a49e80296f029d7b2fc6c46c8441c8ca1",
+  "blueprint_digest": "15deb7caa58c017333f69ab08edcd2873e76383238e036a369eb074a0ae0d0c5",
+  "findings": [
+    "Passed 43 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291340-VZ1YEK/README.md",
+    "42b5423a49e80296f029d7b2fc6c46c8441c8ca1"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
