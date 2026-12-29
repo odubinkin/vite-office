@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291058-N7MTV1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T11:02:26.219Z",
+  "verdict": "pass",
+  "summary": "Match Calc frozen pane transitions during reference and page break drags",
+  "evaluated_sha": "c4c8d420950d358bc34c55ce2a23a22935ed15c4",
+  "blueprint_digest": "4dfc1d6147001f0d77e9ded2f2c15ff747877feecfbc465014dfd02b7f3431c9",
+  "findings": [
+    "Passed 47 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291058-N7MTV1/README.md",
+    "c4c8d420950d358bc34c55ce2a23a22935ed15c4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
