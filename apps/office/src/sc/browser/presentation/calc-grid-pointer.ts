@@ -83,10 +83,10 @@ export function measureCalcGridPointer(
   const cell = new ScAddress(
     pane === undefined
       ? xAxis.Hit(x)
-      : xAxis.SelectionHit(x === xBand.clipStart ? x - 1 : x, xBand),
+      : xAxis.SelectionHit(snap !== true && x === xBand.clipStart ? x - 1 : x, xBand),
     pane === undefined
       ? yAxis.Hit(y)
-      : yAxis.SelectionHit(y === yBand.clipStart ? y - 1 : y, yBand),
+      : yAxis.SelectionHit(snap !== true && y === yBand.clipStart ? y - 1 : y, yBand),
     view.CurrentTabForData(),
   );
   const pattern = document.GetPattern(cell);
@@ -320,8 +320,11 @@ export function calcGridDrag(
       }
       if (right) leadingX = false;
       if (down) leadingY = false;
-      const dx = x < 0 ? -1 : x >= width ? 1 : 0;
-      const dy = y < 0 ? -1 : y >= height ? 1 : 0;
+      // RFMouseMove and PagebreakMove scroll the window that captured the press.
+      // Normal split panes keep independent origins on both sides of the divider.
+      const captured = selectionPane(current, pane);
+      const dx = x < captured.left ? -1 : x >= (captured.right ?? width) ? 1 : 0;
+      const dy = y < captured.top ? -1 : y >= (captured.bottom ?? height) ? 1 : 0;
       const repeat = !!(dx || dy);
       const axes = repeat
         ? pan(grid, fixedX && leadingX ? 0 : dx, fixedY && leadingY ? 0 : dy, leadingX, leadingY)
@@ -332,6 +335,7 @@ export function calcGridDrag(
         axes ? { ...current, ...axes } : current,
         view,
         true,
+        pane,
       );
       return { point, repeat };
     },

@@ -45,8 +45,9 @@ function setup() {
     const [yb] = y.bands;
     assert(xb && yb);
     const { left, top } = calcGridInsets(viewData, viewport.rowHeight);
+    const inline = left + x.Position(xb, col) + scale * x.Extent(col, col);
     return {
-      clientX: left + x.Position(xb, col) + scale * x.Extent(col, col),
+      clientX: doc.IsLayoutRTL(0) ? grid.clientWidth - inline : inline,
       clientY: top + y.Position(yb, row) + scale * y.Extent(row, row),
       pointerId: 21,
     };
@@ -173,3 +174,55 @@ it("resizes references at the scrolled position on motion and release", /** Chec
     vi.useRealTimers();
   }
 });
+
+it.each([
+  [false, false],
+  [true, false],
+  [false, true],
+  [true, true],
+] as const)(
+  "scrolls the captured split while resizing a merged reference grip rtl=%s horizontal=%s",
+  /** Checks the real corner, pane scroll and formula on motion and release. @param rtl - Mirrored worksheet. @param horizontal - Scroll columns instead of rows. @returns Nothing. */
+  (rtl, horizontal) => {
+    vi.useFakeTimers();
+    const { controller, grid, frame, point, Close } = setup();
+    try {
+      act(
+        /** Splits after D or row five and merges the formula's C3 reference. @returns Nothing. */
+        () => {
+          const doc = controller.shell.GetDocument();
+          doc.SetLayoutRTL(0, rtl);
+          doc.FetchTable(0)?.SetMergedCells(2, 2, 3, 3);
+          controller.Select(horizontal ? 4 : 0, horizontal ? 0 : 5);
+          frame.GetDispatcher().Execute(".uno:SplitWindow");
+          controller.Select(5, 5);
+        },
+      );
+      const editor = screen.getByRole("textbox", { name: "Input line" });
+      fireEvent.focus(editor);
+      /** Checks both pane origins. @param offset - Expected leading pane origin. @returns Nothing. */
+      function checkPanes(offset: number) {
+        const viewport = controller.viewport;
+        expect(horizontal ? viewport.splitColumns?.first : viewport.splitRows?.first).toBe(offset);
+        expect(horizontal ? viewport.firstColumn : viewport.firstRow).toBe(horizontal ? 4 : 5);
+      }
+      checkPanes(0);
+      const from = point(3, 3, 0.96);
+      fireEvent.pointerMove(grid, from);
+      expect(grid).toHaveStyle({ cursor: "crosshair" });
+      const outside = point(4, horizontal ? 4 : 5);
+      fireEvent.pointerDown(grid, { ...from, button: 0 });
+      fireEvent.pointerMove(window, outside);
+      checkPanes(1);
+      expect(editor).toHaveValue(horizontal ? "=SUM($A$1:B2)+C3:F5" : "=SUM($A$1:B2)+C3:E7");
+      fireEvent.pointerUp(window, outside);
+      checkPanes(2);
+      expect(editor).toHaveValue(horizontal ? "=SUM($A$1:B2)+C3:G5" : "=SUM($A$1:B2)+C3:E8");
+      expect(controller.Address()).toBe("F6");
+    } finally {
+      cleanup();
+      Close();
+      vi.useRealTimers();
+    }
+  },
+);
