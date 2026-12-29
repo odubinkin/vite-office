@@ -1,10 +1,11 @@
 ---
 id: "202612292137-ZCZ1CZ"
 title: "Align Calc Navigator input and jump behavior with upstream"
-status: "DOING"
+result_summary: "Keep selected ranges and reveal Calc Navigator comment destinations"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f698b42bda1f8b5de39850422dfc720fdb1aa319"
   findings:
     - "Passed 35 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f698b42bda1f8b5de39850422dfc720fdb1aa319"
+  message: "🐛 ZCZ1CZ code: Keep selected ranges and reveal Calc Navigator comment destinations"
 comments:
   -
     author: "CODER"
     body: "Start: align selection and viewport handling for Navigator comment jumps."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:41:03.734Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:39:57.339Z"
+doc_updated_at: "2026-12-29T21:41:03.735Z"
 doc_updated_by: "CODER"
 description: "Audit existing Navigator coordinate fields and worksheet destinations against pinned LibreOffice, fix confirmed discrepancies and verify through targeted Calc and Chrome tests."
 sections:
