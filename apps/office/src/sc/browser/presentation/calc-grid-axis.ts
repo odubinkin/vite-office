@@ -294,6 +294,21 @@ export function firstVisible(band: CalcPaintBand, first: number, last: number): 
   );
 }
 
+/** Applies ScOutputData::DrawRefMark to a copy so painting never changes formula endpoints. @param view - Current sheet view. @param reference - Logical formula range. @returns Ordered bounds including a merged end cell. */
+export function getReferencePaintRange(view: ScViewData, reference: ScRange): ScRange {
+  const range = new ScRange(reference);
+  range.PutInOrder();
+  const [, , firstTab, right, bottom, lastTab] = range.GetVars();
+  const tab = view.CurrentTabForData();
+  if (tab < firstTab || tab > lastTab) return range;
+  const lastCol: [number] = [right],
+    lastRow: [number] = [bottom];
+  view.GetDocument().ExtendMerge(right, bottom, lastCol, lastRow, tab);
+  range.aEnd.SetCol(lastCol[0]);
+  range.aEnd.SetRow(lastRow[0]);
+  return range;
+}
+
 /** Resolves the original merge rectangle, including a hidden origin, from the document attributes. @param document - Actual Calc document. @param cell - Visible candidate. @param pattern - Actual candidate attributes. @returns Complete source range, if merged. */
 export function getMergedCellRange(
   document: ScDocument,

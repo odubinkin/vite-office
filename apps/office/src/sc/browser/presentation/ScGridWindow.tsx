@@ -28,6 +28,7 @@ import {
   cellInsets,
   firstVisible,
   getMergedCellRange,
+  getReferencePaintRange,
   getGridHeaderMark,
   paneClip,
   CalcGridAxis,
@@ -140,6 +141,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const showNoteMarks = options.GetOption(ViewOption.NOTES);
   const syntaxMode = viewData.IsSyntaxMode();
   const sheetRtl = document.IsLayoutRTL(tab);
+  const reference = props.referenceRange
+    ? getReferencePaintRange(viewData, props.referenceRange)
+    : null;
   const inline = sheetRtl ? "right" : "left";
   const headers = viewData.IsHeaderMode();
   const {
@@ -1039,7 +1043,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         />
                         <ScGridRangeHighlight
                           sort={props.sortHighlight}
-                          reference={props.referenceRange}
+                          reference={reference}
                           {...{ position, firstCol, firstRow, lastCol, lastRow, sheetRtl }}
                         />
                         {editing && active ? null : hideValue ? (

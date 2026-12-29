@@ -1,6 +1,6 @@
 /** @fileoverview Original worksheet RangeFinder frames painted in the active browser panes. */
 import { browserColor } from "../../../vcl/browser/color";
-import { ScRange } from "../../inc/address";
+import { getReferencePaintRange } from "./calc-grid-axis";
 import type { ScRangeFindList } from "../../source/ui/app/rfindlst";
 import type { ScViewData } from "../../source/ui/view/viewdata";
 import type { CalcGridPointerGeometry } from "./calc-grid-pointer";
@@ -18,23 +18,18 @@ export function ScRangeFinderOverlay({
   if (list.IsHidden()) return null;
   const { xAxis, yAxis, headerWidth, headerHeight } = geometry;
   const tab = view.CurrentTabForData();
-  const doc = view.GetDocument();
   const areas = list.GetEntries().flatMap(
     /** Orders original endpoints only for painting and applies the source same-tab rule. @param entry - Reference. @param index - Native painting order. @returns Visible mark if present. */
     (entry, index) => {
-      const range = new ScRange(entry.aRef);
-      range.PutInOrder();
+      const range = getReferencePaintRange(view, entry.aRef);
       const [left, top, firstTab, right, bottom, lastTab] = range.GetVars();
       if (firstTab < tab || lastTab > tab) return [];
-      const lastCol: [number] = [right];
-      const lastRow: [number] = [bottom];
-      doc.ExtendMerge(right, bottom, lastCol, lastRow, tab);
       return [
         {
           left,
           top,
-          right: lastCol[0],
-          bottom: lastRow[0],
+          right,
+          bottom,
           color: browserColor(entry.nColor),
           index,
         },

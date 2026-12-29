@@ -1,7 +1,8 @@
 /** @fileoverview Mounted formula-line and inline pointer reference entry over the production Calc owners. */
 import { afterEach, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createCalcModuleFactory } from "../composition/calc-module";
+import { createCalcSession, createCalcModuleFactory } from "../composition/calc-module";
+import { CalcWorkbench } from "./calc-workbench";
 afterEach(/** Releases document and VCL tracking lifetime. @returns Nothing. */ () => cleanup());
 it("retains the input line while clicking and dragging actual grid references", /** Actual React controls keep caret,draft and source cursor owners synchronized. @returns Nothing. */ () => {
   render(createCalcModuleFactory().createWorkspace());
@@ -42,3 +43,49 @@ it("points whole columns and replaces inline references without leaving the edit
   fireEvent.keyDown(editor, { key: "Escape" });
   expect(screen.queryByRole("textbox", { name: "Edit cell A1" })).toBe(null);
 });
+
+it.each([false, true])(
+  "paints the entire merged reference outline during arrow travel rtl=%s",
+  /** Verifies the single-cell reference and a reversed Shift range. @param rtl - Mirrored grid. @returns Nothing. */
+  (rtl) => {
+    const session = createCalcSession();
+    const c = session.controller;
+    try {
+      const doc = c.shell.GetDocument();
+      doc.SetLayoutRTL(0, rtl);
+      doc.FetchTable(0)?.SetMergedCells(3, 3, 4, 4);
+      c.Select(2, 3);
+      render(<CalcWorkbench {...session} />);
+      const grid = screen.getByRole("grid");
+      fireEvent.keyDown(grid, { key: "=" });
+      const editor = screen.getByRole("textbox", { name: "Edit cell C4" });
+      fireEvent.keyDown(editor, { key: rtl ? "ArrowLeft" : "ArrowRight" });
+      expect(editor).toHaveValue("=D4");
+      const cell = screen.getByRole("gridcell", { name: /^D4(?:\s|$)/ });
+      const selector = '[data-calc-reference="true"]';
+      const outline = cell.querySelector<HTMLElement>(selector);
+      expect(outline?.style.borderTopWidth).toBe("2px");
+      expect(outline?.style.borderLeftWidth).toBe("2px");
+      expect(outline?.style.borderRightWidth).toBe("2px");
+      expect(outline?.style.borderBottomWidth).toBe("2px");
+      expect(c.ReferenceRange()?.aEnd.GetVars()).toEqual([3, 3, 0]);
+      fireEvent.keyDown(editor, { key: rtl ? "ArrowRight" : "ArrowLeft", shiftKey: true });
+      expect(editor).toHaveValue("=C4:E5");
+      expect(grid.querySelectorAll(selector)).toHaveLength(3);
+      const bottom = screen
+        .getByRole("gridcell", { name: /^C5(?:\s|$)/ })
+        .querySelector<HTMLElement>(selector);
+      expect(bottom?.style.borderBottomWidth).toBe("2px");
+      expect(
+        cell.querySelector<HTMLElement>(selector)?.style[
+          rtl ? "borderLeftWidth" : "borderRightWidth"
+        ],
+      ).toBe("2px");
+      expect(c.viewData.GetRefEndX()).toBe(2);
+      expect(c.viewData.GetRefEndY()).toBe(3);
+      expect(c.Address()).toBe("C4");
+    } finally {
+      session.Close();
+    }
+  },
+);
