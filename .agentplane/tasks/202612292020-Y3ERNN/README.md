@@ -1,10 +1,11 @@
 ---
 id: "202612292020-Y3ERNN"
 title: "Align Writer table dimension dialog controls and viewport behavior"
-status: "DOING"
+result_summary: "Align Writer table size controls and restore editor focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "497df27ce60ffd69dd1dc9bb3560b7445fd0ea4e"
   findings:
     - "Passed 13 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "497df27ce60ffd69dd1dc9bb3560b7445fd0ea4e"
+  message: "🐛 Y3ERNN code: Align Writer table size controls and restore editor focus"
 comments:
   -
     author: "CODER"
     body: "Start: Align existing Writer dimension dialogs with native keyboard and spin behavior using shared controls. Verify accepted changes, cancellation, focus, compact layout and viewport restoration on later pages. Correct verified differences without adding commands."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:28:28.846Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:27:23.590Z"
+doc_updated_at: "2026-12-29T20:28:28.847Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer row height and column width dialogs to pinned LibreOffice. Repair confirmed numeric, focus, keyboard and layout deviations and verify document position with targeted tests."
 sections:
