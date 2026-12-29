@@ -1,10 +1,11 @@
 ---
 id: "202612291655-GRVQMM"
 title: "Align Writer insertion commands with protected cursor state"
-status: "DOING"
+result_summary: "Respect protected Writer selections in hyperlink, bookmark and field commands"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "65236b0811bc5c764b752b49b2b026147d1fff9c"
   findings:
     - "Passed 98 targeted Writer tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "65236b0811bc5c764b752b49b2b026147d1fff9c"
+  message: "🐛 GRVQMM code: Respect protected Writer selections in hyperlink, bookmark and field commands"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer insert commands in protected table selections."
+  -
+    author: "CODER"
+    body: "Verified: Passed 98 targeted Writer tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 98 targeted Writer tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:00:12.136Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 98 targeted Writer tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:59:04.518Z"
+doc_updated_at: "2026-12-29T17:00:12.137Z"
 doc_updated_by: "CODER"
 description: "Audit connected Writer insertion commands against pinned LibreOffice, correct protected cell availability and verify recovery through targeted tests."
 sections:
