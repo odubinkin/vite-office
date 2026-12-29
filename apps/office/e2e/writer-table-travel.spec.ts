@@ -1324,10 +1324,14 @@ test("Writer Shift+Down extends past covered fragments of a split merge", /** Ch
   await expect(selected.getByText("R41C0", { exact: true })).toHaveCount(0);
   await expect(selected.getByText("R1C0", { exact: true })).toBeInViewport();
   await expect(painted).toHaveCount(count, { timeout: 2000 });
+  const outlines = page.locator("[data-writer-selection-outline] path");
+  // One outline for the master and one for each selected follow fragment.
+  await expect(outlines).toHaveCount(count + 1);
   await travel(page, "Shift+ArrowDown", "R41C0");
   await expect(selected.getByText("R41C0", { exact: true })).toBeInViewport();
   await page.keyboard.press("Escape");
   await expect(selected).toHaveCount(0);
+  await expect(outlines).toHaveCount(0);
 });
 
 /** Opens the active copy of the heading and checks its editing restrictions. @param page - Writer window. @param reverse - Start in the right cell. @returns Live cell locators and table command. */
@@ -2854,4 +2858,35 @@ test("Writer paints selection over authored fills and preserves them for print a
   await page.emulateMedia({ media: "screen", forcedColors: "none" });
   for (const [index, pixels] of before.entries())
     expect((await strip(index)).equals(pixels)).toBe(true);
+});
+
+test("Writer removes shared edges of selected cells beside a vertical merge", /** Checks the rendered perimeter and selection lifetime. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await selectCoveredTable(page);
+  const table = page.getByRole("table", { name: "Outer", exact: true });
+  const cells = table.locator("[data-writer-editor-selected]");
+  await expect(cells).toHaveCount(3);
+  expect(
+    await cells.evaluateAll(
+      /** Checks that individual cells retain no separate highlight outlines. @param boxes - Selected cells. @returns Active outlines. */
+      (boxes) =>
+        boxes.filter((box) => getComputedStyle(box, "::after").outlineStyle !== "none").length,
+    ),
+  ).toBe(0);
+  const path = page.locator("[data-writer-selection-outline] path");
+  await expect(path).toHaveCount(1);
+  const bounds = await table.boundingBox();
+  if (!bounds) throw Error("Missing selected table");
+  const length = await path.evaluate(
+    /** Measures every drawn segment, including any stray internal edges. @param element - Selection path. @returns Total stroke length. */
+    (element) => (element as SVGPathElement).getTotalLength(),
+  );
+  expect(length).toBeCloseTo(2 * (bounds.width + bounds.height), 0);
+  await expect(path).toHaveCSS("pointer-events", "none");
+  await page.emulateMedia({ media: "print" });
+  await expect(path).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await page.keyboard.press("Escape");
+  await expect(path).toHaveCount(0);
 });

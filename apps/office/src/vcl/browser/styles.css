@@ -498,8 +498,6 @@ a {
     inset: 0;
     pointer-events: none;
     background-color: color-mix(in srgb, Highlight 25%, transparent);
-    outline: 1px solid Highlight;
-    outline-offset: -1px;
   }
 }
 
@@ -508,7 +506,12 @@ a {
     forced-color-adjust: none;
     background-color: transparent;
     backdrop-filter: invert(1);
-    outline: none;
+  }
+}
+
+@media print, (forced-colors: active) {
+  [data-writer-selection-outline] {
+    display: none;
   }
 }
 

@@ -14,6 +14,7 @@ import { isInProtectedTable } from "../../source/core/crsr/trvltbl";
 import { SwTableNode } from "../../source/core/docnode/node";
 import { SwTabFrame, type SwTablePrintArea } from "../../source/core/layout/tabfrm";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { WriterTableSelectionOutline } from "./WriterTableSelectionOutline";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import type { SvxBoxItem } from "../../../editeng/source/items/frmitems";
 import { browserBorderLine } from "../../../svx/browser/dialog/border-line";
@@ -129,9 +130,10 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
       (sum, width) => sum + width,
       0,
     );
+    let hasSelectedCells = false;
     const area = printArea ?? nativeTable.Format(availableWidth ?? format.width ?? columnWidth);
     return (
-      <div className="max-w-full" data-writer-table={table.GetName()}>
+      <div className="relative max-w-full" data-writer-table={table.GetName()}>
         <table
           aria-label={table.GetName()}
           data-writer-table-node={table.GetTableNode().GetIndex()}
@@ -364,16 +366,15 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                             content
                           );
                         const CellTag = rowIndex < table.GetRowsToRepeat() ? "th" : "td";
+                        const selected =
+                          !isRepeatedHeadline &&
+                          selectedBoxes?.includes(cell.GetStartNode().GetIndex()) === true;
+                        if (selected) hasSelectedCells = true;
                         return (
                           <CellTag
                             data-writer-table-box={cell.GetStartNode().GetIndex()}
                             data-writer-covered-cell={signedSpan < 1 ? "true" : undefined}
-                            data-writer-editor-selected={
-                              !isRepeatedHeadline &&
-                              selectedBoxes?.includes(cell.GetStartNode().GetIndex()) === true
-                                ? "true"
-                                : undefined
-                            }
+                            data-writer-editor-selected={selected ? "true" : undefined}
                             data-writer-border-guide={
                               [0, 1, 2, 3].every(
                                 /** Checks native painted border absence. @param edge - Side. @returns Whether empty. */ (
@@ -452,6 +453,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
             )}
           </tbody>
         </table>
+        {hasSelectedCells && <WriterTableSelectionOutline />}
       </div>
     );
   } finally {
