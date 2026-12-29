@@ -2890,3 +2890,64 @@ test("Writer removes shared edges of selected cells beside a vertical merge", /*
   await page.keyboard.press("Escape");
   await expect(path).toHaveCount(0);
 });
+
+test("Writer keeps the selection hairline on a merged table across device scales and scrolling", /** Checks an active perimeter without reselecting cells. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 520 });
+  await selectCoveredTable(page);
+  const table = page.getByRole("table", { name: "Outer", exact: true });
+  const path = page.locator("[data-writer-selection-outline] path");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const session = await page.context().newCDPSession(page);
+  try {
+    for (const deviceScaleFactor of [1, 2, 1.25, 1]) {
+      await session.send("Emulation.setDeviceMetricsOverride", {
+        width: 1100,
+        height: 520,
+        mobile: false,
+        deviceScaleFactor,
+      });
+      expect(
+        await page.evaluate(
+          /** Reads the simulated screen density. @returns Device scale. */
+          () => window.devicePixelRatio,
+        ),
+      ).toBe(deviceScaleFactor);
+      await expect
+        .poll(
+          /** Measures the stroke in device pixels after each screen change. @returns Rendered thickness. */
+          () =>
+            path.evaluate(
+              /** Converts the SVG stroke to screen pixels. @param element - Painted perimeter. @returns Device width. */
+              (element) =>
+                parseFloat(getComputedStyle(element).strokeWidth) *
+                Math.abs((element as SVGPathElement).getScreenCTM()?.a ?? 0) *
+                window.devicePixelRatio,
+            ),
+          { timeout: 2000 },
+        )
+        .toBeCloseTo(1, 3);
+      const scrolled = await canvas.evaluate(
+        /** Moves the page while retaining the active table cursor. @param port - Document viewport. @returns Distance scrolled. */
+        (port) => {
+          const start = port.scrollTop;
+          port.scrollTop = start > 25 ? start - 20 : start + 20;
+          return Math.abs(port.scrollTop - start);
+        },
+      );
+      expect(scrolled).toBeGreaterThan(0);
+      const rect = await table.boundingBox();
+      const outline = await path.evaluate(
+        /** Reads the centerline without the SVG stroke hit area. @param element - Outline. @returns Projected bounds. */
+        (element) => element.getBoundingClientRect().toJSON() as DOMRect,
+      );
+      if (!rect) throw Error("Missing selected table");
+      for (const key of ["x", "y", "width", "height"] as const)
+        expect(outline[key]).toBeCloseTo(rect[key], 1);
+    }
+  } finally {
+    await session.send("Emulation.clearDeviceMetricsOverride");
+    await session.detach();
+  }
+});

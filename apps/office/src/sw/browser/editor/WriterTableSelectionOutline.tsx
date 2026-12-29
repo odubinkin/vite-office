@@ -49,10 +49,16 @@ export function WriterTableSelectionOutline() {
         ":scope > tbody > tr > [data-writer-editor-selected]",
       );
       if (!path || !svg || !cells?.length) return;
+      const view = svg.ownerDocument.defaultView;
+      let resolution: MediaQueryList | undefined;
       /** Projects viewport coordinates into local SVG units including zoom. @returns Nothing. */
       const paint = () => {
         const matrix = svg.getScreenCTM?.();
         if (!matrix || !matrix.a || !matrix.d) return;
+        // DrawingLayer uses a hairline in device space, even when a window
+        // moves between screens without resizing the table.
+        const scale = Math.hypot(matrix.a, matrix.b) * (view?.devicePixelRatio || 1);
+        path.setAttribute("stroke-width", String(1 / scale));
         const horizontal: Edges = new Map(),
           vertical: Edges = new Map();
         for (const cell of cells) {
@@ -68,11 +74,20 @@ export function WriterTableSelectionOutline() {
         }
         path.setAttribute("d", segments(horizontal, true) + segments(vertical, false));
       };
-      paint();
-      if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(paint);
-      for (const cell of cells) observer.observe(cell);
-      return () => observer.disconnect();
+      /** Re-arm at the new density so subsequent screen changes also repaint. @returns Nothing. */
+      function watchResolution() {
+        resolution = view?.matchMedia?.(`(resolution: ${view.devicePixelRatio}dppx)`);
+        resolution?.addEventListener("change", watchResolution, { once: true });
+        paint();
+      }
+      watchResolution();
+      const observer =
+        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(paint);
+      for (const cell of cells) observer?.observe(cell);
+      return () => {
+        observer?.disconnect();
+        resolution?.removeEventListener("change", watchResolution);
+      };
     },
   );
   return (
