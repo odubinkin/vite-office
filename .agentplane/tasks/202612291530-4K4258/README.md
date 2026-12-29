@@ -1,10 +1,11 @@
 ---
 id: "202612291530-4K4258"
 title: "Align existing Calc data dialog notebooks with VCL"
-status: "DOING"
+result_summary: "Align Calc Sort, Subtotals and Validity dialog navigation and compact layouts"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "726f28d4655c4ab8e3ad7961a1a7842c925f8f38"
   findings:
     - "Passed 36 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "726f28d4655c4ab8e3ad7961a1a7842c925f8f38"
+  message: "🐛 4K4258 code: Align Calc Sort, Subtotals and Validity dialog navigation and compact layouts"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc sort, subtotal and validation surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 36 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 36 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:35:28.191Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 36 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:34:21.574Z"
+doc_updated_at: "2026-12-29T15:35:28.191Z"
 doc_updated_by: "CODER"
 description: "Audit existing Calc data dialogs including sorting for opaque surfaces, compact layouts and keyboard behavior. Repair discrepancies and verify using targeted tests."
 sections:
