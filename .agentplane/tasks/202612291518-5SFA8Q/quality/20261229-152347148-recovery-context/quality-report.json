@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291518-5SFA8Q",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:23:47.148Z",
+  "verdict": "pass",
+  "summary": "Cover Calc marked travel across input modes and block extension",
+  "evaluated_sha": "3d5d395e63ce65f93b881240684d476bd223ffde",
+  "blueprint_digest": "e4005fb405807054a251ce32008a6ebb042a3df2a6bdbfff704b9f7731780b1b",
+  "findings": [
+    "Passed 40 targeted Calc tests, 6 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291518-5SFA8Q/README.md",
+    "3d5d395e63ce65f93b881240684d476bd223ffde"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
