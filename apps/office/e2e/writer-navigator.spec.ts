@@ -259,9 +259,8 @@ test("Writer Navigator opens from View and returns the cursor to a native headin
   await expect(heading).toBeVisible();
 });
 
-test("Writer Navigator heading tools move and relevel the selected chapter", /** Uses the real editing surface and heading tools, including movement without sublevels. @param fixtures - Browser test inputs. @param fixtures.page - Writer page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Creates a heading with a nested child followed by a peer. @param page - Writer workspace. @returns Mounted document paragraphs. */
+async function openHeadingBranch(page: Page) {
   await page.goto("/writer", { waitUntil: "domcontentloaded" });
   const paragraphs = page.locator("[data-writer-paragraph-id]");
   await paragraphs.first().click();
@@ -285,6 +284,45 @@ test("Writer Navigator heading tools move and relevel the selected chapter", /**
       .click();
   }
   await page.keyboard.press("F5");
+  return paragraphs;
+}
+
+for (const keypad of [false, true])
+  test(`Writer Navigator branch collapse discards hidden selections keypad=${keypad}`, /** Checks active-row expansion and selection after restoring a branch. @param fixtures - Browser test inputs. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const paragraphs = await openHeadingBranch(page);
+    const panel = page.getByRole("dialog", { name: "Navigator", exact: true });
+    const tree = panel.getByRole("tree");
+    const first = tree.getByRole("treeitem", { name: "First", exact: true });
+    const child = tree.getByRole("treeitem", { name: "Child", exact: true });
+    await first.click();
+    await first.press("Control+Enter");
+    await expect(tree).toHaveAttribute("aria-multiselectable", "true");
+    await child.click();
+    await first.click({ modifiers: ["ControlOrMeta"] });
+    await expect(tree.getByRole("treeitem", { selected: true })).toHaveCount(2);
+    await page.keyboard.press(keypad ? "NumpadSubtract" : "ArrowLeft");
+    await expect(child).toHaveCount(0, { timeout: 1500 });
+    await expect(first).toBeFocused();
+    await page.keyboard.press(keypad ? "NumpadAdd" : "ArrowRight");
+    await expect(child).toBeVisible();
+    await expect(child).toHaveAttribute("aria-selected", "false", { timeout: 1500 });
+    await expect(first).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowRight");
+    await expect(first).toBeFocused({ timeout: 1500 });
+    await page.keyboard.press("ArrowDown");
+    await expect(child).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(first).toBeFocused();
+    await expect(tree.getByRole("treeitem", { selected: true })).toHaveCount(1);
+    await expect(paragraphs).toHaveText(["First", "Child", "Second"]);
+  });
+
+test("Writer Navigator heading tools move and relevel the selected chapter", /** Uses the real editing surface and heading tools, including movement without sublevels. @param fixtures - Browser test inputs. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const paragraphs = await openHeadingBranch(page);
   const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
   const tools = navigator.getByRole("toolbar", { name: "Heading Tools" });
   await expect(tools).toBeHidden();

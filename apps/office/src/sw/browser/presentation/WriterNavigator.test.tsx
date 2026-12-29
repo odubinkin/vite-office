@@ -934,6 +934,52 @@ it("sorts only the chosen category, flattening headings without changing their d
   }
 });
 
+it("keeps recursive keypad disclosure inside the active Navigator chapter", /** Verifies the single-root collapse boundary, range reset and expansion depth. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const doc = session.view.GetWrtShell().GetDoc();
+  const tree = session.view.GetNavigator();
+  const originalRoot = tree.GetRootType();
+  try {
+    for (const [index, level] of [1, 2, 3, 1, 2].entries()) {
+      const node = index ? doc.nodes.MakeTextNode() : doc.paragraphs[0];
+      assert(node);
+      node.SetText("Heading " + index);
+      node.SetAttrOutlineLevel(level);
+    }
+    session.view.ToggleNavigator();
+    render(<WriterWorkbench view={session.view} isActive />);
+    const nav = within(screen.getByRole("dialog", { name: "Navigator" }));
+    const first = nav.getByRole("treeitem", { name: "Heading 0" });
+    const nested = nav.getByRole("treeitem", { name: "Heading 1" });
+    act(
+      /** Focuses the nested heading before entering root mode. @returns Nothing. */ () =>
+        nested.focus(),
+    );
+    fireEvent.click(nested);
+    fireEvent.keyDown(nested, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(nested, { key: "-", code: "NumpadSubtract", ctrlKey: true });
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    expect(nav.queryByRole("treeitem", { name: "Heading 1" })).toBeNull();
+    expect(nav.getByRole("treeitem", { name: "Heading 4" })).toBeVisible();
+    fireEvent.keyDown(first, { key: "+", code: "NumpadAdd" });
+    expect(nav.getByRole("treeitem", { name: "Heading 1" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(nav.queryByRole("treeitem", { name: "Heading 2" })).toBeNull();
+    fireEvent.keyDown(first, { key: "+", code: "NumpadAdd", ctrlKey: true });
+    expect(nav.getByRole("treeitem", { name: "Heading 2" })).toBeVisible();
+    expect(nav.getAllByRole("treeitem", { selected: true })).toEqual([first]);
+    fireEvent.keyDown(first, { key: "ArrowRight", altKey: true });
+    expect(first).toHaveFocus();
+  } finally {
+    cleanup();
+    tree.SetRootType(originalRoot);
+    session.Close();
+  }
+});
+
 it("uses the active heading for root, subtree and chapter keyboard commands", /** Exercises the same native operations as the heading tools. @returns Nothing. */ () => {
   const session = createWriterDocumentSession();
   const shell = session.view.GetWrtShell(),

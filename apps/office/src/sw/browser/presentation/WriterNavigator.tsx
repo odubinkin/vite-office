@@ -320,15 +320,7 @@ export function WriterNavigator({
 
   /** Expands or collapses the selected native tree row. @param row - Content heading or group. @returns Nothing. */
   function toggle(row: NavigatorRow): void {
-    if (!row.children) return;
-    setCollapsed(
-      /** Keeps other native entries and their expansion state. @param previous - Current closed entries. @returns Updated tree state. */
-      (previous) => {
-        const next = new Set(previous);
-        if (!next.delete(row.id)) next.add(row.id);
-        return next;
-      },
-    );
+    if (row.children) toggleBranch(row, [row.id]);
   }
 
   /** Activates a content row through the actual Writer cursor. @param row - Existing tree entry. @param selectTo - Extend from the Writer cursor. @returns Nothing. */
@@ -506,7 +498,7 @@ export function WriterNavigator({
     if (primary && (event.code === "NumpadMultiply" || event.key === "*")) {
       event.preventDefault();
       event.stopPropagation();
-      toggleBranch(expandableBranch(selectedRow));
+      toggleBranch(selectedRow, expandableBranch(selectedRow));
       return;
     }
     if (primary && !selectedRow.group && selectedRow.type === "outline") {
@@ -568,11 +560,33 @@ export function WriterNavigator({
       case "End":
         next = rows.at(-1);
         break;
+      case "+":
+      case "-": {
+        if (event.altKey) return;
+        const collapse = event.key === "-";
+        if (!selectedRow.children || (collapse && collapsed.has(selectedRow.id))) break;
+        let owner = selectedRow;
+        // SvImpLBox::CollapseTo stops below a single content root.
+        if (primary && collapse && root && owner.level > 2) {
+          for (let i = index - 1; i >= 0; i--) {
+            const ancestor = rows[i];
+            if (ancestor?.level === 2) {
+              owner = ancestor;
+              break;
+            }
+          }
+        }
+        const recursive = primary && !(collapse && root && owner.group);
+        toggleBranch(owner, recursive ? expandableBranch(owner) : [owner.id], collapse);
+        if (owner !== selectedRow) next = owner;
+        break;
+      }
       case "ArrowRight":
+        if (event.altKey) return;
         if (collapsed.has(selectedRow.id)) toggle(selectedRow);
-        else if (selectedRow.children) next = rows[index + 1];
         break;
       case "ArrowLeft":
+        if (event.altKey) return;
         if (selectedRow.children && !collapsed.has(selectedRow.id)) toggle(selectedRow);
         else
           next = rows.find(
@@ -607,7 +621,7 @@ export function WriterNavigator({
     event.preventDefault();
     event.stopPropagation();
     if (!next) return;
-    if (multiple && primary && !event.shiftKey) setSelected(next.id);
+    if (multiple && primary && (!event.shiftKey || event.key === "-")) setSelected(next.id);
     else select(next, event.shiftKey, primary);
     const entry = rowRefs.current.get(next.id);
     entry?.focus({ preventScroll: true });
@@ -627,14 +641,24 @@ export function WriterNavigator({
     });
   }
 
-  /** Expands the whole branch unless every parent is already open. @param branch - Expandable identities in document order. @returns Nothing. */
-  function toggleBranch(branch: readonly string[]): void {
+  /** Applies a disclosure or a recursive branch command.
+   * @param row - Root of the affected branch.
+   * @param branch - Expandable identities in document order.
+   * @param close - Explicit keypad direction, or toggle based on expansion.
+   * @returns Nothing.
+   */
+  function toggleBranch(row: NavigatorRow, branch: readonly string[], close?: boolean): void {
     if (!branch.length) return;
     const next = new Set(collapsed);
-    const collapse = branch.every(
-      /** Checks existing state. @param id - Row. @returns Whether expanded. */ (id) =>
-        !collapsed.has(id),
-    );
+    const collapse =
+      close ??
+      branch.every(
+        /** Checks existing state. @param id - Row. @returns Whether expanded. */ (id) =>
+          !collapsed.has(id),
+      );
+    // CollapsingEntry clears the range anchor. EntryCollapsed reselects
+    // the surviving cursor so hidden headings cannot rejoin later commands.
+    if (collapse) select(row);
     for (const id of branch)
       if (collapse) next.add(id);
       else next.delete(id);
@@ -716,7 +740,7 @@ export function WriterNavigator({
       label,
       toggleOutlineBranch:
         /** Applies the native expand or collapse operation to the whole outline branch. @returns Nothing. */ () => {
-          toggleBranch(branch);
+          toggleBranch(row, branch);
         },
       goTo: /** Moves the Writer cursor to the content entry. @returns Nothing. */ () =>
         activate(row),
