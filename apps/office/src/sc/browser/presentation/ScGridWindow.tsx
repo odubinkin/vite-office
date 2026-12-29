@@ -29,6 +29,7 @@ import {
   firstVisible,
   getMergedCellRange,
   getReferencePaintRange,
+  referenceEdges,
   getGridHeaderMark,
   paneClip,
   CalcGridAxis,
@@ -142,7 +143,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const syntaxMode = viewData.IsSyntaxMode();
   const sheetRtl = document.IsLayoutRTL(tab);
   const reference = props.referenceRange
-    ? getReferencePaintRange(viewData, props.referenceRange)
+    ? referenceEdges(table, getReferencePaintRange(viewData, props.referenceRange))
     : null;
   const inline = sheetRtl ? "right" : "left";
   const headers = viewData.IsHeaderMode();

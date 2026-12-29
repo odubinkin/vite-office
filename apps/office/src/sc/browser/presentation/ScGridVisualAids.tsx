@@ -5,7 +5,7 @@ import type { ColorConfigValue } from "../../../svtools/source/config/colorcfg";
 import { browserColor } from "../../../vcl/browser/color";
 import type { ScTable } from "../../inc/table";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
-import type { CalcGridAxis, CalcPaintBand } from "./calc-grid-axis";
+import type { CalcGridAxis, CalcPaintBand, referenceEdges } from "./calc-grid-axis";
 
 /** Application visual preferences supplied by the active worksheet. */
 export interface ScWorksheetVisualAids {
@@ -197,7 +197,7 @@ export function ScGridVisualAids({
 /** Cell dimensions and source range highlights for the current grid pane. */
 interface RangeHighlightProps {
   readonly sort: ScRange | undefined;
-  readonly reference: ScRange | null | undefined;
+  readonly reference: ReturnType<typeof referenceEdges>;
   readonly position: ScAddress;
   readonly firstCol: number;
   readonly lastCol: number;
@@ -225,7 +225,7 @@ export function ScGridRangeHighlight({
         className="pointer-events-none absolute inset-0 z-[3] bg-sky-300/25"
       />
     );
-  if (!reference?.Contains(position)) return null;
+  if (!reference?.range.Contains(position)) return null;
   const line = "2px solid #ef0fff";
   return (
     <div
@@ -233,12 +233,10 @@ export function ScGridRangeHighlight({
       data-calc-reference="true"
       className="pointer-events-none absolute inset-0 z-[3] bg-[#ef0fff]/10"
       style={{
-        borderTop: firstRow === reference.aStart.Row() ? line : undefined,
-        borderBottom: lastRow === reference.aEnd.Row() ? line : undefined,
-        [sheetRtl ? "borderRight" : "borderLeft"]:
-          firstCol === reference.aStart.Col() ? line : undefined,
-        [sheetRtl ? "borderLeft" : "borderRight"]:
-          lastCol === reference.aEnd.Col() ? line : undefined,
+        borderTop: firstRow <= reference.top ? line : undefined,
+        borderBottom: lastRow >= reference.bottom ? line : undefined,
+        [sheetRtl ? "borderRight" : "borderLeft"]: firstCol <= reference.left ? line : undefined,
+        [sheetRtl ? "borderLeft" : "borderRight"]: lastCol >= reference.right ? line : undefined,
       }}
     />
   );

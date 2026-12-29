@@ -89,3 +89,36 @@ it.each([false, true])(
     }
   },
 );
+
+it.each([false, true])(
+  "outlines whole axes past hidden leading cells rtl=%s",
+  /** Checks visible edges without trimming the formula. @param rtl - Mirrored grid. @returns Nothing. */
+  (rtl) => {
+    const session = createCalcSession();
+    const c = session.controller;
+    try {
+      const doc = c.shell.GetDocument();
+      doc.SetLayoutRTL(0, rtl);
+      doc.SetRowHidden(0, 1, 0, true);
+      doc.SetColHidden(0, 1, 0, true);
+      c.Select(4, 4);
+      render(<CalcWorkbench {...session} />);
+      fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+      const editor = screen.getByRole("textbox", { name: "Edit cell E5" });
+      const cell = screen.getByRole("gridcell", { name: /^C3(?:\s|$)/ });
+      const selector = '[data-calc-reference="true"]';
+      fireEvent.click(screen.getByRole("button", { name: "Column C" }));
+      expect(editor).toHaveValue("=C1:C1048576");
+      expect.soft(cell.querySelector<HTMLElement>(selector)?.style.borderTopWidth).toBe("2px");
+      fireEvent.click(screen.getByRole("button", { name: "Row 3" }));
+      expect(editor).toHaveValue("=A3:XFD3");
+      expect(
+        cell.querySelector<HTMLElement>(selector)?.style[
+          rtl ? "borderRightWidth" : "borderLeftWidth"
+        ],
+      ).toBe("2px");
+    } finally {
+      session.Close();
+    }
+  },
+);

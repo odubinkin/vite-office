@@ -68,6 +68,11 @@ export function ScRangeFinderOverlay({
                     return null;
                   const xStart = xAxis.Position(x, area.left);
                   const yStart = yAxis.Position(y, area.top);
+                  const width = xAxis.Position(x, area.right + 1) - xStart - 1;
+                  const height = yAxis.Position(y, area.bottom + 1) - yStart - 1;
+                  // DrawRefMark skips collapsed rectangles. A hidden endpoint still
+                  // defines a corner at the preceding visible edge of a nonempty span.
+                  if (width < 1 || height < 1) return null;
                   return (
                     <div
                       key={area.index}
@@ -78,11 +83,11 @@ export function ScRangeFinderOverlay({
                         borderColor: area.color,
                         insetInlineStart: xStart - x.clipStart,
                         top: yStart - y.clipStart,
-                        width: Math.max(1, xAxis.Position(x, area.right + 1) - xStart - 1),
-                        height: Math.max(1, yAxis.Position(y, area.bottom + 1) - yStart - 1),
+                        width,
+                        height,
                       }}
                     >
-                      {x.cells.includes(area.right) && y.cells.includes(area.bottom) && (
+                      {area.right <= x.last && area.bottom <= y.last && (
                         <>
                           <span className="absolute -start-px -top-px size-[5px] bg-current opacity-60" />
                           <span className="absolute -end-px -top-px size-[5px] bg-current opacity-60" />

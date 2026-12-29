@@ -268,3 +268,38 @@ it.each([false, true])(
     }
   },
 );
+
+it.each([false, true])(
+  "draws only visible spans at hidden reference boundaries columns=%s",
+  /** Compares hidden endpoints and fully collapsed marks before and after a drag. @param columns - Hide columns instead of rows. @returns Nothing. */
+  (columns) => {
+    const { controller, grid, point, Close } = setup();
+    try {
+      act(
+        /** Hides the last cell of the first range and all of the second. @returns Nothing. */
+        () => {
+          const doc = controller.shell.GetDocument();
+          if (columns) doc.SetColHidden(1, 2, 0, true);
+          else doc.SetRowHidden(1, 2, 0, true);
+          controller.Scroll(0, 0, 900, 520);
+        },
+      );
+      const editor = screen.getByRole("textbox", { name: "Input line" });
+      fireEvent.focus(editor);
+      expect(tokens()).toEqual(["$A$1:B2", "C3"]);
+      expect.soft(document.querySelector("[data-calc-range-finder='1']")).toBeNull();
+      expect.soft(document.querySelectorAll("[data-calc-range-finder='0'] span")).toHaveLength(4);
+      const from = point(0, 0, 0.02);
+      const to = point(3, 3);
+      fireEvent.pointerDown(grid, { ...from, button: 0 });
+      fireEvent.pointerMove(window, to);
+      fireEvent.pointerUp(window, to);
+      expect(editor).toHaveValue("=SUM($B$2:D4)+C3");
+      expect(document.querySelectorAll("[data-calc-range-finder='0'] span")).toHaveLength(4);
+      expect(document.querySelector("[data-calc-range-finder='1']")).toBeNull();
+    } finally {
+      cleanup();
+      Close();
+    }
+  },
+);

@@ -309,6 +309,22 @@ export function getReferencePaintRange(view: ScViewData, reference: ScRange): Sc
   return range;
 }
 
+/** Finds the first and last visible edges once per reference, retaining the logical
+ * range for merged anchors and membership tests.
+ * @param table - Current sheet.
+ * @param range - Ordered, merge-expanded paint range.
+ * @returns Source and visible bounds, or null for a fully hidden span.
+ */
+export function referenceEdges(table: ScTable, range: ScRange) {
+  let [left, top, , right, bottom] = range.GetVars();
+  const boundary: [number] = [0];
+  if (table.ColHidden(left, undefined, boundary)) left = boundary[0] + 1;
+  if (table.RowHidden(top, undefined, boundary)) top = boundary[0] + 1;
+  if (table.ColHidden(right, boundary)) right = boundary[0] - 1;
+  if (table.RowHidden(bottom, boundary)) bottom = boundary[0] - 1;
+  return left > right || top > bottom ? null : { range, left, top, right, bottom };
+}
+
 /** Resolves the original merge rectangle, including a hidden origin, from the document attributes. @param document - Actual Calc document. @param cell - Visible candidate. @param pattern - Actual candidate attributes. @returns Complete source range, if merged. */
 export function getMergedCellRange(
   document: ScDocument,
