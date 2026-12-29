@@ -1,10 +1,11 @@
 ---
 id: "202612291915-8SRZG9"
 title: "Align Writer modified Shift arrow movement through table paragraphs"
-status: "DOING"
+result_summary: "Keep Writer word movement in the logical row across vertical merges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ba2f2b71cd839c0f207ed78440796fb938a5acab"
   findings:
     - "Passed 31 targeted tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ba2f2b71cd839c0f207ed78440796fb938a5acab"
+  message: "🐛 8SRZG9 code: Keep Writer word movement in the logical row across vertical merges"
 comments:
   -
     author: "CODER"
     body: "Start: Share the existing covered-row resolution across character and word boundary steps. Retain logical row through skipped empty paragraphs without mutating the cursor before navigation is accepted. Verify both directions and selection."
+  -
+    author: "CODER"
+    body: "Verified: Passed 31 targeted tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 31 targeted tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:20:00.869Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 31 targeted tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:18:54.572Z"
+doc_updated_at: "2026-12-29T19:20:00.870Z"
 doc_updated_by: "CODER"
 description: "Review paragraph and word extension and reversal through Writer table cells against the pinned key bindings and cursor handlers, then fix confirmed gaps in existing navigation."
 sections:
