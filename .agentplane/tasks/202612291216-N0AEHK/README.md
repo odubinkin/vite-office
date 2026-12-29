@@ -1,10 +1,11 @@
 ---
 id: "202612291216-N0AEHK"
 title: "Align shared menu bar keyboard activation and travel with VCL"
-status: "DOING"
+result_summary: "Prevent Space from activating menu bar triggers and popup commands"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b6b7115bde4f778dabb04eab80024ea1f5956f67"
   findings:
     - "Passed 89 shared and 24 Writer menu tests, 7 Chrome menu travel scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b6b7115bde4f778dabb04eab80024ea1f5956f67"
+  message: "🐛 N0AEHK code: Prevent Space from activating menu bar triggers and popup commands"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct existing menu bar and submenu keyboard handling."
+  -
+    author: "CODER"
+    body: "Verified: Passed 89 shared and 24 Writer menu tests, 7 Chrome menu travel scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 89 shared and 24 Writer menu tests, 7 Chrome menu travel scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T12:20:10.975Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 89 shared and 24 Writer menu tests, 7 Chrome menu travel scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T12:19:12.219Z"
+doc_updated_at: "2026-12-29T12:20:10.976Z"
 doc_updated_by: "CODER"
 description: "Compare shared Writer and Calc menu bar and submenu keys with pinned VCL, correct existing navigation and activation discrepancies and verify with targeted tests."
 sections:
