@@ -1,10 +1,11 @@
 ---
 id: "202612292208-R45H2V"
 title: "Audit Calc split pane cursor and selection visibility"
-status: "DOING"
+result_summary: "Paint the Calc cell cursor in all visible panes with distinct active focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4b01d52b09a3ae0cb6132356dab0aaf8cd290097"
   findings:
     - "Passed 74 targeted Calc tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4b01d52b09a3ae0cb6132356dab0aaf8cd290097"
+  message: "🐛 R45H2V code: Paint the Calc cell cursor in all visible panes with distinct active focus"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard behavior of existing Calc grid with pinned ScTabView and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 74 targeted Calc tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 74 targeted Calc tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:13:19.295Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 74 targeted Calc tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:12:27.483Z"
+doc_updated_at: "2026-12-29T22:13:19.296Z"
 doc_updated_by: "CODER"
 description: "Trace connected grid keyboard travel, active pane changes and cursor reveal in split windows against pinned LibreOffice. Repair confirmed mismatches and add focused tests."
 sections:
