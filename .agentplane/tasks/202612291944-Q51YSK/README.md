@@ -1,10 +1,11 @@
 ---
 id: "202612291944-Q51YSK"
 title: "Audit remaining office dialog surfaces and compact controls"
-status: "DOING"
+result_summary: "Align Calc structural dialog focus and compact merge layout"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5d523864e1563dae6739e77441f0a2850092a86c"
   findings:
     - "Passed 25 targeted tests, 11 Chrome scenarios including a repeated merge check, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5d523864e1563dae6739e77441f0a2850092a86c"
+  message: "🐛 Q51YSK code: Align Calc structural dialog focus and compact merge layout"
 comments:
   -
     author: "CODER"
     body: "Start: Audit remaining panel backgrounds. Align existing Calc structural radio dialogs with upstream mnemonics and keyboard focus using shared controls. Verify compact layout and keyboard behavior without adding commands."
+  -
+    author: "CODER"
+    body: "Verified: Passed 25 targeted tests, 11 Chrome scenarios including a repeated merge check, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 25 targeted tests, 11 Chrome scenarios including a repeated merge check, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:49:36.745Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 25 targeted tests, 11 Chrome scenarios including a repeated merge check, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:48:29.375Z"
+doc_updated_at: "2026-12-29T19:49:36.746Z"
 doc_updated_by: "CODER"
 description: "Check existing dialog implementations against shared office styling and pinned UI behavior. Correct confirmed rendering or interaction defects with focused regressions."
 sections:
