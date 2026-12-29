@@ -1,4 +1,5 @@
 /** @fileoverview Calc's sheet surface beside its Sfx Sidebar child and above the status bar. */
+import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
 import type { ReactNode } from "react";
 import functionsImage from "../../../icon-themes/colibre_svg/cmd/lc_dbviewfunctions.svg";
 import closeImage from "../../../icon-themes/colibre_svg/vcl/res/closedoc.svg";
@@ -41,9 +42,16 @@ export function CalcSheetDock({
   const functions = useBrowserCommandState(commandSource, FUNCTION_BOX_COMMAND);
   const controller = sheetWorkflows.controller;
   const objectShell = controller.shell;
+
+  /** Releases Navigator focus to the same grid for both keyboard and pointer dismissal. @returns Nothing. */
+  function closeNavigator(): void {
+    commandSource.Execute(NAVIGATOR_COMMAND);
+    focusDocument();
+  }
+
   return (
     <>
-      <div className="calc-sheet-dock grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="calc-sheet-dock grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(min(45%,10rem),1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
         <div className="flex min-h-0 min-w-0 flex-col">{children}</div>
         <div className="calc-sheet-tools flex min-h-0 min-w-0 justify-end">
           <div className={sidebar.checked ? "contents" : undefined} hidden={!sidebar.checked}>
@@ -83,6 +91,19 @@ export function CalcSheetDock({
           <aside
             aria-label="Calc Navigator"
             hidden={!navigator.checked}
+            onKeyDown={
+              /** Handles F5 before the workspace loses the focused child. @param event - Navigator key. @returns Nothing. */
+              (event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.nativeEvent.isComposing ||
+                  getBrowserShortcut(event) !== "F5"
+                )
+                  return;
+                event.preventDefault();
+                closeNavigator();
+              }
+            }
             className="overflow-auto border-l border-slate-300 bg-slate-50 text-slate-900"
           >
             <div className="flex items-center justify-between border-b border-slate-300 px-2 py-1">
@@ -92,12 +113,7 @@ export function CalcSheetDock({
                 aria-label="Close Navigator"
                 title="Close Navigator"
                 className="grid size-7 place-items-center rounded hover:bg-slate-200"
-                onClick={
-                  /** Closes Navigator and returns focus to the document. @returns Nothing. */ () => {
-                    commandSource.Execute(NAVIGATOR_COMMAND);
-                    focusDocument();
-                  }
-                }
+                onClick={closeNavigator}
               >
                 <img src={closeImage} width={8} height={8} alt="" draggable={false} />
               </button>

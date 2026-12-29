@@ -59,3 +59,51 @@ test("Navigator separates keyboard selection from activation and retains tree se
   await expect(page.getByRole("tab", { name: "Sheet2" })).toHaveAttribute("aria-current", "page");
   await expect(grid).toBeFocused();
 });
+
+test("Navigator keeps the worksheet and tree reachable in compact windows", /** Checks retained selection and the real dock geometry. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await page.getByRole("button", { name: "Insert Sheet", exact: true }).click();
+  await grid.press("F5");
+  const panel = page.getByRole("complementary", { name: "Calc Navigator" });
+  const sheets = panel.getByRole("treeitem", { name: "Sheets" });
+  const last = panel.getByRole("treeitem", { name: "Comments" });
+  const doc = panel.getByRole("combobox", { name: "Navigator document" });
+  await sheets.press("ArrowRight");
+  for (const [width, height] of [
+    [320, 360],
+    [640, 360],
+    [320, 600],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => panel.evaluate((el) => el.scrollWidth - el.clientWidth), { timeout: 1500 })
+      .toBe(0);
+    const first = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+    await expect(first).toBeInViewport({ timeout: 1600 });
+    await first.click({ timeout: 1800 });
+    await expect(grid).toBeFocused();
+    await sheets.press("End");
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 1, timeout: 1600 });
+    await page.keyboard.press("Tab");
+    await expect(doc).toBeFocused();
+    await expect(doc).toBeInViewport({ ratio: 1, timeout: 1600 });
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Home");
+    await expect(sheets).toBeInViewport({ ratio: 1, timeout: 1600 });
+  }
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("F5");
+  await expect(panel).toBeHidden({ timeout: 1800 });
+  await expect(grid).toBeFocused({ timeout: 1800 });
+  await page.keyboard.press("F5");
+  await expect(panel.getByRole("treeitem", { name: "Sheet1" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+    { timeout: 1800 },
+  );
+});

@@ -81,7 +81,7 @@ export function ScNavigatorDlg({
   }
 
   return (
-    <div className="flex w-60 flex-col gap-2 p-2 text-sm">
+    <div className="flex w-60 max-w-full flex-col gap-2 p-2 text-sm">
       <div role="toolbar" aria-label="Navigator tools">
         <button
           type="button"
