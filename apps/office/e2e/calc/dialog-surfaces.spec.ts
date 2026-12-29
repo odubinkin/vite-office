@@ -70,6 +70,74 @@ for (const [width, height] of [
   });
 }
 
+test("Calc delete options preserve the native pairs across compact and desktop layouts", /** Checks the two-column resource grid and narrow fallback. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("grid").press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  await expect(dialog).toBeVisible();
+  // Overlay scrollbars leave the entire grid width available.
+  await page.addStyleTag({ content: ".office-dialog-content{scrollbar-width:none}" });
+  for (const [width, height, cols] of [
+    [1280, 800, 2],
+    [480, 360, 2],
+    [440, 600, 2],
+    [320, 480, 2],
+    [280, 480, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(dialog);
+    const rows = await dialog.locator("fieldset label").evaluateAll(
+      /** Reads the rows in DOM tab order. @param labels - Options including Delete all. @returns Row groups. */
+      (labels) => {
+        const groups = new Map<number, string[]>();
+        for (const label of labels.slice(1)) {
+          const y = label.getBoundingClientRect().top;
+          groups.set(y, [...(groups.get(y) ?? []), label.textContent?.trim() ?? ""]);
+        }
+        return [...groups.values()];
+      },
+    );
+    const pairs = [
+      ["Text", "Numbers"],
+      ["Date & time", "Formulas"],
+      ["Comments", "Formats"],
+      ["Objects"],
+    ];
+    expect(rows, String(width)).toEqual(
+      cols === 2
+        ? pairs
+        : pairs
+            .flat()
+            .map(
+              /** Places one option per row. @param label - Checkbox text. @returns Single option row. */ (
+                label,
+              ) => [label],
+            ),
+    );
+  }
+});
+
+test("Calc delete option labels stay visible during keyboard navigation with enlarged text", /** Checks the full label when only the checkbox would fit. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("grid").press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  await expect(dialog.getByRole("button", { name: "OK", exact: true })).toBeFocused();
+  await page.addStyleTag({ content: ":root{font-size:24px}" });
+  await page.setViewportSize({ width: 390, height: 360 });
+  const labels = dialog.locator("fieldset label");
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    await expect(labels.nth(i).locator("input")).toBeFocused();
+    await expect(labels.nth(i)).toBeInViewport({ ratio: 1, timeout: 900 });
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("grid")).toBeFocused();
+});
+
 test("Calc range picker keeps the worksheet visible and interactive", /** Exercises a modeless panel while selecting a formula reference. @param fixtures - Playwright fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
   page,
 }) => {

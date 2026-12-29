@@ -48,7 +48,18 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
     >
       <DialogHeader title={title} onClose={onCancel} />
       <div className="office-dialog-content">
-        <fieldset className="space-y-3">
+        <fieldset
+          className="@container space-y-3"
+          onFocus={
+            /** Keeps the whole option visible when keyboard focus reaches a clipped checkbox. @param event - Focused control. @returns Nothing. */
+            (event) => {
+              if (event.target.matches(":focus-visible"))
+                event.target
+                  .closest("label")
+                  ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+            }
+          }
+        >
           <legend className="px-1">Selection</legend>
           <label className="flex items-center gap-2">
             <input
@@ -64,7 +75,7 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
             />
             Delete all
           </label>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-x-4 gap-y-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-2 @min-[15rem]:grid-cols-2">
             {deleteContentsChecks.map(
               /** Renders a native category. @param check - Original checkbox. @returns Checkbox control. */ ({
                 id,
