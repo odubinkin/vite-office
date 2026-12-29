@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291627-X4CQ4A",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:30:58.535Z",
+  "verdict": "pass",
+  "summary": "Limit Writer covered-row arrow replay to cells within the same table",
+  "evaluated_sha": "2f2289e6779ab3947f54e65c8dbb4641225042ff",
+  "blueprint_digest": "0a2a8a806a9b86c2e3d1c465989d1d8a25efe57c0c118d226827dd15f37e4d23",
+  "findings": [
+    "Passed 29 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291627-X4CQ4A/README.md",
+    "2f2289e6779ab3947f54e65c8dbb4641225042ff"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
