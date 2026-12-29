@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292238-QH88WZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:43:05.530Z",
+  "verdict": "pass",
+  "summary": "Preserve Writer and Calc dialog drafts when cancelling a checkbox press",
+  "evaluated_sha": "1c71df1e20305de47003455c487759873c90aa8c",
+  "blueprint_digest": "78d4d13d93c38e3d250d4ff385580ff2f83b59680d39c6ac4ef459c96b7d0905",
+  "findings": [
+    "Passed 35 targeted Writer and Calc unit tests, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292238-QH88WZ/README.md",
+    "1c71df1e20305de47003455c487759873c90aa8c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
