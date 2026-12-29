@@ -595,6 +595,25 @@ export class CalcViewController {
     if (this.gridViewport.FollowCursor(data, old, [column, row], "line")) this.PublishView(true);
     return true;
   }
+  /** Implements Navigator SetCurrentCell before opening a comment. @param position - Comment address. @returns Whether the destination is available. */
+  NavigateToComment(position: ScAddress): boolean {
+    if (!this.Commit()) return false;
+    const origin = this.Position();
+    const [col, row, tab] = position.GetVars();
+    if (tab !== origin.Tab()) this.SelectTab(tab);
+    if (this.viewData.GetTabNumber() !== tab) return false;
+    // Navigator supplies FN_PARAM_1=false inside the selection. SetCursor
+    // changes the active cell without replacing the block or its anchor.
+    const [x, y] = this.viewData.GetDocument().SkipOverlapped(col, row, tab);
+    if (this.viewData.GetMarkData().IsCellMarked(col, row)) {
+      if (!this.viewShell.CanSelectCell(x, y)) return false;
+      this.viewData.ResetOldCursor();
+      this.viewShell.SetCursor(x, y);
+      this.SelectionChanged();
+    } else if (!this.Select(x, y)) return false;
+    if (this.gridViewport.FollowAddress(this.viewData, origin)) this.PublishView(true);
+    return true;
+  }
   Navigate = Navigate;
   /** Platform indicator scoped to the current grid key. */
   private scrollLock = false;

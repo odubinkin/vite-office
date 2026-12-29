@@ -130,7 +130,11 @@ it("ports the native Navigator rename assertions for sheets, local scopes and co
   expect(navigator.getByRole("treeitem", { name: "first (S1)" })).toBeVisible();
   fireEvent.doubleClick(navigator.getByRole("treeitem", { name: "first (S1)" }));
   expect(calc.controller.addressText).toBe("first (S1)");
+  const box = screen.getByRole("textbox", { name: "Name Box" });
+  fireEvent.change(box, { target: { value: "E7:G9" } });
+  fireEvent.keyDown(box, { key: "Enter" });
   fireEvent.doubleClick(navigator.getByRole("treeitem", { name: "Test Comment" }));
+  expect(box).toHaveValue("E7:G9");
   const position = calc.controller.Position();
   expect(position.GetVars()).toEqual([5, 7, 0]);
   expect(doc.GetNote(position)?.GetText()).toBe("Test Comment");

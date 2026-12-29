@@ -65,3 +65,40 @@ test("Calc scales comment indicators and clears the keyboard note on scroll", /*
   await expect(a).toBeInViewport({ timeout: 2500 });
   await expect(tip).toHaveCount(0, { timeout: 1500 });
 });
+
+for (const selection of ["A1:D5", "C3:D5", "Sheet2"]) {
+  test(`Navigator comment activation from ${selection} respects the worksheet selection`, /** Checks native comment jumps and editor ownership. @param fixtures - Browser session. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = await addComment(page, "B2");
+    const grid = page.getByRole("grid");
+    const box = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await box.fill(selection === "Sheet2" ? "AZ500" : selection);
+    await box.press("Enter");
+    if (selection === "Sheet2") {
+      await page.getByRole("button", { name: "Insert Sheet", exact: true }).click();
+      await expect(page.getByRole("tab", { name: "Sheet2", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    }
+    await grid.press("F5");
+    const tree = page.getByRole("tree", { name: "Contents" });
+    await tree.getByRole("treeitem", { name: "Comments", exact: true }).press("ArrowRight");
+    const note = tree.getByRole("treeitem", { name: "Note B2", exact: true });
+    if (selection === "A1:D5") await note.press("Enter");
+    else await note.dblclick();
+    const editor = page.getByRole("textbox", { name: "Comment text" });
+    await expect(editor).toBeFocused({ timeout: 2400 });
+    await expect(editor).toHaveValue("Note B2");
+    await expect(cell).toBeInViewport({ ratio: 1, timeout: 2000 });
+    await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
+    await expect(box).toHaveValue(selection === "A1:D5" ? selection : "B2", { timeout: 1600 });
+    await editor.press("Escape");
+    await expect(grid.getByRole("gridcell", { name: "D5", exact: true })).toHaveAttribute(
+      "aria-selected",
+      String(selection === "A1:D5"),
+    );
+  });
+}

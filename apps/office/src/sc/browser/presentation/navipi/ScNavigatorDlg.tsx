@@ -61,12 +61,7 @@ export function ScNavigatorDlg({
   function goToNote({ maPos, mpNote }: NoteEntry): void {
     const selected = flushSync(
       /** Completes cursor focus and caption visibility before the text editor takes ownership. @returns Whether the target cell was reached. */ () => {
-        controller.SelectTab(maPos.Tab());
-        if (
-          controller.Position().Tab() !== maPos.Tab() ||
-          !controller.Select(maPos.Col(), maPos.Row())
-        )
-          return false;
+        if (!controller.NavigateToComment(maPos)) return false;
         controller.shell.GetDocFunc().ShowNote(maPos, !mpNote.IsCaptionShown());
         return true;
       },
