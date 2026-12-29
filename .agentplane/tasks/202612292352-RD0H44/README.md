@@ -1,10 +1,11 @@
 ---
 id: "202612292352-RD0H44"
 title: "Align Writer Navigator branch navigation and expansion"
-status: "DOING"
+result_summary: "Preserve Writer Navigator branch focus and reset selections on collapse"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "dbb38736f8f142bd74601c436a0c2a0ae3defdcd"
   findings:
     - "Passed 36 Writer Navigator unit tests, 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "dbb38736f8f142bd74601c436a0c2a0ae3defdcd"
+  message: "🐛 RD0H44 code: Preserve Writer Navigator branch focus and reset selections on collapse"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Writer Navigator tree branch handling and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 36 Writer Navigator unit tests, 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 36 Writer Navigator unit tests, 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:57:25.160Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 36 Writer Navigator unit tests, 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:56:19.301Z"
+doc_updated_at: "2026-12-29T23:57:25.161Z"
 doc_updated_by: "CODER"
 description: "Review existing heading and category expansion, tree selection and left/right traversal against Writer and VCL. Correct confirmed mismatches and verify document focus."
 sections:
