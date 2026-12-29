@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291823-HR7FW1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:27:09.069Z",
+  "verdict": "pass",
+  "summary": "Return to the original table heading on Writer Navigator jumps",
+  "evaluated_sha": "e9e38162fb5816824ba88a5e6fd9ca7ea733fa45",
+  "blueprint_digest": "47c8992e2ce05c66416b973f2fda35aa0b0f0103afeb48cb060a6a51a9f88035",
+  "findings": [
+    "Passed 53 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291823-HR7FW1/README.md",
+    "e9e38162fb5816824ba88a5e6fd9ca7ea733fa45"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
