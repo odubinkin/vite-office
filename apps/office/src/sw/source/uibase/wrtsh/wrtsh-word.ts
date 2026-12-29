@@ -1,7 +1,10 @@
-/** @fileoverview Word travel and delete stops shared by Writer text and table cursors. */
+/** @fileoverview Word and sentence boundaries shared by Writer text and table cursors. */
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { getConfiguredSystemLanguage } from "../../../../i18nlangtag/source/isolang/mslangid";
 import { ANYWORD_IGNOREWHITESPACES } from "../../../../offapi/com/sun/star/i18n/WordType";
+import { CH_TXTATR_INWORD } from "../../../inc/hintids";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { GetDeletedTextRanges } from "../../core/txtnode/txtedt";
 import { g_pBreakIt } from "../../core/bastyp/breakit";
 import { SwPosition } from "../../core/crsr/pam";
 import { GetRedlineMerge } from "../../core/text/redlnitr";
@@ -9,6 +12,56 @@ import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwWrtShell } from "./wrtsh1";
 
 export const wordSpace = /[\p{White_Space}\u200b]/u;
+
+/** Maps a view offset back to its character language. @param node - Visible text owner. @param index - View offset. @param length - Language query length. @returns Native locale. */
+function editLocale(node: SwTextNode | undefined, index: number, length: number) {
+  const mapped = node && GetRedlineMerge(node)?.MapViewToModel(index);
+  const language =
+    (mapped?.[0] ?? node)?.GetLang(mapped?.[1] ?? index, length) ?? getConfiguredSystemLanguage();
+  return g_pBreakIt.GetLocale(language);
+}
+
+/** Masks deleted punctuation for GoSentence without changing any visible UTF-16 offsets. @param text - Paragraph text. @param node - Paragraph owner. @returns Text passed to ICU. */
+function sentenceText(text: string, node?: SwTextNode): string {
+  if (!node) return text;
+  const changes = node.GetDoc().GetIDocumentRedlineAccess();
+  if (
+    changes.IsHideRedlines() ||
+    (changes.GetRedlineFlags() & RedlineFlags.ShowMask) !== RedlineFlags.ShowMask
+  )
+    return text;
+  const ranges = GetDeletedTextRanges(node);
+  if (!ranges.length) return text;
+  let start = 0;
+  let result = "";
+  for (const [from, to] of ranges) {
+    result += text.slice(start, from) + CH_TXTATR_INWORD.repeat(to - from);
+    start = to;
+  }
+  return result + text.slice(start);
+}
+
+/** Follows SelSentence from the hit to the sentence start and then to its end.
+ * @param text - Visible paragraph.
+ * @param offset - Hit in UTF-16 view coordinates.
+ * @param node - Paragraph supplying character languages and tracked deletions.
+ * @returns Mark and point in the original paragraph.
+ */
+export function writerSentenceRange(
+  text: string,
+  offset: number,
+  node?: SwTextNode,
+): readonly [number, number] {
+  const breaks = g_pBreakIt.GetWordBreakIter();
+  const value = unicode(sentenceText(text, node));
+  try {
+    const start = breaks.beginOfSentence(value, offset, editLocale(node, offset, 0));
+    const end = breaks.endOfSentence(value, start, editLocale(node, start, 0));
+    return [start, end];
+  } finally {
+    value.dispose();
+  }
+}
 
 /** Queries the same edit_word rules as SwCursor, using the language beside the caret.
  * @param text - Visible paragraph.
@@ -24,12 +77,8 @@ function editWord(
   node?: SwTextNode,
 ) {
   const index = direction === "previous" ? offset - 1 : offset;
-  const mapped = node && GetRedlineMerge(node)?.MapViewToModel(index);
-  const language =
-    (mapped?.[0] ?? node)?.GetLang(mapped?.[1] ?? index, direction === "select" ? 0 : 1) ??
-    getConfiguredSystemLanguage();
   const words = g_pBreakIt.GetWordBreakIter();
-  const locale = g_pBreakIt.GetLocale(language);
+  const locale = editLocale(node, index, direction === "select" ? 0 : 1);
   const value = unicode(text);
   try {
     if (direction === "current" || direction === "select")

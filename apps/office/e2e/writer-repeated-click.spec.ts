@@ -1,5 +1,6 @@
 /** @fileoverview Checks native Writer multi-click boundaries in live body and cell text. */
 import { expect, test, type Locator } from "@playwright/test";
+import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 for (const inTable of [false, true]) {
   test(`Writer selects words, sentences and paragraphs in ${inTable ? "a cell" : "the body"}`, /** Exercises actual device clicks and replacement through SwEditWin. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
@@ -230,3 +231,51 @@ test("Writer restores the initial word when a word drag reaches an empty paragra
   await expect.poll(selection, { timeout: 1500 }).toBe("word");
   await page.mouse.up({ clickCount: 2 });
 });
+
+for (const inTable of [false, true]) {
+  test(`Writer triple click preserves nonbreaking spaces and skips a tracked sentence break in ${inTable ? "a cell" : "body text"}`, /** Checks live sentence boundaries before and after undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    if (inTable) {
+      await page.getByRole("button", { name: "Insert Table" }).click();
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    }
+    const target = inTable
+      ? page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })
+      : page.getByRole("textbox", { name: "Writer document text" });
+    await target.click();
+    const value = "Alpha. Bravo! Final.";
+    await page.keyboard.insertText(value);
+    await openBrowserMenu(page, "Edit");
+    await hoverBrowserMenuItem(
+      page,
+      page
+        .getByRole("menu", { name: "Edit menu" })
+        .getByRole("menuitem", { name: "Track Changes", exact: true }),
+    );
+    await page.getByRole("menuitemcheckbox", { name: "Record", exact: true }).click();
+    await target.click();
+    await page.keyboard.press("Home");
+    for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Delete");
+    await expect(target).toHaveText(value, { useInnerText: false, timeout: 1800 });
+    const selected = () => page.evaluate(() => document.getSelection()?.toString());
+    const hit = await wordPoint(target, "Bravo");
+    await page.mouse.click(hit.x, hit.y, { clickCount: 3 });
+    await expect.poll(selected, { timeout: 1800 }).toBe("Alpha. Bravo!");
+    await page.keyboard.press("Control+z");
+    const restored = await wordPoint(target, "Bravo");
+    await page.mouse.click(restored.x, restored.y, { clickCount: 3 });
+    await expect.poll(selected, { timeout: 1800 }).toBe("Bravo!");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await page.keyboard.insertText("\u00a0Bravo!\u202f  ");
+    const next = page.getByLabel(inTable ? "Row 1 column 1 paragraph 2" : "Writer paragraph 2", {
+      exact: true,
+    });
+    const point = await wordPoint(next, "Bravo");
+    await page.mouse.click(point.x, point.y, { clickCount: 3 });
+    await expect.poll(selected, { timeout: 1800 }).toBe("\u00a0Bravo!\u202f");
+  });
+}

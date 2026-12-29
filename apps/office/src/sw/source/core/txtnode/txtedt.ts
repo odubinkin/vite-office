@@ -126,7 +126,7 @@ function FirstViewOffset(model: readonly number[], position: number): number {
 }
 
 /** Selects original intervals of tracked deleted text still present in this node. @param node - Native text owner. @returns Ordered model ranges. */
-function GetDeletedTextRanges(node: SwTextNode): readonly (readonly [number, number])[] {
+export function GetDeletedTextRanges(node: SwTextNode): readonly (readonly [number, number])[] {
   const access = node.GetDoc().GetIDocumentRedlineAccess();
   const first = access.GetRedlinePos(node, RedlineType.Delete);
   if (first === undefined) return [];

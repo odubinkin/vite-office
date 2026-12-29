@@ -3,6 +3,11 @@
 import { SvxLanguageItem } from "../../../editeng/inc/langitem";
 import { LANGUAGE_ENGLISH_US, LANGUAGE_HUNGARIAN } from "../../../i18nlangtag/inc/lang";
 import { RES_CHRATR_LANGUAGE } from "../../inc/hintids";
+import { RedlineType } from "../../../svx/inc/ctredlin";
+import { DateTime } from "../../../tools/source/datetime/datetime";
+import { SwPosition } from "../../source/core/crsr/pam";
+import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
+import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import { SwDoc } from "../../source/core/doc/doc";
 import { writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { describe, expect, it } from "vitest";
@@ -126,7 +131,13 @@ it("cycles through Writer boundaries using UTF-16 offsets and excluding sentence
   expect(writerClickRange(text, at, 6)).toEqual([13, 18]);
   expect(writerClickRange(text, text.length, 7)).toEqual([22, 27]);
   expect(writerClickRange("", 0, 3)).toEqual([0, 0]);
-  expect(writerClickRange("   ", 1, 3)).toEqual([1, 1]);
+  // ICU stops on the final space going forward, then skips all spaces going backward.
+  expect(writerClickRange("   ", 1, 3)).toEqual([2, 0]);
+  for (const space of ["\u00a0", "\u2007", "\u202f"]) {
+    const value = "  " + space + "Hello!" + space + "  ";
+    expect(writerClickRange(value, 5, 3)).toEqual([2, 10]);
+    expect(writerClickRange(value, value.length, 7)).toEqual([2, 10]);
+  }
 });
 
 it("preserves the entire original unit when a drag reverses across nodes", /** Checks mark direction independently of the mounted fragments. @returns Nothing. */ () => {
@@ -355,4 +366,29 @@ it("resolves double clicks at whitespace and punctuation using the hit direction
   expect(writerClickRange("   ", 1, 2)).toEqual([1, 1]);
   expect(writerClickRange("one?! next", 4, 2)).toEqual([3, 5]);
   expect(writerClickRange("😀one_two", 7, 6)).toEqual([6, 9]);
+});
+
+it("uses projected sentence offsets across a hidden paragraph deletion", /** Verifies that the original deletion span does not mask surviving punctuation after a merge. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  try {
+    const first = doc.paragraphs[0];
+    if (!first) throw Error("Missing first paragraph");
+    first.SetText("First. deleted text");
+    const last = doc.nodes.MakeTextNode("hidden ends. Last.");
+    const access = doc.GetIDocumentRedlineAccess();
+    const start = new SwPosition(first, 5);
+    const end = new SwPosition(last, 6);
+    const data = new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, "");
+    access.GetRedlineTable().Insert(new SwRangeRedline(data, end, start));
+    start.Dispose();
+    end.Dispose();
+    access.SetHideRedlines(true);
+    const merge = GetRedlineMerge(first);
+    if (!merge) throw Error("Missing merged paragraph");
+    expect(merge.text).toBe("First ends. Last.");
+    expect(writerClickRange(merge.text, 8, 3, first)).toEqual([0, 11]);
+    expect(writerClickRange(merge.text, 14, 3, first)).toEqual([12, 17]);
+  } finally {
+    doc.Dispose();
+  }
 });

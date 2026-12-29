@@ -3,7 +3,12 @@ import { browserTextLineRect } from "../../../vcl/browser/text-line-measurement"
 import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import type { SwCursor } from "../../source/core/crsr/swcrsr";
-import { wordSpace, writerWordRange, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
+import {
+  writerSentenceRange,
+  wordSpace,
+  writerWordRange,
+  writerWordStop,
+} from "../../source/uibase/wrtsh/wrtsh-word";
 import { writerEmptyCaretRect, writerTextCaretRect } from "./writer-empty-caret";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
@@ -510,7 +515,7 @@ export function writerLineTarget(
     }
     // Outside the viewport the browser cannot hit-test. Compare actual grapheme boundaries.
     let distance = Infinity;
-    for (const part of textSegmenters.grapheme.segment(range.toString() + " ")) {
+    for (const part of graphemes.segment(range.toString() + " ")) {
       const candidate = line.start - start + part.index;
       const delta = Math.abs(
         inlineCaret(
@@ -542,18 +547,13 @@ function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forwar
     /** Preserves only the model text, excluding painted expansions. @param node - Text portion. @returns Native units. */
     (node) => node.data,
   ).join("");
-  const segment = textSegmenters.grapheme
-    .segment(text)
-    .containing(point.offset - start - (forward ? 0 : 1));
+  const segment = graphemes.segment(text).containing(point.offset - start - (forward ? 0 : 1));
   if (!segment) return;
   const offset = start + segment.index + (forward ? segment.segment.length : 0);
   return { point: { ...point, offset }, x: undefined };
 }
 
-const textSegmenters = {
-  grapheme: new Intl.Segmenter(undefined, { granularity: "grapheme" }),
-  sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
-};
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** Selection and visible-text context for a word or paragraph command. */
 interface ModifiedTravel {
@@ -818,7 +818,7 @@ export function writerArrowTarget(
  * @param text - Paragraph text across all fragments.
  * @param offset - Hit in UTF-16 view coordinates.
  * @param clicks - Consecutive primary clicks.
- * @param node - Source of language attributes for word selection.
+ * @param node - Source of language attributes for word and sentence selection.
  * @returns Selection endpoints in view coordinates.
  */
 export function writerClickRange(
@@ -831,12 +831,7 @@ export function writerClickRange(
   if (count === 4) return [0, text.length];
   if (count === 1 || !text) return [offset, offset];
   if (count === 2) return writerWordRange(text, offset, node);
-  const part = textSegmenters.sentence.segment(text).containing(Math.min(offset, text.length - 1));
-  if (!part) return [offset, offset];
-  // BreakIterator_Unicode drops surrounding whitespace from sentence boundaries.
-  const start = part.index + part.segment.length - part.segment.trimStart().length;
-  const end = part.index + part.segment.trimEnd().length;
-  return end > start ? [start, end] : [offset, offset];
+  return writerSentenceRange(text, offset, node);
 }
 
 /** Combines units as in SwWrtShell::ExtSelWrd and ExtSelLn, reversing the mark on backward drags.
