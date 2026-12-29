@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291220-YKVHKK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T12:26:48.605Z",
+  "verdict": "pass",
+  "summary": "Resolve Writer and Calc menu mnemonics from pinned resources and VCL rules",
+  "evaluated_sha": "52a8dd158f593bc5a5021eaa00666dac5e64ebf6",
+  "blueprint_digest": "a2ad79b13d59d9dc24aaa750c06854577693102e357e83f2e61a3ca6ad013e05",
+  "findings": [
+    "Passed 91 shared and 24 Writer menu tests, 9 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291220-YKVHKK/README.md",
+    "52a8dd158f593bc5a5021eaa00666dac5e64ebf6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
