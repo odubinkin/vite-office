@@ -1,10 +1,11 @@
 ---
 id: "202612292202-XHJ8M0"
 title: "Audit Calc travel within marked cell ranges"
-status: "DOING"
+result_summary: "Realign the scrolling Calc pane when selection enters frozen cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "be05094cff35e778547fd5a52362935c0bc01e4b"
   findings:
     - "Passed 73 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "be05094cff35e778547fd5a52362935c0bc01e4b"
+  message: "🐛 XHJ8M0 code: Realign the scrolling Calc pane when selection enters frozen cells"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard behavior of existing Calc grid with pinned ScTabView and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 73 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 73 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:08:11.594Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 73 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:07:20.335Z"
+doc_updated_at: "2026-12-29T22:08:11.595Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc Tab, Enter and arrow movement against pinned ScTabView and document traversal, fix verified discrepancies and add focused regression coverage."
 sections:
