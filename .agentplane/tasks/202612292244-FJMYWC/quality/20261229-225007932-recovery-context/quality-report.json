@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292244-FJMYWC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:50:07.932Z",
+  "verdict": "pass",
+  "summary": "Use Writer language rules for word arrows and deletion in table cells",
+  "evaluated_sha": "9e469b18060b38885b73594e01028772f3b9ca0b",
+  "blueprint_digest": "725c17c22a43eed00adb18defff04f54fc3e1f01b8bfef9d9a06624d701b6a41",
+  "findings": [
+    "Passed 22 targeted Writer unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292244-FJMYWC/README.md",
+    "9e469b18060b38885b73594e01028772f3b9ca0b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
