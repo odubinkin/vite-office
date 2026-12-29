@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290817-FQ3YG7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T08:24:48.014Z",
+  "verdict": "pass",
+  "summary": "Walk Calc merge flags by attribute runs during cursor and selection travel",
+  "evaluated_sha": "3dd66f347b418659e719276b010417eba19b881e",
+  "blueprint_digest": "aaf2d63f15c2dfcefb3187f27a1a0e6ae4adc4238c7ce1c747e9312a1c09aeae",
+  "findings": [
+    "Passed 78 focused Calc tests and three Chromium keyboard scenarios, Vite build, scoped ESLint and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290817-FQ3YG7/README.md",
+    "3dd66f347b418659e719276b010417eba19b881e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
