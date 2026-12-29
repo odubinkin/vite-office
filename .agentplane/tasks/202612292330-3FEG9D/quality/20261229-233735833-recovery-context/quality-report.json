@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292330-3FEG9D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T23:37:35.833Z",
+  "verdict": "pass",
+  "summary": "Align Calc editor page travel with visible text area and writing direction",
+  "evaluated_sha": "3ca64aad0d2bf0d5e6c97b533c9321219c949007",
+  "blueprint_digest": "a1ac89d0f71e3425eb250b1f73263186beac068f485733eec76c1a56830ff9fc",
+  "findings": [
+    "Passed 89 Calc unit tests, 56 targeted Chrome scenarios, both vertical draft tests and a 15-case focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292330-3FEG9D/README.md",
+    "3ca64aad0d2bf0d5e6c97b533c9321219c949007"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
