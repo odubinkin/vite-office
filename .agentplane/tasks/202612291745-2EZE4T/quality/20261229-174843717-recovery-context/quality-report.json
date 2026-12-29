@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291745-2EZE4T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:48:43.717Z",
+  "verdict": "pass",
+  "summary": "Keep Calc Show Changes range picking active and use native icons",
+  "evaluated_sha": "f9b26cf233ef5d8c1ef2362b94455d3840f2701f",
+  "blueprint_digest": "f204a3134fb7cee6a45c418bfd0554de058b00dc9d8d31d045cf4d19fe487dbe",
+  "findings": [
+    "Passed 9 targeted Calc tests, Chrome Show Changes scenario at three viewport sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291745-2EZE4T/README.md",
+    "f9b26cf233ef5d8c1ef2362b94455d3840f2701f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
