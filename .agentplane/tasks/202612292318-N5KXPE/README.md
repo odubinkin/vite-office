@@ -1,10 +1,11 @@
 ---
 id: "202612292318-N5KXPE"
 title: "Align Calc character travel after text selection"
-status: "DOING"
+result_summary: "Move Calc edit caret from the active selection endpoint"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8c4e7be2e0aaa04f0cc37529ddeeb02a6560f668"
   findings:
     - "Passed 56 Calc unit tests and 48 targeted Chrome scenarios across the initial run and focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8c4e7be2e0aaa04f0cc37529ddeeb02a6560f668"
+  message: "🐛 N5KXPE code: Move Calc edit caret from the active selection endpoint"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Calc character travel after selection in both edit surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 56 Calc unit tests and 48 targeted Chrome scenarios across the initial run and focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 56 Calc unit tests and 48 targeted Chrome scenarios across the initial run and focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:24:39.106Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 56 Calc unit tests and 48 targeted Chrome scenarios across the initial run and focused rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:23:46.786Z"
+doc_updated_at: "2026-12-29T23:24:39.107Z"
 doc_updated_by: "CODER"
 description: "Compare existing inline arrows after forward and reverse selection in Calc cell and input line editors with EditEngine, fix mismatches and verify paragraph and grapheme boundaries."
 sections:
