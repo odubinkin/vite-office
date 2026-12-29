@@ -462,3 +462,75 @@ for (const keyboard of [false, true])
     await page.keyboard.press("Escape");
     await expect(popup).toHaveCount(0);
   });
+
+for (const kind of ["search", "compact", "missing"])
+  test(`Calc character picker ${kind} synchronizes code and selection`, /** Checks character fields against the current grid. @param fixtures - Browser fixture. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await page
+      .getByRole("toolbar", { name: "Calc standard toolbar" })
+      .getByRole("button", { name: "Symbol", exact: true })
+      .click();
+    await page.getByRole("button", { name: "More Characters…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Special Characters", exact: true });
+    const hex = dialog.getByRole("textbox", { name: "Hexadecimal" });
+    const decimal = dialog.getByRole("textbox", { name: "Decimal", exact: true });
+    const search = dialog.getByRole("textbox", { name: "Search", exact: true });
+    const insert = dialog.getByRole("button", { name: "Insert", exact: true });
+    await expect(search).toBeEnabled();
+    await hex.fill("41");
+    await expect(insert).toBeEnabled();
+    if (kind === "search") {
+      await search.focus();
+      await expect(insert).toBeDisabled({ timeout: 1600 });
+      await search.press("Enter");
+      await expect(dialog).toBeVisible();
+      await search.fill("latin capital letter");
+      await search.press("Tab");
+      await expect(insert).toBeEnabled();
+      await expect(hex).toHaveValue("41");
+      await page.keyboard.press("Shift+Tab");
+      await expect(search).toBeFocused();
+      await expect(insert).toBeDisabled();
+      await search.press("Tab");
+      await expect(insert).toBeEnabled();
+    } else if (kind === "missing") {
+      await hex.fill("10FFFF");
+      await expect(dialog.getByLabel("Character Name")).toHaveText("Missing character", {
+        timeout: 1500,
+      });
+      await expect(insert).toBeDisabled();
+      await decimal.fill("65");
+      await expect(hex).toHaveValue("41");
+      await expect(insert).toBeEnabled();
+    } else {
+      await page.setViewportSize({ width: 320, height: 420 });
+      await page.addStyleTag({ content: "html {font-size:22px!important}" });
+      await hex.fill("4F");
+      await expect(hex).toBeFocused();
+      const glyph = dialog.getByRole("button", { name: "U+004F" });
+      await expect(glyph).toHaveAttribute("aria-pressed", "true");
+      expect(
+        await glyph.evaluate(
+          /** Reports clipping by the horizontal scroller. @param el - Glyph button. @returns Visible state. */ (
+            el,
+          ) => {
+            const box = el.getBoundingClientRect(),
+              grid = el.parentElement?.getBoundingClientRect();
+            return grid && box.left >= grid.left - 1 && box.right <= grid.right + 1;
+          },
+        ),
+      ).toBe(true);
+      await expect(insert).toBeInViewport({ ratio: 1, timeout: 1500 });
+      const body = dialog.locator(".office-dialog-body");
+      expect(
+        await body.evaluate(
+          /** Checks outer overflow. @param el - Dialog body. @returns Overflow. */ (el) =>
+            el.scrollWidth - el.clientWidth,
+        ),
+      ).toBe(0);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });

@@ -59,6 +59,7 @@ export function SpecialCharacterDialog({
   );
   const [removedFavorite, setRemovedFavorite] = useState(false);
   const [resources, setResources] = useState<SvxCharacterMap>();
+  const [awaitingSelection, setAwaitingSelection] = useState(false);
   const [query, setQuery] = useState("");
   const subsets = useMemo(
     /** Resolves the subsets with at least one glyph in the active font. @returns Available subsets. */
@@ -143,6 +144,7 @@ export function SpecialCharacterDialog({
 
   /** Selects a numeric character and scrolls its glyph page into view. @param value - Entered codepoint. @returns Nothing. */
   function choose(value: number): void {
+    setAwaitingSelection(false);
     setHex(value.toString(16).toUpperCase());
     setOffset(undefined);
     setHistoryChoice(undefined);
@@ -160,7 +162,7 @@ export function SpecialCharacterDialog({
 
   /** Updates recent characters for the explicit OK action. @returns Nothing. */
   function accept(): void {
-    if (pair === undefined || selected === undefined) return;
+    if (awaitingSelection || pair === undefined || selected === undefined) return;
     setRecent(writeCharacterList("recent", rememberCharacter(recent, pair)));
     close(pair);
   }
@@ -189,6 +191,32 @@ export function SpecialCharacterDialog({
       const target = grid.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]');
       target?.focus({ preventScroll: true });
       target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    },
+    [start, selectedIndex],
+  );
+
+  useLayoutEffect(
+    /** Keeps code selections visible without scrolling the input out of view. @returns Observer cleanup. */
+    () => {
+      const panel = grid.current;
+      const glyph = panel?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      if (!panel || !glyph) return;
+      /** Scrolls only the grid horizontally. @returns Nothing. */
+      function reveal(): void {
+        if (!panel || !glyph) return;
+        const bounds = panel.getBoundingClientRect();
+        const rect = glyph.getBoundingClientRect();
+        if (rect.left < bounds.left) panel.scrollLeft += Math.floor(rect.left - bounds.left);
+        else if (rect.right > bounds.right)
+          panel.scrollLeft += Math.ceil(rect.right - bounds.right);
+      }
+      reveal();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(reveal);
+      observer.observe(panel);
+      observer.observe(glyph);
+      return /** Stops tracking the previous selection. @returns Nothing. */ () =>
+        observer.disconnect();
     },
     [start, selectedIndex],
   );
@@ -284,7 +312,7 @@ export function SpecialCharacterDialog({
         title={caption}
         onClose={/** Cancels selection. @returns Nothing. */ () => close()}
       />
-      <div className="office-dialog-body grid auto-rows-max grid-cols-1 gap-3">
+      <div className="office-dialog-body @container grid auto-rows-max grid-cols-1 gap-3 [overflow-wrap:anywhere] max-[480px]:px-3!">
         <label className="grid grid-cols-1 gap-1 text-sm">
           {label("character-font", "Font")}
           {selectFont ? (
@@ -349,6 +377,10 @@ export function SpecialCharacterDialog({
             disabled={resources === undefined}
             className="min-w-0 rounded border border-slate-400 p-1"
             value={query}
+            onFocus={
+              /** Requires a fresh selection after entering search. @returns Nothing. */ () =>
+                setAwaitingSelection(true)
+            }
             onChange={
               /** Switches to search results and clears the previous selection. @param event - Search entry. @returns Nothing. */
               (event) => {
@@ -383,7 +415,7 @@ export function SpecialCharacterDialog({
                   tabIndex={start + index === tabStop ? 0 : -1}
                   onFocus={
                     /** Selects the active glyph on entry to the grid. @returns Nothing. */ () => {
-                      if (selected !== value) {
+                      if (awaitingSelection || selected !== value) {
                         choose(value);
                         setOffset(start);
                       }
@@ -429,7 +461,7 @@ export function SpecialCharacterDialog({
             {label("characters-next", "Next")}
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 @min-[16rem]:grid-cols-2 gap-2">
           <label className="grid grid-cols-1 gap-1 text-sm">
             {label("character-hex", "Hexadecimal")}
             <input
@@ -475,7 +507,11 @@ export function SpecialCharacterDialog({
           aria-label={label("character-name", "Character Name")}
           className="text-center text-sm"
         >
-          {selected === undefined ? "" : resources?.GetName(selected)}
+          {selected !== undefined
+            ? resources?.GetName(selected)
+            : code === undefined
+              ? ""
+              : label("character-missing", "Missing character")}
         </output>
         {(["recent", "favorite"] as const).map(
           /** Presents the two source history groups. @param list - Character history kind. @returns History group. */
@@ -537,7 +573,7 @@ export function SpecialCharacterDialog({
         </button>
         <button
           type="button"
-          disabled={selected === undefined}
+          disabled={awaitingSelection || selected === undefined}
           className="office-dialog-primary disabled:opacity-50"
           onClick={accept}
         >

@@ -160,12 +160,18 @@ it("uses ICU character names and native font subsets in the enclosure picker", /
     fireEvent.change(subset, { target: { value: "8192" } });
     expect(picker.getByRole("textbox", { name: "Hexadecimal" })).toHaveValue("2000");
     const searchName = picker.getByRole("textbox", { name: "Search" });
+    fireEvent.focus(searchName);
+    const ok = picker.getByRole("button", { name: "OK" });
+    expect(ok).toBeDisabled();
+    fireEvent.keyDown(searchName, { key: "Enter" });
+    expect(ok).toBeVisible();
     fireEvent.change(searchName, {
       target: { value: "left-pointing double angle quotation mark" },
     });
     expect(subset).toBeDisabled();
     expect(picker.getByRole("textbox", { name: "Hexadecimal" })).toHaveAttribute("readonly");
     fireEvent.click(picker.getByRole("button", { name: "U+00AB" }));
+    expect(ok).toBeEnabled();
     expect(picker.getByLabelText("Character Name")).toHaveTextContent(
       "LEFT-POINTING DOUBLE ANGLE QUOTATION MARK",
     );
