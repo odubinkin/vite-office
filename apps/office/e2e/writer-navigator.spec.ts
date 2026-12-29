@@ -1136,3 +1136,63 @@ for (const mode of ["step", "blur"] as const)
       await expect(input).toHaveValue("2");
     }
   });
+
+test("Writer Navigator pages through headings without moving the document", /** Exercises page selection, resize, and independent tree scrolling. @param fixtures - Browser test inputs. @param fixtures.page - Writer workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await body.click({ position: { x: 200, y: 130 } });
+  for (let i = 1; i <= 40; i++) {
+    if (i > 1) await page.keyboard.press("Enter");
+    await page.keyboard.insertText("Chapter " + i);
+  }
+  await page.keyboard.press("ControlOrMeta+a");
+  const formatting = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+  const style = formatting.getByRole("combobox", { name: "Paragraph style", exact: true });
+  await formatting.getByRole("button", { name: "Show Paragraph style", exact: true }).click();
+  await page
+    .locator(`id=${await style.getAttribute("aria-controls")}`)
+    .getByRole("option", { name: "Heading 1", exact: true })
+    .click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("F5");
+  const panel = page.getByRole("dialog", { name: "Navigator", exact: true });
+  const tree = panel.getByRole("tree");
+  const rows = tree.getByRole("treeitem");
+  await tree.getByRole("treeitem", { name: "Chapter 40", exact: true }).click({ timeout: 3000 });
+  await panel.getByRole("button", { name: "Content Navigation View" }).click();
+  await expect(tree).toHaveAttribute("aria-multiselectable", "true");
+  await rows.last().focus();
+  for (const height of [650, 440]) {
+    await page.setViewportSize({ width: 900, height });
+    await page.keyboard.press("End");
+    await expect(rows.last()).toBeFocused();
+    const before = await canvas.evaluate((el) => el.scrollTop);
+    expect(before).toBeGreaterThan(0);
+    const step = await tree.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const height =
+        el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const row = el.firstElementChild;
+      if (!row) throw new Error("Missing Navigator heading");
+      return Math.floor(height / row.getBoundingClientRect().height) - 2;
+    });
+    expect(step).toBeGreaterThan(0);
+    const end = (await rows.count()) - 1;
+    await page.keyboard.press("Shift+PageUp");
+    await expect(rows.nth(end - step)).toBeFocused({ timeout: 1500 });
+    await expect(tree.getByRole("treeitem", { selected: true })).toHaveCount(step + 1);
+    await page.keyboard.press("Shift+PageUp");
+    await expect(rows.nth(end - 2 * step)).toBeFocused();
+    await expect(rows.nth(end - 2 * step)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Shift+PageDown");
+    await expect(tree.getByRole("treeitem", { selected: true })).toHaveCount(step + 1);
+    await page.keyboard.press("PageDown");
+    await expect(rows.last()).toBeFocused();
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await expect(tree.getByRole("treeitem", { selected: true })).toHaveCount(1);
+    await expect(canvas).toHaveJSProperty("scrollTop", before);
+  }
+});

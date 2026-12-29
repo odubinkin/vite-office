@@ -286,6 +286,12 @@ it("groups selected outline chapters and restores the selected heading identitie
     fireEvent.keyDown(second, { key: "a", ctrlKey: true });
     expect(first).toHaveAttribute("aria-selected", "true");
     expect(third).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(third);
+    fireEvent.keyDown(third, { key: "a", ctrlKey: true });
+    fireEvent.keyDown(third, { key: "ArrowDown" });
+    expect(third).toHaveAttribute("aria-selected", "true");
+    expect(first).toHaveAttribute("aria-selected", "false");
+    expect(third).toHaveFocus();
     fireEvent.click(first);
     fireEvent.keyDown(first, { key: "ArrowDown", shiftKey: true });
     fireEvent.keyDown(child, { key: "ArrowDown", shiftKey: true });

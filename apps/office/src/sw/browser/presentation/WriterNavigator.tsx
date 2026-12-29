@@ -58,6 +58,34 @@ const headingTools = [
   ["chapterdown", "Move Heading Down", MoveDownIcon],
 ] as const satisfies readonly (readonly [SwNavigatorHeadingCommand, string, typeof MoveUpIcon])[];
 
+/** Returns the visible tree area without the browser panel padding.
+ * @param list - Scroll owner.
+ * @returns Viewport edges in client coordinates.
+ */
+function treeViewport(list: HTMLElement) {
+  const style = getComputedStyle(list);
+  const top = list.getBoundingClientRect().top + list.clientTop;
+  return {
+    top: top + parseFloat(style.paddingTop || "0"),
+    bottom: top + list.clientHeight - parseFloat(style.paddingBottom || "0"),
+  };
+}
+
+/** Scrolls only the Navigator tree, preserving the underlying Writer viewport.
+ * @param entry - Mounted destination.
+ * @param page - Page distance in pixels, or zero for nearest-edge travel.
+ * @returns Nothing.
+ */
+function revealTreeRow(entry: HTMLElement, page = 0): void {
+  const list = entry.parentElement;
+  if (!list?.clientHeight) return;
+  const view = treeViewport(list);
+  const row = entry.getBoundingClientRect();
+  if (row.top < view.top) list.scrollTop -= Math.max(page, Math.ceil(view.top - row.top));
+  else if (row.bottom > view.bottom)
+    list.scrollTop += Math.max(page, Math.ceil(row.bottom - view.bottom));
+}
+
 /** Presents the original page toolbar and navigable content hierarchy for the active Writer view. @param props - Native tree owner and document focus callbacks. @returns Retained Navigator child window. */
 export function WriterNavigator({
   view,
@@ -152,7 +180,8 @@ export function WriterNavigator({
     () => {
       if (!visible) return;
       const entry = treeRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
-      (entry ?? treeRef.current)?.focus();
+      (entry ?? treeRef.current)?.focus({ preventScroll: true });
+      if (entry) revealTreeRow(entry);
     },
     [visible],
   );
@@ -271,7 +300,8 @@ export function WriterNavigator({
       const id = trackedScroll.current;
       if (id === undefined || id !== selected) return;
       trackedScroll.current = undefined;
-      rowRefs.current.get(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      const entry = rowRefs.current.get(id);
+      if (entry) revealTreeRow(entry);
     },
     [selected, collapsed],
   );
@@ -507,12 +537,30 @@ export function WriterNavigator({
     }
     const index = rows.indexOf(selectedRow);
     let next: NavigatorRow | undefined;
+    let page = 0;
     switch (event.key) {
-      case "ArrowDown":
-        next = rows[index + 1];
+      case "PageUp":
+      case "PageDown": {
+        if (primary || event.altKey) return;
+        const height = rowRefs.current.get(selectedRow.id)?.getBoundingClientRect().height;
+        if (!height) return;
+        const view = treeViewport(event.currentTarget);
+        // SvImpLBox sets visible size to the full row count minus one, then
+        // subtracts one more for the page step.
+        const step = Math.max(0, Math.floor((view.bottom - view.top) / height) - 2);
+        const destination =
+          event.key === "PageUp"
+            ? Math.max(0, index - step)
+            : Math.min(rows.length - 1, index + step);
+        page = step * height;
+        if (destination !== index) next = rows[destination];
         break;
+      }
+      case "ArrowDown":
       case "ArrowUp":
-        next = rows[index - 1];
+        if (event.altKey) return;
+        // VCL still applies selection changes at the first or last entry.
+        next = rows[index + (event.key === "ArrowDown" ? 1 : -1)] ?? selectedRow;
         break;
       case "Home":
         next = rows[0];
@@ -561,7 +609,9 @@ export function WriterNavigator({
     if (!next) return;
     if (multiple && primary && !event.shiftKey) setSelected(next.id);
     else select(next, event.shiftKey, primary);
-    rowRefs.current.get(next.id)?.focus();
+    const entry = rowRefs.current.get(next.id);
+    entry?.focus({ preventScroll: true });
+    if (entry) revealTreeRow(entry, page);
   }
 
   /** Opens the original content-type popup against a selected tree row. @param row - Row receiving the popup request. @param position - Browser device point. @returns Nothing. */
