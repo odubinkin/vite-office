@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292325-SEGESQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T23:29:21.267Z",
+  "verdict": "pass",
+  "summary": "Respect visual line boundaries for Home and End in the Calc formula bar",
+  "evaluated_sha": "a915ddd30deb87e23d4fda582203a3126915ed43",
+  "blueprint_digest": "2ffb2ae014255304e23411dde07686caae6f1c6aa8dcb5580f59ad78cbede95d",
+  "findings": [
+    "Passed 56 targeted Calc unit tests, 48 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292325-SEGESQ/README.md",
+    "a915ddd30deb87e23d4fda582203a3126915ed43"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
