@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291307-YQ3EMD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T13:11:41.902Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer caret after paragraph formatting and history",
+  "evaluated_sha": "88e4f6d850d2f850abe17fc04f07e59f6984a8d7",
+  "blueprint_digest": "66a8396fffb4661bf7f826407260334f7019078436e553c04935d3441073a339",
+  "findings": [
+    "Passed 77 Writer tests, 23 Chrome viewport scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291307-YQ3EMD/README.md",
+    "88e4f6d850d2f850abe17fc04f07e59f6984a8d7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
