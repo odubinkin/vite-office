@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290938-0AYZ97",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T09:42:40.885Z",
+  "verdict": "pass",
+  "summary": "Keep Writer insertions outside whole selections ending in covered cells",
+  "evaluated_sha": "b71c79d894d7f9d2a36eae51dc3b884caa37949e",
+  "blueprint_digest": "660f67246148eaf60a5cfb9bec8837c58ac717feaa59ecf74f721119531063ad",
+  "findings": [
+    "Passed 66 targeted Writer tests across 10 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290938-0AYZ97/README.md",
+    "b71c79d894d7f9d2a36eae51dc3b884caa37949e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
