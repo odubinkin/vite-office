@@ -56,19 +56,24 @@ import type { SwView } from "../../source/uibase/uiview/view";
 import { WRITER_COMMAND_IDS as CMD } from "../../uiconfig/swriter/menubar/menubar-commands";
 import { SwUndo } from "../../source/core/undo/undobj";
 
+// Replay resolves the current field by ID. Do not retain a mounted editor
+// or EditPaM nodes from a text object that history is about to replace.
+const replayCaret = new WeakMap<SwPostItField, number>();
+
 /** Writer model undo for the value committed by its comment editor. */
 class AnnotationTextUndo extends SwUndo {
   private readonly type: SwPostItFieldType;
   private readonly id: number;
   private readonly resolved: boolean;
 
-  /** Owns before and after native text snapshots. @param field - Model comment. @param beforeText - Previous note text. @param beforeObject - Previous rich text. @param afterText - Updated note text. @param afterObject - Updated rich text. @returns Undo record. */
+  /** Owns before and after native text snapshots. @param field - Model comment. @param beforeText - Previous note text. @param beforeObject - Previous rich text. @param afterText - Updated note text. @param afterObject - Updated rich text. @param caret - Expanded selection ends before and after a text edit. @returns Undo record. */
   constructor(
     field: SwPostItField,
     private readonly beforeText: string,
     private readonly beforeObject: EditTextObject | undefined,
     private readonly afterText: string,
     private readonly afterObject: EditTextObject,
+    private readonly caret?: readonly [number, number],
   ) {
     super("Edit Comment");
     this.type = field.GetTyp();
@@ -76,29 +81,32 @@ class AnnotationTextUndo extends SwUndo {
     this.resolved = field.IsResolved();
   }
 
-  /** Publishes a saved note value through the document state owner. @param value - Plain text. @param object - Rich text snapshot. @param field - Mounted field for the initial edit, resolved from history on replay. @param beforeNotify - Allows the mounted editor to acknowledge the field copy. @returns Nothing. */
+  /** Publishes a saved note value through the document state owner. @param value - Plain text. @param object - Rich text snapshot. @param field - Mounted field for the initial edit, resolved from history on replay. @param offset - Caret restored by history. @param beforeNotify - Allows the mounted editor to acknowledge the field copy. @returns Nothing. */
   Apply(
     value: string,
     object: EditTextObject | undefined,
     field = this.type.FindField(this.id),
     beforeNotify?: () => void,
+    offset?: number,
   ): void {
     if (!field) throw new Error("Writer comment history has no attached field.");
     field.SetPar2(value);
     field.SetTextObject(object);
     field.SetResolved(this.resolved);
+    if (offset === undefined) replayCaret.delete(field);
+    else replayCaret.set(field, offset);
     beforeNotify?.();
     this.type.GetDoc().NotifyModelChange({ kind: "document-modified", modified: true });
   }
 
   /** Restores the previous note value. @returns Nothing. */
   protected override UndoImpl(): void {
-    this.Apply(this.beforeText, this.beforeObject);
+    this.Apply(this.beforeText, this.beforeObject, undefined, undefined, this.caret?.[0]);
   }
 
   /** Restores the edited note value. @returns Nothing. */
   protected override RedoImpl(): void {
-    this.Apply(this.afterText, this.afterObject);
+    this.Apply(this.afterText, this.afterObject, undefined, undefined, this.caret?.[1]);
   }
 
   /** Releases action-owned editor values. @returns Nothing. */
@@ -168,9 +176,18 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
         plain.dispose();
       }
     }
-    this.selection.assign(saved ? this.CreateSelection(saved) : engine.GetEditDoc().GetStartPaM());
+    const offset = replayCaret.get(this.field);
+    replayCaret.delete(this.field);
+    this.selection.assign(
+      offset !== undefined
+        ? this.AbsolutePoint(offset)
+        : saved
+          ? this.CreateSelection(saved)
+          : engine.GetEditDoc().GetStartPaM(),
+    );
     this.Render();
     this.ShowCursor();
+    if (offset !== undefined) this.RevealActiveNote();
   }
 
   /** Publishes the browser selection only when its endpoints belong to this annotation. @returns Whether read. */
@@ -198,8 +215,38 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     // A newly mounted thread receives its document position in the parent layout effect.
     this.input.ownerDocument.defaultView?.requestAnimationFrame?.(
       /** Reveals only a still active note after layout. @returns Nothing. */ () => {
-        if (this.input.ownerDocument.activeElement === this.input)
+        const doc = this.input.ownerDocument;
+        if (doc.activeElement !== this.input) return;
+        const thread = this.input.closest<HTMLElement>("[data-writer-comment-thread]");
+        const canvas = this.input.closest<HTMLElement>('[data-layout-mode="paged"]');
+        const selection = doc.getSelection();
+        if (
+          !thread ||
+          !canvas ||
+          !selection?.rangeCount ||
+          !this.input.contains(selection.focusNode) ||
+          this.input.offsetHeight <= Math.min(thread.clientHeight, canvas.clientHeight)
+        ) {
           this.input.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+          return;
+        }
+        // ImpEditView::ShowCursor follows the editing endpoint inside a long
+        // comment. Re-measure after scrolling the thread before moving Writer.
+        const range = selection.getRangeAt(0).cloneRange();
+        range.collapse(false);
+        for (const port of [thread, canvas]) {
+          const rect = range.getBoundingClientRect?.();
+          if (!rect?.height) return;
+          const bounds = port.getBoundingClientRect();
+          const top = bounds.top + port.clientTop,
+            left = bounds.left + port.clientLeft;
+          if (rect.top < top) port.scrollTop += Math.floor(rect.top - top);
+          else if (rect.bottom > top + port.clientHeight)
+            port.scrollTop += Math.ceil(rect.bottom - top - port.clientHeight);
+          if (rect.left < left) port.scrollLeft += Math.floor(rect.left - left);
+          else if (rect.right > left + port.clientWidth)
+            port.scrollLeft += Math.ceil(rect.right - left - port.clientWidth);
+        }
       },
     );
   }
@@ -503,11 +550,12 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     const before = this.field.GetPar2();
     const beforeObject = this.field.GetTextObject()?.Clone();
     const engine = this.getImpl();
+    const previousEnd = this.AbsoluteOffset(selection.Max());
     const end = softBreak
       ? engine.ImpInsertFeature(selection, new SfxVoidItem(EE_FEATURE_LINEBR))
       : engine.InsertText(selection, value);
     this.selection.assign(end);
-    this.CommitEdit(before, beforeObject);
+    this.CommitEdit(before, beforeObject, false, [previousEnd, this.AbsoluteOffset(end)]);
     this.RevealActiveNote();
   }
 
@@ -539,11 +587,12 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     this.MakeVisible();
   }
 
-  /** Commits an engine or resolution change to document history and refreshes the projection. @param before - Previous field text. @param beforeObject - Previous owned snapshot. @param resolvedStateUpdated - Whether the resolution flag was updated before the snapshot. @returns Nothing. */
+  /** Commits an engine or resolution change to document history and refreshes the projection. @param before - Previous field text. @param beforeObject - Previous owned snapshot. @param caret - Native text edit endpoints. @param resolvedStateUpdated - Whether the resolution flag was updated before the snapshot. @returns Nothing. */
   private CommitEdit(
     before: string,
     beforeObject: EditTextObject | undefined,
     resolvedStateUpdated = false,
+    caret?: readonly [number, number],
   ): void {
     const after = this.GetValue();
     const afterObject = this.CreateTextObject();
@@ -559,7 +608,14 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
       afterObject.dispose();
       return;
     }
-    const action = new AnnotationTextUndo(this.field, before, beforeObject, after, afterObject);
+    const action = new AnnotationTextUndo(
+      this.field,
+      before,
+      beforeObject,
+      after,
+      afterObject,
+      caret,
+    );
     const undo = this.field.GetTyp().GetDoc().GetUndoManager();
     action.Apply(
       after,

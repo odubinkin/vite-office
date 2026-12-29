@@ -1072,6 +1072,8 @@ it("inserts one native tab over a note selection without leaving the annotation"
     fireEvent.keyDown(comment, { key: "y", ctrlKey: true });
     expect(noteText(comment)).toBe("one\ttwo");
     expect(comment).toHaveFocus();
+    expect(noteInput(comment, "insertText", "!")).toBe(true);
+    expect(noteText(comment)).toBe("one\t!two");
   } finally {
     workbench.unmount();
     view.Close();

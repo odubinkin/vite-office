@@ -157,3 +157,54 @@ test("Writer keeps Tab inside a distant comment and returns to its anchor", /** 
   await page.keyboard.insertText("after");
   await expect(last).toContainText("after");
 });
+
+for (const action of ["undo", "redo", "long"]) {
+  test(`Writer comment caret stays at the edited position after ${action}`, /** Checks the visible annotation line on a later page. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const body = page.getByLabel("Writer document body", { exact: true });
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    await body.click({ position: { x: 220, y: 130 } });
+    await page.keyboard.insertText("Review paragraph\n".repeat(105));
+    await body.locator("[data-writer-paragraph-id]").last().click();
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    const note = page.locator('[data-writer-editing-host="annotation"]');
+    await expect(note).toBeFocused();
+    const prefix = action === "long" ? "A long comment to review. ".repeat(120) : "Review";
+    await page.keyboard.insertText(prefix);
+    await page.keyboard.insertText("!");
+    if (action !== "long") {
+      await page.keyboard.press("Control+z");
+      await expect(note).toHaveJSProperty("textContent", prefix);
+      if (action === "redo") await page.keyboard.press("Control+y");
+    }
+    await page.keyboard.insertText("?");
+    await expect(note).toHaveJSProperty("textContent", prefix + (action === "undo" ? "?" : "!?"), {
+      timeout: 1800,
+    });
+    await expect
+      .poll(
+        /** Checks the caret against both scrollports. @returns Whether the line is visible. */ () =>
+          note.evaluate(
+            /** Measures the DOM selection. @param el - Comment editor. @returns Visibility. */ (
+              el,
+            ) => {
+              const selection = el.ownerDocument.getSelection();
+              if (!selection?.rangeCount || !el.contains(selection.focusNode)) return false;
+              const rect = selection.getRangeAt(0).getBoundingClientRect();
+              if (!rect.height) return false;
+              for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+                if (getComputedStyle(parent).overflowY === "visible") continue;
+                const bounds = parent.getBoundingClientRect();
+                if (rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1) return false;
+              }
+              return rect.top >= 0 && rect.bottom <= innerHeight;
+            },
+          ),
+        { timeout: 2000 },
+      )
+      .toBe(true);
+    expect(await canvas.evaluate((el) => el.scrollTop)).toBeGreaterThan(1000);
+  });
+}

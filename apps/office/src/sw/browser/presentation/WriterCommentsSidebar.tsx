@@ -511,6 +511,7 @@ export function WriterCommentsSidebar({
           );
           return (
             <div
+              data-writer-comment-thread=""
               className="absolute inset-x-2 overflow-y-auto"
               key={thread[0]?.GetField().GetPostItId()}
             >
