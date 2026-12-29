@@ -120,6 +120,41 @@ for (const width of [1280, 390])
     await format(/^Page Style/);
     dialog = page.getByRole("dialog", { name: "Page Style", exact: true });
     await expect(dialog.getByLabel("Paper format")).toBeFocused();
+    await page.setViewportSize({ width, height: 480 });
+    const paper = dialog.getByLabel("Paper format");
+    const body = dialog.locator(".writer-dialog-content");
+    await body.evaluate(
+      /** Scrolls the page settings. @param el - Scroll container. @returns Offset. */ (el) =>
+        (el.scrollTop = 80),
+    );
+    await expect(body).toHaveJSProperty("scrollTop", 80);
+    await page.keyboard.press("Control+PageDown");
+    const areaTab = dialog.getByRole("tab", { name: "Area", exact: true });
+    await expect(areaTab).toBeFocused({ timeout: 2000 });
+    await expect(body).toHaveJSProperty("scrollTop", 0);
+    await areaTab.press("Control+PageUp");
+    await expect(body).toHaveJSProperty("scrollTop", 80);
+    await expect(dialog.getByRole("tab", { name: "Page", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    if (width === 1280) await page.setViewportSize({ width: 640, height: 360 });
+    for (const tab of await dialog.getByRole("tablist").first().getByRole("tab").all()) {
+      await tab.click();
+      await expect(dialog.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(body).toBeInViewport({ ratio: 1 });
+      expect(
+        await body.evaluate(
+          /** Measures clipped content. @param el - Scroll region. @returns Excess width. */ (el) =>
+            el.scrollWidth - el.clientWidth,
+        ),
+        await tab.innerText(),
+      ).toBe(0);
+    }
+    await dialog.getByRole("tab", { name: "Page", exact: true }).click();
+    await page.setViewportSize({ width, height: 900 });
+    await expect(paper).toBeVisible();
     const oldLeft = await dialog
       .getByRole("spinbutton", { name: "Left (cm)", exact: true })
       .inputValue();

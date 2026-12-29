@@ -1,5 +1,5 @@
 /** @fileoverview Presents the Writer numbering-family template through its original pooled rule exchange. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { SID_ATTR_NUMBERING_RULE } from "../../../editeng/inc/editids";
 import {
   SvxNumBulletItem,
@@ -26,7 +26,7 @@ import {
   outlinePresets,
 } from "../../../cui/source/tabpages/numpages";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
-import { tabControlDirection } from "../../../vcl/source/control/tabctrl";
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import type { WriterListStyleTemplateRequest } from "../../source/uibase/dialog/writer-dialog-controller";
@@ -88,7 +88,14 @@ export function WriterListStyleDialog({
   onClose: (acceptedName?: string) => void;
   onRename: (previous: string, next: string) => void;
 }>): React.JSX.Element {
-  const [page, setPage] = useState<Page>("organizer");
+  const {
+    tabIdentity: id,
+    activeTab: page,
+    setActiveTab: setPage,
+    list,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<Page>("organizer", false);
   const [name, setName] = useState(request.name);
   const [savedName, setSavedName] = useState(request.name);
   const [invalidName, setInvalidName] = useState(false);
@@ -103,8 +110,6 @@ export function WriterListStyleDialog({
   const [levels, setLevels] = useState<readonly number[]>([0]);
   const exchangedLevels = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const tabRefs = useRef<Partial<Record<Page, HTMLButtonElement | null>>>({});
-  const id = useId();
   const localization = useBrowserLocalization();
   /** Localizes style dialog controls. @param key - Native field key. @param fallback - Pinned English UI label. @returns UI label. */
   function label(key: string, fallback: string): string {
@@ -134,7 +139,7 @@ export function WriterListStyleDialog({
       if (typeof modal.showModal === "function") modal.showModal();
       else modal.open = true;
       if (request.nameEditable) nameField.current?.focus();
-      else tabRefs.current.organizer?.focus();
+      else list.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
       return /** Restores focus after the parent leaves its inert state. @returns Nothing. */ () => {
         if (typeof modal.close === "function") modal.close();
         else modal.open = false;
@@ -145,7 +150,7 @@ export function WriterListStyleDialog({
         );
       };
     },
-    [invoker, request.nameEditable],
+    [invoker, request.nameEditable, list],
   );
 
   /** Edits an independent native rule copy. @param edit - Page exchange. @returns Nothing. */
@@ -312,7 +317,7 @@ export function WriterListStyleDialog({
       ref={dialog}
       aria-label={title}
       data-writer-modal-panel="true"
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-auto rounded-lg border border-slate-300 bg-white p-0 shadow-xl backdrop:bg-slate-950/40"
+      className="fixed inset-0 m-auto w-[calc(100vw-2rem)] max-w-2xl p-0 backdrop:bg-slate-950/50"
       onCancel={
         /** Preserves native cancellation without letting the dialog close outside request ownership. @param event - Browser dialog cancellation. @returns Nothing. */
         (event) => {
@@ -322,7 +327,8 @@ export function WriterListStyleDialog({
       }
     >
       <form
-        className="grid"
+        className="writer-dialog-form"
+        onKeyDownCapture={onKeyDownCapture}
         onSubmit={
           /** Applies and closes on native form submission. @param event - Actual submission. @returns Nothing. */
           (event) => {
@@ -331,7 +337,7 @@ export function WriterListStyleDialog({
           }
         }
         onKeyDown={
-          /** Owns Escape and native tab switching within the nested dialog. @param event - Browser keyboard event. @returns Nothing. */
+          /** Owns Escape within the nested dialog. @param event - Browser keyboard event. @returns Nothing. */
           (event) => {
             if (event.key === "Escape" && !event.defaultPrevented) {
               event.stopPropagation();
@@ -339,21 +345,6 @@ export function WriterListStyleDialog({
               onClose();
               return;
             }
-            const direction = tabControlDirection(
-              event.key,
-              event.ctrlKey || event.metaKey,
-              event.shiftKey,
-              (event.target as HTMLElement).getAttribute("role") === "tab",
-            );
-            if (direction === undefined) return;
-            event.preventDefault();
-            event.stopPropagation();
-            const index = pages.findIndex(
-              /** Finds the active tab. @param entry - Native tab. @returns Match. */ ([key]) =>
-                key === page,
-            );
-            const next = pages[(index + direction + pages.length) % pages.length]?.[0];
-            if (next && activate(next)) tabRefs.current[next]?.focus();
           }
         }
       >
@@ -361,7 +352,8 @@ export function WriterListStyleDialog({
         <div
           role="tablist"
           aria-label={label("tabs", "List Style pages")}
-          className="flex flex-wrap gap-1 border-b border-slate-200 p-3"
+          ref={list}
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2 sm:flex-wrap"
         >
           {pages.map(
             /** Creates one native template page tab. @param entry - Page and caption. @returns Tab button. */
@@ -374,14 +366,7 @@ export function WriterListStyleDialog({
                 aria-controls={`${id}-panel`}
                 aria-selected={page === key}
                 tabIndex={page === key ? 0 : -1}
-                className={`${button} ${page === key ? "bg-slate-100 font-semibold" : ""}`}
-                ref={
-                  /** Stores the native tab focus target. @param node - Mounted tab. @returns Nothing. */ (
-                    node,
-                  ) => {
-                    tabRefs.current[key] = node;
-                  }
-                }
+                className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
                 onClick={
                   /** Activates this page when the current page accepts its values. @returns Nothing. */ () => {
                     activate(key);
@@ -397,7 +382,8 @@ export function WriterListStyleDialog({
           role="tabpanel"
           id={`${id}-panel`}
           aria-labelledby={`${id}-${page}`}
-          className="grid gap-3 p-4 text-sm"
+          ref={panel}
+          className="writer-dialog-content grid-cols-1"
         >
           {page === "organizer" && (
             <div className="grid gap-1">
@@ -576,7 +562,7 @@ export function WriterListStyleDialog({
             </fieldset>
           )}
         </div>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 p-3">
+        <div className="writer-dialog-actions">
           <button
             type="button"
             className={button}
@@ -605,7 +591,7 @@ export function WriterListStyleDialog({
           >
             {label("apply", "Apply")}
           </button>
-          <button type="submit" className={`${button} bg-slate-100 font-semibold`}>
+          <button type="submit" className="writer-dialog-primary">
             {label("ok", "OK")}
           </button>
         </div>

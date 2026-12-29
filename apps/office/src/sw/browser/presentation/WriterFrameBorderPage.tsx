@@ -90,12 +90,12 @@ export function WriterFrameBorderPage({
       }
       mergeLabel={label("merge-with-next", "Merge with next paragraph")}
       shadowControls={
-        <fieldset className="grid grid-cols-2 gap-2 rounded border p-3 text-sm">
+        <fieldset className="grid grid-cols-1 gap-2 sm:grid-cols-2 rounded border p-3 text-sm">
           <legend className="font-bold">{label("shadow-style", "Shadow Style")}</legend>
-          <label>
+          <label className="grid gap-1">
             {label("shadow-position", "Position")}
             <select
-              className="ml-2 rounded border p-1"
+              className="rounded border p-1"
               value={location ?? ""}
               onChange={
                 /** Selects the original location. @param event - Browser select. @returns Nothing. */
@@ -120,7 +120,7 @@ export function WriterFrameBorderPage({
               )}
             </select>
           </label>
-          <label>
+          <label className="grid gap-1">
             {label("shadow-distance", "Distance")}
             <MetricSpinButton
               aria-label={label("shadow-distance", "Distance")}

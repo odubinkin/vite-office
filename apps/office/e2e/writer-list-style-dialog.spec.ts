@@ -52,6 +52,44 @@ test("Writer edits a shared named list style without committing the paragraph dr
   await expect(child.getByRole("tab", { name: "General" })).toBeFocused();
   await child.getByRole("tab", { name: "Customize" }).click();
   await child.getByRole("spinbutton", { name: "Start at" }).fill("9");
+  await page.setViewportSize({ width: 390, height: 480 });
+  await expect(child.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+    ratio: 1,
+    timeout: 2000,
+  });
+  const panel = child.getByRole("tabpanel");
+  await panel.evaluate(
+    /** Scrolls the custom settings. @param el - Active page. @returns Offset. */ (el) =>
+      (el.scrollTop = 60),
+  );
+  await expect(panel).toHaveJSProperty("scrollTop", 60);
+  await page.keyboard.press("Control+PageDown");
+  await expect(child.getByRole("tab", { name: "General" })).toBeFocused();
+  await expect(panel).toHaveJSProperty("scrollTop", 0);
+  await page.keyboard.press("End");
+  await expect(panel).toHaveJSProperty("scrollTop", 60);
+  await expect(child.getByRole("spinbutton", { name: "Start at" })).toHaveValue("9");
+  for (const size of [
+    { width: 390, height: 480 },
+    { width: 640, height: 360 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const tab of await child.getByRole("tablist").first().getByRole("tab").all()) {
+      await tab.click();
+      await expect(child.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      expect(
+        await panel.evaluate(
+          /** Measures clipped content. @param el - Scroll region. @returns Excess width. */ (el) =>
+            el.scrollWidth - el.clientWidth,
+        ),
+        await tab.innerText(),
+      ).toBe(0);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
   await child.press("Escape");
   await expect(edit).toBeFocused();
   await expect(markers).toHaveText(["1.", "1."]);
@@ -159,7 +197,7 @@ test("Writer renames a custom list style and preserves the open Paragraph draft"
   const name = child.getByRole("textbox", { name: "Name", exact: true });
   await expect(name).toBeFocused();
   await name.fill("Numbering 123");
-  await child.getByRole("tab", { name: "Customize", exact: true }).click();
+  await name.press("Control+PageDown");
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
   await name.fill("  Renamed list");

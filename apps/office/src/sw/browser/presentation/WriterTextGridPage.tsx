@@ -52,7 +52,7 @@ export function WriterTextGridPage({
   const hasCharacters = type === SwTextGrid.LinesAndChars;
 
   return (
-    <div className="grid grid-cols-[minmax(16rem,1fr)_auto] items-start gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-[minmax(16rem,1fr)_auto] items-start gap-3">
       <div className="grid gap-3">
         <fieldset className="grid gap-1 rounded border border-slate-200 p-2 text-sm">
           <legend className="px-1">{label("grid", "Grid")}</legend>

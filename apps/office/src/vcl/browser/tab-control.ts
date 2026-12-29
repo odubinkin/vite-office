@@ -41,8 +41,8 @@ export function handleTabControlKey(
   next.click();
 }
 
-/** Keeps a single shared panel at the last scroll position of each notebook page. @param initial - Opening page. @returns Page state and bindings for the dialog. */
-export function useDialogTabs<Page extends string>(initial: Page) {
+/** Keeps a single shared panel at the last scroll position of each notebook page. @param initial - Opening page. @param focusTab - Whether this hook owns focus instead of dialog-specific fields. @returns Page state and bindings for the dialog. */
+export function useDialogTabs<Page extends string>(initial: Page, focusTab = true) {
   const tabIdentity = useId();
   const [activeTab, select] = useState<Page>(initial);
   const list = useRef<HTMLDivElement>(null);
@@ -50,12 +50,13 @@ export function useDialogTabs<Page extends string>(initial: Page) {
   const offsets = useRef(new Map<Page, number>());
   useLayoutEffect(
     /** Restores the page before paint. @returns Nothing. */ () => {
-      list.current
-        ?.querySelector<HTMLButtonElement>(':scope > [role="tab"][aria-selected="true"]')
-        ?.focus();
+      if (focusTab)
+        list.current
+          ?.querySelector<HTMLButtonElement>(':scope > [role="tab"][aria-selected="true"]')
+          ?.focus();
       if (panel.current) panel.current.scrollTop = offsets.current.get(activeTab) ?? 0;
     },
-    [activeTab],
+    [activeTab, focusTab],
   );
   /** Switches after successful deactivation. @param next - Accepted page. @returns Nothing. */
   function setActiveTab(next: Page): void {

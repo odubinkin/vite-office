@@ -14,7 +14,8 @@ import { SwFootNotePage } from "../../source/ui/misc/pgfnote";
 import { WriterTextGridPage } from "./WriterTextGridPage";
 import type { WriterPageStyleOrganizer } from "../../source/uibase/dialog/writer-dialog-controller";
 import { WriterDialogHeader } from "./WriterDialogHeader";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useDialogTabs } from "../../../vcl/browser/tab-control";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
@@ -98,8 +99,14 @@ export function WriterPageStyleDialog({
     [named],
   );
   const localization = useBrowserLocalization();
-  const id = useId();
-  const [active, setActive] = useState(named ? "organizer" : "page");
+  const {
+    tabIdentity: id,
+    activeTab: active,
+    setActiveTab: setActive,
+    list,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<string>(named ? "organizer" : "page", false);
   const [followName, setFollowName] = useState(organizer?.followName);
   const changedFollow = followName === organizer?.followName ? undefined : followName;
   const baseTitle = localization.GetText("writer.page-style.title", "Page Style");
@@ -307,11 +314,12 @@ export function WriterPageStyleDialog({
       aria-modal="true"
       data-writer-modal="true"
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={
         /** Cancels the exact active page-style request. @param event - Native key. @returns Nothing. */ (
           event,
         ) => {
-          if (event.key === "Escape") {
+          if (event.key === "Escape" && !event.defaultPrevented) {
             event.stopPropagation();
             onCancel();
           }
@@ -378,52 +386,34 @@ export function WriterPageStyleDialog({
         }
       >
         <WriterDialogHeader title={title} onClose={onCancel} />
-        <div className="writer-dialog-content">
-          {area && (
-            <div
-              role="tablist"
-              aria-label={pageLabel("title", "Page Style")}
-              className="writer-dialog-tabs"
-            >
-              {pages.map(
-                /** Renders one page listed by the native controller. @param entry - Tab ID and label. @param index - Tab order. @returns Tab. */
-                ([tab, title], index) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    key={tab}
-                    id={`${id}-${tab}`}
-                    aria-selected={active === tab}
-                    aria-controls={`${id}-panel-${tab}`}
-                    tabIndex={active === tab ? 0 : -1}
-                    className="rounded-t border-b px-3 py-2 text-sm aria-selected:border-indigo-600 aria-selected:text-indigo-700"
-                    onClick={/** Activates this page. @returns Nothing. */ () => activate(tab)}
-                    onKeyDown={
-                      /** Walks the native notebook order. @param event - Tab key action. @returns Nothing. */
-                      (event) => {
-                        const direction =
-                          event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-                        const next =
-                          event.key === "Home"
-                            ? pages[0]
-                            : event.key === "End"
-                              ? pages.at(-1)
-                              : direction
-                                ? pages[(index + direction + pages.length) % pages.length]
-                                : undefined;
-                        if (!next) return;
-                        event.preventDefault();
-                        activate(next[0]);
-                        globalThis.document.getElementById(`${id}-${next[0]}`)?.focus();
-                      }
-                    }
-                  >
-                    {title}
-                  </button>
-                ),
-              )}
-            </div>
-          )}
+        {area && (
+          <div
+            role="tablist"
+            aria-label={pageLabel("title", "Page Style")}
+            ref={list}
+            className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2 sm:flex-wrap"
+          >
+            {pages.map(
+              /** Renders one page listed by the native controller. @param entry - Tab ID and label. @returns Tab. */
+              ([tab, title]) => (
+                <button
+                  type="button"
+                  role="tab"
+                  key={tab}
+                  id={`${id}-${tab}`}
+                  aria-selected={active === tab}
+                  aria-controls={`${id}-panel-${tab}`}
+                  tabIndex={active === tab ? 0 : -1}
+                  className="shrink-0 rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
+                  onClick={/** Activates this page. @returns Nothing. */ () => activate(tab)}
+                >
+                  {title}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+        <div ref={panel} className="writer-dialog-content grid-cols-1">
           {organizer && (
             <div
               role="tabpanel"
