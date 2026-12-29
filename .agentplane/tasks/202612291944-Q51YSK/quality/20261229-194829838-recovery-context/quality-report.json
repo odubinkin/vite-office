@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291944-Q51YSK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:48:29.838Z",
+  "verdict": "pass",
+  "summary": "Align Calc structural dialog focus and compact merge layout",
+  "evaluated_sha": "5d523864e1563dae6739e77441f0a2850092a86c",
+  "blueprint_digest": "76800164f8ceb9da7375648cef860f791c4f3d44cf75d17bb2b10925a0d0a8c4",
+  "findings": [
+    "Passed 25 targeted tests, 11 Chrome scenarios including a repeated merge check, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291944-Q51YSK/README.md",
+    "5d523864e1563dae6739e77441f0a2850092a86c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
