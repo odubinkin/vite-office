@@ -1,10 +1,11 @@
 ---
 id: "202612290947-5C59AF"
 title: "Check Writer clipboard handling of selected table ranges with spans"
-status: "DOING"
+result_summary: "Omit fully covered rows when copying uniform Writer table spans to HTML"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8bde222433053fc71b5f9258d4323e632ee6d295"
   findings:
     - "Passed 53 targeted Writer tests across 6 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8bde222433053fc71b5f9258d4323e632ee6d295"
+  message: "🐛 5C59AF code: Omit fully covered rows when copying uniform Writer table spans to HTML"
 comments:
   -
     author: "CODER"
     body: "Start: trace Writer table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 53 targeted Writer tests across 6 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 53 targeted Writer tests across 6 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T10:04:15.386Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 53 targeted Writer tests across 6 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T09:57:15.347Z"
+doc_updated_at: "2026-12-29T10:04:15.391Z"
 doc_updated_by: "CODER"
 description: "Trace existing table selection transfers in Writer, compare with pinned upstream and fix confirmed range or content discrepancies with targeted regressions."
 sections:
