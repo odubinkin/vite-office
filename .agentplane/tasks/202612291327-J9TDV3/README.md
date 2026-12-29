@@ -1,10 +1,11 @@
 ---
 id: "202612291327-J9TDV3"
 title: "Align Calc options and validity dialogs with shared office surfaces"
-status: "DOING"
+result_summary: "Keep Calc options and validity controls accessible on compact screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e30c1ee2ff73f837808a2bfc2d171acfe1014e54"
   findings:
     - "Passed 28 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e30c1ee2ff73f837808a2bfc2d171acfe1014e54"
+  message: "🐛 J9TDV3 code: Keep Calc options and validity controls accessible on compact screens"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Calc dialog control clipping."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 28 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:34:02.191Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:32:40.441Z"
+doc_updated_at: "2026-12-29T13:34:02.191Z"
 doc_updated_by: "CODER"
 description: "Verify Calc options, child dialogs and validity tabs on narrow and short screens. Correct clipping, styling and control access with targeted regression tests."
 sections:
