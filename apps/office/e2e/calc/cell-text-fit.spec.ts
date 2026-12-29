@@ -169,6 +169,9 @@ for (const asian of [true, false])
       await page.keyboard.press("ArrowLeft");
       await page.keyboard.insertText("西");
       await expect(line).toHaveValue("漢東日語仮名春夏秋冬春夏秋冬\n春夏西秋冬", { timeout: 1500 });
+      await page.keyboard.press("Shift+PageUp");
+      await page.keyboard.insertText("北");
+      await expect(line).toHaveValue("漢東日北秋冬", { timeout: 1500 });
     }
     await page.keyboard.press("Escape");
     await expect(cell).toHaveText("漢字仮名");

@@ -289,3 +289,57 @@ test("Calc input line boundaries keep an unspaced emoji run intact", /** Exercis
   await line.press("Shift+End");
   await expect(line).toHaveJSProperty("selectionEnd", draft.length);
 });
+
+for (const rows of [1, 6, 12])
+  test(`Calc EditEngine page movement in the input line rows=${rows}`, /** Checks page height, horizontal hit testing, backward selection and document shortcuts. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const line = page.getByRole("textbox", { name: "Input line" });
+    const draft = Array(20).fill("12345").join("\n");
+    await line.fill(draft);
+    if (rows > 1) await page.getByRole("button", { name: "Expand formula bar" }).click();
+    const grip = page.getByRole("separator", { name: "Resize formula bar" });
+    for (let i = 6; i < rows; i++) await grip.press("ArrowDown");
+    const step = Math.ceil(0.9 * rows);
+    await expect(line).toHaveJSProperty("rows", rows);
+    for (const key of ["Control+Home", "ArrowRight", "ArrowRight", "PageDown"])
+      await line.press(key);
+    await expect(line).toHaveJSProperty("selectionStart", 2 + 6 * step, { timeout: 1500 });
+    await line.press("Shift+PageUp");
+    await expect(line).toHaveJSProperty("selectionStart", 2, { timeout: 1500 });
+    await expect(line).toHaveJSProperty("selectionEnd", 2 + 6 * step);
+    await expect(line).toHaveJSProperty("selectionDirection", "backward");
+    await line.press("Control+PageDown");
+    await expect(line).toHaveJSProperty("selectionStart", draft.length, { timeout: 1500 });
+    await line.press("Control+Shift+PageUp");
+    await expect(line).toHaveJSProperty("selectionStart", 0, { timeout: 1500 });
+    await expect(line).toHaveJSProperty("selectionEnd", draft.length);
+    await expect(line).toBeFocused();
+    await line.press("Escape");
+  });
+
+test("Calc EditEngine page movement clamps to the outer lines in a cell", /** Verifies the column stays inside the first and last lines even with selection. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const line = page.getByRole("textbox", { name: "Input line" });
+  const draft = "12345\n12345\n12345";
+  await line.fill(draft);
+  await line.press("Enter");
+  for (const key of [
+    "ArrowUp",
+    "F2",
+    "Control+Home",
+    "ArrowRight",
+    "ArrowRight",
+    "PageDown",
+    "PageDown",
+    "Shift+PageUp",
+  ])
+    await page.keyboard.press(key);
+  await page.keyboard.type("X");
+  await expect(line).toHaveValue("12X345", { timeout: 1500 });
+  await page.keyboard.press("Escape");
+  await expect(line).toHaveValue(draft);
+});

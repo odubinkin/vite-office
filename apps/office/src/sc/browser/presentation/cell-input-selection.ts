@@ -257,7 +257,7 @@ function visualLineTarget(
   editor: HTMLElement,
   text: string,
   focus: number,
-  key: "ArrowUp" | "ArrowDown" | "Home" | "End",
+  key: "ArrowUp" | "ArrowDown" | "Home" | "End" | "PageUp" | "PageDown",
 ): number | null {
   const mirror = editor instanceof HTMLTextAreaElement ? inputMirror(editor) : null;
   if (mirror) {
@@ -274,8 +274,67 @@ function visualLineTarget(
       const boxes = cellTextRange(surface, index, index).getClientRects?.();
       return boxes?.[boxes.length - 1];
     }
+    // A collapsed range has zero height in vertical writing and zero width otherwise.
+    const vertical = editor.style.writingMode === "vertical-rl";
     const current = rect(focus);
-    if (!current?.height) return null;
+    if (!current || !(vertical ? current.width : current.height)) return null;
+    if (key === "PageUp" || key === "PageDown") {
+      // ImpEditEngine::PageUp/PageDown hit-tests 90% of the visible edit area
+      // from the leading/trailing caret edge, preserving the inline position.
+      const style = getComputedStyle(editor);
+      const extent = vertical
+        ? editor.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        : editor.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      if (!(extent > 0)) return null;
+      const up = key === "PageUp";
+      const leading = vertical ? -current.right : current.top;
+      const trailing = vertical ? -current.left : current.bottom;
+      const point = up ? leading - 0.9 * extent : trailing + 0.9 * extent;
+      let low = 0;
+      let high = text.length;
+      // Clamp overshoots to an outer line, then find the nearest grapheme on it.
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        const box = rect(mid);
+        if (!box || !(vertical ? box.width : box.height)) return null;
+        if ((vertical ? -box.left : box.bottom) <= point) low = mid + 1;
+        else high = mid;
+      }
+      const target = rect(low);
+      if (!target || !(vertical ? target.width : target.height)) return null;
+      if (
+        vertical
+          ? target.left < current.right && target.right > current.left
+          : target.top < current.bottom && target.bottom > current.top
+      )
+        return focus;
+      const clusters = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text);
+      let best = focus;
+      let distance = Infinity;
+      for (const direction of [-1, 1]) {
+        for (let pos = low; ;) {
+          const box = rect(pos);
+          if (
+            !box ||
+            !(vertical ? box.width : box.height) ||
+            (vertical
+              ? box.right <= target.left || box.left >= target.right
+              : box.bottom <= target.top || box.top >= target.bottom)
+          )
+            break;
+          const delta = Math.abs(vertical ? box.top - current.top : box.left - current.left);
+          if (delta < distance) {
+            best = pos;
+            distance = delta;
+            if (delta === 0) return best;
+          }
+          const cluster = clusters.containing(direction < 0 ? pos - 1 : pos);
+          if (!cluster) break;
+          pos = direction < 0 ? cluster.index : cluster.index + cluster.segment.length;
+        }
+      }
+      return best;
+    }
     if (key === "Home" || key === "End") {
       // All text in the formula bar uses the same line height. Locate the first
       // offset on this or the next line without scanning a long draft.
@@ -396,7 +455,7 @@ export function handleCellWordKey(
   const key = event.key;
   const vertical = editor.style.writingMode === "vertical-rl";
   const deleting = key === "Backspace" || key === "Delete";
-  const whole = key === "Home" || key === "End";
+  const whole = key === "Home" || key === "End" || key === "PageUp" || key === "PageDown";
   if (
     !deleting &&
     !whole &&
@@ -411,7 +470,7 @@ export function handleCellWordKey(
   const text = controller.inputText;
   event.preventDefault();
   let next = anchor;
-  if (whole) next = key === "Home" ? 0 : text.length;
+  if (whole) next = key === "Home" || key === "PageUp" ? 0 : text.length;
   else if (!deleting || anchor === focus) {
     const forward = deleting
       ? key === "Delete"
@@ -453,6 +512,7 @@ export function handleCellLineBoundary(
 ): boolean {
   const key = event.key;
   const arrow = key === "ArrowUp" || key === "ArrowDown";
+  const page = key === "PageUp" || key === "PageDown";
   const horizontal = key === "ArrowLeft" || key === "ArrowRight";
 
   if (
@@ -472,7 +532,7 @@ export function handleCellLineBoundary(
     }
     return false;
   }
-  if (!across && !arrow && key !== "Home" && key !== "End") return false;
+  if (!across && !arrow && !page && key !== "Home" && key !== "End") return false;
   const selection = readSelection(event.currentTarget, true);
   if (!selection) return false;
   const [anchor, focus] = selection;
@@ -502,6 +562,7 @@ export function handleCellLineBoundary(
     }
   } else if (
     arrow ||
+    page ||
     ((key === "Home" || key === "End") && event.currentTarget instanceof HTMLTextAreaElement)
   ) {
     if (event.metaKey) return false;
