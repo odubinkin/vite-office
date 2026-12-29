@@ -45,52 +45,54 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
       }
     >
       <DialogHeader title={title} onClose={onCancel} />
-      <fieldset className="mx-4 mb-4 space-y-3 rounded border border-slate-200 px-3 py-2">
-        <legend className="px-1">Selection</legend>
-        <label className="flex items-center gap-2">
-          <input
-            id="deleteall"
-            type="checkbox"
-            checked={selection.all}
-            onChange={
-              /** Toggles the master checkbox and keeps individual choices. @param event - Checkbox event. @returns Nothing. */ (
-                event,
-              ) => setSelection({ ...selection, all: event.currentTarget.checked })
-            }
-          />
-          Delete all
-        </label>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-          {deleteContentsChecks.map(
-            /** Renders a native category. @param check - Original checkbox. @returns Checkbox control. */ ({
-              id,
-              flag,
-              label,
-            }) => (
-              <label className="flex items-center gap-2 has-[:disabled]:opacity-50" key={id}>
-                <input
-                  id={id}
-                  type="checkbox"
-                  checked={(selection.flags & flag) === flag}
-                  disabled={selection.all || (id === "objects" && model.objectsDisabled)}
-                  onChange={
-                    /** Updates the original category flags. @param event - Checkbox event. @returns Nothing. */ (
-                      event,
-                    ) =>
-                      setSelection({
-                        ...selection,
-                        flags: event.currentTarget.checked
-                          ? selection.flags | flag
-                          : selection.flags & ~flag,
-                      })
-                  }
-                />
-                {label}
-              </label>
-            ),
-          )}
-        </div>
-      </fieldset>
+      <div className="office-dialog-content">
+        <fieldset className="space-y-3">
+          <legend className="px-1">Selection</legend>
+          <label className="flex items-center gap-2">
+            <input
+              id="deleteall"
+              type="checkbox"
+              checked={selection.all}
+              onChange={
+                /** Toggles the master checkbox and keeps individual choices. @param event - Checkbox event. @returns Nothing. */ (
+                  event,
+                ) => setSelection({ ...selection, all: event.currentTarget.checked })
+              }
+            />
+            Delete all
+          </label>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-x-4 gap-y-2">
+            {deleteContentsChecks.map(
+              /** Renders a native category. @param check - Original checkbox. @returns Checkbox control. */ ({
+                id,
+                flag,
+                label,
+              }) => (
+                <label className="flex items-center gap-2 has-[:disabled]:opacity-50" key={id}>
+                  <input
+                    id={id}
+                    type="checkbox"
+                    checked={(selection.flags & flag) === flag}
+                    disabled={selection.all || (id === "objects" && model.objectsDisabled)}
+                    onChange={
+                      /** Updates the original category flags. @param event - Checkbox event. @returns Nothing. */ (
+                        event,
+                      ) =>
+                        setSelection({
+                          ...selection,
+                          flags: event.currentTarget.checked
+                            ? selection.flags | flag
+                            : selection.flags & ~flag,
+                        })
+                    }
+                  />
+                  {label}
+                </label>
+              ),
+            )}
+          </div>
+        </fieldset>
+      </div>
       <div className="office-dialog-actions">
         <button type="button" className="office-dialog-secondary mr-auto" disabled>
           Help

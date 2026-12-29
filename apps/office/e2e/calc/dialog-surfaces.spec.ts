@@ -1,0 +1,82 @@
+/** @fileoverview Checks the actual Calc dialog surfaces above an editable worksheet. */
+import { expect, test, type Locator } from "@playwright/test";
+
+/** Checks the opaque panel and its vertical layout independently of the worksheet. @param panel - Visible dialog. @returns Completion. */
+async function checkPanel(panel: Locator) {
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(panel).toHaveCSS("flex-direction", "column");
+  const visible = await panel.evaluate(
+    /** Checks that content sits between the title and actions within the viewport. @param element - Dialog container. @returns Whether the surface fits. */
+    (element) => {
+      const bounds = element.getBoundingClientRect();
+      const title = element.querySelector("h2")?.getBoundingClientRect();
+      const content = element
+        .querySelector(".office-dialog-content, .office-dialog-body")
+        ?.getBoundingClientRect();
+      const actions = element.querySelector(".office-dialog-actions")?.getBoundingClientRect();
+      if (!title || !content || !actions) return false;
+      return (
+        bounds.left >= 0 &&
+        bounds.right <= innerWidth &&
+        bounds.top >= 0 &&
+        bounds.bottom <= innerHeight &&
+        title.bottom <= content.top &&
+        content.bottom <= actions.top &&
+        element.scrollWidth <= element.clientWidth
+      );
+    },
+  );
+  expect(visible).toBe(true);
+}
+
+for (const [width, height] of [
+  [1280, 800],
+  [390, 600],
+  [320, 600],
+  [640, 360],
+] as const) {
+  test(`Calc delete dialogs stay opaque and readable at ${width}px`, /** Checks both standalone modal variants through the grid and the sheet menu. @param fixtures - Playwright fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/calc");
+    await page.getByRole("grid").press("Backspace");
+    const contents = page.getByRole("dialog", { name: "Delete Contents" });
+    await checkPanel(contents);
+    const last = contents.getByRole("checkbox", { name: "Objects" });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    await expect(contents.getByRole("button", { name: "OK" })).toBeInViewport();
+    await contents.getByRole("checkbox", { name: "Delete all" }).check();
+    await expect(contents.getByRole("checkbox", { name: "Text", exact: true })).toBeDisabled();
+    await contents.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: "Insert Sheet" }).click();
+    await page.getByRole("grid").focus();
+    await page.keyboard.type("Keep");
+    await page.keyboard.press("Enter");
+    await page.getByRole("tab", { name: "Sheet2", exact: true }).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Delete Sheet…", exact: true }).click();
+    const question = page.getByRole("alertdialog", { name: "Delete Sheet" });
+    await checkPanel(question);
+    await question.getByRole("button", { name: "No", exact: true }).click();
+    await expect(page.getByRole("tab", { name: "Sheet2", exact: true })).toBeVisible();
+  });
+}
+
+test("Calc range picker keeps the worksheet visible and interactive", /** Exercises a modeless panel while selecting a formula reference. @param fixtures - Playwright fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).click({ modifiers: ["Shift"] });
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Multiple Operations/u }).click();
+  const panel = page.getByRole("dialog", { name: "Multiple operations" });
+  await checkPanel(panel);
+  await expect(panel).toHaveAttribute("aria-modal", "false");
+  await panel.getByRole("button", { name: "Select formulas" }).click();
+  await grid.getByRole("gridcell", { name: /^B5(?:\s|$)/u }).click();
+  await expect(panel.getByRole("textbox").first()).toHaveValue(/B\$?5/i);
+});

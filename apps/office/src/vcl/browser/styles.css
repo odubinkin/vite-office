@@ -52,7 +52,14 @@ body:has([aria-label="Writer workspace"]) {
   inset: 0;
 }
 
-:is([data-writer-modal], [data-office-modal]) {
+/* Native dialogs use the same opaque canvas as custom panels. */
+:where(dialog) {
+  background-color: #fff;
+}
+
+/* Standalone Calc panels can also carry the modal marker. Only wrappers
+   lay out a centered child over the translucent backdrop. */
+:is([data-writer-modal], [data-office-modal]):not(.office-dialog-panel) {
   display: flex;
   align-items: safe center;
   justify-content: center;
@@ -62,7 +69,8 @@ body:has([aria-label="Writer workspace"]) {
   backdrop-filter: blur(2px);
 }
 
-:is([data-writer-modal-panel], [data-office-modal-panel]) {
+:is([data-writer-modal-panel], [data-office-modal-panel], .office-dialog-panel) {
+  background-color: #fff;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -73,6 +81,34 @@ body:has([aria-label="Writer workspace"]) {
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);
+}
+
+/* Standalone dialogs do not all have a separate scrolling content pane. */
+.office-dialog-panel {
+  max-width: calc(100vw - 2rem);
+  overflow: auto;
+  color: #334155;
+  font-size: 0.875rem;
+}
+
+.office-dialog-panel.fixed[aria-modal="true"] {
+  top: 50%;
+  translate: -50% -50%;
+  box-shadow:
+    0 25px 50px -12px rgb(0 0 0 / 25%),
+    0 0 0 100vmax rgb(2 6 23 / 50%);
+}
+
+.office-dialog-panel.fixed:not([aria-modal="true"]) {
+  /* Leave space for the worksheet reference picker below the toolbars. */
+  max-height: calc(100dvh - 10rem);
+}
+
+@media (max-height: 32rem) {
+  .office-dialog-panel.fixed:not([aria-modal="true"]) {
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+  }
 }
 
 :is(.writer-dialog-header, .office-dialog-header),
@@ -153,6 +189,20 @@ body:has([aria-label="Writer workspace"]) {
   }
 }
 
+.office-dialog-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 1rem 1.5rem;
+}
+
+.office-dialog-body :where(label, fieldset) {
+  min-width: 0;
+}
+
+.office-dialog-body .office-input[type="number"] {
+  padding-right: 1.75rem;
+}
+
 :is(.writer-dialog-content, .office-dialog-content) {
   display: grid;
   grid-auto-rows: max-content;
@@ -226,6 +276,8 @@ body:has([aria-label="Writer workspace"]) {
   font-weight: 600;
 }
 
+.office-dialog-panel .office-dialog-input,
+.office-dialog-body :is(.office-input, select),
 :is(.writer-dialog-content, .office-dialog-content)
   :is(input:not([type="checkbox"]):not([type="radio"]), select) {
   min-width: 0;
@@ -243,6 +295,7 @@ body:has([aria-label="Writer workspace"]) {
   accent-color: #4f46e5;
 }
 
+.office-dialog-panel :is(input, select, button):focus-visible,
 :is(.writer-dialog-content, .office-dialog-content) :is(input, select, button):focus-visible,
 :is(.writer-dialog-actions, .office-dialog-actions) button:focus-visible {
   outline: 2px solid #4f46e5;
@@ -282,6 +335,7 @@ body:has([aria-label="Writer workspace"]) {
   background: #f8fafc;
 }
 
+.office-dialog-panel .office-dialog-secondary,
 :is(.writer-dialog-actions, .office-dialog-actions) button {
   border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
@@ -292,6 +346,7 @@ body:has([aria-label="Writer workspace"]) {
   font-weight: 600;
 }
 
+.office-dialog-panel .office-dialog-secondary:hover,
 :is(.writer-dialog-actions, .office-dialog-actions) button:hover {
   background: #f1f5f9;
 }
