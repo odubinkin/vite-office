@@ -197,7 +197,23 @@ function inlineCaret(
   range.setStart(node, index);
   range.collapse(true);
   // A collapsed range at a soft wrap also exposes the previous line's trailing edge.
-  const rects = range.getClientRects();
+  let rects = range.getClientRects();
+  // Chromium supplies no collapsed rectangle between consecutive breaks.
+  // The break itself paints at the aligned caret of the empty line.
+  if (!rects.length && node instanceof Text) {
+    if (node.data[index] === "\n") {
+      range.setEnd(node, index + 1);
+      rects = range.getClientRects();
+    } else if (
+      index === node.length &&
+      node.data[index - 1] === "\n" &&
+      paragraph.lastChild instanceof HTMLBRElement &&
+      offset === paragraph.textContent.length
+    ) {
+      // The trailing BR paints the paragraph mark after a final manual break.
+      rects = paragraph.lastChild.getClientRects();
+    }
+  }
   const rect = rects[trailing ? 0 : rects.length - 1];
   if (vertical)
     return (
@@ -487,8 +503,13 @@ export function writerLineTarget(
     const range = frame.ownerDocument.createRange();
     const anchor = getWriterTextCaretPoint(frame, offset);
     const end = getWriterTextCaretPoint(frame, line.end - start);
+    // SwTextCursor returns the start of a break portion. Its far edge
+    // belongs to the next line, even when both lines share an inline position.
+    const forced = end.node instanceof Text && end.node.data[end.offset - 1] === "\n";
+    const limit = line.end - Number(forced);
+    if (limit === line.start) return getWriterDomPosition(anchor.node, anchor.offset);
     range.setStart(anchor.node, anchor.offset);
-    range.setEnd(end.node, end.offset);
+    range.setEnd(end.node, end.offset - Number(forced));
     const rect = browserTextLineRect(
       range,
       anchor.node instanceof Text ? anchor.node.data[anchor.offset - 1] : undefined,
@@ -500,7 +521,7 @@ export function writerLineTarget(
       );
       if (hit && frame.contains(hit.startContainer)) {
         const position = getWriterDomPosition(hit.startContainer, hit.startOffset);
-        if (position) return position;
+        if (position && position.offset >= line.start && position.offset <= limit) return position;
       }
     }
     // Outside the viewport the browser cannot hit-test. Compare actual grapheme boundaries.

@@ -907,3 +907,106 @@ test("Writer table picker dismisses on direct focus return but keeps internal tr
   await page.keyboard.press("Escape");
   await expect(body).toBeFocused();
 });
+
+for (const short of ["", "X"])
+  test(`Writer forced lines retain the caret across a short row length=${short.length}`, /** Verifies actual character offsets at forced breaks and across a cell edge. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    const word = "MMMMMMMM";
+    await first.click();
+    const key = page.keyboard;
+    await key.type(word);
+    await key.press("Shift+Enter");
+    if (short) await key.type(short);
+    await key.press("Shift+Enter");
+    await key.type(word);
+    await second.click();
+    await key.type(word);
+    const last = word.length + 2 + short.length;
+    const middle = word.length + 1 + short.length;
+    for (const [direction, expected] of [
+      ["ArrowUp", last + word.length],
+      ["ArrowUp", middle],
+      ["ArrowUp", word.length],
+      ["ArrowDown", middle],
+      ["ArrowDown", last + word.length],
+    ] as const) {
+      await key.press(direction);
+      const offset = await first.evaluate(
+        /** Counts the characters preceding the actual caret. @param el - Cell text. @returns Offset or -1 outside. */ (
+          el,
+        ) => {
+          const sel = window.getSelection();
+          if (!sel?.focusNode || !el.contains(sel.focusNode)) return -1;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          range.setEnd(sel.focusNode, sel.focusOffset);
+          return range.toString().length;
+        },
+      );
+      expect(offset, `${direction} to ${expected}`).toBe(expected);
+    }
+    await key.press("ArrowDown");
+    await key.type("!");
+    await expect(second).toHaveText(word + "!");
+  });
+
+for (const down of [false, true])
+  for (const hidden of [false, true])
+    test(`Writer forced lines centered beside a blank line down=${down} scrolled=${hidden}`, /** Checks paragraph boundaries outside the browser hit-test area. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1200, height: 460 });
+      await insertTable(page);
+      const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+      await first.click();
+      await page.keyboard.type("M");
+      await page.keyboard.press("Shift+Enter");
+      await page.keyboard.press("Shift+Enter");
+      await page.keyboard.type(down ? "Wi" : "M");
+      if (down) await page.keyboard.press("Shift+Enter");
+      await page
+        .getByRole("toolbar", { name: "Writer formatting toolbar" })
+        .getByRole("button", { name: "Center", exact: true })
+        .click();
+      await expect(first).toHaveCSS("text-align", "center");
+      await page.keyboard.press("ArrowUp");
+      if (down) await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Home");
+      const canvas = page.getByRole("region", { name: "Writer document canvas" });
+      if (hidden) {
+        await canvas.evaluate(
+          /** Scrolls away without moving the caret. @param el - Document canvas. @returns Nothing. */ (
+            el,
+          ) => {
+            el.scrollTop = el.scrollHeight;
+          },
+        );
+        await expect(first).not.toBeInViewport({ timeout: 1500 });
+      }
+      await page.keyboard.press(down ? "ArrowDown" : "ArrowUp");
+      await page.keyboard.type("!");
+      if (down) expect(await first.textContent()).toBe("M\n\nW!i\n");
+      else expect(await first.textContent()).toMatch(/^(?:M!|!M)\n\nM$/);
+    });
+
+test("Writer forced lines keep the centered final blank line as the arrow origin", /** Verifies the paragraph mark after a final manual break. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("Wi");
+  await page.keyboard.press("Shift+Enter");
+  await page
+    .getByRole("toolbar", { name: "Writer formatting toolbar" })
+    .getByRole("button", { name: "Center", exact: true })
+    .click();
+  await expect(first).toHaveCSS("text-align", "center");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.type("!");
+  expect(await first.textContent()).toBe("W!i\n");
+});
