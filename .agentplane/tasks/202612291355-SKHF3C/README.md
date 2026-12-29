@@ -1,10 +1,11 @@
 ---
 id: "202612291355-SKHF3C"
 title: "Align special character grid navigation and compact layout with LibreOffice"
-status: "DOING"
+result_summary: "Align special character grid navigation and repeat insertion with LibreOffice"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8a43f545dffd46f5574f3ae8bf3acb4fdd16f30a"
   findings:
     - "Passed 10 targeted Calc and Writer tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8a43f545dffd46f5574f3ae8bf3acb4fdd16f30a"
+  message: "🐛 SKHF3C code: Align special character grid navigation and repeat insertion with LibreOffice"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct character grid navigation and layout issues."
+  -
+    author: "CODER"
+    body: "Verified: Passed 10 targeted Calc and Writer tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 10 targeted Calc and Writer tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:03:24.372Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 10 targeted Calc and Writer tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:02:13.084Z"
+doc_updated_at: "2026-12-29T14:03:24.372Z"
 doc_updated_by: "CODER"
 description: "Verify main and filtered character grid keyboard selection, insertion and viewport behavior in the connected shared picker. Correct confirmed differences and add targeted coverage."
 sections:
