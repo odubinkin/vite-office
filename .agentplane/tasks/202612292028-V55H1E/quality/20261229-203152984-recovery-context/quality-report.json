@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292028-V55H1E",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:31:52.984Z",
+  "verdict": "pass",
+  "summary": "Align Writer Insert Table keyboard navigation and field warnings",
+  "evaluated_sha": "37abadc3668d4171997947280aef45b2cee70f2b",
+  "blueprint_digest": "a609dea33ee2b91d5bb7f5e4571834a886ecb9e1818630f04e7216dfa992f59f",
+  "findings": [
+    "Passed 25 targeted Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292028-V55H1E/README.md",
+    "37abadc3668d4171997947280aef45b2cee70f2b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
