@@ -319,3 +319,47 @@ test("Calc scrolls the live editor inside a normal split", /** Checks split view
   const { grid } = await openSplitSheet(page);
   await checkPaneDraft(page, firstCell(grid, 0), firstCell(grid, 2), firstCell(grid, 1));
 });
+
+test("Calc mirrors the cell cursor across overlapping split panes while keeping keyboard focus unique", /** Checks active and secondary cursor colors and movement. @param fixtures - Browser fixture. @param fixtures.page - Sheet window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, name } = await openSplitSheet(page);
+  await grid.evaluate((element) => element.scrollTo(0, 0));
+  const copies = grid.locator('[data-calc-pane][aria-label="C4"]');
+  await expect(copies).toHaveCount(4);
+  for (const pane of [3, 0]) {
+    const active = grid.locator(`[data-calc-pane="${pane}"][aria-label="C4"]`);
+    await active.click();
+    await expect(name).toHaveValue("C4");
+    await expect(grid).toHaveAttribute(
+      "aria-activedescendant",
+      await active.evaluate((el) => el.id),
+    );
+    const colors = await copies.evaluateAll((cells) =>
+      cells.map((cell) => getComputedStyle(cell).outlineColor),
+    );
+    await expect(grid.locator('[aria-label="C4"][aria-selected="true"]')).toHaveCount(4, {
+      timeout: 1800,
+    });
+    for (const copy of await copies.all()) await expect(copy).toHaveCSS("outline-style", "solid");
+    expect(new Set(colors).size).toBe(2);
+    const activeColor = await active.evaluate((el) => getComputedStyle(el).outlineColor);
+    expect(colors.filter((color) => color === activeColor)).toHaveLength(1);
+    await page.keyboard.press("ArrowRight");
+    await expect(name).toHaveValue("D4");
+    await expect(grid).toHaveAttribute("aria-activedescendant", new RegExp(`-3-3-${pane}$`));
+    for (const copy of await copies.all()) await expect(copy).toHaveCSS("outline-style", "none");
+    const next = grid.locator('[data-calc-pane][aria-label="D4"]');
+    await expect(next).toHaveCount(4);
+    for (const copy of await next.all()) await expect(copy).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect(name).toHaveValue("C4:D4");
+    for (const copy of await next.all()) await expect(copy).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell C4" });
+    await expect(editor).toHaveCount(1);
+    await expect(editor).toBeFocused();
+    await page.keyboard.press("Escape");
+  }
+});

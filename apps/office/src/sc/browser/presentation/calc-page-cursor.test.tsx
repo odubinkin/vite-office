@@ -893,3 +893,30 @@ it("realigns only when selection enters the frozen rows from the scrolling pane"
   cleanup();
   session.Close();
 });
+
+it("shows the cursor in every visible fragment of a merge crossing a split", /** Checks the clipped portions and the unique active cell. @returns Nothing. */ () => {
+  const { session, c, table, dispatch } = fixture(540, 342);
+  c.Select(3, 5);
+  dispatch.Execute(".uno:SplitWindow");
+  table.SetMergedCells(2, 4, 4, 6);
+  c.Select(2, 4);
+  c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+  render(<CalcWorkbench {...session} />);
+  try {
+    const grid = screen.getByRole("grid");
+    const copies = grid.querySelectorAll('[data-calc-pane][aria-label="C5"]');
+    expect(copies).toHaveLength(4);
+    for (const cell of copies) {
+      expect(cell).toHaveAttribute("aria-selected", "true");
+      expect(cell).toHaveClass(
+        cell.id === grid.getAttribute("aria-activedescendant")
+          ? "outline-indigo-700"
+          : "outline-sky-500",
+      );
+    }
+    expect(grid.querySelectorAll(".outline-indigo-700[role=gridcell]")).toHaveLength(1);
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});

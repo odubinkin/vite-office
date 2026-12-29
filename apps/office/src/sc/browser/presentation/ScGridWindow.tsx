@@ -861,10 +861,18 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       : (cell.color ?? fontColor.getFinalColor());
                     const pane = part(x, band);
                     const cellId = idFor(firstCol, firstRow, pane, !!merge);
+                    // ShowAllCursors paints the same address in each visible pane.
+                    // Only the active copy owns focus, the input and cell controls.
                     const active = cellId === activeId;
+                    const atCursor = firstCol === startColumn && firstRow === startRow;
+                    const cursorStyle = !atCursor
+                      ? ""
+                      : active
+                        ? "outline-indigo-700"
+                        : "outline-sky-500";
                     const marks = viewData.GetMarkData();
                     const selected =
-                      (!(marks.IsMarked() || marks.IsMultiMarked()) && active) ||
+                      (!(marks.IsMarked() || marks.IsMultiMarked()) && atCursor) ||
                       (marks.IsCellMarked(firstCol, firstRow) &&
                         !(
                           marks.IsMarked() &&
@@ -1032,7 +1040,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                               props.onEdit(position, [event.clientX, event.clientY]);
                           }
                         }
-                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${active ? "outline outline-2 -outline-offset-2 outline-indigo-700" : ""} ${active && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
+                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${atCursor ? "outline outline-2 -outline-offset-2" : ""} ${cursorStyle} ${atCursor && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
                         style={cellStyle}
                       >
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
