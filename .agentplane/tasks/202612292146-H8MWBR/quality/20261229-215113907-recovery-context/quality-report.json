@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292146-H8MWBR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:51:13.907Z",
+  "verdict": "pass",
+  "summary": "Restore Writer comment edit positions and reveal the active line in long notes",
+  "evaluated_sha": "69f10ab24c1cac04c83ca537e5923a6547962813",
+  "blueprint_digest": "55f159391faefddf0dea2d7078205476ef0e7bcacf9aabb4e7b135602ac06784",
+  "findings": [
+    "Passed 35 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292146-H8MWBR/README.md",
+    "69f10ab24c1cac04c83ca537e5923a6547962813"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
