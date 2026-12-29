@@ -1,5 +1,6 @@
 /** @fileoverview Browser radio and spin controls from the native Insert Cells and Delete Cells resources. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { ScDeleteCellDlg } from "../../source/ui/miscdlgs/delcldlg";
 import {
@@ -74,6 +75,7 @@ function ScCellShiftDlg({
       }
     >
       <form
+        onKeyDownCapture={handleDialogControls}
         data-office-modal-panel="true"
         className="office-dialog-form w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onSubmit={
@@ -86,17 +88,18 @@ function ScCellShiftDlg({
       >
         <DialogHeader title={model.title} onClose={onCancel} />
         <div className="office-dialog-content">
-          <fieldset className="grid gap-2 text-sm text-slate-700">
+          <fieldset onFocus={revealDialogOption} className="grid gap-2 text-sm text-slate-700">
             <legend className="mb-2 font-semibold">Selection</legend>
             {model.choices.map(
               /** Renders one radio and its corresponding native count, where present. @param choice - Source widget state. @returns Radio row. */
-              ({ flag, label, enabled }) => (
+              ({ flag, label, enabled, mnemonic }) => (
                 <div key={flag} className="flex min-h-8 items-center justify-between gap-3">
                   <label className="flex items-center gap-2">
                     <input
                       ref={selected === flag ? focus : undefined}
                       type="radio"
                       name={group}
+                      aria-keyshortcuts={mnemonic ? `Alt+${mnemonic}` : undefined}
                       checked={selected === flag}
                       disabled={!enabled}
                       onChange={

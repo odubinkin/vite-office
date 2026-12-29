@@ -1,6 +1,7 @@
 /** @fileoverview Browser radio controls and illustrations for the original Calc Merge Cells dialog. */
 import { ArrowRight } from "lucide-react";
 import { useId, useState } from "react";
+import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import {
   ScMergeCellsOption,
@@ -57,8 +58,9 @@ export function ScMergeCellsDialog({ model, onCancel, onSubmit }: Props): React.
       }
     >
       <form
+        onKeyDownCapture={handleDialogControls}
         data-office-modal-panel="true"
-        className="office-dialog-form max-h-full w-full max-w-lg overflow-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="office-dialog-form w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onSubmit={
           /** Submits the current selection. @param event - Browser event. @returns Nothing. */ (
             event,
@@ -69,47 +71,49 @@ export function ScMergeCellsDialog({ model, onCancel, onSubmit }: Props): React.
         }
       >
         <DialogHeader title="Merge Cells" onClose={onCancel} />
-        <fieldset className="space-y-3 px-4 py-3">
-          <legend id={message} className="pt-3">
-            Some cells are not empty.
-          </legend>
-          {choices.map(
-            /** Renders one div for the source entry. @param entry - Source entry. @returns Rendered element. */ ({
-              option,
-              label,
-              result,
-            }) => (
-              <div key={option}>
-                <label className="flex items-start gap-2">
-                  <input
-                    type="radio"
-                    name={group}
-                    checked={choice === option}
-                    onChange={/** Updates the choice. @returns Nothing. */ () => setChoice(option)}
-                    className="mt-1"
-                  />
-                  {label}
-                </label>
-                <div aria-hidden="true" className="ml-6 mt-1 flex items-center gap-2 text-xs">
-                  <span className="grid w-16 grid-cols-3 divide-x divide-slate-300 border border-slate-300 text-center">
-                    <span>A</span>
-                    <span>B</span>
-                    <span>C</span>
-                  </span>
-                  <ArrowRight size={14} />
-                  <span className="relative block w-16 border border-indigo-300 bg-indigo-50 px-1">
-                    {result}
-                    {option === ScMergeCellsOption.KeepContentHiddenCells && (
-                      <span className="absolute inset-y-0 right-0 w-2/3 border-l border-dashed border-indigo-300 bg-indigo-100/60 text-center text-indigo-600/60">
-                        B C
-                      </span>
-                    )}
-                  </span>
+        <div className="office-dialog-content">
+          <fieldset onFocus={revealDialogOption} className="space-y-3">
+            <legend id={message}>Some cells are not empty.</legend>
+            {choices.map(
+              /** Renders one div for the source entry. @param entry - Source entry. @returns Rendered element. */ ({
+                option,
+                label,
+                result,
+              }) => (
+                <div key={option}>
+                  <label className="flex items-start gap-2">
+                    <input
+                      type="radio"
+                      name={group}
+                      checked={choice === option}
+                      onChange={
+                        /** Updates the choice. @returns Nothing. */ () => setChoice(option)
+                      }
+                      className="mt-1"
+                    />
+                    {label}
+                  </label>
+                  <div aria-hidden="true" className="ml-6 mt-1 flex items-center gap-2 text-xs">
+                    <span className="grid w-16 grid-cols-3 divide-x divide-slate-300 border border-slate-300 text-center">
+                      <span>A</span>
+                      <span>B</span>
+                      <span>C</span>
+                    </span>
+                    <ArrowRight size={14} />
+                    <span className="relative block w-16 border border-indigo-300 bg-indigo-50 px-1">
+                      {result}
+                      {option === ScMergeCellsOption.KeepContentHiddenCells && (
+                        <span className="absolute inset-y-0 right-0 w-2/3 border-l border-dashed border-indigo-300 bg-indigo-100/60 text-center text-indigo-600/60">
+                          B C
+                        </span>
+                      )}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ),
-          )}
-        </fieldset>
+              ),
+            )}
+          </fieldset>
+        </div>
         <div className="office-dialog-actions">
           <button type="button" className="office-dialog-secondary mr-auto" disabled>
             Help

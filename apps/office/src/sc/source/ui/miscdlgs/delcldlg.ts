@@ -13,10 +13,10 @@ export class ScDeleteCellDlg {
   constructor(disallowShift: boolean) {
     this.selection = disallowShift && lastDelete !== "C" ? "R" : lastDelete;
     this.choices = [
-      { flag: "U", label: "Shift cells up", enabled: !disallowShift },
-      { flag: "L", label: "Shift cells left", enabled: !disallowShift },
-      { flag: "R", label: "Delete entire row(s)", enabled: true },
-      { flag: "C", label: "Delete entire column(s)", enabled: true },
+      { flag: "U", mnemonic: "U", label: "Shift cells up", enabled: !disallowShift },
+      { flag: "L", mnemonic: "L", label: "Shift cells left", enabled: !disallowShift },
+      { flag: "R", mnemonic: "R", label: "Delete entire row(s)", enabled: true },
+      { flag: "C", mnemonic: "C", label: "Delete entire column(s)", enabled: true },
     ];
   }
 

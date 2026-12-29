@@ -1,6 +1,6 @@
 /** @fileoverview Browser controls for the original Calc Delete Contents dialog. */
 import { useState } from "react";
-import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
+import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import {
   deleteContentsChecks,
@@ -48,18 +48,7 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
     >
       <DialogHeader title={title} onClose={onCancel} />
       <div className="office-dialog-content">
-        <fieldset
-          className="@container space-y-3"
-          onFocus={
-            /** Keeps the whole option visible when keyboard focus reaches a clipped checkbox. @param event - Focused control. @returns Nothing. */
-            (event) => {
-              if (event.target.matches(":focus-visible"))
-                event.target
-                  .closest("label")
-                  ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-            }
-          }
-        >
+        <fieldset className="@container space-y-3" onFocus={revealDialogOption}>
           <legend className="px-1">Selection</legend>
           <label className="flex items-center gap-2">
             <input

@@ -1,5 +1,11 @@
 /** @fileoverview VCL dlgctrl.cxx keyboard travel for modal inputs and action buttons. */
-import type { KeyboardEvent } from "react";
+import type { FocusEvent, KeyboardEvent } from "react";
+
+/** Reveals the whole option when keyboard focus reaches a checkbox or radio in a scrolling dialog. @param event - Focused control. @returns Nothing. */
+export function revealDialogOption(event: FocusEvent<HTMLFieldSetElement>): void {
+  if (event.target.matches(":focus-visible"))
+    event.target.closest("label")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
 
 /** Keeps Tab inside the dialog, arrows within each group, and Alt letters on enabled controls. @param event - Keyboard input from the modal form. @returns Nothing. */
 export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): void {
@@ -11,6 +17,14 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
     form.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
       "input:enabled:not([type=hidden]), button[aria-keyshortcuts]:enabled, .office-dialog-actions button:enabled",
     ),
+  ).filter(
+    /** Tab enters a named radio group at its selection, while mnemonics can select any choice. @param control - Enabled widget. @returns Whether this key can reach it. */
+    (control) =>
+      event.altKey ||
+      !(control instanceof HTMLInputElement) ||
+      control.type !== "radio" ||
+      !control.name ||
+      control.checked,
   );
   if (event.altKey) {
     if (event.key.length !== 1 || event.getModifierState("AltGraph")) return;

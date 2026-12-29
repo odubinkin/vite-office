@@ -1637,3 +1637,98 @@ for (const [width, height] of [
     await expect(panel).toBeHidden();
   });
 }
+
+test("Calc structural cell dialogs cycle through the chosen direction and enabled count", /** Checks insert and delete accelerators without applying changes. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Insert Cells/u }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Cells" });
+  await checkPanel(dialog.locator("form"));
+  await page.keyboard.press("Alt+w");
+  const rows = dialog.getByRole("radio", { name: "Entire row" });
+  await expect(rows).toBeChecked({ timeout: 1500 });
+  await expect(rows).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("spinbutton", { name: "Number of rows" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(rows).toBeFocused();
+  await page.keyboard.press("Alt+r");
+  await expect(dialog.getByRole("radio", { name: "Shift cells right" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("radio", { name: "Shift cells right" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.getByRole("gridcell", { name: /^A1\b/u }).first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Delete…", exact: true }).click();
+  const remove = page.getByRole("dialog", { name: "Delete Cells" });
+  await checkPanel(remove.locator("form"));
+  await page.keyboard.press("Alt+l");
+  await expect(remove.getByRole("radio", { name: "Shift cells left" })).toBeChecked();
+  await page.keyboard.press("Alt+c");
+  await expect(remove.getByRole("radio", { name: /Delete entire column/u })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(remove).toHaveCount(0);
+});
+
+test("Calc structural group dialog selects columns and cycles back to them", /** Checks group travel from the worksheet menu. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("A2:B5");
+  await name.press("Enter");
+  for (const command of ["Data", "Group and Outline", "Group…"])
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Group", exact: true });
+  await checkPanel(dialog.locator("form"));
+  await page.keyboard.press("Alt+c");
+  const columns = dialog.getByRole("radio", { name: "Columns" });
+  await expect(columns).toBeChecked({ timeout: 1500 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(columns).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(dialog.getByRole("radio", { name: "Rows" })).toBeChecked();
+  await page.keyboard.press("Escape");
+});
+
+test("Calc structural merge dialog keeps actions visible on a short screen", /** Checks the modal after entering two nonempty cells. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("gridcell", { name: /^A1\b/u }).first().click();
+  await page.keyboard.type("First");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Second");
+  await page.keyboard.press("Enter");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("A1:A2");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Merge Cells" });
+  await expect(dialog).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 360 });
+  await checkPanel(dialog.locator("form"));
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Tab");
+  for (const action of ["Keep", "Empty", "Move"]) {
+    const selected = dialog.getByRole("radio", {
+      name: new RegExp("^" + action + " the contents", "u"),
+    });
+    await expect(selected).toBeFocused();
+    await expect(selected).toBeChecked();
+    await expect(dialog.locator("label:has(input:checked)")).toBeInViewport({
+      ratio: 1,
+      timeout: 1500,
+    });
+    await page.keyboard.press("ArrowDown");
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});

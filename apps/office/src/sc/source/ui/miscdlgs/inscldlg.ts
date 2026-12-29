@@ -7,6 +7,7 @@ export type ScCellShiftFlag = "V" | ">" | "U" | "L" | "R" | "C";
 export interface ScCellShiftChoice {
   readonly flag: ScCellShiftFlag;
   readonly label: string;
+  readonly mnemonic?: string | undefined;
   readonly enabled: boolean;
 }
 
@@ -35,10 +36,15 @@ export class ScInsertCellDlg {
     this.selection = disallowShift && lastInsert !== "C" ? "R" : lastInsert;
     this.countAllowed = !marked;
     this.choices = [
-      { flag: "V", label: "Shift cells down", enabled: !disallowShift },
-      { flag: ">", label: rtl ? "Shift cells left" : "Shift cells right", enabled: !disallowShift },
-      { flag: "R", label: "Entire row", enabled: true },
-      { flag: "C", label: "Entire column", enabled: true },
+      { flag: "V", mnemonic: "D", label: "Shift cells down", enabled: !disallowShift },
+      {
+        flag: ">",
+        mnemonic: rtl ? undefined : "R",
+        label: rtl ? "Shift cells left" : "Shift cells right",
+        enabled: !disallowShift,
+      },
+      { flag: "R", mnemonic: "W", label: "Entire row", enabled: true },
+      { flag: "C", mnemonic: "C", label: "Entire column", enabled: true },
     ];
   }
 
