@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291756-QMJ209",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:01:57.369Z",
+  "verdict": "pass",
+  "summary": "Keep Writer on the closest surviving table headline after repagination",
+  "evaluated_sha": "287981fb1ee5817e6327caf64cb4ea0ccdbeca52",
+  "blueprint_digest": "963cc408da5a61583e710be8edb2f60723c594c218f077ea71171e345329f3d7",
+  "findings": [
+    "Passed 44 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291756-QMJ209/README.md",
+    "287981fb1ee5817e6327caf64cb4ea0ccdbeca52"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
