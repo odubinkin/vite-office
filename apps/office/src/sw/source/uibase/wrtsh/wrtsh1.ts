@@ -76,7 +76,7 @@ import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflv
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { setPageDescriptor } from "./wrtsh1-page";
 import { SwUndoAttrTable } from "../../core/undo/untbl";
-import { SwUndoAttr } from "../../core/undo/unattr";
+import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwUndoNumOrNoNum } from "../../core/undo/unnum";
 import {
   GetSelectionType,
@@ -89,12 +89,13 @@ import type { SwRootFrame } from "../../core/layout/newfrm";
 import { SwTextCursor } from "../../core/text/itrtxt";
 import { MoveShellMargin } from "./move";
 export type { WriterParagraphIndentValue } from "./wrtsh-editing";
-/** Finds explicit frame commands inside grouped Table Properties history. Mouse drags use the same attribute storage with a locked view. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
-function formatsTableFrame(action: SfxUndoAction<SwUndoRedoContext>): boolean {
+/** Finds formatting commands that end with SCROLLWIN even when the caret and text stay fixed. Table border drags keep the view locked. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
+function formattingRevealsCursor(action: SfxUndoAction<SwUndoRedoContext>): boolean {
+  if (action instanceof SwUndoParagraphItem) return true;
   if (action instanceof SwUndoAttrTable) return action.frameCommand;
   if (action instanceof SfxListUndoAction) {
     for (let index = 0; index < action.GetActionCount(); ++index)
-      if (formatsTableFrame(action.GetUndoAction(index))) return true;
+      if (formattingRevealsCursor(action.GetUndoAction(index))) return true;
   }
   return false;
 }
@@ -1004,7 +1005,7 @@ export class SwWrtShell extends SwFEShell {
             : /** Runs initial native work with the shell-owned history context. @returns Nothing. */ () =>
                 execute(this.undoContext),
         );
-        if (formatsTableFrame(action)) ++this.cursorRevealRevision;
+        if (formattingRevealsCursor(action)) ++this.cursorRevealRevision;
         this.NotifySelection();
         return true;
       },
@@ -1041,7 +1042,7 @@ export class SwWrtShell extends SwFEShell {
         if (changed) {
           // SwWrtShell::Do ends the action even when replaying word formatting
           // leaves the character position unchanged and has no mark to reveal.
-          if (action instanceof SwUndoAttr || formatsTableFrame(action))
+          if (action instanceof SwUndoAttr || formattingRevealsCursor(action))
             ++this.cursorRevealRevision;
           ++this.historyRevision;
           this.NotifySelection();

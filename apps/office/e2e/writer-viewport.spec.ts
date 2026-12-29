@@ -519,6 +519,44 @@ for (const target of ["body", "table"] as const) {
     return { body, line, scrollAway };
   }
 
+  for (const tab of ["Borders", "Tabs"]) {
+    test(`Writer reveals the ${target} caret after paragraph ${tab} and history`, /** Checks paragraph-only geometry changes without moving the point. @param fixtures - Playwright fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+      page,
+    }) => {
+      const { body, line, scrollAway } = await laterLine(page);
+      await scrollAway();
+      await openBrowserMenu(page, "Format");
+      await page.getByRole("menuitem", { name: "Paragraph…", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Paragraph", exact: true });
+      await dialog.getByRole("tab", { name: tab, exact: true }).click();
+      if (tab === "Borders")
+        await dialog.getByRole("button", { name: "All Four Borders", exact: true }).click();
+      else {
+        await dialog.getByRole("combobox", { name: "Position", exact: true }).fill("2.54 cm");
+        await dialog.getByRole("button", { name: "New", exact: true }).click();
+      }
+      await dialog.getByRole("button", { name: "OK", exact: true }).click();
+      await expect(dialog).toBeHidden();
+      await expect(body).toBeFocused();
+      await expect(line).toBeInViewport({ timeout: 2500 });
+      for (const name of ["Undo", "Redo"]) {
+        await scrollAway();
+        await page.getByRole("button", { name, exact: true }).click();
+        await expect(line).toHaveText("Last line");
+        await expect(line).toBeInViewport({ timeout: 2500 });
+      }
+      await scrollAway();
+      await openBrowserMenu(page, "Format");
+      await page.getByRole("menuitem", { name: "Paragraph…", exact: true }).click();
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(body).toBeFocused();
+      await expect(line).not.toBeInViewport();
+      await page.keyboard.insertText("!");
+      await expect(line).toHaveText("Last line!");
+      await expect(line).toBeInViewport();
+    });
+  }
+
   test(`Writer formats the interior word at a collapsed ${target} caret`, /** Checks direct formatting, history and subsequent input at the original point. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
     page,
   }) => {
