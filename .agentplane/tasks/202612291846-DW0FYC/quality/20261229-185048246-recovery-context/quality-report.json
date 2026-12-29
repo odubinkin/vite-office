@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291846-DW0FYC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:50:48.246Z",
+  "verdict": "pass",
+  "summary": "Align compact number format dialogs and gallery activation",
+  "evaluated_sha": "1a09a4c47d29023344391233c74eb5f9e3cfeaff",
+  "blueprint_digest": "5e2e0beb0a9c6ab95d95b5eac1c7ec737c06022e7b9e315378673d9b2c492ceb",
+  "findings": [
+    "Passed 16 targeted Writer and Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291846-DW0FYC/README.md",
+    "1a09a4c47d29023344391233c74eb5f9e3cfeaff"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
