@@ -1,10 +1,11 @@
 ---
 id: "202612290938-0AYZ97"
 title: "Audit Writer table commands on full selections across spans"
-status: "DOING"
+result_summary: "Keep Writer insertions outside whole selections ending in covered cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b71c79d894d7f9d2a36eae51dc3b884caa37949e"
   findings:
     - "Passed 66 targeted Writer tests across 10 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b71c79d894d7f9d2a36eae51dc3b884caa37949e"
+  message: "🐛 0AYZ97 code: Keep Writer insertions outside whole selections ending in covered cells"
 comments:
   -
     author: "CODER"
     body: "Start: trace Writer table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 66 targeted Writer tests across 10 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 66 targeted Writer tests across 10 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T09:46:17.366Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 66 targeted Writer tests across 10 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T09:42:40.168Z"
+doc_updated_at: "2026-12-29T09:46:17.369Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer table actions against the pinned source when covered cells hide selection endpoints and correct confirmed discrepancies."
 sections:
