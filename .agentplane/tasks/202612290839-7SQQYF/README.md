@@ -1,10 +1,11 @@
 ---
 id: "202612290839-7SQQYF"
 title: "Audit Writer viewport on toolbar focus and table commands"
-status: "DOING"
+result_summary: "Reveal the Writer caret after cell border changes and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2c9cfb59f1140186ad517e35d0b41753695955e6"
   findings:
     - "Passed 23 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "2c9cfb59f1140186ad517e35d0b41753695955e6"
+  message: "🐛 7SQQYF code: Reveal the Writer caret after cell border changes and history"
 comments:
   -
     author: "CODER"
     body: "Start: Check scrolling and focus across Writer toolbar and table actions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T08:44:24.533Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T08:43:10.165Z"
+doc_updated_at: "2026-12-29T08:44:24.534Z"
 doc_updated_by: "CODER"
 description: "Keep manual scrolling independent of toolbar focus and follow explicit Writer actions in existing controls."
 sections:
