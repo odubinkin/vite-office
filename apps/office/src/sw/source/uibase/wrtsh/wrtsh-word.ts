@@ -1,4 +1,8 @@
 /** @fileoverview Word travel and delete stops shared by Writer text and table cursors. */
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { getConfiguredSystemLanguage } from "../../../../i18nlangtag/source/isolang/mslangid";
+import { ANYWORD_IGNOREWHITESPACES } from "../../../../offapi/com/sun/star/i18n/WordType";
+import { g_pBreakIt } from "../../core/bastyp/breakit";
 import { SwPosition } from "../../core/crsr/pam";
 import { GetRedlineMerge } from "../../core/text/redlnitr";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
@@ -7,39 +11,67 @@ import type { SwWrtShell } from "./wrtsh1";
 export const wordSegments = new Intl.Segmenter(undefined, { granularity: "word" });
 export const wordSpace = /[\p{White_Space}\u200b]/u;
 
-/** Uses Writer's ANYWORD_IGNOREWHITESPACES stops, including punctuation. @param text - Visible paragraph. @param offset - UTF16 caret. @param forward - Logical direction. @returns Word boundary, or undefined when moving out of this paragraph. */
-export function writerWordStop(text: string, offset: number, forward: boolean): number | undefined {
-  const segments = wordSegments.segment(text);
-  if (forward) {
-    const part = segments.containing(offset);
-    if (!part) return;
-    let next = part.index + part.segment.length;
-    while (next < text.length && wordSpace.test(text.charAt(next))) next++;
-    return next;
+/** Queries the same edit_word rules as SwCursor, using the language beside the caret.
+ * @param text - Visible paragraph.
+ * @param offset - UTF16 caret.
+ * @param direction - Requested boundary.
+ * @param node - Paragraph owning the visible text.
+ * @returns Native word offsets.
+ */
+function editWord(
+  text: string,
+  offset: number,
+  direction: "next" | "previous" | "current",
+  node?: SwTextNode,
+) {
+  const index = direction === "previous" ? offset - 1 : offset;
+  const mapped = node && GetRedlineMerge(node)?.MapViewToModel(index);
+  const language =
+    (mapped?.[0] ?? node)?.GetLang(mapped?.[1] ?? index, 1) ?? getConfiguredSystemLanguage();
+  const words = g_pBreakIt.GetWordBreakIter();
+  const locale = g_pBreakIt.GetLocale(language);
+  const value = unicode(text);
+  try {
+    if (direction === "current")
+      return words.getWordBoundary(value, offset, locale, ANYWORD_IGNOREWHITESPACES, true);
+    return direction === "next"
+      ? words.nextWord(value, offset, locale, ANYWORD_IGNOREWHITESPACES)
+      : words.previousWord(value, offset, locale, ANYWORD_IGNOREWHITESPACES);
+  } finally {
+    value.dispose();
   }
-  if (!offset) return;
-  while (offset > 0 && wordSpace.test(text.charAt(offset - 1))) offset--;
-  return segments.containing(offset - 1)?.index ?? 0;
 }
 
-/** DelNxtWord advances once from a word end, then checks the next word start. @param text - Visible paragraph. @param offset - Initial caret. @param forward - Delete direction. @returns Local stop or undefined for a paragraph break. */
-export function deleteWordStop(text: string, offset: number, forward: boolean): number | undefined {
-  if (!forward) return writerWordStop(text, offset, false);
+/** Uses Writer's ANYWORD_IGNOREWHITESPACES stops, including punctuation. @param text - Visible paragraph. @param offset - UTF16 caret. @param forward - Logical direction. @param node - Paragraph providing language runs. @returns Word boundary, or undefined when moving out of this paragraph. */
+export function writerWordStop(
+  text: string,
+  offset: number,
+  forward: boolean,
+  node?: SwTextNode,
+): number | undefined {
+  if (forward ? offset >= text.length : offset <= 0) return;
+  const stop = editWord(text, offset, forward ? "next" : "previous", node).startPos;
+  return stop < 0 ? 0 : stop;
+}
+
+/** DelNxtWord advances once from a word end, then checks the next word start. @param text - Visible paragraph. @param offset - Initial caret. @param forward - Delete direction. @param node - Paragraph providing language runs. @returns Local stop or undefined for a paragraph break. */
+export function deleteWordStop(
+  text: string,
+  offset: number,
+  forward: boolean,
+  node?: SwTextNode,
+): number | undefined {
+  if (!forward) return writerWordStop(text, offset, false, node);
   if (offset === text.length) return;
-  const segments = wordSegments.segment(text);
-  const part = segments.containing(offset);
-  if (!part) return;
   if (!wordSpace.test(text.charAt(offset))) {
-    return part.index === offset
-      ? writerWordStop(text, offset, true)
-      : part.index + part.segment.length;
+    const part = editWord(text, offset, "current", node);
+    return part.startPos === offset ? writerWordStop(text, offset, true, node) : part.endPos;
   }
   let next = offset;
   while (next < text.length && wordSpace.test(text.charAt(next))) next++;
   if (offset > 0 && !wordSpace.test(text.charAt(offset - 1)))
-    return writerWordStop(text, next, true);
-  const following = segments.containing(next);
-  return following ? following.index + following.segment.length : text.length;
+    return writerWordStop(text, next, true, node);
+  return next === text.length ? next : editWord(text, next, "current", node).endPos;
 }
 
 /** Finds the endpoint without letting a temporary word selection become a table selection. @param node - Cursor node. @param index - Model offset. @param forward - Delete direction. @returns Owned endpoint. */
@@ -47,7 +79,7 @@ function wordEndpoint(node: SwTextNode, index: number, forward: boolean): SwPosi
   const merge = GetRedlineMerge(node);
   const text = merge?.text ?? node.GetText();
   const offset = merge?.MapModelToView(node, index) ?? index;
-  const stop = deleteWordStop(text, offset, forward);
+  const stop = deleteWordStop(text, offset, forward, node);
   if (stop !== undefined)
     return merge ? new SwPosition(...merge.MapViewToModel(stop)) : new SwPosition(node, stop);
   const edge = forward ? (merge?.last ?? node) : (merge?.first ?? node);
@@ -68,7 +100,7 @@ function wordEndpoint(node: SwTextNode, index: number, forward: boolean): SwPosi
         ?.GetTextNode();
       if (after && after.StartOfSectionNode() === node.StartOfSectionNode())
         return new SwPosition(after, 0);
-    } else end = deleteWordStop(value, 0, true) ?? 0;
+    } else end = deleteWordStop(value, 0, true, adjacent) ?? 0;
   }
   return other ? new SwPosition(...other.MapViewToModel(end)) : new SwPosition(adjacent, end);
 }

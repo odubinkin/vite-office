@@ -1,5 +1,9 @@
 /** @fileoverview Verifies injected pointer geometry stays outside React and Writer core. */
 
+import { SvxLanguageItem } from "../../../editeng/inc/langitem";
+import { LANGUAGE_ENGLISH_US, LANGUAGE_HUNGARIAN } from "../../../i18nlangtag/inc/lang";
+import { RES_CHRATR_LANGUAGE } from "../../inc/hintids";
+import { SwDoc } from "../../source/core/doc/doc";
 import { writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { describe, expect, it } from "vitest";
 
@@ -309,5 +313,34 @@ it("distinguishes equal text offsets in different paragraphs at the last box edg
   } finally {
     if (previous) Object.defineProperty(Range.prototype, "getClientRects", previous);
     else Reflect.deleteProperty(Range.prototype, "getClientRects");
+  }
+});
+
+it("uses Writer editing boundaries for identifiers, dots and punctuation runs", /** Checks the pinned edit_word customizations in both directions. @returns Nothing. */ () => {
+  const value = "one_two.txt?! next";
+  let before = 0;
+  for (const after of [3, 4, 7, 8, 11, 14, 18]) {
+    expect(writerWordStop(value, before, true)).toBe(after);
+    expect(writerWordStop(value, after, false)).toBe(before);
+    before = after;
+  }
+});
+
+it("chooses editing rules from the text language on both sides of a word", /** Checks the Hungarian edit_word_hu hyphen rule against the default rule. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  try {
+    const node = doc.paragraphs[0];
+    if (!node) throw Error("Missing paragraph");
+    node.SetText("a-b");
+    for (const [language, forward, back] of [
+      [LANGUAGE_ENGLISH_US, 1, 2],
+      [LANGUAGE_HUNGARIAN, 3, 0],
+    ] as const) {
+      node.SetAttr(new SvxLanguageItem(language, RES_CHRATR_LANGUAGE));
+      expect(writerWordStop(node.GetText(), 0, true, node)).toBe(forward);
+      expect(writerWordStop(node.GetText(), 3, false, node)).toBe(back);
+    }
+  } finally {
+    doc.Dispose();
   }
 });

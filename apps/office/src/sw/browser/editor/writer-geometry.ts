@@ -609,6 +609,14 @@ function horizontalSpanFrame(
   return { frame: dest, rowSpanOffset: span.rowSpanOffset };
 }
 
+/** Resolves the visible paragraph while the shell cursor update may still be pending. @param point - Browser caret. @param cursor - Document cursor. @returns Text node if mounted. */
+function travelNode(point: WriterCursorPosition, cursor?: SwCursor) {
+  if (point.nodeIndex === undefined) return;
+  return (
+    cursor?.GetPoint().GetNode().GetDoc().GetNodes().at(point.nodeIndex)?.GetTextNode() ?? undefined
+  );
+}
+
 /** Follows SwWrtShell word and paragraph commands in text order across table boxes and page fragments. @param frame - Current text projection. @param point - Current view offset. @param key - Logical key. @param travel - Selection mode and visible paragraph reader. @param cursor - Resolves horizontal steps across merged cells. @returns Destination or a consumed document edge. */
 function modifiedTarget(
   frame: HTMLElement,
@@ -623,7 +631,7 @@ function modifiedTarget(
   const forward = word ? (key === "ArrowRight") !== (frame.dir === "rtl") : key === "ArrowDown";
   const edge = forward ? text.length : 0;
   const local = word
-    ? writerWordStop(text, point.offset, forward)
+    ? writerWordStop(text, point.offset, forward, travelNode(point, cursor))
     : (!forward || travel.extend) && point.offset !== edge
       ? edge
       : undefined;
@@ -767,13 +775,7 @@ export function writerArrowTarget(
     selection !== "extendText" &&
     point.nodeIndex !== undefined
   ) {
-    const node = cursor
-      ?.GetPoint()
-      .GetNode()
-      .GetDoc()
-      .GetNodes()
-      .at(point.nodeIndex)
-      ?.GetTextNode();
+    const node = travelNode(point, cursor);
     if (node?.HasVisibleNumberingOrBullet())
       return { point: { ...point, inFrontOfLabel: true }, x: undefined };
   }

@@ -1084,3 +1084,40 @@ for (const kind of ["empty", "wrapped", "manual"])
       const content = await cell.textContent();
       expect(content).toBe(kind === "empty" ? "W!i\n\nWi" : "!" + first + last);
     });
+
+test("Writer word arrows follow editing punctuation across cells", /** Verifies edit_word boundaries, reverse selection and subsequent typing. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await second.click();
+  await page.keyboard.type("  next");
+  await first.click();
+  await page.keyboard.type("alpha_beta.txt");
+  await page.keyboard.press("Home");
+  const offset = () => page.evaluate(() => getSelection()?.focusOffset);
+  for (const stop of [5, 6, 10, 11, 14]) {
+    await page.keyboard.press("Control+ArrowRight");
+    await expect.poll(offset, { timeout: 1600 }).toBe(stop);
+  }
+  await page.keyboard.press("Control+ArrowRight");
+  await expect.poll(() => caret(page)).toBe("Row 1 column 2 paragraph 1");
+  expect(await offset()).toBe(2);
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect.poll(() => caret(page)).toBe("Row 1 column 1 paragraph 1");
+  for (const stop of [11, 10]) {
+    await page.keyboard.press("Control+ArrowLeft");
+    await expect.poll(offset, { timeout: 1600 }).toBe(stop);
+  }
+  await page.keyboard.press("Control+Shift+ArrowLeft");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("beta");
+  await page.keyboard.type("new");
+  await expect(first).toHaveText("alpha_new.txt");
+  await page.keyboard.press("Control+Backspace");
+  await expect(first).toHaveText("alpha_.txt");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Control+Delete");
+  await expect(first).toHaveText("_.txt");
+});
