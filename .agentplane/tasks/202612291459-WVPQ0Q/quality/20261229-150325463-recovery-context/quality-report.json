@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291459-WVPQ0Q",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:03:25.463Z",
+  "verdict": "pass",
+  "summary": "Align Writer Fields and Manage Changes keyboard handling and scrolling",
+  "evaluated_sha": "91fcd370abc7f557093d535bd64f49dcdf5afe08",
+  "blueprint_digest": "249556cf6bcfc64f8c7c1cd4df4070fb1331a0a0c31310db85d2fb0451cf88fc",
+  "findings": [
+    "Passed 49 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291459-WVPQ0Q/README.md",
+    "91fcd370abc7f557093d535bd64f49dcdf5afe08"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
