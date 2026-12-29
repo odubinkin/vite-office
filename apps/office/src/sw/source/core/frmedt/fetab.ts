@@ -556,7 +556,10 @@ export abstract class SwFEShell extends SwEditShell {
   public override GetTableSel(search: 0 | 1 | 2 = SwTable.SEARCH_NONE): readonly SwTableBox[] {
     const table = this.IsCursorInTable()?.GetTable();
     if (table === undefined) return [];
-    if (search === SwTable.SEARCH_NONE) return this.GetTableBoxes(table);
+    // Expanding a whole table along either axis cannot add boxes. Its last
+    // visible caret can precede a covered column or even a covered row.
+    if (search === SwTable.SEARCH_NONE || this.tableCursor?.wholeTableSelection)
+      return this.GetTableBoxes(table);
     const cursor = this.getShellCursor(),
       point = cursor.GetPoint().GetNode().StartOfSectionNode(),
       mark = cursor.GetMark().GetNode().StartOfSectionNode();

@@ -288,33 +288,77 @@ it("allows a complete merged selection while retaining protection on the master"
   }
 });
 
-it("merges the whole table when its last box is a covered continuation", /** Verifies the logical merge rectangle, content identity and replay. @returns Completion. */ () => {
-  const { session, view, shell, table, originals, mounted } = mountTable(2, 2);
+/** Selects a table whose last visible paragraph is in the first column. @param fixture - Mounted table. @returns Original paragraphs. */
+function selectCoveredTable({ shell, view, table, originals }: ReturnType<typeof mountTable>) {
+  const a = originals[0]?.[0],
+    b = originals[0]?.[1],
+    c = originals[1]?.[0],
+    d = originals[1]?.[1];
+  assert(a && b && c && d);
+  act(
+    /** Creates a partial vertical selection in the right column. @returns Nothing. */ () => {
+      a.SetText("A");
+      b.SetText("B");
+      c.SetText("C");
+      d.SetText("D");
+      selectRange(shell, b, d);
+    },
+  );
+  mergeFromMenu();
+  expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.GetParagraphs()).toEqual([b, d]);
+  act(
+    /** Selects all four logical boxes through the existing menu slot. @returns Nothing. */ () => {
+      shell.FocusNode(a);
+      expect(view.Execute(Commands.selectTable).status).toBe("executed");
+    },
+  );
+  expect(shell.GetTableSel()).toHaveLength(4);
+  expect(shell.getShellCursor().GetPoint().GetNode()).toBe(c);
+  return { a, b, c, d };
+}
+
+it("inserts columns after the entire table when the bottom right box is covered", /** Checks placement and history through the quick insertion command. @returns Nothing. */ () => {
+  const fixture = mountTable(2, 2);
+  const { session, view, shell, table, mounted } = fixture;
   try {
-    const a = originals[0]?.[0],
-      b = originals[0]?.[1],
-      c = originals[1]?.[0],
-      d = originals[1]?.[1];
-    assert(a && b && c && d);
+    const { b, d } = selectCoveredTable(fixture);
     act(
-      /** Creates a partial vertical selection in the right column. @returns Nothing. */ () => {
-        a.SetText("A");
-        b.SetText("B");
-        c.SetText("C");
-        d.SetText("D");
-        selectRange(shell, b, d);
+      /** Inserts after both selected columns. @returns Nothing. */ () => {
+        expect(view.Execute(Commands.insertColumnsAfter).status).toBe("executed");
       },
     );
-    mergeFromMenu();
-    expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.GetParagraphs()).toEqual([b, d]);
+    /** Checks that both new columns follow the original span. @returns Nothing. */
+    function checkInsertion(): void {
+      for (const line of table.GetTabLines()) expect(line.GetTabBoxes()).toHaveLength(4);
+      expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.GetParagraphs()).toEqual([b, d]);
+      expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.getRowSpan()).toBe(2);
+      expect(table.GetTabLines()[1]?.GetTabBoxes()[1]?.getRowSpan()).toBe(-1);
+    }
+    checkInsertion();
     act(
-      /** Selects all four logical boxes through the existing menu slot. @returns Nothing. */ () => {
-        shell.FocusNode(a);
-        expect(view.Execute(Commands.selectTable).status).toBe("executed");
+      /** Restores the selection. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
       },
     );
+    expect(table.GetTabLines()[0]?.GetTabBoxes()).toHaveLength(2);
     expect(shell.GetTableSel()).toHaveLength(4);
-    expect(shell.getShellCursor().GetPoint().GetNode()).toBe(c);
+    act(
+      /** Replays the original insertion boundary. @returns Nothing. */ () => {
+        expect(shell.Redo()).toBe(true);
+      },
+    );
+    checkInsertion();
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});
+
+it("merges the whole table when its last box is a covered continuation", /** Verifies the logical merge rectangle, content identity and replay. @returns Completion. */ () => {
+  const fixture = mountTable(2, 2);
+  const { session, shell, table, mounted } = fixture;
+  try {
+    const { a, b, c, d } = selectCoveredTable(fixture);
     mergeFromMenu();
     for (let i = 0; i < 2; i++) {
       expect(table.GetTabLines()).toHaveLength(1);
