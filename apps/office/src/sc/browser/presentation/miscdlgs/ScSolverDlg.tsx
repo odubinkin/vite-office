@@ -1,6 +1,6 @@
 /** @fileoverview Browser projection of the original modeless Goal Seek widgets and warnings. */
 import { useLayoutEffect, useReducer, useRef, useState, type Ref } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange } from "../../../inc/address";
 import type { ScSolveItem } from "../../../source/ui/app/uiitems.solve";
@@ -34,7 +34,14 @@ export function ScSolverDlg({
   const formula = useRef<HTMLInputElement>(null);
   const variable = useRef<HTMLInputElement>(null);
   const target = useRef<HTMLInputElement>(null);
-  const [collapsed, setCollapsed] = useState<SolverReferenceField>();
+  const [manual, setManual] = useState<SolverReferenceField>();
+  const [dragging, setDragging] = useState(false);
+  const collapsed = manual ?? (dragging ? active : undefined);
+  useLayoutEffect(
+    /** Focus the formula once so restoring the variable row retains its active editor. @returns Nothing. */
+    () => formula.current?.focus(),
+    [],
+  );
   const [warning, setWarning] = useState<string>();
   const acknowledgedWarning = useRef(false);
   useLayoutEffect(
@@ -55,7 +62,8 @@ export function ScSolverDlg({
 
   /** Returns from the worksheet to the original reference edit. @returns Nothing. */
   function refInputDone(): void {
-    setCollapsed(undefined);
+    // CanInputDone(false) only expands a temporary drag, never a RefButton picker.
+    setDragging(false);
     if (active) (active === "formula" ? formula : variable).current?.focus({ preventScroll: true });
   }
 
@@ -66,7 +74,7 @@ export function ScSolverDlg({
     (range) => {
       const field = active;
       if (!field || warning) return;
-      if (!range.aStart.equals(range.aEnd)) setCollapsed(field);
+      if (!range.aStart.equals(range.aEnd)) setDragging(true);
       onReference(new ScRange(model.SetReference(field, range)));
       redraw();
     },
@@ -80,57 +88,53 @@ export function ScSolverDlg({
     onReference(undefined, Boolean(field));
   }
 
-  /** Mirrors native RefButton collapse and focus. @param field - Original field. @returns Nothing. */
-  function ToggleReference(field: SolverReferenceField): void {
-    ActivateField(field);
-    if (collapsed === field) refInputDone();
-    else {
-      setCollapsed(field);
-      (field === "formula" ? formula : variable).current?.focus({ preventScroll: true });
-    }
-  }
-
   /** Displays a source reference entry and the corresponding shrink/expand button. @param field - Actual model reference edit. @returns Native field row. */
   function referenceRow(field: SolverReferenceField): React.JSX.Element {
     const first = field === "formula";
     const label = first ? "Formula cell" : "Variable cell";
     const entry = first ? formula : variable;
-    const indicator = collapsed === field ? <ChevronUp size={16} /> : <ChevronDown size={16} />;
     return (
-      <div className="grid grid-cols-[6.75rem_1fr_auto] items-center gap-2">
-        <label htmlFor={`calc-solve-${field}`}>{label}:</label>
-        <input
-          id={`calc-solve-${field}`}
-          ref={entry}
-          autoFocus={first}
-          type="text"
-          className="office-dialog-input min-w-0"
-          value={model[field]}
-          onFocus={
-            /** Makes the focused RefEdit the worksheet input owner. @returns Nothing. */ () =>
-              ActivateField(field)
+      <div
+        onFocus={
+          /** Both the RefEdit and its RefButton identify the destination. @returns Nothing. */ () => {
+            ActivateField(field);
+            const input = entry.current;
+            input?.setSelectionRange(0, input.value.length);
           }
-          onChange={
-            /** Updates the active source reference spelling. @param event - Input event. @returns Nothing. */ (
-              event,
-            ) => {
-              model.SetText(field, event.currentTarget.value);
-              onReference(undefined);
-              redraw();
-            }
-          }
-        />
-        <button
-          type="button"
-          className="office-dialog-secondary"
-          aria-label={collapsed === field ? "Expand dialog" : `Select ${label.toLowerCase()}`}
-          onClick={
-            /** Preserves the native collapsed reference field and returns focus on expansion. @returns Nothing. */ () =>
-              ToggleReference(field)
+        }
+      >
+        <ScReferenceRow
+          collapsed={collapsed === field}
+          label={collapsed === field ? "Expand dialog" : `Select ${label.toLowerCase()}`}
+          onCollapse={
+            /** Keeps manual picking active until explicitly finished. @param shrink - New picker state. @returns Nothing. */ (
+              shrink,
+            ) => setManual(shrink ? field : undefined)
           }
         >
-          {indicator}
-        </button>
+          <label
+            className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[6.75rem_minmax(0,1fr)] sm:items-center sm:gap-2"
+            htmlFor={`calc-solve-${field}`}
+          >
+            {label}:
+            <input
+              id={`calc-solve-${field}`}
+              ref={entry}
+              type="text"
+              className="office-dialog-input min-w-0"
+              value={model[field]}
+              onChange={
+                /** Updates the active source reference spelling. @param event - Input event. @returns Nothing. */ (
+                  event,
+                ) => {
+                  model.SetText(field, event.currentTarget.value);
+                  onReference(undefined);
+                  redraw();
+                }
+              }
+            />
+          </label>
+        </ScReferenceRow>
       </div>
     );
   }
@@ -149,13 +153,13 @@ export function ScSolverDlg({
         role="dialog"
         aria-label={title}
         aria-modal="false"
-        className="office-dialog-panel fixed right-6 top-36 z-[60] w-[25rem] max-w-[calc(100vw-2rem)]"
+        className="office-dialog-panel fixed right-4 top-24 z-[60] w-[25rem] max-w-[calc(100vw-2rem)]"
         onSubmit={
           /** Saves the source fields and dispatches the typed item or validation warning. @param event - Form event. @returns Nothing. */ (
             event,
           ) => {
             event.preventDefault();
-            if (collapsed) return refInputDone();
+            if (collapsed) return;
             const item = model.GetSolveItem();
             if (typeof item === "string") {
               ActivateField(undefined);
@@ -170,8 +174,10 @@ export function ScSolverDlg({
             if (event.key !== "Escape") return;
             event.preventDefault();
             event.stopPropagation();
-            if (collapsed) refInputDone();
-            else onCancel();
+            if (collapsed) {
+              setManual(undefined);
+              refInputDone();
+            } else onCancel();
           }
         }
       >
@@ -179,7 +185,7 @@ export function ScSolverDlg({
         <div className="office-dialog-body flex flex-col gap-3">
           {collapsed !== "variable" && referenceRow("formula")}
           {!collapsed && (
-            <div className="grid grid-cols-[6.75rem_1fr] items-center gap-2">
+            <div className="grid gap-1 sm:grid-cols-[6.75rem_minmax(0,1fr)] sm:items-center sm:gap-2">
               <label htmlFor="calc-solve-target">Target value:</label>
               <input
                 ref={target}

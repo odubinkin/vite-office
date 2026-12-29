@@ -124,6 +124,8 @@ it("uses native validation order and actual worksheet picking before showing a c
   fireEvent.pointerDown(cell, { button: 0, pointerId: 34 });
   fireEvent.pointerUp(window, { pointerId: 34 });
   expect(dialog.getByRole("textbox", { name: /^Variable cell/u })).toHaveValue("$B$1");
+  expect(dialog.queryByRole("button", { name: "OK" })).toBeNull();
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   await click(dialog, "OK");
   warning = within(screen.getByRole("alertdialog", { name: "Goal Seek" }));
   expect(warning.getByText("Invalid target value.")).toBeInTheDocument();

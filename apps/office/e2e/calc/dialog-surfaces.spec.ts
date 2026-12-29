@@ -965,3 +965,78 @@ test("Calc print range controls fit compact windows", /** Checks readable refere
     });
   }
 });
+
+/** Opens the connected modeless Goal Seek dialog. @param page - Calc window. @returns Goal Seek controls. */
+async function openGoalSeek(page: Page) {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Goal Seek/ }).click();
+  return page.getByRole("dialog", { name: "Goal Seek", exact: true });
+}
+
+test("Calc Goal Seek distinguishes manual picking from a temporary drag", /** Verifies reference ownership and explicit return. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openGoalSeek(page);
+  const formula = dialog.getByRole("textbox", { name: /^Formula cell/ });
+  const variable = dialog.getByRole("textbox", { name: /^Variable cell/ });
+  const target = dialog.getByRole("textbox", { name: /^Target value/ });
+  await target.fill("42");
+  await dialog.getByRole("button", { name: "Select variable cell" }).click();
+  const b2 = page.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+  const d4 = page.getByRole("gridcell", { name: /^D4(?:\s|$)/ });
+  await d4.click();
+  await expect(variable).toHaveValue("$D$4");
+  const expand = dialog.getByRole("button", { name: "Expand dialog" });
+  await expect(expand).toBeVisible({ timeout: 1600 });
+  await d4.dragTo(b2);
+  await expect(variable).toHaveValue("$B$2");
+  await expect(expand).toBeVisible();
+  await expand.press("Escape");
+  await expect(variable).toBeFocused();
+  await expect(target).toHaveValue("42");
+  await target.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "Select formula cell" })).toBeFocused();
+  await expect(formula).toHaveJSProperty("selectionStart", 0);
+  await expect(formula).toHaveJSProperty("selectionEnd", 4);
+  await d4.dragTo(b2);
+  await expect(formula).toHaveValue("$B$2");
+  await expect(target).toBeVisible();
+  await expect(formula).toBeFocused();
+  await dialog.getByRole("button", { name: "Select formula cell" }).click();
+  await d4.click();
+  await page.keyboard.press("Enter");
+  await expect(formula).toBeFocused();
+  await expect(formula).toHaveValue("$D$4");
+  await expect(variable).toHaveValue("$B$2");
+  await page.setViewportSize({ width: 320, height: 420 });
+  await dialog.getByRole("button", { name: "Select variable cell" }).click();
+  await page.keyboard.press("Enter");
+  await expect(variable).toBeFocused();
+  await expect(variable).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Calc Goal Seek selects reference text and keeps compact fields usable", /** Checks focus, modal validation and field widths. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openGoalSeek(page);
+  const formula = dialog.getByRole("textbox", { name: /^Formula cell/ });
+  await expect(formula).toBeFocused();
+  await expect(formula).toHaveJSProperty("selectionStart", 0, { timeout: 1500 });
+  await expect(formula).toHaveJSProperty("selectionEnd", 4, { timeout: 1500 });
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkSettings(dialog);
+    for (const edit of await dialog.getByRole("textbox").all()) {
+      expect((await edit.boundingBox())?.width).toBeGreaterThan(115);
+    }
+  }
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  const warning = page.getByRole("alertdialog", { name: "Goal Seek" });
+  await checkPanel(warning);
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByRole("textbox", { name: /^Target value/ })).toBeFocused();
+});
