@@ -1,4 +1,5 @@
 /** @fileoverview Adapts native merged paragraph extents to browser text and selection coordinates. */
+import { SwTableCursor } from "../../source/core/crsr/swcrsr";
 import { visibleTableEndpoint } from "../editor/writer-table-endpoint";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
@@ -198,8 +199,13 @@ export function projectWriterSelection(
       paragraphId: getNodeId(merge?.first ?? node),
     };
   }
+  // A body anchor outside the table belongs to the shell only. Rendering
+  // it as a text range would select the entire leading table in the DOM.
+  const showMark =
+    range.HasMark() &&
+    (!(range instanceof SwTableCursor) || range.GetMark().GetNode().FindTableNode() !== null);
   return Object.freeze({
-    ...(range.HasMark() ? { mark: projectPosition(range.GetMark()) } : {}),
+    ...(showMark ? { mark: projectPosition(range.GetMark()) } : {}),
     point: {
       ...projectPosition(range.GetPoint()),
       ...(label ? { inFrontOfLabel: true } : {}),

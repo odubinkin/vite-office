@@ -3173,3 +3173,36 @@ test("Writer keeps the physical hit when scanning past an adjacent vertical tabl
   await page.getByText("Next1", { exact: true }).click();
   await travel(page, "ArrowRight", "Before vertical tables");
 });
+
+test("Writer Navigator Shift activation cannot select across a leading table", /** Checks a table with no preceding paragraph. @param fixtures - Test drivers. @param fixtures.page - Browser tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const body = doc.paragraphs[0];
+  if (!body) throw new Error("Missing body anchor");
+  body.SetText("After");
+  const table = doc.nodes.MakeTableNodeBefore(body, "Leading", { width: 4000 });
+  table.AddColumnWidth(4000);
+  const cell = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  if (!cell) throw new Error("Missing leading table cell");
+  cell.SetText("Cell");
+  await openTables(page, doc);
+  await page.getByText("After", { exact: true }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  const row = navigator.getByRole("treeitem", { name: "Leading", exact: true });
+  await row.press("Shift+Enter");
+  await expect(page.locator("[data-writer-editing-host]")).toBeFocused();
+  await expectEndpoint(page, "Cell");
+  expect(
+    await page.evaluate(
+      /** Reads the browser selection. @returns Whether the range is collapsed. */ () =>
+        getSelection()?.isCollapsed,
+    ),
+  ).toBe(true);
+  await expect(page.locator('[data-writer-editor-selected="true"]')).toHaveCount(0);
+  await page.keyboard.insertText("X");
+  await expect(page.getByText("XCell", { exact: true })).toBeVisible();
+  await expect(page.getByText("After", { exact: true })).toBeVisible();
+});

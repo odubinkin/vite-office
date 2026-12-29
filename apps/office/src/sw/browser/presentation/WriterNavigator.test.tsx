@@ -1004,3 +1004,38 @@ it("keeps heading and bookmark actions read-only when the document is locked", /
     session.Close();
   }
 });
+
+it("keeps the body anchor out of the editing range at a document-leading table", /** Checks native UpdateCursor after Shift activation cannot step left. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  try {
+    const shell = session.view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const body = doc.paragraphs[0];
+    assert(body);
+    body.SetText("After");
+    const table = doc.nodes.MakeTableNodeBefore(body, "Leading", { width: 4000 });
+    table.AddColumnWidth(4000);
+    const cell = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+    assert(cell);
+    cell.SetText("Cell");
+    const anchor = new SwPosition(body, 3);
+    shell.SetCursor(anchor);
+    anchor.Dispose();
+    const tree = session.view.GetNavigator();
+    const id = tree.GetContents().find(
+      /** Finds the table group. @param group - Navigator group. @returns Whether it lists tables. */
+      (group) => group.type === "table",
+    )?.contents[0]?.id;
+    assert(id);
+    expect(tree.SelectToContent(id)).toBe(true);
+    expect(shell.IsTableMode()).toBe(true);
+    expect(shell.GetCursor().HasMark()).toBe(false);
+    expect(shell.getShellCursor().GetPoint().GetNode() === cell).toBe(true);
+    expect(shell.getShellCursor().GetMark().GetNode() === body).toBe(true);
+    expect(shell.getShellCursor().GetMark().GetContentIndex()).toBe(3);
+    expect(tree.GotoContent(id)).toBe(true);
+    expect(shell.IsTableMode()).toBe(false);
+  } finally {
+    session.Close();
+  }
+});

@@ -527,14 +527,29 @@ export class SwWrtShell extends SwFEShell {
     return this.RunNotificationTransaction(
       /** Publishes only the final native cursor ownership. @returns Whether changed. */ () => {
         const changed = this.SetPaM(point, mark, inFrontOfLabel, pointInRepeatedHeadline);
-        if (!tableSelection || this.HasBoxSelection()) return changed;
-        this.tableCursor = new SwTableCursor(point, mark);
-        this.cursor.DeleteMark();
-        this.NotifySelection();
+        if (!tableSelection || !mark || this.HasBoxSelection()) return changed;
+        this.StartTableSelection(point, mark);
         return true;
       },
     );
   }
+
+  /** Separates table selection endpoints from the ordinary editing cursor. @param point - Moving cell position. @param mark - Original anchor. @returns Nothing. */
+  private StartTableSelection(point: SwPosition, mark: SwPosition): void {
+    this.tableCursor = new SwTableCursor(point, mark);
+    this.cursor.DeleteMark();
+    this.NotifySelection();
+  }
+
+  /** Applies UpdateCursor after Navigator steps left from its destination. @param point - Resolved target. @param mark - Original body anchor. @returns Nothing. */
+  public SelectToContent(point: SwPosition, mark: SwPosition): void {
+    if (!this.SetPaM(point, mark)) return;
+    // At document start we cannot step out of the table. UpdateCursor enters
+    // table mode, but MakeSelUnions finds no boxes for a body anchor.
+    if (point.GetNode().FindTableNode() && !mark.GetNode().FindTableNode())
+      this.StartTableSelection(point, mark);
+  }
+
   /** Focuses a canonical text node without accepting a UI key. @param paragraph - Document-owned node. @returns Nothing. */
   public FocusNode(paragraph: WriterParagraph): void {
     if (paragraph.GetDoc() !== this.GetDoc()) return;

@@ -190,7 +190,7 @@ export class SwContentTree {
               if (!range.Move(fnMoveBackward)) break;
               table = point.GetNode().FindTableNode();
             }
-            this.shell.SetPaM(point, anchor);
+            this.shell.SelectToContent(point, anchor);
             return true;
           } finally {
             range.Dispose();
