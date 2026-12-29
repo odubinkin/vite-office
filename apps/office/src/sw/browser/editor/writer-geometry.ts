@@ -308,13 +308,15 @@ function adjacentFrame(
 ): HTMLElement | undefined {
   const cell = source.closest("[data-writer-table-box]");
   const table = source.closest<HTMLElement>("[data-writer-table-node]");
-  const tableVertical = table && writingMode(table) !== "horizontal-tb";
-  const start = tableVertical ? "top" : "left",
-    end = tableVertical ? "bottom" : "right";
+  // lcl_UpDown keeps one coordinate system throughout the frame walk.
+  // A body caret approaching a vertical table still supplies a screen X.
+  const vertical = writingMode(table ?? source) !== "horizontal-tb";
+  const low = vertical ? "top" : "left",
+    high = vertical ? "bottom" : "right";
   const bounds = cell?.getBoundingClientRect();
   const middle =
     bounds && table && !table.parentElement?.closest("[data-writer-table-box]")
-      ? (bounds[start] + bounds[end]) / 2 - table.getBoundingClientRect()[start]
+      ? (bounds[low] + bounds[high]) / 2 - table.getBoundingClientRect()[low]
       : undefined;
   let target: number | undefined;
   let previousTable: HTMLElement | undefined;
@@ -331,9 +333,6 @@ function adjacentFrame(
     if (box === cell) return frame;
     if (!box) continue;
     const rect = box.getBoundingClientRect();
-    const vertical = owner === table ? tableVertical : writingMode(owner) !== "horizontal-tb";
-    const low = vertical ? "top" : "left",
-      high = vertical ? "bottom" : "right";
     // lcl_UpDown clamps once in the first candidate table. Later outer
     // tables translate the hit without pulling it into a narrower row.
     if (target === undefined || owner !== previousTable) {

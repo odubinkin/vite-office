@@ -2994,3 +2994,62 @@ for (const forward of [true, false]) {
     });
   });
 }
+
+test("Writer chooses the column at a merged midpoint on uneven rows", /** Checks upward and downward travel at a column boundary. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Midpoint", { width: 7200 });
+  table.SetRowsToRepeat(0);
+  for (const n of [2400, 2400, 2400]) table.AddColumnWidth(n);
+  for (const row of ["Above", "Middle", "Below"]) {
+    const cells = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+    for (const [index, cell] of cells.entries()) cell.GetParagraphs()[0]?.SetText(row + index);
+  }
+  await openTables(page, doc);
+  const first = page.getByText("Middle0", { exact: true });
+  await first.click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", "Middle1");
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Merge Cells", exact: true }).click();
+  await expect(
+    page.getByRole("table", { name: "Midpoint" }).locator("td[colspan='2']"),
+  ).toHaveCount(1);
+  await first.click();
+  await page.keyboard.press("Home");
+  await travel(page, "ArrowUp", "Above1");
+  await page.getByText("Middle1", { exact: true }).click();
+  await travel(page, "ArrowDown", "Below1");
+});
+
+for (const [direction, left, right] of [
+  [SvxFrameDirection.Vertical_RL_TB, 2, 0],
+  [SvxFrameDirection.Vertical_LR_TB, 0, 2],
+] as const)
+  test(`Writer body arrows enter vertical rows by screen position direction=${direction}`, /** Checks the source axis when the table changes the writing mode. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const before = doc.paragraphs[0];
+    if (!before) throw Error("Missing body");
+    before.SetText("Before");
+    const table = doc.nodes.MakeTableNode("VerticalRows", { width: 3600 }, before);
+    table.SetRowsToRepeat(0);
+    const item = new SvxFrameDirectionItem(direction, RES_FRAMEDIR);
+    table.GetFrameFormat().SetFormatAttr(item);
+    item.Dispose();
+    for (const width of [900, 1200, 1500]) table.AddColumnWidth(width);
+    for (let row = 0; row < 3; row++)
+      for (const [col, cell] of doc.nodes.AppendTableRow(table, 3).GetTabBoxes().entries())
+        cell.GetParagraphs()[0]?.SetText(`R${row}C${col}`);
+    const after = "M".repeat(27);
+    doc.nodes.MakeTextNode(after);
+    await openTables(page, doc);
+    await page.getByText("Before", { exact: true }).click();
+    await page.keyboard.press("Home");
+    await travel(page, "ArrowDown", `R${left}C0`);
+    await page.getByText(after, { exact: true }).click();
+    await page.keyboard.press("End");
+    await travel(page, "ArrowUp", `R${right}C2`);
+  });
