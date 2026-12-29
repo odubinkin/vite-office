@@ -2041,6 +2041,60 @@ for (const [direction, mode] of [
   [SvxFrameDirection.Vertical_LR_BT, "sideways-lr"],
 ] as const) {
   test(
+    "Writer rotated shortcuts in a " + mode + " table cell",
+    /** Verifies Apple accelerators after Writer rotates physical arrows. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.addInitScript(
+        /** Exercises the Mac shortcut map on every Chromium host. @returns Nothing. */ () => {
+          Object.defineProperty(navigator, "platform", { value: "MacIntel", configurable: true });
+        },
+      );
+      const doc = new SwDoc();
+      const table = doc.nodes.MakeTableNode("VerticalKeys", { width: 5200 });
+      table.AddColumnWidth(2600);
+      table.AddColumnWidth(2600);
+      const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+      if (!first || !second) throw Error("Missing table boxes");
+      const item = new SvxFrameDirectionItem(direction, RES_FRAMEDIR);
+      try {
+        first.GetFrameFormat().SetFormatAttr(item);
+      } finally {
+        item.Dispose();
+      }
+      first.GetParagraphs()[0]?.SetText("Alpha beta");
+      doc.nodes.AppendTableCellParagraph(first).SetText("Gamma delta");
+      second.GetParagraphs()[0]?.SetText("Other");
+      await openTables(page, doc);
+      const source = page.getByText("Alpha beta", { exact: true });
+      await expect(source).toHaveCSS("writing-mode", mode);
+      await source.click();
+      await page.keyboard.press("Home");
+      const clockwise = mode === "sideways-lr";
+      const next = clockwise ? "ArrowRight" : "ArrowLeft";
+      const previous = clockwise ? "ArrowLeft" : "ArrowRight";
+      const forward = clockwise ? "ArrowUp" : "ArrowDown";
+      const cell = source.locator("xpath=ancestor::*[@data-writer-table-box][1]");
+      const width =
+        /** Measures the physical column after keyboard sizing. @returns Width in CSS pixels. */ async () =>
+          (await cell.boundingBox())?.width ?? 0;
+      const before = await width();
+      await page.keyboard.press("Alt+" + forward);
+      await expect.poll(width, { timeout: 2500 }).toBeGreaterThan(before + 17);
+      await expectEndpoint(page, "Alpha beta");
+      expect(await caretIndex(page)).toBe(0);
+      await travel(page, "Alt+" + next, "Gamma delta");
+      expect(await caretIndex(page)).toBe(0);
+      await travel(page, "Meta+" + previous, "Alpha beta");
+      expect(await caretIndex(page)).toBe(0);
+      await travel(page, "Meta+" + forward, "Alpha beta");
+      expect(await caretIndex(page)).toBe(6);
+      await travel(page, "Meta+" + next, "Gamma delta");
+      expect(await caretIndex(page)).toBe(11);
+    },
+  );
+
+  test(
     "Screen travel restores a " + mode + " cell caret after a page step",
     /** Checks vertical text geometry, reversal and the actual insertion point. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
       page,

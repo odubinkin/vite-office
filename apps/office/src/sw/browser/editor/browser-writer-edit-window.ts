@@ -482,7 +482,19 @@ export class BrowserWriterEditWindow {
           this.editWindow.DeleteWord(event.key === "Delete");
         return;
       }
-      const verticalArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+      const arrow =
+        event.key.startsWith("Arrow") && !event.defaultPrevented && !event.nativeEvent.isComposing;
+      const arrowSelection = arrow ? this.selectionMapper.Read() : undefined;
+      const arrowPoint = arrowSelection?.point;
+      const arrowSource =
+        arrowPoint &&
+        this.resolveParagraph(arrowPoint.paragraphId, arrowPoint.offset, this.selectionPage);
+      // SwEditWin::KeyInput rotates arrows before checking accelerators and table sizing.
+      const shortcutKey =
+        arrowSource && (event.altKey || event.metaKey)
+          ? writerTextArrow(arrowSource, event.key, shell.IsTableMode())
+          : event.key;
+      const verticalArrow = shortcutKey === "ArrowUp" || shortcutKey === "ArrowDown";
       const macParagraph =
         verticalArrow &&
         event.altKey &&
@@ -491,46 +503,27 @@ export class BrowserWriterEditWindow {
         /Mac/.test(this.environment.document.defaultView?.navigator.platform ?? "");
       if (
         event.altKey &&
-        event.key.startsWith("Arrow") &&
-        !event.defaultPrevented &&
-        !event.nativeEvent.isComposing &&
         !shell.IsTableMode() &&
-        (!macParagraph || event.getModifierState("CapsLock"))
+        (!macParagraph || event.getModifierState("CapsLock")) &&
+        arrowSelection &&
+        arrowSource?.closest("[data-writer-table-box]") &&
+        this.ApplySelection(arrowSelection)
       ) {
-        const selection = this.selectionMapper.Read();
-        const point = selection?.point;
-        const source =
-          point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
-        if (
-          selection &&
-          source?.closest("[data-writer-table-box]") &&
-          this.ApplySelection(selection)
-        ) {
-          let key = writerTextArrow(source, event.key, false);
-          if (source.dir === "rtl") {
-            if (key === "ArrowLeft") key = "ArrowRight";
-            else if (key === "ArrowRight") key = "ArrowLeft";
-          }
-          if (
-            this.editWindow.ResizeTableByKey(key, event.shiftKey, event.ctrlKey || event.metaKey)
-          ) {
-            event.preventDefault();
-            return;
-          }
+        let key = shortcutKey;
+        if (arrowSource.dir === "rtl") {
+          if (key === "ArrowLeft") key = "ArrowRight";
+          else if (key === "ArrowRight") key = "ArrowLeft";
+        }
+        if (this.editWindow.ResizeTableByKey(key, event.shiftKey, event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          return;
         }
       }
       const documentArrow = verticalArrow && event.metaKey && !event.ctrlKey && !event.altKey;
-      if (
-        event.key.startsWith("Arrow") &&
-        !documentArrow &&
-        (!event.altKey || macParagraph) &&
-        !event.defaultPrevented &&
-        !event.nativeEvent.isComposing
-      ) {
-        const selection = this.selectionMapper.Read();
-        const point = selection?.point;
-        const source =
-          point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
+      if (arrow && !documentArrow && (!event.altKey || macParagraph)) {
+        const selection = arrowSelection;
+        const point = arrowPoint;
+        const source = arrowSource;
         if (selection && point && source) {
           const cursor = shell.getShellCursor();
           const modified = event.ctrlKey || event.metaKey || macParagraph;
@@ -634,7 +627,7 @@ export class BrowserWriterEditWindow {
       ) {
         if (this.SynchronizeSelection()) {
           this.editWindow.MoveSectionBoundary(
-            event.key === "Home" || event.key === "ArrowUp",
+            event.key === "Home" || shortcutKey === "ArrowUp",
             event.shiftKey,
           );
           this.RevealTravel();
