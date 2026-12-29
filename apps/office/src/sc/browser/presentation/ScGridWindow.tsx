@@ -98,7 +98,6 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     row = viewData.GetCurY(),
     tab = viewData.GetTabNumber();
   const document = viewData.GetDocument();
-  const noteOverlay = useScNoteOverlay(tab, editing, props.noteEditor);
   const table = document.FetchTable(tab) as ScTable;
   const factor = viewData.GetZoomedPixelsPerTwip();
   const zoom = viewData.GetZoomPercent() / 100;
@@ -157,6 +156,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     rowOutline,
     columnOutline,
   } = calcGridInsets(viewData, viewport.rowHeight);
+  const noteOverlay = useScNoteOverlay(tab, editing, props.noteEditor, {
+    headerWidth,
+    headerHeight,
+    zoom,
+    width: (xAxis.bands.at(-1)?.clipStart ?? 0) + (viewport.bodyWidth ?? 0),
+    height: (yAxis.bands.at(-1)?.clipStart ?? 0) + (viewport.bodyHeight ?? 0),
+  });
   const geometry = { xAxis, yAxis, headerWidth, headerHeight };
   const currentGeometry = useRef(geometry);
   useLayoutEffect(
@@ -890,10 +896,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       active ? position : undefined,
                       cellId,
                       props.showNoteAuthor ?? true,
-                      headerWidth,
-                      headerWidth + left + width - clipRight,
-                      headerHeight + top + clipTop,
-                      sheetRtl,
+                      left + clipLeft,
+                      top + clipTop,
+                      left + width - clipRight,
+                      top + height - clipBottom,
                     );
                     if (comment?.caption) captions.push(comment.caption);
                     if (table.drawPage.HasValidationCircle(position.Col(), position.Row()))

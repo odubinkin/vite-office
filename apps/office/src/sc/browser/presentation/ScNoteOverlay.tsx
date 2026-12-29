@@ -36,8 +36,13 @@ export function readFormulaHint(document: ScDocument, position: ScAddress): stri
   }
 }
 
-/** Owns transient browser help for native comments. @param tab - Visible sheet. @param editing - Whether the cell editor is open. @param editor - Native caption owner. @returns Cell and keyboard bindings. */
-export function useScNoteOverlay(tab: number, editing: boolean, editor?: ScNoteEditor) {
+/** Owns transient browser help for native comments. @param tab - Visible sheet. @param editing - Whether the cell editor is open. @param editor - Native caption owner. @param pane - Visible grid body and logical insets. @returns Cell and keyboard bindings. */
+export function useScNoteOverlay(
+  tab: number,
+  editing: boolean,
+  editor: ScNoteEditor | undefined,
+  pane: { headerWidth: number; headerHeight: number; width: number; height: number; zoom: number },
+) {
   const session = useSyncExternalStore(
     editor?.Subscribe ?? noEditorSubscription,
     editor?.GetSnapshot ?? noEditor,
@@ -87,21 +92,46 @@ export function useScNoteOverlay(tab: number, editing: boolean, editor?: ScNoteE
     return !!escape;
   }
 
-  /** Binds one stored note to its visible cell and caption layer. @param note - Borrowed note. @param position - Editable pane position. @param cellId - Pane cell identity. @param showAuthor - Module setting. @param inset - Start of the visible grid. @param right - Cell trailing edge. @param top - Cell top. @param rtl - Sheet direction. @returns Cell bindings and caption. */
+  /** Binds one stored note to its visible cell and caption layer. @param note - Borrowed note. @param position - Editable pane position. @param cellId - Pane cell identity. @param showAuthor - Module setting. @param left - Logical cell start. @param top - Cell top. @param right - Logical cell end. @param bottom - Cell bottom. @returns Cell bindings and caption. */
   function cell(
     note: ScPostIt | null,
     position: ScAddress | undefined,
     cellId: string,
     showAuthor: boolean,
-    inset: number,
-    right: number,
+    left: number,
     top: number,
-    rtl = false,
+    right: number,
+    bottom: number,
   ) {
-    const style = {
-      [rtl ? "right" : "left"]: `clamp(${inset}px, ${right}px, max(${inset}px, 100% - 18rem))`,
-      top,
-    };
+    if (!note && !session) return;
+    /** Fits a measured caption using ScCaptionCreator::AutoPlaceCaption in inline coordinates. @param element - Editor or note. @returns Nothing. */
+    function place(element: HTMLElement | null): void {
+      if (!element || pane.width <= 0 || pane.height <= 0) return;
+      const { width, height, headerWidth, headerHeight, zoom } = pane;
+      // Convert the native 600 and 1500 hundredths of a millimetre to CSS pixels.
+      const gap = Math.round((600 * 96 * zoom) / 2540);
+      const offset = Math.round((1500 * 96 * zoom) / 2540);
+      const style = element.style;
+      style.maxHeight = height + "px";
+      style.maxWidth = "min(18rem, " + width + "px)";
+      const w = element.offsetWidth,
+        h = element.offsetHeight;
+      const fitsStart = left >= w + gap,
+        fitsEnd = width - right >= w + gap;
+      const above = top >= h + gap,
+        below = height - bottom >= h + gap;
+      let x, y;
+      if (fitsStart || fitsEnd || (!above && !below)) {
+        const start = !fitsEnd && (fitsStart || left > width - right);
+        x = start ? left - gap - w : right + gap;
+        y = top - offset;
+      } else {
+        x = left + offset;
+        y = above ? top - gap - h : bottom + gap;
+      }
+      style.insetInlineStart = headerWidth + Math.max(0, Math.min(x, width - w)) + "px";
+      style.top = headerHeight + Math.max(0, Math.min(y, height - h)) + "px";
+    }
     if (session && editor && position?.equals(session.position))
       return {
         caption: (
@@ -110,7 +140,7 @@ export function useScNoteOverlay(tab: number, editing: boolean, editor?: ScNoteE
             editor={editor}
             session={session}
             cellId={cellId}
-            style={style}
+            place={place}
           />
         ),
       };
@@ -121,12 +151,19 @@ export function useScNoteOverlay(tab: number, editing: boolean, editor?: ScNoteE
     function hover(event: PointerEvent<HTMLDivElement>): void {
       if (!event.buttons && event.pointerType !== "touch") request(cellId, false);
     }
+    // Overscan cells must not pin permanent captions to the pane edge.
+    // An explicit help request belongs to the active cell until dismissed.
+    const inView =
+      pane.width <= 0 ||
+      pane.height <= 0 ||
+      (left < pane.width && top < pane.height && right > 0 && bottom > 0);
+    const display = help || (shown && inView);
     const id = `${cellId}-comment`;
     const author = note.GetAuthor();
     const date = note.GetDate();
     return {
       attributes: {
-        "aria-describedby": shown || help ? id : undefined,
+        "aria-describedby": display ? id : undefined,
         "data-calc-note-help": shown ? undefined : "",
         onPointerEnter: shown ? undefined : hover,
         onPointerMove: shown ? undefined : hover,
@@ -146,13 +183,13 @@ export function useScNoteOverlay(tab: number, editing: boolean, editor?: ScNoteE
               hide();
             },
       },
-      caption: (shown || help) && (
+      caption: display && (
         <div
           key={cellId}
           role={help ? "tooltip" : "note"}
           id={id}
-          className="pointer-events-none absolute z-20 w-max max-w-[min(18rem,90%)] whitespace-pre-wrap break-words rounded border border-amber-300 bg-[#ffffc0] px-2 py-1 shadow"
-          style={style}
+          className="pointer-events-none absolute z-20 w-max overflow-hidden max-w-[min(18rem,90%)] whitespace-pre-wrap break-words rounded border border-amber-300 bg-[#ffffc0] px-2 py-1 shadow"
+          ref={place}
         >
           {help && showAuthor && (author || date) && (
             <div className="font-semibold">

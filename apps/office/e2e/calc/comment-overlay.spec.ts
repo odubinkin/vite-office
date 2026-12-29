@@ -102,3 +102,60 @@ for (const selection of ["A1:D5", "C3:D5", "Sheet2"]) {
     );
   });
 }
+
+for (const width of [1280, 390, 320]) {
+  test(`Calc boundary comment editor and help fit the worksheet at ${width}px`, /** Exercises the last fully visible cell and the three caption modes. @param fixtures - Browser session. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 660 });
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    await expect(grid.getByRole("gridcell", { name: "B2", exact: true })).toBeInViewport();
+    const address = await grid.evaluate(
+      /** Finds the bottom trailing visible cell. @param el - Grid. @returns A1 address. */ (
+        el,
+      ) => {
+        const bounds = el.getBoundingClientRect();
+        return Array.from(el.querySelectorAll('[role="gridcell"]'))
+          .filter((cell) => {
+            const rect = cell.getBoundingClientRect();
+            return (
+              rect.right <= bounds.x + el.clientWidth && rect.bottom <= bounds.y + el.clientHeight
+            );
+          })
+          .at(-1)
+          ?.getAttribute("aria-label");
+      },
+    );
+    if (!address) throw new Error("No visible cell");
+    const cell = grid.getByRole("gridcell", { name: address, exact: true });
+    await cell.click();
+    await cell.click({ button: "right" });
+    await page
+      .getByRole("menuitem", { name: "Insert Comment", exact: true })
+      .click({ timeout: 3000 });
+    const editor = page.getByRole("textbox", { name: "Comment text" });
+    const note = "Last visible cell\nSecond line\nThird line\nFourth line";
+    await expect(editor).toBeFocused();
+    await editor.fill(note);
+    await expect(editor).toBeInViewport({ ratio: 1, timeout: 1600 });
+    const anchor = await cell.boundingBox(),
+      caption = await editor.boundingBox();
+    if (!anchor || !caption) throw new Error("Missing caption bounds");
+    if (width === 1280) expect(caption.x + caption.width).toBeLessThan(anchor.x);
+    if (width === 320) expect(caption.y + caption.height).toBeLessThan(anchor.y);
+    await editor.press("Escape");
+    await grid.press("Control+F1");
+    const tip = page.getByRole("tooltip");
+    await expect(tip).toContainText(note);
+    await expect(tip).toBeInViewport({ ratio: 1, timeout: 1600 });
+    await grid.press("Control+F1");
+    await cell.click({ button: "right" });
+    await page
+      .getByRole("menuitem", { name: "Show Comment", exact: true })
+      .click({ timeout: 3000 });
+    const shown = page.getByRole("note");
+    await expect(shown).toBeInViewport({ ratio: 1, timeout: 1600 });
+    await expect(shown).toContainText(note);
+  });
+}
