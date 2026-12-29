@@ -1,10 +1,11 @@
 ---
 id: "202612292226-FMCT8C"
 title: "Audit Calc cell to formula line selection and focus transitions"
-status: "DOING"
+result_summary: "Reveal the end of long Calc drafts when focusing the formula bar"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "34f96a6875eb36776b2d712f49f1c46ababf7cbc"
   findings:
     - "Passed 68 targeted Calc tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "34f96a6875eb36776b2d712f49f1c46ababf7cbc"
+  message: "🐛 FMCT8C code: Reveal the end of long Calc drafts when focusing the formula bar"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard behavior of existing Calc grid with pinned ScInputHandler and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 68 targeted Calc tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 68 targeted Calc tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:32:04.670Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 68 targeted Calc tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:31:11.532Z"
+doc_updated_at: "2026-12-29T22:32:04.670Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc cell input, formula line selection and edit mode transitions with pinned ScInputHandler and input window. Repair confirmed mismatches and cover focus, selection, and scrolling."
 sections:
