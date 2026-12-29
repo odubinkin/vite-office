@@ -1,10 +1,11 @@
 ---
 id: "202612291828-FFNVQP"
 title: "Align Writer Navigator selection at table boundaries"
-status: "DOING"
+result_summary: "Keep Navigator body anchors out of leading table edits"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b7acd68ee520da7752c4656be87383a5713978f8"
   findings:
     - "Passed 37 targeted Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b7acd68ee520da7752c4656be87383a5713978f8"
+  message: "🐛 FFNVQP code: Keep Navigator body anchors out of leading table edits"
 comments:
   -
     author: "CODER"
     body: "Start: Verify behavior at a leading table and normal paragraph boundaries. Match Writer cursor ownership and prevent invalid browser text selection on existing Navigator commands."
+  -
+    author: "CODER"
+    body: "Verified: Passed 37 targeted Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 37 targeted Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:34:01.502Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 37 targeted Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:32:54.077Z"
+doc_updated_at: "2026-12-29T18:34:01.503Z"
 doc_updated_by: "CODER"
 description: "Compare existing Shift activation of table entries with pinned Writer, verify document and table boundaries and correct confirmed selection mismatches."
 sections:
