@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291030-VWQHMB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T10:38:42.089Z",
+  "verdict": "pass",
+  "summary": "Skip redundant Calc protection checks across shared default columns",
+  "evaluated_sha": "0591ee459425aed04d78f715590a44ca0526be12",
+  "blueprint_digest": "54c086865e080fda7e9cdca78c31054b951e0afe384015fd5254cff178874956",
+  "findings": [
+    "Passed 66 targeted Calc tests across 6 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291030-VWQHMB/README.md",
+    "0591ee459425aed04d78f715590a44ca0526be12"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
