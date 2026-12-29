@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291530-4K4258",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:34:22.035Z",
+  "verdict": "pass",
+  "summary": "Align Calc Sort, Subtotals and Validity dialog navigation and compact layouts",
+  "evaluated_sha": "726f28d4655c4ab8e3ad7961a1a7842c925f8f38",
+  "blueprint_digest": "a6e38366f12748366651350c55d3de767c6ec83a2a527a31dc60f26b7b7fdc7e",
+  "findings": [
+    "Passed 36 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291530-4K4258/README.md",
+    "726f28d4655c4ab8e3ad7961a1a7842c925f8f38"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
