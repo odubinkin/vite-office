@@ -229,16 +229,17 @@ export class SwTransferable {
     const expanded = this.shell.ExtendedSelectedAll();
     const range = new SwPaM(pam.GetPoint(), pam.GetMark());
     try {
+      if (expanded) range.Start().Assign(expanded[0]);
+      const plainText = asciiWriter.Write(range);
       if (expanded) {
         const root = expanded[0];
-        range.Start().Assign(root);
         const section = root.GetSectionNode();
         if (section && range.End().GetNodeIndex() < section.EndOfSectionIndex())
           range.End().Assign(document.GetNodes().at(section.EndOfSectionIndex() + 1));
       }
       return {
         html: WriteSelectionHtml(range.Start(), range.End()),
-        plainText: asciiWriter.Write(pam),
+        plainText,
       };
     } finally {
       range.Dispose();

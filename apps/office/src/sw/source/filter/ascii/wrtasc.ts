@@ -1,7 +1,7 @@
 /** @fileoverview Owns native Writer ASCII text-range iteration from sw/source/filter/ascii/wrtasc.cxx. */
 import { SwPosition, type SwPaM } from "../../core/crsr/pam";
 import type { SwDoc } from "../../core/doc/doc";
-import type { SwNode } from "../../core/docnode/node";
+import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { SwNodes } from "../../core/docnode/nodes";
 import { Point } from "../../../../tools/inc/gen";
 import type { SwTable, SwTableBox } from "../../core/table/swtable";
@@ -40,6 +40,11 @@ export class SwASCWriter {
       first = content;
       endIndex = content.EndOfSectionIndex();
     }
+    return this.WriteBlocks(first, endIndex, frameOnly);
+  }
+
+  /** Walks complete native blocks with the document table and paragraph separators. @param first - Starting node. @param endIndex - Exclusive boundary. @param frameOnly - Preserve the single frame line ending. @returns Filter text. */
+  private WriteBlocks(first: SwNode, endIndex: number, frameOnly = false): string {
     const position = new SwPosition(first);
     let node = first.GetTextNode() ?? this.NextText(position, endIndex);
     const firstText = node;
@@ -118,6 +123,18 @@ export class SwASCWriter {
 
   /** Exports a clipboard table with tab-separated boxes and a line ending per row. @param rows - Selected boxes in document order. @returns Clipboard text. */
   public WriteSelectedTable(rows: readonly (readonly SwTableBox[])[]): string {
+    const table = rows[0]?.[0]?.GetStartNode().FindTableNode();
+    const lines = table?.GetTable().GetTabLines();
+    if (
+      table &&
+      lines &&
+      lines.length === rows.length &&
+      lines.every(
+        /** Only export a complete table when every column was selected. @param line - Native row. @param index - Row index. @returns Whether fully selected. */
+        (line, index) => line.GetTabBoxes().length === rows[index]?.length,
+      )
+    )
+      return this.WriteBlocks(table, table.EndOfSectionIndex());
     let text = "";
     for (const row of rows) {
       const cells: string[] = [];
@@ -139,10 +156,21 @@ export class SwASCWriter {
       firstNode = first.GetNode(),
       lastNode = last.GetNode();
     let result = "";
-    for (const node of firstNode
-      .GetNodes()
-      .entries()
-      .slice(first.GetNodeIndex(), last.GetNodeIndex() + 1)) {
+    const nodes = firstNode.GetNodes();
+    let boundary = last.GetNodeIndex();
+    // Select All ends on text. Include only closing sections following a fully selected paragraph.
+    if (this.m_bWriteClipboardDoc && last.GetContentIndex() === lastNode.GetTextNode()?.Len())
+      while (boundary + 1 < nodes.Count() && nodes.at(boundary + 1).IsEndNode()) ++boundary;
+    for (let index = first.GetNodeIndex(); index <= last.GetNodeIndex(); ++index) {
+      const node = nodes.at(index);
+      if (this.m_bWriteClipboardDoc && node instanceof SwTableNode) {
+        const end = node.EndOfSectionIndex();
+        if (end <= boundary) {
+          result += this.WriteBlocks(node, end);
+          index = end;
+          continue;
+        }
+      }
       if (!node.IsTextNode()) continue;
       const text = node as SwTextNode;
       result += OutASC_SwTextNode(

@@ -261,7 +261,7 @@ it("round-trips named section and table structure through the browser clipboard"
   const data = new Map([
     [
       "text/html",
-      '<section><div id="Group"><p>Before</p><table><tr><td>In table</td></tr></table><p>After</p></div></section>',
+      '<section><div id="Group"><p>Before</p><table><tr><td>In table</td><td>Second</td></tr></table><p>After</p></div></section>',
     ],
   ]);
   const portal = {
@@ -295,6 +295,7 @@ it("round-trips named section and table structure through the browser clipboard"
     fireEvent.copy(destination, { clipboardData: portal });
     expect(data.get("text/html")).toContain('<div id="Group">');
     expect(data.get("text/html")).toContain("<table");
+    expect(data.get("text/plain")).toBe("Left\nBefore\nIn table\tSecond\nAfter\nRight");
 
     act(
       /** Confirms both directions of native insertion history retain the original section nodes. @returns Nothing. */

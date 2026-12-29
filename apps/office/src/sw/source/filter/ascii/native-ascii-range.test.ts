@@ -281,6 +281,10 @@ it("keeps paragraph breaks inside table cells separate from column tabs and row 
   expect(writer.WriteDocument(doc)).toBe("Body\nCell\nTail\tRight\n");
   expect(writer.GetLineEnd()).toBe("\n");
   expect(writer.WriteDocument(doc)).toBe("Body\nCell\nTail\tRight\n");
+  const after = doc.nodes.MakeTextNode("After");
+  for (const reverse of [false, true])
+    expect(write(body, after, 2, 3, reverse, clipboard())).toBe("dy\nCell\nTail\tRight\nAft");
+  expect(write(first, first, 1, 3, false, clipboard())).toBe("el");
 });
 
 it("walks nested TXT cells by the source coordinates without comparing their table identities", /** Matching coordinates continue a cell across the nested boundary and different coordinates advance its columns. @returns Nothing. */ () => {
@@ -298,6 +302,15 @@ it("walks nested TXT cells by the source coordinates without comparing their tab
   innerRight?.GetParagraphs()[0]?.SetText("InnerB");
   doc.nodes.AppendTableCellParagraph(left).SetText("After");
   expect(new SwASCWriter().WriteDocument(doc)).toBe("Lead\nBefore\nInnerA\tInnerB\nAfter\tRight\n");
+  expect(clipboard().WriteSelectedTable([[left, right]])).toBe(
+    "Before\nInnerA\tInnerB\nAfter\tRight\n",
+  );
+  const lead = doc.paragraphs[0];
+  assert(lead);
+  const tail = doc.nodes.MakeTextNode("Tail");
+  expect(write(lead, tail, 0, 4, false, clipboard())).toBe(
+    "Lead\nBefore\nInnerA\tInnerB\nAfter\tRight\nTail",
+  );
 });
 
 it("exports only the first fly range when the entire TXT document is one empty paragraph", /** Uses the original tracked fly section and sentinel-defined range. @returns Nothing. */ () => {

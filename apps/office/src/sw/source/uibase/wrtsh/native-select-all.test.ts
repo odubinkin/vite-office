@@ -146,10 +146,12 @@ describe("native contextual Select All", /** Registers source-owned range transi
       const tables = [];
       if (edge !== "trailing") {
         const table = f.doc.nodes.MakeTableNodeBefore(f.body, "Leading", {});
-        table.AddColumnWidth(6000);
-        const row = f.doc.nodes.AppendTableRow(table, 1),
+        table.AddColumnWidth(3000);
+        table.AddColumnWidth(3000);
+        const row = f.doc.nodes.AppendTableRow(table, 2),
           text = required(required(row.GetTabBoxes()[0]).GetParagraphs()[0]);
         text.SetText("Leading");
+        required(required(row.GetTabBoxes()[1]).GetParagraphs()[0]).SetText("Header");
         tables.push(table);
       }
       if (edge !== "leading") {
@@ -176,6 +178,12 @@ describe("native contextual Select All", /** Registers source-owned range transi
       expect(f.shell.getShellCursor().GetMark().GetNode()).toBe(contents.at(-1));
       expect(f.shell.getShellCursor().GetMark().GetContentIndex()).toBe(
         (contents.at(-1) as SwTextNode).Len(),
+      );
+      const transfer = required(f.shell.CreateTransferable().CreateSelection());
+      expect(transfer.plainText).toBe(
+        (edge === "trailing" ? "" : "Leading\tHeader\n") +
+          "Before\nCell0\tCell1\nTail\nCell2\tCell3\nLastTail\nAfter" +
+          (edge === "leading" ? "" : "\nTrailing1\nTrailing2\n"),
       );
       const extended = required(f.shell.ExtendedSelectedAll());
       expect(extended[0]).toBe(edge === "trailing" ? f.body : required(tables[0]).GetTableNode());
