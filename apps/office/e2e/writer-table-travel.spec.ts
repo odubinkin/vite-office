@@ -110,6 +110,53 @@ test("vertical travel enters and exits the nested table in text order", /** Chec
   await travel(page, "ArrowUp", "Before");
 });
 
+for (const empty of [false, true]) {
+  test(
+    "Writer word arrows retain the covered row through " +
+      (empty ? "empty" : "populated") +
+      " merged cells",
+    /** Checks word steps and Shift extension across a covered row. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+      page,
+    }) => {
+      const doc = new SwDoc();
+      const table = doc.nodes.MakeTableNode("SpanWords", { width: 6000 });
+      for (let col = 0; col < 3; col++) table.AddColumnWidth(2000);
+      for (const [row, span] of [3, -2, -1].entries()) {
+        const boxes = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+        boxes[0]?.GetParagraphs()[0]?.SetText("Left" + row);
+        boxes[1]?.setRowSpan(span);
+        if (span > 0 && !empty) boxes[1]?.GetParagraphs()[0]?.SetText("Alpha beta");
+        boxes[2]?.GetParagraphs()[0]?.SetText("Right" + row);
+      }
+      await openTables(page, doc);
+      await page.getByText("Left2", { exact: true }).click();
+      await page.keyboard.press("End");
+      if (!empty) {
+        for (const offset of [0, 6, 10]) {
+          await travel(page, "Control+ArrowRight", "Alpha beta");
+          expect(await caretIndex(page)).toBe(offset);
+        }
+      }
+      await travel(page, "Control+ArrowRight", "Right2");
+      expect(await caretIndex(page)).toBe(0);
+      if (!empty) {
+        for (const offset of [10, 6, 0]) {
+          await travel(page, "Control+ArrowLeft", "Alpha beta");
+          expect(await caretIndex(page)).toBe(offset);
+        }
+      }
+      await travel(page, "Control+ArrowLeft", "Left2");
+      expect(await caretIndex(page)).toBe(5);
+      await travel(page, "Control+Shift+ArrowRight", empty ? "Right2" : "Alpha beta");
+      if (!empty) await travel(page, "Shift+ArrowRight", "Right2");
+      await expect(page.locator('[data-writer-editor-selected="true"]')).toContainText([
+        "Left2",
+        "Right2",
+      ]);
+    },
+  );
+}
+
 test("horizontal arrows resume the covered row after character travel and Tab", /** Checks logical rows on both sides of a vertical merge. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {

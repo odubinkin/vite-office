@@ -548,12 +548,48 @@ interface ModifiedTravel {
   readonly text: (point: WriterCursorPosition) => string | undefined;
 }
 
-/** Follows SwWrtShell word and paragraph commands in text order across table boxes and page fragments. @param frame - Current text projection. @param point - Current view offset. @param key - Logical key. @param travel - Selection mode and visible paragraph reader. @returns Destination or a consumed document edge. */
+/** Projects a horizontal step through a vertical merge for character and word travel.
+ * @param source - Current painted frame.
+ * @param point - Visible cursor position.
+ * @param forward - Logical direction.
+ * @param cursor - Writer cursor resolving merged cells.
+ * @param pendingOffset - Row of a skipped empty cell.
+ * @returns Corrected frame and row, null at a blocked edge, or undefined for ordinary travel.
+ */
+function horizontalSpanFrame(
+  source: HTMLElement,
+  point: WriterCursorPosition,
+  forward: boolean,
+  cursor?: SwCursor,
+  pendingOffset?: number,
+) {
+  if (!cursor || point.nodeIndex === undefined || !source.closest("[data-writer-table-box]"))
+    return;
+  const span = cursor.HorizontalSpanTarget(point.nodeIndex, forward, pendingOffset);
+  if (!span) return span;
+  const frames = source
+    .closest("[data-writer-editing-host]")
+    ?.querySelectorAll<HTMLElement>(
+      `[data-writer-paragraph-id][data-writer-node-index="${span.nodeIndex}"]`,
+    );
+  const visible = Array.from(frames ?? []).filter(
+    /** Skip repeated headline copies. @param item - Mounted frame. @returns Whether original. */ (
+      item,
+    ) => !item.closest('[data-writer-repeated-headline="true"]'),
+  );
+  const dest =
+    headlineCopy(source, String(span.nodeIndex)) ?? (forward ? visible[0] : visible.at(-1));
+  if (!dest) return null;
+  return { frame: dest, rowSpanOffset: span.rowSpanOffset };
+}
+
+/** Follows SwWrtShell word and paragraph commands in text order across table boxes and page fragments. @param frame - Current text projection. @param point - Current view offset. @param key - Logical key. @param travel - Selection mode and visible paragraph reader. @param cursor - Resolves horizontal steps across merged cells. @returns Destination or a consumed document edge. */
 function modifiedTarget(
   frame: HTMLElement,
   point: WriterCursorPosition,
   key: string,
   travel: ModifiedTravel,
+  cursor?: SwCursor,
 ) {
   const text = travel.text(point);
   if (text === undefined) return null;
@@ -569,14 +605,41 @@ function modifiedTarget(
     return { point: { ...point, inFrontOfLabel: false, offset: local }, x: undefined };
   // NxtWrd and PrvWrd skip empty text nodes, unlike GoCurrPara and GoNextPara.
   let lastEmpty: WriterCursorPosition | undefined;
-  for (const adjacent of logicalTextFrames(frame, forward)) {
-    if (adjacent.dataset.writerParagraphId === point.paragraphId) continue;
+  let rowSpanOffset: number | undefined;
+  let frames = logicalTextFrames(frame, forward);
+  const visited = new Set<string>();
+  for (;;) {
+    const current = lastEmpty ?? point;
+    const span = word
+      ? horizontalSpanFrame(frame, current, forward, cursor, rowSpanOffset)
+      : undefined;
+    if (span === null) break;
+    let adjacent = span?.frame;
+    if (span) {
+      rowSpanOffset = span.rowSpanOffset;
+      frames = logicalTextFrames(span.frame, forward);
+    } else {
+      do {
+        adjacent = frames.next().value;
+      } while (adjacent && adjacent.dataset.writerParagraphId === current.paragraphId);
+      if (!adjacent) break;
+      if (
+        rowSpanOffset !== undefined &&
+        frame.closest("[data-writer-table-box]") !== adjacent.closest("[data-writer-table-box]")
+      )
+        rowSpanOffset = 0;
+    }
+    if (!adjacent) break;
     const caret = getWriterTextCaretPoint(adjacent, 0);
     const target = getWriterDomPosition(caret.node, caret.offset);
     if (!target) return null;
     const value = travel.text(target);
     if (value === undefined) return null;
     if (word && !value.length) {
+      const id = target.paragraphId + ":" + (rowSpanOffset ?? 0);
+      if (visited.has(id)) break;
+      visited.add(id);
+      frame = adjacent;
       lastEmpty = target;
       continue;
     }
@@ -585,10 +648,10 @@ function modifiedTarget(
       if (forward) while (offset < value.length && wordSpace.test(value.charAt(offset))) offset++;
       else offset = value.length;
     } else if (forward && travel.extend) offset = value.length;
-    return { point: { ...target, offset }, x: undefined };
+    return { point: { ...target, offset }, x: undefined, rowSpanOffset };
   }
   // Right/Left has already reached the last empty node when the story ends.
-  return lastEmpty ? { point: lastEmpty, x: undefined } : null;
+  return lastEmpty ? { point: lastEmpty, x: undefined, rowSpanOffset } : null;
 }
 
 /** Maps physical arrow directions to the active writing mode for travel and resizing. @param source - Text frame. @param key - Physical key. @param selecting - Table selection. @returns Rotated arrow. */
@@ -633,7 +696,7 @@ export function writerArrowTarget(
   const selecting = selection === "extendBoxes" || selection === "extendSingleBox";
   const releasing = selection === "releaseBoxes" || selection === "releaseText";
   key = writerTextArrow(source, key, selecting || selection === "releaseBoxes");
-  if (modified) return modifiedTarget(source, point, key, modified);
+  if (modified) return modifiedTarget(source, point, key, modified, cursor);
   if (key === "ArrowUp" || key === "ArrowDown") {
     const target = verticalTarget(
       source,
@@ -693,27 +756,12 @@ export function writerArrowTarget(
   // A page boundary inside one paragraph consumes no model character.
   if (frame?.dataset.writerParagraphId === point.paragraphId)
     return stepInlineText(frame, point, forward);
-  if (cursor && point.nodeIndex !== undefined && source.closest("[data-writer-table-box]")) {
-    const span = cursor.HorizontalSpanTarget(point.nodeIndex, forward);
-    if (span === null) return null;
-    if (span) {
-      const frames = source
-        .closest("[data-writer-editing-host]")
-        ?.querySelectorAll<HTMLElement>(
-          `[data-writer-paragraph-id][data-writer-node-index="${span.nodeIndex}"]`,
-        );
-      const visible = Array.from(frames ?? []).filter(
-        /** Skip repeated headline copies. @param item - Mounted frame. @returns Whether original. */ (
-          item,
-        ) => !item.closest('[data-writer-repeated-headline="true"]'),
-      );
-      const dest =
-        headlineCopy(source, String(span.nodeIndex)) ?? (forward ? visible[0] : visible.at(-1));
-      if (!dest) return null;
-      const edgeCaret = getWriterTextCaretPoint(dest, forward ? 0 : Number.MAX_SAFE_INTEGER);
-      const end = getWriterDomPosition(edgeCaret.node, edgeCaret.offset);
-      return end ? { point: end, x: undefined, rowSpanOffset: span.rowSpanOffset } : null;
-    }
+  const span = horizontalSpanFrame(source, point, forward, cursor);
+  if (span === null) return null;
+  if (span) {
+    const edgeCaret = getWriterTextCaretPoint(span.frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
+    const end = getWriterDomPosition(edgeCaret.node, edgeCaret.offset);
+    return end ? { point: end, x: undefined, rowSpanOffset: span.rowSpanOffset } : null;
   }
   // Native DOM travel at a logical edge would enter the preceding page's body.
   if (!frame) return repeated || point.inFrontOfLabel ? null : undefined;

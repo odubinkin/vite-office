@@ -215,6 +215,12 @@ describe("native table traversal", /** Registers actual cursor/row/history contr
       nodeIndex: master.GetIndex(),
       rowSpanOffset: -1,
     });
+    // A word command may cross the master before committing either step.
+    expect(cursor.HorizontalSpanTarget(master.GetIndex(), true, -1)).toEqual({
+      nodeIndex: right.GetIndex(),
+      rowSpanOffset: 0,
+    });
+    expect(cursor.HorizontalSpanTarget(master.GetIndex(), true)).toBeUndefined();
     point(f, f.extra, f.extra.Len());
     expect(f.shell.GoNextCell(false)).toBe(true);
     point(f, master);

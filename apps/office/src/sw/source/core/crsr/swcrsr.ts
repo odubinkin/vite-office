@@ -422,22 +422,29 @@ export class SwCursor extends SwPaM {
   public GetTraversalCell(): SwTableBoxStartNode | undefined {
     const start = this.GetPoint().GetNode().FindTableBoxStartNode();
     if (!(start instanceof SwTableBoxStartNode)) return;
-    if (!this.rowSpanOffset) return start;
+    return this.TraversalCellAt(start, this.rowSpanOffset);
+  }
+
+  /** Resolves a projected step without advancing the live cursor. @param start - Visible cell. @param offset - Covered row behind it. @returns Logical cell. */
+  private TraversalCellAt(start: SwTableBoxStartNode, offset: number): SwTableBoxStartNode {
+    if (!offset) return start;
     const box = start.GetTableBox(),
       table = start.FindTableNode()?.GetTable();
     if (!box || !table || box.getRowSpan() <= 1) return start;
-    const covered = GetAllMergedBoxes(table, box)[box.getRowSpan() + this.rowSpanOffset];
-    return covered?.getRowSpan() === this.rowSpanOffset ? covered.GetStartNode() : start;
+    const covered = GetAllMergedBoxes(table, box)[box.getRowSpan() + offset];
+    return covered?.getRowSpan() === offset ? covered.GetStartNode() : start;
   }
 
   /** Replays SwCursor::LeftRight from the logical row when a move crosses a box boundary.
    * @param index - Current text node from the visible caret.
    * @param forward - Logical text direction.
+   * @param pendingOffset - Row reached during an uncommitted word step through empty cells.
    * @returns Corrected visible endpoint and logical row, or undefined for ordinary layout travel.
    */
   public HorizontalSpanTarget(
     index: number,
     forward: boolean,
+    pendingOffset?: number,
   ): { nodeIndex: number; rowSpanOffset: number } | null | undefined {
     const node = this.GetPoint().GetNode().GetNodes().at(index)?.GetTextNode();
     const source = node?.FindTableBoxStartNode();
@@ -450,11 +457,15 @@ export class SwCursor extends SwPaM {
       if (destination === source) return;
       // SwCursor::LeftRight replays a covered row only between boxes of
       // the same table. Keep the original step into nested or body text.
+      const offset =
+        pendingOffset ??
+        (this.GetPoint().GetNode().FindTableBoxStartNode() === source ? this.rowSpanOffset : 0);
       const logical =
+        offset &&
+        source instanceof SwTableBoxStartNode &&
         destination &&
-        destination.FindTableNode() === source.FindTableNode() &&
-        this.GetPoint().GetNode().FindTableBoxStartNode() === source
-          ? this.GetTraversalCell()
+        destination.FindTableNode() === source.FindTableNode()
+          ? this.TraversalCellAt(source, offset)
           : source;
       if (logical && logical !== source) {
         probe.Assign(forward ? logical.EndOfSectionNode() : logical, 0);
