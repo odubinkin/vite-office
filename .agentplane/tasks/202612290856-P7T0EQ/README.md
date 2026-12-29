@@ -1,10 +1,11 @@
 ---
 id: "202612290856-P7T0EQ"
 title: "Audit Writer table selection commands across physical pages"
-status: "DOING"
+result_summary: "Reveal Writer table selection endpoints after explicit commands"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b5791b58485ba3e33bf25a78887896b88fc99e4f"
   findings:
     - "Passed 68 Writer tests, 15 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b5791b58485ba3e33bf25a78887896b88fc99e4f"
+  message: "🐛 P7T0EQ code: Reveal Writer table selection endpoints after explicit commands"
 comments:
   -
     author: "CODER"
     body: "Start: Check scrolling and focus across Writer table selection and arrow travel."
+  -
+    author: "CODER"
+    body: "Verified: Passed 68 Writer tests, 15 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 68 Writer tests, 15 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T09:03:19.572Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 68 Writer tests, 15 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T09:01:52.577Z"
+doc_updated_at: "2026-12-29T09:03:19.572Z"
 doc_updated_by: "CODER"
 description: "Check connected table selection commands against native focus, viewport and subsequent travel. Repair verified mismatches and add targeted regressions."
 sections:
