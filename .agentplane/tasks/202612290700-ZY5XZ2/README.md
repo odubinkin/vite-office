@@ -1,10 +1,11 @@
 ---
 id: "202612290700-ZY5XZ2"
 title: "Preserve Writer cursor coordinates across indented table paragraphs"
-status: "DOING"
+result_summary: "preserve Writer frame-relative arrow travel across paragraph indents"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "adb0a52aad424b835b62b2b768b2d96a8d289066"
   findings:
     - "36 targeted Writer unit tests and 23 browser cases passed. Production build, scoped ESLint and git diff --check passed."
-commit: null
+commit:
+  hash: "adb0a52aad424b835b62b2b768b2d96a8d289066"
+  message: "🐛 ZY5XZ2 code: preserve Writer frame-relative arrow travel across paragraph indents"
 comments:
   -
     author: "CODER"
     body: "Start: Verify and repair Writer cursor coordinates between paragraphs with different indents."
+  -
+    author: "CODER"
+    body: "Verified: 36 targeted Writer unit tests and 23 browser cases passed. Production build, scoped ESLint and git diff --check passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "36 targeted Writer unit tests and 23 browser cases passed. Production build, scoped ESLint and git diff --check passed."
+  -
+    type: "status"
+    at: "2026-12-29T07:08:24.177Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 36 targeted Writer unit tests and 23 browser cases passed. Production build, scoped ESLint and git diff --check passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T07:06:48.929Z"
+doc_updated_at: "2026-12-29T07:08:24.179Z"
 doc_updated_by: "CODER"
 description: "Audit Writer vertical movement for existing list and paragraph indentation in table cells against native frame coordinates. Fix verified discrepancies and cover in focused tests."
 sections:
