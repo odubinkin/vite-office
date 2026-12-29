@@ -1,10 +1,11 @@
 ---
 id: "202612291334-VM7QQ8"
 title: "Align Calc properties and text conversion dialog surfaces"
-status: "DOING"
+result_summary: "Align Calc document properties and text conversion with shared dialog panels"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "efb8266a3333344a821825a3e1832e404f529a18"
   findings:
     - "Passed 15 targeted Calc tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "efb8266a3333344a821825a3e1832e404f529a18"
+  message: "🐛 VM7QQ8 code: Align Calc document properties and text conversion with shared dialog panels"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Calc dialog control clipping."
+  -
+    author: "CODER"
+    body: "Verified: Passed 15 targeted Calc tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 15 targeted Calc tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:39:58.353Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 15 targeted Calc tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:38:51.430Z"
+doc_updated_at: "2026-12-29T13:39:58.353Z"
 doc_updated_by: "CODER"
 description: "Check compact Calc document properties and text-to-columns controls against shared office panels. Correct clipping and inconsistent styles without changing file workflows."
 sections:
