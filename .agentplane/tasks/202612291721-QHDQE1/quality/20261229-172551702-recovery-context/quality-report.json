@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291721-QHDQE1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:25:51.702Z",
+  "verdict": "pass",
+  "summary": "Use native images for Calc reference controls and office filter buttons",
+  "evaluated_sha": "c20b32229186c465d9b5aad36f513c7f98a0852f",
+  "blueprint_digest": "608be0b1102fb411bb81bddb566d268c9612da85780646e705769fbff88d0ee6",
+  "findings": [
+    "Passed 11 Calc and 9 Writer unit tests, 13 Chrome scenarios, four SVG comparisons, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291721-QHDQE1/README.md",
+    "c20b32229186c465d9b5aad36f513c7f98a0852f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
