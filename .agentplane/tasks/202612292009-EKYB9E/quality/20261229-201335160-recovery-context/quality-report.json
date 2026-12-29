@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292009-EKYB9E",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:13:35.160Z",
+  "verdict": "pass",
+  "summary": "Restore Calc sheet name keyboard travel and invalid draft recovery",
+  "evaluated_sha": "c1aaedeb7b1e109c635016295ae791bda1192801",
+  "blueprint_digest": "36c8a7b90f61d652b749fc47a235318f69163561040576265659519aae499d85",
+  "findings": [
+    "Passed 13 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292009-EKYB9E/README.md",
+    "c1aaedeb7b1e109c635016295ae791bda1192801"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
