@@ -575,10 +575,29 @@ it("rolls back a newly added format on Cancel and accepts a comment on implicit 
   const comment = modal.getByRole("textbox", { name: "Comment" });
   fireEvent.change(comment, { target: { value: "Reviewed" } });
   fireEvent.blur(comment);
+  fireEvent.change(modal.getByRole("spinbutton", { name: "Decimal places" }), {
+    target: { value: "6" },
+  });
+  expect(modal.getByRole("spinbutton", { name: "Decimal places" })).toHaveValue(6);
+  expect(modal.getByText("Reviewed")).toBeVisible();
   await accept();
   expect(formatter.IsUserDefined(doc.GetNumberFormat(0, 0, 0))).toBe(true);
   const saved = formatter.GetEntry(doc.GetNumberFormat(0, 0, 0));
   assert(saved);
+  expect(text(saved.GetComment())).toBe("Reviewed");
+
+  open();
+  modal = dialog();
+  const field = modal.getByRole("textbox", { name: "Format Code" });
+  const original = text(saved.GetFormatstring());
+  fireEvent.change(field, { target: { value: '0.000" another unit"' } });
+  fireEvent.click(modal.getByRole("button", { name: "Edit Comment" }));
+  const draft = modal.getByRole("textbox", { name: "Comment" });
+  fireEvent.change(draft, { target: { value: "Unrelated draft" } });
+  fireEvent.blur(draft);
+  fireEvent.change(field, { target: { value: original } });
+  expect(modal.getByText("Reviewed")).toBeVisible();
+  await accept();
   expect(text(saved.GetComment())).toBe("Reviewed");
 
   const reopened = await readOdsDocument(await writeOdsDocument(doc));

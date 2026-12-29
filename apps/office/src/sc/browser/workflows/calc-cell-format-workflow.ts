@@ -132,12 +132,13 @@ export class CalcCellFormatWorkflow {
             const formatter = model.formatter;
             const key: [number] = [formatter.GetEntryKey(code, format.language)];
             const check: [number] = [0];
-            if (key[0] === NUMBERFORMAT_ENTRY_NOT_FOUND)
+            const creating = key[0] === NUMBERFORMAT_ENTRY_NOT_FOUND;
+            if (creating)
               formatter.PutEntry(code, check, [SvNumFormatType.ALL], key, format.language);
             if (check[0] || key[0] === NUMBERFORMAT_ENTRY_NOT_FOUND) return false;
-            if (model.numbers.GetUpdateData().includes(key[0]))
-              model.numbers.AddFormat(format.code, format.language);
-            if (format.comment && format.comment !== "User-defined")
+            const restoring = model.numbers.GetUpdateData().includes(key[0]);
+            if (restoring) model.numbers.AddFormat(format.code, format.language);
+            if ((creating || restoring) && format.comment && format.comment !== "User-defined")
               model.numbers.SetComment4Entry(key[0], format.comment);
             items.Put(new SfxUInt32Item(ATTR_VALUE_FORMAT, key[0]), true);
             items.Put(

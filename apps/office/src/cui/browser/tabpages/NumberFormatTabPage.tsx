@@ -106,7 +106,9 @@ export function NumberFormatTabPage({
   const comment =
     entry !== NUMBERFORMAT_ENTRY_NOT_FOUND
       ? numbers.GetComment4Entry(entry) || (userDefined ? "User-defined" : "")
-      : (edit?.comment ?? (addSensitive ? "User-defined" : ""));
+      : addSensitive
+        ? (edit?.comment ?? "User-defined")
+        : "";
   const selectedCode = formats.some(
     /** Resolves the selected original gallery row. @param row - Format gallery row. @returns Whether its code is active. */
     (row) => row.code === currentCode,
@@ -130,6 +132,7 @@ export function NumberFormatTabPage({
     const picture = code || numbers.GetStandardCode(T.NUMBER, language);
     const previous = description ?? { grouped: false, red: false, precision: 0, leadingZeros: 1 };
     setEdit({
+      ...edit,
       language,
       code: numbers.Generate(picture, language, { ...previous, ...patch }),
     });
@@ -174,8 +177,15 @@ export function NumberFormatTabPage({
   function finishComment(): void {
     if (!commentEditor) return;
     if (commentEditor.key === NUMBERFORMAT_ENTRY_NOT_FOUND)
-      setEdit({ code, language, comment: commentEditor.value });
-    else numbers.SetComment4Entry(commentEditor.key, commentEditor.value);
+      setEdit(
+        commentEditor.value === "User-defined"
+          ? { code, language }
+          : { code, language, comment: commentEditor.value },
+      );
+    else {
+      numbers.SetComment4Entry(commentEditor.key, commentEditor.value);
+      if (edit?.comment !== undefined) setEdit({ code, language });
+    }
     setCommentEditor(undefined);
   }
 
@@ -413,7 +423,7 @@ export function NumberFormatTabPage({
             onChange={
               /** Stages the user's draft picture. @param event - Browser control event. @returns Nothing. */ (
                 event,
-              ) => setEdit({ language, code: event.currentTarget.value })
+              ) => setEdit({ ...edit, language, code: event.currentTarget.value })
             }
           />
           <button
