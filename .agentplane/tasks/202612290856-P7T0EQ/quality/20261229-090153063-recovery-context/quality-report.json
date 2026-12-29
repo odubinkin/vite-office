@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290856-P7T0EQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T09:01:53.063Z",
+  "verdict": "pass",
+  "summary": "Reveal Writer table selection endpoints after explicit commands",
+  "evaluated_sha": "b5791b58485ba3e33bf25a78887896b88fc99e4f",
+  "blueprint_digest": "65040ef8c63ad3a899c07f982960714aa61453148f00a5853d73b7764b5b78c3",
+  "findings": [
+    "Passed 68 Writer tests, 15 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290856-P7T0EQ/README.md",
+    "b5791b58485ba3e33bf25a78887896b88fc99e4f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
