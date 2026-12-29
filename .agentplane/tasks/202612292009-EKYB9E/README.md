@@ -1,10 +1,11 @@
 ---
 id: "202612292009-EKYB9E"
 title: "Align Calc sheet insertion and rename controls with upstream"
-status: "DOING"
+result_summary: "Restore Calc sheet name keyboard travel and invalid draft recovery"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c1aaedeb7b1e109c635016295ae791bda1192801"
   findings:
     - "Passed 13 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c1aaedeb7b1e109c635016295ae791bda1192801"
+  message: "🐛 EKYB9E code: Restore Calc sheet name keyboard travel and invalid draft recovery"
 comments:
   -
     author: "CODER"
     body: "Start: Repair sheet insertion keyboard controls, shared invalid name warning focus, rename travel and compact layouts. Verify draft recovery, count transitions, placement and acceptance without changing document file workflows."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:14:40.428Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 targeted Calc tests, 19 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:13:34.694Z"
+doc_updated_at: "2026-12-29T20:14:40.429Z"
 doc_updated_by: "CODER"
 description: "Audit existing sheet name, count and placement controls against LibreOffice, correct confirmed behavior and compact dialog issues and add focused regressions."
 sections:
