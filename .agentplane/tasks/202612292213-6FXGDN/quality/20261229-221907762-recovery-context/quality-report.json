@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292213-6FXGDN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:19:07.762Z",
+  "verdict": "pass",
+  "summary": "Show live Calc edits in all visible panes and during formula line input",
+  "evaluated_sha": "9d718e505968a40bce654f641ace74d7bbcdaf5b",
+  "blueprint_digest": "1272c48552a434065c0dbcfeaacccc7b70f609a619290414b05f8eafa107b7eb",
+  "findings": [
+    "Passed 68 targeted Calc tests including a nine-test rerun with additional assertions, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292213-6FXGDN/README.md",
+    "9d718e505968a40bce654f641ace74d7bbcdaf5b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
