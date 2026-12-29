@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292106-TQAAFY",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:09:39.659Z",
+  "verdict": "pass",
+  "summary": "Anchor character history menus and restore keyboard context actions",
+  "evaluated_sha": "6d6eacce5db31716408772492f3c1de0d07dc97d",
+  "blueprint_digest": "fa3982aba3bc461f28b3f5ca192c1bbb628028bdafb48651e2462054fdd844a6",
+  "findings": [
+    "Passed 6 targeted Calc character tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292106-TQAAFY/README.md",
+    "6d6eacce5db31716408772492f3c1de0d07dc97d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
