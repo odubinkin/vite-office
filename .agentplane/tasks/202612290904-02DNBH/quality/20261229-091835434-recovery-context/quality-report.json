@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290904-02DNBH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T09:18:35.434Z",
+  "verdict": "pass",
+  "summary": "Resolve Writer Select Table endpoints through visible table content",
+  "evaluated_sha": "f55410621c86bef09234094bede4dc48cb862dc8",
+  "blueprint_digest": "14bbb28ff57c2e4f855e7c879f26dd6e472a6aab2305da99ca3588b5b41a7399",
+  "findings": [
+    "Passed 61 focused Writer tests and 8 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290904-02DNBH/README.md",
+    "f55410621c86bef09234094bede4dc48cb862dc8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
