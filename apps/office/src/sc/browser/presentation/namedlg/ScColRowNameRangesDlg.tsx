@@ -1,5 +1,13 @@
 /** @fileoverview Native HTML presentation of Calc's source label range reference dialog. */
-import { useImperativeHandle, useReducer, useRef, useState, type Ref } from "react";
+import { ScReferenceRow } from "../ScReferenceRow";
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScColRowNameRangesDlg as Model } from "../../../source/ui/miscdlgs/crnrdlg";
@@ -41,6 +49,11 @@ export function ScColRowNameRangesDlg({
     { point: ScAddress; kind: Parameters<ScPrintReferenceInput["Start"]>[1] } | undefined
   >(undefined);
   const listRef = useRef<HTMLSelectElement>(null);
+  useLayoutEffect(
+    /** Focuses the label only on opening, not when the data picker restores it. @returns Nothing. */
+    () => refs.current.label?.focus(),
+    [],
+  );
   const columns = model.GetEntries(true),
     rows = model.GetEntries(false);
   const entries = [...columns, ...rows];
@@ -180,7 +193,17 @@ export function ScColRowNameRangesDlg({
             field,
           ) =>
             !collapsed || collapsed === field ? (
-              <div key={field} className="flex items-end gap-2">
+              <ScReferenceRow
+                key={field}
+                collapsed={collapsed === field}
+                label={(collapsed ? "Expand " : "Shrink ") + names[field]}
+                disabled={field === "data" && !model.area}
+                onCollapse={
+                  /** Keeps the active label or data reference. @param shrink - New picker state. @returns Nothing. */ (
+                    shrink,
+                  ) => setCollapsed(shrink ? field : undefined)
+                }
+              >
                 <label className="block grow">
                   {names[field]}
                   <input
@@ -192,7 +215,6 @@ export function ScColRowNameRangesDlg({
                       }
                     }
                     value={model[field]}
-                    autoFocus={field === "label"}
                     disabled={field === "data" && !model.area}
                     className="office-dialog-input block w-full"
                     onFocus={
@@ -214,22 +236,7 @@ export function ScColRowNameRangesDlg({
                     }
                   />
                 </label>
-                <button
-                  type="button"
-                  className="office-dialog-secondary"
-                  aria-label={(collapsed ? "Expand " : "Shrink ") + names[field]}
-                  disabled={field === "data" && !model.area}
-                  onClick={
-                    /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
-                      active.current = field;
-                      setCollapsed(collapsed ? undefined : field);
-                      refs.current[field]?.focus();
-                    }
-                  }
-                >
-                  {collapsed ? "▾" : "▴"}
-                </button>
-              </div>
+              </ScReferenceRow>
             ) : null,
         )}
         {!collapsed && (

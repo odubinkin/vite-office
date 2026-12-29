@@ -315,6 +315,12 @@ for (const title of ["Options", "Validity"]) {
         await checkSettings(panel);
         await panel.getByRole("button", { name: "Select source range" }).click();
         await expect(panel.getByRole("textbox")).toBeInViewport({ ratio: 1 });
+        await page.keyboard.press("Enter");
+        await expect(panel.getByRole("button", { name: "Select source range" })).toBeVisible({
+          timeout: 1800,
+        });
+        await expect(panel.getByRole("textbox")).toBeFocused();
+        await panel.getByRole("button", { name: "Select source range" }).click();
         await panel.getByRole("button", { name: "Expand dialog" }).click();
         await checkSettings(panel);
       }
@@ -759,4 +765,55 @@ test("Calc function wizard replaces only selected argument text when picking a c
   await expect(argument).toHaveValue("12+C4+56");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+test("Calc reference picker returns to name drafts on Escape and Enter", /** Checks both RefEdit and RefButton activation without closing the parent. @param fixtures - Browser fixture. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+  for (const [command, title, field, button] of [
+    ["Define Name…", "Define Name", "Range or formula expression", "Shrink"],
+    ["Manage Names…", "Manage Names", "Range or formula expression", "Shrink"],
+    ["Define Labels…", "Define Label Range", "Range", "Shrink Range"],
+  ] as const) {
+    await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Named Ranges and Expressions" }).click();
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: title, exact: true });
+    if (title === "Define Name")
+      await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("ReferenceDraft");
+    const edit = dialog.getByRole("textbox", { name: field, exact: true });
+    const shrink = dialog.getByRole("button", { name: button, exact: true });
+    for (const key of ["Escape", "Enter"]) {
+      await shrink.click();
+      await expect(edit).toBeFocused();
+      await page.getByRole("gridcell", { name: /^B3(?:\s|$)/ }).click();
+      await expect(edit).toHaveValue(/B\$?3/);
+      if (key === "Enter") await dialog.getByRole("button", { name: /^Expand/ }).focus();
+      await page.keyboard.press(key);
+      await expect(shrink).toBeVisible({ timeout: 1800 });
+      await expect(edit).toBeFocused();
+      await expect(edit).toHaveValue(/B\$?3/);
+      await expect(shrink.locator("svg")).toHaveCount(1);
+    }
+    if (title === "Define Label Range") {
+      await edit.fill("A1:C1");
+      const data = dialog.getByRole("textbox", { name: "For data range", exact: true });
+      await dialog.getByRole("button", { name: "Shrink For data range" }).click();
+      await expect(data).toBeFocused();
+      await data.fill("A2:C5");
+      await page.keyboard.press("Enter");
+      await expect(edit).toBeVisible({ timeout: 1800 });
+      await expect(data).toBeFocused({ timeout: 1800 });
+      await expect(data).toHaveValue("$Sheet1.$A$2:$C$5");
+    }
+    if (title === "Define Name") {
+      await expect(dialog.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(
+        "ReferenceDraft",
+      );
+      await dialog.getByRole("button", { name: "Add", exact: true }).click();
+    } else await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
 });

@@ -1,4 +1,5 @@
 /** @fileoverview Browser reference dialog for the native Define Name command. */
+import { ScReferenceRow } from "../ScReferenceRow";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange, type ScAddress } from "../../../inc/address";
@@ -139,7 +140,11 @@ export function ScNameDefDlg({
             />
           </label>
         )}
-        <div className="flex items-end gap-2">
+        <ScReferenceRow
+          collapsed={collapsed}
+          label={collapsed ? "Expand" : "Shrink"}
+          onCollapse={setCollapsed}
+        >
           <label className="min-w-0 flex-1">
             Range or formula expression
             <input
@@ -162,20 +167,7 @@ export function ScNameDefDlg({
               }
             />
           </label>
-          <button
-            type="button"
-            aria-label={collapsed ? "Expand" : "Shrink"}
-            className="office-dialog-secondary"
-            onClick={
-              /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
-                setCollapsed(!collapsed);
-                referenceEdit.current?.focus();
-              }
-            }
-          >
-            {collapsed ? "▾" : "▴"}
-          </button>
-        </div>
+        </ScReferenceRow>
         {!collapsed && (
           <>
             <label className="block">

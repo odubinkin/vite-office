@@ -1,7 +1,7 @@
 /** @fileoverview Browser widgets for validationdialog.ui and its three native pages. */
+import { ScReferenceRow } from "../ScReferenceRow";
 import { useDialogTabs } from "../../../../vcl/browser/tab-control";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScConditionMode } from "../../../source/core/data/conditio.entry";
@@ -397,7 +397,13 @@ export function ScValidationDlg({
                 />
               </label>
             ) : (
-              <div className="flex items-end gap-1">
+              <ScReferenceRow
+                collapsed={collapsed}
+                label={
+                  cellRange ? (collapsed ? "Expand dialog" : "Select source range") : undefined
+                }
+                onCollapse={setCollapsed}
+              >
                 <label className="block grow">
                   {operandLabel}
                   <input
@@ -415,22 +421,7 @@ export function ScValidationDlg({
                     }
                   />
                 </label>
-                {cellRange && (
-                  <button
-                    type="button"
-                    aria-label={collapsed ? "Expand dialog" : "Select source range"}
-                    className="rounded border border-slate-300 px-2 py-1"
-                    onClick={
-                      /** Toggles the source picker and preserves grid reference ownership. @returns Nothing. */ () => {
-                        setCollapsed(!collapsed);
-                        firstInput.current?.focus();
-                      }
-                    }
-                  >
-                    {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-                  </button>
-                )}
-              </div>
+              </ScReferenceRow>
             )}
             {cellRange && !collapsed && (
               <p className="text-xs text-slate-600">

@@ -1,4 +1,5 @@
 /** @fileoverview Browser views for native name management and name insertion. */
+import { ScReferenceRow } from "../ScReferenceRow";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange, type ScAddress } from "../../../inc/address";
@@ -290,7 +291,12 @@ export function ScNameManagerDlg({
             />
           </label>
         )}
-        <div className="flex items-end gap-2">
+        <ScReferenceRow
+          collapsed={collapsed}
+          label={collapsed ? "Expand" : "Shrink"}
+          onCollapse={setCollapsed}
+          disabled={!draft}
+        >
           <label className="min-w-0 flex-1">
             Range or formula expression
             <input
@@ -312,21 +318,7 @@ export function ScNameManagerDlg({
               }
             />
           </label>
-          <button
-            type="button"
-            className="office-dialog-secondary"
-            aria-label={collapsed ? "Expand" : "Shrink"}
-            disabled={!draft}
-            onClick={
-              /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
-                setCollapsed(!collapsed);
-                rangeEdit.current?.focus();
-              }
-            }
-          >
-            {collapsed ? "▾" : "▴"}
-          </button>
-        </div>
+        </ScReferenceRow>
         {!collapsed && (
           <>
             <label className="block">
