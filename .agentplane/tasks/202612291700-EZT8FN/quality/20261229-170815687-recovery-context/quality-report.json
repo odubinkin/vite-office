@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291700-EZT8FN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:08:15.687Z",
+  "verdict": "pass",
+  "summary": "Keep the source travel axis when entering vertical Writer tables",
+  "evaluated_sha": "cfe1a1fc28f9981a629f32052ed8a1c9d0110fb2",
+  "blueprint_digest": "b7fffd30f303dd498b374c03cb6df41a3a4e305f3a381893e8331f21b693ba9f",
+  "findings": [
+    "Passed 52 targeted Writer tests, 38 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291700-EZT8FN/README.md",
+    "cfe1a1fc28f9981a629f32052ed8a1c9d0110fb2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
