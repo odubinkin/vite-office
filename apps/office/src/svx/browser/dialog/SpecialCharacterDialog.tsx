@@ -20,7 +20,9 @@ import { DialogHeader } from "../../../framework/browser/presentation/DialogHead
 export type CharacterDialogLabel = (key: string, fallback: string) => string;
 
 const fallbackMap = FontCharMap.GetDefaultMap(false);
-const pageSize = 64;
+// SvxShowCharSet and SvxSearchCharSet share the grid dimensions in svx/charmap.hxx.
+const columns = 16;
+const pageSize = 8 * columns;
 
 /** Selects a codepoint from the native browser character map. @param props - Picker controls and selected-symbol callback. @returns Dialog. */
 export function SpecialCharacterDialog({
@@ -28,14 +30,18 @@ export function SpecialCharacterDialog({
   family,
   close,
   selectFont = false,
+  insert,
 }: Readonly<{
   label: CharacterDialogLabel;
   family: string;
   close: (pair?: CharAndFont) => void;
   selectFont?: boolean;
+  insert?: (pair: CharAndFont) => boolean;
 }>): React.JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const focusGlyph = useRef(false);
   const [activeFamily, setActiveFamily] = useState(family);
   const [families, setFamilies] = useState<readonly string[]>([]);
   const [fontMap, setFontMap] = useState<{ family: string; characters: FontCharMap }>();
@@ -171,9 +177,86 @@ export function SpecialCharacterDialog({
   const selectedPage = selectedIndex < 0 ? 0 : Math.floor(selectedIndex / pageSize) * pageSize;
   const start = Math.min(
     offset ?? selectedPage,
-    Math.max(0, Math.floor((count - 1) / pageSize) * pageSize),
+    Math.max(0, Math.ceil(count / columns) * columns - pageSize),
   );
-  const displayed = selected ?? map.GetCharFromIndex(start);
+  const tabStop =
+    selectedIndex >= start && selectedIndex < start + pageSize ? selectedIndex : start;
+  const displayed = selected ?? matches?.[start] ?? map.GetCharFromIndex(start);
+  useLayoutEffect(
+    /** Moves focus after the new glyph window mounts. @returns Nothing. */ () => {
+      if (!focusGlyph.current) return;
+      focusGlyph.current = false;
+      const target = grid.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    },
+    [start, selectedIndex],
+  );
+
+  /** Dispatches immediately to a document frame while keeping the picker open. @param value - Visible codepoint. @returns Nothing. */
+  function insertGlyph(value: number): void {
+    const choice = { character: String.fromCodePoint(value), font: activeFamily };
+    if (insert?.(choice)) updateHistory("recent", rememberCharacter(recent, choice));
+  }
+
+  /** Follows SvxShowCharSet::KeyInput over font indices or filtered results. @param event - Glyph key. @param index - Index in the active map. @param value - Focused codepoint. @returns Nothing. */
+  function gridKey(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+    value: number,
+  ): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    let next: number;
+    switch (event.key) {
+      case "Enter":
+        event.preventDefault();
+        event.stopPropagation();
+        if (insert) accept();
+        else close({ character: String.fromCodePoint(value), font: activeFamily });
+        return;
+      case " ":
+        event.preventDefault();
+        event.stopPropagation();
+        insertGlyph(value);
+        return;
+      case "ArrowLeft":
+        next = index - 1;
+        break;
+      case "ArrowRight":
+        next = index + 1;
+        break;
+      case "ArrowUp":
+        next = index - columns;
+        break;
+      case "ArrowDown":
+        next = index + columns;
+        break;
+      case "PageUp":
+        next = index - pageSize;
+        break;
+      case "PageDown":
+        next = index + pageSize;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = count - 1;
+        break;
+      default: {
+        if (matches || Array.from(event.key).length !== 1) return;
+        next = map.GetIndexFromChar(event.key.codePointAt(0) ?? 0);
+        if (next < 0) return;
+      }
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (next < 0 || next >= count || next === index) return;
+    focusGlyph.current = true;
+    choose(matches?.[next] ?? map.GetCharFromIndex(next));
+    const row = next - (next % columns);
+    setOffset(next < start ? row : next >= start + pageSize ? row - pageSize + columns : start);
+  }
   const subset = subsets.find(
     /** Finds the subset highlighted by the current character. @param row - Native subset. @returns Membership. */
     ([first, last]) => first <= displayed && displayed <= last,
@@ -184,7 +267,7 @@ export function SpecialCharacterDialog({
       ref={dialog}
       aria-label={caption}
       aria-modal="true"
-      className="fixed inset-0 z-[60] m-auto max-h-[85dvh] w-[min(90vw,30rem)] overflow-auto rounded-lg border border-slate-300 bg-white p-4 shadow-xl"
+      className="office-dialog-panel inset-0 z-[60] m-auto w-[38rem] p-0 backdrop:bg-slate-950/50"
       onKeyDown={
         /** Keeps Enter and Escape in the character picker. @param event - Picker keyboard event. @returns Nothing. */
         (event) => {
@@ -201,13 +284,13 @@ export function SpecialCharacterDialog({
         title={caption}
         onClose={/** Cancels selection. @returns Nothing. */ () => close()}
       />
-      <div className="grid gap-3 px-2 py-3">
-        <label className="grid gap-1 text-sm">
+      <div className="office-dialog-body grid auto-rows-max grid-cols-1 gap-3">
+        <label className="grid grid-cols-1 gap-1 text-sm">
           {label("character-font", "Font")}
           {selectFont ? (
             <select
               value={activeFamily}
-              className="rounded border border-slate-300 p-1"
+              className="min-w-0 rounded border border-slate-300 p-1"
               onChange={
                 /** Switches the native map's device font. @param event - Font family selection. @returns Nothing. */
                 (event) => {
@@ -227,14 +310,18 @@ export function SpecialCharacterDialog({
               )}
             </select>
           ) : (
-            <input disabled value={activeFamily} className="rounded border border-slate-300 p-1" />
+            <input
+              disabled
+              value={activeFamily}
+              className="min-w-0 rounded border border-slate-300 p-1"
+            />
           )}
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className="grid grid-cols-1 gap-1 text-sm">
           {label("character-subset", "Subset")}
           <select
             disabled={matches !== undefined || subsets.length === 0}
-            className="rounded border border-slate-400 p-1"
+            className="min-w-0 rounded border border-slate-400 p-1"
             value={subset?.[0] ?? ""}
             onChange={
               /** Jumps to the first supported codepoint in the chosen subset. @param event - Subset choice. @returns Nothing. */
@@ -256,11 +343,11 @@ export function SpecialCharacterDialog({
             )}
           </select>
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className="grid grid-cols-1 gap-1 text-sm">
           {label("character-search", "Search")}
           <input
             disabled={resources === undefined}
-            className="rounded border border-slate-400 p-1"
+            className="min-w-0 rounded border border-slate-400 p-1"
             value={query}
             onChange={
               /** Switches to search results and clears the previous selection. @param event - Search entry. @returns Nothing. */
@@ -273,7 +360,14 @@ export function SpecialCharacterDialog({
             }
           />
         </label>
-        <div className="grid grid-cols-8 gap-1" style={{ fontFamily: activeFamily }}>
+        <div
+          ref={grid}
+          className="grid gap-px overflow-x-auto py-1"
+          style={{
+            fontFamily: activeFamily,
+            gridTemplateColumns: `repeat(${columns}, minmax(1.75rem,1fr))`,
+          }}
+        >
           {Array.from(
             { length: Math.min(pageSize, count - start) },
             /** Presents one glyph from the current character range. @param unused - Empty array slot. @param index - Page index. @returns Glyph button. */
@@ -285,16 +379,29 @@ export function SpecialCharacterDialog({
                   key={value}
                   aria-label={`U+${value.toString(16).toUpperCase().padStart(4, "0")}`}
                   aria-pressed={selected === value}
-                  className="rounded border border-slate-300 p-1 aria-pressed:border-indigo-700"
-                  onClick={/** Selects the glyph. @returns Nothing. */ () => choose(value)}
-                  onKeyDown={
-                    /** Accepts Return from the character grid without updating the recent list. @param event - Grid key. @returns Nothing. */
-                    (event) => {
-                      if (event.key !== "Enter") return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      close({ character: String.fromCodePoint(value), font: activeFamily });
+                  className="min-w-0 rounded border border-slate-300 py-1 aria-pressed:border-indigo-700 aria-pressed:bg-indigo-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
+                  tabIndex={start + index === tabStop ? 0 : -1}
+                  onFocus={
+                    /** Selects the active glyph on entry to the grid. @returns Nothing. */ () => {
+                      if (selected !== value) {
+                        choose(value);
+                        setOffset(start);
+                      }
                     }
+                  }
+                  onClick={
+                    /** Selects a glyph without moving the displayed rows. @returns Nothing. */ () => {
+                      choose(value);
+                      setOffset(start);
+                    }
+                  }
+                  onDoubleClick={
+                    /** Inserts into the active document. @returns Nothing. */ () =>
+                      insertGlyph(value)
+                  }
+                  onKeyDown={
+                    /** Routes a grid key. @param event - Glyph key. @returns Nothing. */ (event) =>
+                      gridKey(event, start + index, value)
                   }
                 >
                   {String.fromCodePoint(value)}
@@ -308,7 +415,8 @@ export function SpecialCharacterDialog({
             type="button"
             disabled={start === 0}
             onClick={
-              /** Shows previous glyphs. @returns Nothing. */ () => setOffset(start - pageSize)
+              /** Shows previous glyphs. @returns Nothing. */ () =>
+                setOffset(Math.max(0, start - pageSize))
             }
           >
             {label("characters-previous", "Previous")}
@@ -322,12 +430,12 @@ export function SpecialCharacterDialog({
           </button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <label className="grid gap-1 text-sm">
+          <label className="grid grid-cols-1 gap-1 text-sm">
             {label("character-hex", "Hexadecimal")}
             <input
               ref={input}
               readOnly={matches !== undefined}
-              className="rounded border border-slate-400 p-1"
+              className="min-w-0 rounded border border-slate-400 p-1"
               maxLength={6}
               value={hex}
               onChange={
@@ -341,10 +449,10 @@ export function SpecialCharacterDialog({
               }
             />
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid grid-cols-1 gap-1 text-sm">
             {label("character-decimal", "Decimal")}
             <input
-              className="rounded border border-slate-400 p-1"
+              className="min-w-0 rounded border border-slate-400 p-1"
               inputMode="numeric"
               readOnly={matches !== undefined}
               value={code ?? ""}
@@ -397,44 +505,44 @@ export function SpecialCharacterDialog({
             />
           ),
         )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            disabled={
-              pair === undefined || removedFavorite || (!favorite && favoritesFull(favorites))
+      </div>
+      <div className="office-dialog-actions">
+        <button
+          type="button"
+          disabled={
+            pair === undefined || removedFavorite || (!favorite && favoritesFull(favorites))
+          }
+          className="mr-auto rounded border px-3 py-1 disabled:opacity-50"
+          onClick={
+            /** Toggles the selected pair in the saved favorites. @returns Nothing. */
+            () => {
+              if (pair === undefined) return;
+              if (favorite) {
+                updateHistory("favorite", removeCharacter(favorites, pair));
+                setRemovedFavorite(true);
+              } else updateHistory("favorite", [...favorites, pair]);
             }
-            className="mr-auto rounded border px-3 py-1 disabled:opacity-50"
-            onClick={
-              /** Toggles the selected pair in the saved favorites. @returns Nothing. */
-              () => {
-                if (pair === undefined) return;
-                if (favorite) {
-                  updateHistory("favorite", removeCharacter(favorites, pair));
-                  setRemovedFavorite(true);
-                } else updateHistory("favorite", [...favorites, pair]);
-              }
-            }
-          >
-            {favorite
-              ? label("remove-favorite", "Remove from Favorites")
-              : label("add-favorite", "Add to Favorites")}
-          </button>
-          <button
-            type="button"
-            className="rounded border px-3 py-1"
-            onClick={/** Cancels the picker. @returns Nothing. */ () => close()}
-          >
-            {label("character-cancel", "Cancel")}
-          </button>
-          <button
-            type="button"
-            disabled={selected === undefined}
-            className="rounded bg-indigo-700 px-3 py-1 text-white disabled:opacity-50"
-            onClick={accept}
-          >
-            {selectFont ? label("character-insert", "Insert") : label("character-ok", "OK")}
-          </button>
-        </div>
+          }
+        >
+          {favorite
+            ? label("remove-favorite", "Remove from Favorites")
+            : label("add-favorite", "Add to Favorites")}
+        </button>
+        <button
+          type="button"
+          className="rounded border px-3 py-1"
+          onClick={/** Cancels the picker. @returns Nothing. */ () => close()}
+        >
+          {label("character-cancel", "Cancel")}
+        </button>
+        <button
+          type="button"
+          disabled={selected === undefined}
+          className="office-dialog-primary disabled:opacity-50"
+          onClick={accept}
+        >
+          {selectFont ? label("character-insert", "Insert") : label("character-ok", "OK")}
+        </button>
       </div>
     </dialog>
   );
@@ -521,7 +629,7 @@ export function CharacterHistoryGroup({
                 key={index}
                 type="button"
                 style={{ fontFamily: row.font }}
-                className="rounded border border-slate-300 px-0.5 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
+                className="min-w-0 rounded border border-slate-300 px-0.5 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
                 title={characterInfoText(row.character, resources)}
                 tabIndex={index === Math.min(cursor, rows.length - 1) ? 0 : -1}
                 onKeyDown={

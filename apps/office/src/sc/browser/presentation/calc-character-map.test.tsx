@@ -98,6 +98,47 @@ it("inserts a toolbar favorite into the active rich selection with its saved fon
   }
 });
 
+it("replaces a selection once and rejects a restarted edit in the character picker", /** Checks live dispatch and stale input generation guards. @returns Completion. */ async () => {
+  const { controller } = mount();
+  act(
+    /** Starts native edit mode. @returns Nothing. */ () => {
+      controller.StartInput(ScInputMode.SC_INPUT_TABLE, "abcd");
+    },
+  );
+  const editor = screen.getByRole("textbox", { name: "Edit cell A1" });
+  setCellInputSelection(editor, [1, 3]);
+  fireEvent.contextMenu(editor);
+  const popup = within(screen.getByRole("menu", { name: "Calc cell edit context menu" }));
+  fireEvent.click(popup.getByRole("menuitem", { name: "Symbol" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Special Characters" }));
+  fireEvent.change(dialog.getByRole("textbox", { name: "Hexadecimal" }), {
+    target: { value: "41" },
+  });
+  fireEvent.keyDown(dialog.getByRole("button", { name: "U+0041" }), { key: " " });
+  expect(controller.Input()).toBe("aAd");
+  fireEvent.doubleClick(dialog.getByRole("button", { name: "U+0042" }));
+  expect(controller.Input()).toBe("aABd");
+  act(
+    /** Restarts an identical edit behind the picker. @returns Nothing. */ () => {
+      controller.Cancel();
+      controller.StartInput(ScInputMode.SC_INPUT_TABLE, "aABd");
+    },
+  );
+  fireEvent.doubleClick(dialog.getByRole("button", { name: "U+0043" }));
+  expect(controller.Input()).toBe("aABd");
+  expect(
+    readCharacterList("recent").map(
+      /** Reads the stored symbol. @param entry - Recent character. @returns Symbol. */ (entry) =>
+        entry.character,
+    ),
+  ).toEqual(["B", "A"]);
+  await act(
+    /** Closes the picker. @returns Completion. */ async () => {
+      fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    },
+  );
+});
+
 it("opens Symbol from the cell edit popup and cancels with the selection intact", /** Exercises the source celledit placement and native modal cancellation. @returns Completion. */ async () => {
   const { controller } = mount();
   act(

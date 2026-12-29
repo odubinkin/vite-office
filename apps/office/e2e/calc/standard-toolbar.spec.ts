@@ -267,3 +267,93 @@ test("Calc Symbol history clamps partial rows and retains separate group cursors
   await page.keyboard.press("Escape");
   await expect(picker).toBeHidden();
 });
+
+test("Calc character grid navigates the font and search results across page boundaries", /** Checks the main character grid, selection readouts, compact layout and key activation. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page
+    .getByRole("toolbar", { name: "Calc standard toolbar" })
+    .getByRole("button", { name: "Symbol", exact: true })
+    .click();
+  await page.getByRole("button", { name: "More Characters…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Special Characters", exact: true });
+  const hex = dialog.getByRole("textbox", { name: "Hexadecimal" });
+  const glyphs = dialog.getByRole("button", { name: /^U\+/ });
+  const insert = dialog.getByRole("button", { name: "Insert", exact: true });
+  await hex.fill("41");
+  const a = dialog.getByRole("button", { name: "U+0041" });
+  await a.click();
+  await page.keyboard.press("ArrowDown");
+  await expect(hex).toHaveValue("51", { timeout: 1800 });
+  await expect(glyphs).toHaveCount(128);
+  await expect(dialog.getByRole("button", { name: "U+0051" })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(a).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect(glyphs.nth(113)).toBeFocused();
+  await page.keyboard.press("PageUp");
+  await expect(a).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(glyphs.first()).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(glyphs.first()).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(glyphs.last()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(glyphs.last()).toBeFocused();
+  await page.keyboard.press("a");
+  await expect(hex).toHaveValue("61");
+  const search = dialog.getByRole("textbox", { name: "Search", exact: true });
+  await search.fill("latin capital letter");
+  await expect(glyphs.first()).toHaveAttribute("aria-label", "U+0041");
+  await search.press("Tab");
+  await expect(glyphs.first()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(hex).toHaveValue("42");
+  await page.keyboard.press("z");
+  await expect(hex).toHaveValue("42");
+  for (const [width, height] of [
+    [640, 360],
+    [320, 600],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(insert).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await page.keyboard.press("ArrowDown");
+    await expect(glyphs.nth(17)).toBeFocused();
+    await expect(glyphs.nth(17)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("ArrowUp");
+    await expect(glyphs.nth(1)).toBeFocused();
+    await expect(insert).toBeInViewport({ ratio: 1 });
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("gridcell", { name: "A1 B", exact: true })).toHaveText("B");
+});
+
+test("Calc character grid inserts repeatedly before Enter closes the picker", /** Checks insertion into one live edit. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page
+    .getByRole("toolbar", { name: "Calc standard toolbar" })
+    .getByRole("button", { name: "Symbol", exact: true })
+    .click();
+  await page.getByRole("button", { name: "More Characters…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Special Characters", exact: true });
+  const hex = dialog.getByRole("textbox", { name: "Hexadecimal" });
+  await hex.fill("41");
+  await dialog.getByRole("button", { name: "U+0041" }).click();
+  await page.keyboard.press("Space");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "U+0042" }).dblclick();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(hex).toHaveValue("43");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("gridcell", { name: "A1 ABC", exact: true })).toHaveText("ABC");
+});

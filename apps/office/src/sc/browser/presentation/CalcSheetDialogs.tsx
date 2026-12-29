@@ -724,7 +724,8 @@ export function CalcSheetDialogs({
       {characterMap && (
         <SpecialCharacterDialog
           key={characterMap.id}
-          family={characterMap.request}
+          family={characterMap.request.family}
+          insert={characterMap.request.insert}
           selectFont
           label={
             /** Resolves the currently represented Calc English resource. @param _key - Native label key. @param fallback - Source caption. @returns Visible label. */

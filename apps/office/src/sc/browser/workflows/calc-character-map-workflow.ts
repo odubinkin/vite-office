@@ -78,7 +78,10 @@ export function createCalcCharacterMapSlots(): SfxSlotDefinition<CalcCharacterMa
 
 /** Owns the shared CUI picker while preserving Calc's source input-shell behavior. */
 export class CalcCharacterMapWorkflow {
-  readonly dialogs = new SfxDialogController<string, CharAndFont>();
+  readonly dialogs = new SfxDialogController<
+    Readonly<{ family: string; insert: (choice: CharAndFont) => boolean }>,
+    CharAndFont
+  >();
 
   /** Binds native input and dialog admission. @param controller - Active Calc view. @param canOpen - Modal admission. @returns Workflow. */
   constructor(
@@ -88,8 +91,13 @@ export class CalcCharacterMapWorkflow {
 
   /** Checks whether Calc can enter characters in the selected cell or live edit. @param editOnly - Formatting marks require EditShell. @returns Command availability. */
   CanInsert(editOnly = false): boolean {
+    return this.canOpen() && this.CanEdit(editOnly);
+  }
+
+  /** Checks editability independently of the picker that owns the modal slot. @param editOnly - Requires an existing edit. @returns Whether editable. */
+  private CanEdit(editOnly = false): boolean {
     const { inputHandler, viewData } = this.controller;
-    if (!this.canOpen() || inputHandler.validityAlerts.GetSnapshot()) return false;
+    if (inputHandler.validityAlerts.GetSnapshot()) return false;
     if (inputHandler.IsInputMode()) return true;
     if (editOnly) return false;
     const doc = viewData.GetDocument(),
@@ -138,21 +146,33 @@ export class CalcCharacterMapWorkflow {
 
     const doc = this.controller.shell.GetDocument();
     const position = this.controller.Position();
-    const generation = this.controller.inputHandler.GetEditGeneration();
-    const input = GetEditSelection.call(this.controller);
-    const answer = await this.dialogs.Request(this.GetFont().GetFamilyName());
-    const current = GetEditSelection.call(this.controller);
-    if (
-      answer.kind !== "accepted" ||
-      this.controller.shell.GetDocument() !== doc ||
-      !this.controller.Position().equals(position) ||
-      this.controller.inputHandler.GetEditGeneration() !== generation ||
-      current?.draft !== input?.draft ||
-      !this.CanInsert()
-    )
-      return false;
-    if (input) this.controller.SetInputSelection(...input.selection);
-    return this.Insert(answer.result, true);
+    let generation = this.controller.inputHandler.GetEditGeneration();
+    let input = GetEditSelection.call(this.controller);
+    /** Continue only the original edit or one created by this picker. @param choice - Selected symbol. @returns Whether inserted. */
+    const apply = (choice: CharAndFont): boolean => {
+      const current = GetEditSelection.call(this.controller);
+      if (
+        this.controller.shell.GetDocument() !== doc ||
+        !this.controller.Position().equals(position) ||
+        this.controller.inputHandler.GetEditGeneration() !== generation ||
+        current?.draft !== input?.draft ||
+        !this.CanEdit()
+      )
+        return false;
+      if (input) this.controller.SetInputSelection(...input.selection);
+      if (!this.Insert(choice, true)) return false;
+      generation = this.controller.inputHandler.GetEditGeneration();
+      input = GetEditSelection.call(this.controller);
+      return true;
+    };
+    const picker = {
+      family: this.GetFont().GetFamilyName(),
+      /** Dispatches only for this live frame. @param choice - Selected symbol. @returns Whether inserted. */
+      insert: (choice: CharAndFont): boolean =>
+        this.dialogs.GetSnapshot()?.request === picker && apply(choice),
+    };
+    const answer = await this.dialogs.Request(picker);
+    return answer.kind === "accepted" && this.canOpen() && apply(answer.result);
   }
 
   /** Reads the source font value for the current EditView or worksheet cursor. @returns Independent font item. */
