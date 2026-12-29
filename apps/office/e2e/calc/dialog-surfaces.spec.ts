@@ -1,4 +1,5 @@
 /** @fileoverview Checks the actual Calc dialog surfaces above an editable worksheet. */
+import { fileURLToPath } from "node:url";
 import { expectCommandImages } from "../shared/command-images";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
@@ -1348,6 +1349,74 @@ test("Calc filter reference headers select whole axes and ignore the sheet corne
     await expect(criteria).toHaveValue(expected, { timeout: 2000 });
     await expect(criteria).toBeFocused();
     await expect(ok).toBeVisible();
+  }
+  await panel.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("Calc Show Changes keeps range picking active until explicit completion", /** Checks a tracked workbook and both native button images. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page
+    .getByLabel("Browse")
+    .setInputFiles(
+      fileURLToPath(
+        new URL(
+          "../../../../vendor/libreoffice-reference/sc/qa/unit/data/ods/change-tracking.ods",
+          import.meta.url,
+        ),
+      ),
+    );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Track Changes", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Show…", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "Show Changes" });
+  await checkPanel(panel);
+  const select = panel.getByRole("button", { name: "Select range" });
+  const expand = panel.getByRole("button", { name: "Expand Show Changes" });
+  const field = panel.getByRole("textbox", { name: "Range", exact: true });
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  await panel.getByRole("checkbox", { name: "Filter by range" }).check();
+  await panel.getByRole("checkbox", { name: "Date", exact: true }).check();
+  await panel.getByRole("combobox", { name: "Date Condition" }).selectOption({ label: "between" });
+  const clocks = panel.getByRole("button", { name: /Set current .* time and date/u });
+  await expect(clocks).toHaveCount(2);
+  await expectCommandImages(clocks);
+  await expectCommandImages(select);
+  await select.click();
+  await expectCommandImages(expand);
+  await expect(field).toBeFocused();
+  await expect(ok).toBeHidden();
+  for (const name of ["B2", "D4"]) {
+    await page
+      .getByRole("gridcell", { name: new RegExp("^" + name + "(?:\\s|$)", "u") })
+      .click({ timeout: 3000 });
+    await expect(field).toHaveValue("$Tabelle1.$" + name[0] + "$" + name[1]);
+    await expect(expand).toBeVisible();
+  }
+  await expand.focus();
+  await page.keyboard.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toBeInViewport({ ratio: 1 });
+  await expect(ok).toBeVisible();
+  await select.click();
+  await field.press("Escape");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("$Tabelle1.$D$4");
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(panel);
+    const body = panel.locator(".office-dialog-content");
+    expect(
+      await body.evaluate(
+        /** Measures overflow in the filter controls. @param el - Scroll body. @returns Excess width. */ (
+          el,
+        ) => el.scrollWidth - el.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
   }
   await panel.getByRole("button", { name: "Cancel" }).click();
 });

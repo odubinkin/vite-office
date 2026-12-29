@@ -127,12 +127,21 @@ it("keeps the original author, date, comment and selected range filters through 
   });
   fireEvent.pointerUp(window, { pointerId: 1 });
   expect(dialog.getByRole("textbox", { name: "Range" })).toHaveValue("$Tabelle1.$B$1:$B$1048576");
-  fireEvent.click(dialog.getByRole("button", { name: "Select range" }));
+  expect(dialog.getByRole("button", { name: "Expand Show Changes" })).toBeVisible();
+  expect(dialog.queryByRole("button", { name: "OK" })).toBeNull();
   const cell = screen.getByRole("gridcell", { name: /^A1(?:\s|$)/u });
   fireEvent(cell, new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
   fireEvent(window, new MouseEvent("pointerup", { bubbles: true, button: 0 }));
   const range = dialog.getByRole("textbox", { name: "Range" });
   expect((range as HTMLInputElement).value).toContain("$A$1");
+  fireEvent.click(dialog.getByRole("button", { name: "Expand Show Changes" }));
+  expect(range).toHaveFocus();
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Column B" }), {
+    button: 0,
+    pointerId: 2,
+  });
+  fireEvent.pointerUp(window, { pointerId: 2 });
+  expect(range).toHaveValue("$Tabelle1.$A$1");
   await accept(screen.getByRole("dialog", { name: "Show Changes" }));
   expect(GetChangeMarks(doc, 0)).toHaveLength(1);
   const transferred = decodeCalcDocument(encodeCalcDocument(doc));

@@ -1,5 +1,8 @@
 /** @fileoverview Native Show Changes modeless dialog and original redline filter controls. */
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { glyph } from "../../../../framework/browser/presentation/colibre-icon";
+import timeField from "../../../../icon-themes/colibre_svg/cmd/sc_timefield.svg";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScAddress, ScRange } from "../../../inc/address";
 import {
@@ -11,6 +14,7 @@ import type { ScHighlightChgDlg as Model } from "../../../source/ui/miscdlgs/hig
 import { referenceRange, type ReferenceAnchor } from "../reference-range";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
+const Clock = glyph(timeField);
 const dateModes = ["earlier than", "since", "equal to", "not equal to", "between", "since saving"];
 
 /** Presents one date/time pair from the shared redline filter controls. @param props - Field label and current value. @returns Date, time and clock controls. */
@@ -51,12 +55,15 @@ function ChangeDateFields({
       />
       <button
         type="button"
+        title="Set current time and date"
+        aria-label={`Set current ${label.toLowerCase()} time and date`}
+        className="office-dialog-secondary inline-flex size-10 shrink-0 items-center justify-center !p-0"
         onClick={
           /** Uses the current time and date. @returns Nothing. */ () =>
             onChange(FormatChangeDateTime(new Date()))
         }
       >
-        Set current {label.toLowerCase()} time and date
+        <Clock />
       </button>
     </div>
   );
@@ -110,17 +117,20 @@ export function ScHighlightChgDlg({
     /** Focuses the source child when it opens. @returns Nothing. */ () => panel.current?.focus(),
     [],
   );
+  useLayoutEffect(
+    /** Keeps the focused range visible when the other controls return above it. @returns Nothing. */ () => {
+      const field = input.current;
+      if (field && field.ownerDocument.activeElement === field)
+        field.scrollIntoView?.({ block: "nearest" });
+    },
+    [picking],
+  );
   useImperativeHandle(
     referenceInput,
     /** Routes grid gestures to the permitted range filter. @returns Native reference input. */ () => ({
       /** Starts the range edit selection. @param position - Pointed cell. @param kind - Initial sheet hit. @returns Nothing. */
       Start(position, kind) {
-        if (
-          !draft.showChanges ||
-          !draft.hasRange ||
-          (!picking && input.current?.ownerDocument.activeElement !== input.current)
-        )
-          return;
+        if (!picking || !draft.showChanges || !draft.hasRange) return;
         anchor.current = { position, kind };
         showRange(anchor.current, position);
       },
@@ -132,7 +142,6 @@ export function ScHighlightChgDlg({
       End() {
         if (!anchor.current) return;
         anchor.current = undefined;
-        setPicking(false);
         input.current?.focus();
       },
     }),
@@ -145,7 +154,7 @@ export function ScHighlightChgDlg({
       role="dialog"
       aria-label="Show Changes"
       tabIndex={-1}
-      className="office-dialog-panel fixed left-1/2 top-20 z-[60] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2"
+      className={`office-dialog-panel fixed top-20 z-[60] ${picking ? "right-4 w-[26rem]" : "left-1/2 w-[36rem] -translate-x-1/2"}`}
       onKeyDown={
         /** Cancels the original modeless window on Escape. @param event - Keyboard event. @returns Nothing. */ (
           event,
@@ -163,6 +172,11 @@ export function ScHighlightChgDlg({
           event,
         ) => {
           event.preventDefault();
+          if (picking) {
+            setPicking(false);
+            input.current?.focus();
+            return;
+          }
           onAccept(model.GetResult(draft, range));
         }
       }
@@ -181,7 +195,10 @@ export function ScHighlightChgDlg({
           />{" "}
           Show changes in spreadsheet
         </label>
-        <fieldset disabled={!draft.showChanges} className="grid gap-2">
+        <fieldset
+          disabled={!draft.showChanges}
+          className={picking ? "!border-0 !p-0" : "grid gap-2"}
+        >
           <legend hidden={picking}>Filter Settings</legend>
           <div hidden={picking} className="space-y-2">
             <label>
@@ -242,7 +259,7 @@ export function ScHighlightChgDlg({
                 />
               )}
             </fieldset>
-            <div className="flex gap-2">
+            <div className="grid items-center gap-2 sm:grid-cols-[7rem_minmax(0,1fr)]">
               <label>
                 <input
                   type="checkbox"
@@ -275,7 +292,7 @@ export function ScHighlightChgDlg({
                 )}
               </select>
             </div>
-            <div className="flex gap-2">
+            <div className="grid items-center gap-2 sm:grid-cols-[7rem_minmax(0,1fr)]">
               <label>
                 <input
                   type="checkbox"
@@ -301,7 +318,9 @@ export function ScHighlightChgDlg({
               />
             </div>
           </div>
-          <div className="flex gap-2">
+          <div
+            className={picking ? "" : "grid items-center gap-2 sm:grid-cols-[7rem_minmax(0,1fr)]"}
+          >
             <label hidden={picking}>
               <input
                 type="checkbox"
@@ -315,30 +334,25 @@ export function ScHighlightChgDlg({
               />{" "}
               Range
             </label>
-            <input
-              ref={input}
-              aria-label="Range"
+            <ScReferenceRow
+              label={picking ? "Expand Show Changes" : "Select range"}
+              collapsed={picking}
               disabled={!draft.hasRange}
-              value={range}
-              onChange={
-                /** Stages the entered sheet reference. @param event - Range spelling. @returns Nothing. */ (
-                  event,
-                ) => setRange(event.currentTarget.value)
-              }
-            />
-            <button
-              type="button"
-              disabled={!draft.hasRange}
-              aria-label={picking ? "Expand Show Changes" : "Select range"}
-              onClick={
-                /** Toggles the original collapse-for-grid-input mode. @returns Nothing. */ () => {
-                  setPicking(!picking);
-                  input.current?.focus();
-                }
-              }
+              onCollapse={setPicking}
             >
-              {picking ? "Expand" : "Select range"}
-            </button>
+              <input
+                className="flex-1"
+                ref={input}
+                aria-label="Range"
+                disabled={!draft.hasRange}
+                value={range}
+                onChange={
+                  /** Stages the entered sheet reference. @param event - Range spelling. @returns Nothing. */ (
+                    event,
+                  ) => setRange(event.currentTarget.value)
+                }
+              />
+            </ScReferenceRow>
           </div>
           <div hidden={picking} className="grid gap-2">
             <label>
@@ -368,14 +382,16 @@ export function ScHighlightChgDlg({
           </div>
         </fieldset>
       </div>
-      <div className="office-dialog-actions" hidden={picking}>
-        <button type="button" className="office-dialog-secondary" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="submit" className="office-dialog-primary">
-          OK
-        </button>
-      </div>
+      {!picking && (
+        <div className="office-dialog-actions">
+          <button type="button" className="office-dialog-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" className="office-dialog-primary">
+            OK
+          </button>
+        </div>
+      )}
     </form>
   );
 }
