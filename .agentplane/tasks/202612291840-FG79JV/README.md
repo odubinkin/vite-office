@@ -1,10 +1,11 @@
 ---
 id: "202612291840-FG79JV"
 title: "Align shared New Style warnings and modal keyboard behavior"
-status: "DOING"
+result_summary: "Align New Style warnings and default overwrite to No"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "33e7ed10222b2c37cad7c8a22c12c8862e0ba724"
   findings:
     - "Passed 12 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "33e7ed10222b2c37cad7c8a22c12c8862e0ba724"
+  message: "🐛 FG79JV code: Align New Style warnings and default overwrite to No"
 comments:
   -
     author: "CODER"
     body: "Start: Apply shared opaque panel and action styling to New Style alerts. Match default responses, keyboard activation and focus restoration in Calc and Writer. Check reserved names and user style overwrite paths."
+  -
+    author: "CODER"
+    body: "Verified: Passed 12 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 12 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:45:42.231Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 12 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:44:37.017Z"
+doc_updated_at: "2026-12-29T18:45:42.232Z"
 doc_updated_by: "CODER"
 description: "Check the existing style name warnings against pinned Sfx behavior, align panels with shared dialog styling and verify compact layout and focus."
 sections:
