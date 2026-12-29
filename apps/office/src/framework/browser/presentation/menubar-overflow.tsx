@@ -77,6 +77,7 @@ export function MenuBarOverflow({
               (menu) => ({
                 kind: "submenu" as const,
                 id: menu.id,
+                mnemonic: menu.mnemonic,
                 label: getMenuLabel(menu.id, menu.label),
                 items: menu.items,
               }),

@@ -10121,46 +10121,68 @@
       {
         "id": ".uno:PickList",
         "items": [
-          { "commandUrl": ".uno:AddDirect", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:Open", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:AddDirect", "kind": "command", "visible": true, "mnemonic": "N" },
+          { "commandUrl": ".uno:Open", "kind": "command", "visible": true, "mnemonic": "O" },
           { "kind": "separator" },
-          { "commandUrl": ".uno:SaveAs", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SaveAs", "kind": "command", "visible": true, "mnemonic": "A" },
           { "kind": "separator" },
-          { "commandUrl": ".uno:ExportTo", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ExportTo", "kind": "command", "visible": true, "mnemonic": "t" },
           { "kind": "separator" },
-          { "commandUrl": ".uno:Print", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:Print", "kind": "command", "visible": true, "mnemonic": "P" }
         ],
         "kind": "menu",
-        "label": "File"
+        "label": "File",
+        "mnemonic": "F"
       },
       {
         "id": ".uno:EditMenu",
         "items": [
-          { "commandUrl": ".uno:Undo", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:Redo", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:Undo", "kind": "command", "visible": true, "mnemonic": "U" },
+          { "commandUrl": ".uno:Redo", "kind": "command", "visible": true, "mnemonic": "R" },
           { "kind": "separator" },
-          { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+          { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+          { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
           { "kind": "separator" },
-          { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true, "mnemonic": "A" },
           { "kind": "separator" },
           {
             "commandUrl": "vnd.sun.star.findbar:FocusToFindbar",
             "kind": "command",
-            "visible": true
+            "visible": true,
+            "mnemonic": "F"
           },
-          { "commandUrl": ".uno:SearchDialog", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:GotoPage", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:SearchDialog",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "l"
+          },
+          { "commandUrl": ".uno:GotoPage", "kind": "command", "visible": true, "mnemonic": "o" },
           { "kind": "separator" },
           {
             "id": ".uno:ChangesMenu",
             "items": [
-              { "commandUrl": ".uno:TrackChanges", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:TrackChanges",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "R"
+              },
               { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": true },
               { "kind": "separator" },
-              { "commandUrl": ".uno:AcceptTrackedChanges", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:AcceptTrackedChanges",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "M"
+              },
+              {
+                "commandUrl": ".uno:PreviousTrackedChange",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "e"
+              },
               { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
               { "commandUrl": ".uno:AcceptTrackedChange", "kind": "command", "visible": true },
               {
@@ -10177,10 +10199,16 @@
               },
               { "commandUrl": ".uno:RejectAllTrackedChanges", "kind": "command", "visible": true },
               { "kind": "separator" },
-              { "commandUrl": ".uno:CommentChangeTracking", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:CommentChangeTracking",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "C"
+              }
             ],
             "kind": "menu",
-            "label": "Track Changes"
+            "label": "Track Changes",
+            "mnemonic": "g"
           },
           {
             "id": ".uno:EditCommentsMenu",
@@ -10195,71 +10223,126 @@
               { "commandUrl": ".uno:DeleteAllNotes", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Comment"
+            "label": "Comment",
+            "mnemonic": "n"
           },
           { "kind": "separator" },
-          { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:FieldDialog", "kind": "command", "visible": true }
+          {
+            "commandUrl": ".uno:EditHyperlink",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "H"
+          },
+          { "commandUrl": ".uno:FieldDialog", "kind": "command", "visible": true, "mnemonic": "i" }
         ],
         "kind": "menu",
-        "label": "Edit"
+        "label": "Edit",
+        "mnemonic": "E"
       },
       {
         "id": ".uno:ViewMenu",
         "items": [
-          { "commandUrl": ".uno:StatusBarVisible", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:StatusBarVisible",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "B"
+          },
           { "kind": "separator" },
           {
             "id": ".uno:RulerMenu",
             "items": [
-              { "commandUrl": ".uno:Ruler", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:Ruler", "kind": "command", "visible": true, "mnemonic": "R" },
               { "commandUrl": ".uno:VRuler", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Rulers"
+            "label": "Rulers",
+            "mnemonic": "R"
           },
           {
             "id": ".uno:GridsMenu",
             "items": [
-              { "commandUrl": ".uno:BaselineGridVisible", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:BaselineGridVisible",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "B"
+              }
             ],
             "kind": "menu",
-            "label": "Grids and Helplines"
+            "label": "Grids and Helplines",
+            "mnemonic": "i"
           },
           { "kind": "separator" },
-          { "commandUrl": ".uno:ShowAnnotations", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:ShowResolvedAnnotations", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:ShowAnnotations",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "n"
+          },
+          {
+            "commandUrl": ".uno:ShowResolvedAnnotations",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "n"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:Fieldnames", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:ShowHiddenParagraphs", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:Fieldnames", "kind": "command", "visible": true, "mnemonic": "F" },
+          {
+            "commandUrl": ".uno:ShowHiddenParagraphs",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "H"
+          },
           { "kind": "separator" },
           { "commandUrl": ".uno:Sidebar", "kind": "command", "visible": true },
           { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:Navigator", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:Navigator", "kind": "command", "visible": true, "mnemonic": "v" }
         ],
         "kind": "menu",
-        "label": "View"
+        "label": "View",
+        "mnemonic": "V"
       },
       {
         "id": ".uno:InsertMenu",
         "items": [
-          { "commandUrl": ".uno:InsertPagebreak", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:InsertPagebreak",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "P"
+          },
           {
             "id": ".uno:BreaksMenu",
             "items": [
               { "commandUrl": ".uno:InsertLinebreak", "kind": "command", "visible": true },
               { "kind": "separator" },
-              { "commandUrl": ".uno:InsertBreak", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:InsertBreak",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "B"
+              }
             ],
             "kind": "menu",
             "label": "More Breaks"
           },
           { "kind": "separator" },
-          { "commandUrl": ".uno:InsertGraphic", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:InsertGraphic",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "I"
+          },
           { "kind": "separator" },
           { "commandUrl": ".uno:InsertSection", "kind": "command", "visible": true },
           { "kind": "separator" },
-          { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:InsertAnnotation",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "n"
+          },
           {
             "id": ".uno:InsertFrameMenu",
             "items": [
@@ -10267,40 +10350,104 @@
               { "commandUrl": ".uno:InsertFrame", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Frame"
+            "label": "Frame",
+            "mnemonic": "F"
           },
           { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
           { "kind": "separator" },
-          { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:InsertReferenceField", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:HyperlinkDialog",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "H"
+          },
+          {
+            "commandUrl": ".uno:InsertBookmark",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "k"
+          },
+          {
+            "commandUrl": ".uno:InsertReferenceField",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "r"
+          },
           { "kind": "separator" },
           {
             "id": ".uno:InsertFieldCtrl",
             "kind": "menu",
             "label": "Field",
             "items": [
-              { "commandUrl": ".uno:InsertPageNumberField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertPageCountField", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:InsertPageNumberField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "P"
+              },
+              {
+                "commandUrl": ".uno:InsertPageCountField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "C"
+              },
               {
                 "commandUrl": ".uno:InsertPageCountInRangeField",
                 "kind": "command",
-                "visible": true
+                "visible": true,
+                "mnemonic": "R"
               },
-              { "commandUrl": ".uno:InsertDateField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertDateFieldVar", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:InsertDateField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "D"
+              },
+              {
+                "commandUrl": ".uno:InsertDateFieldVar",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "e"
+              },
               { "commandUrl": ".uno:InsertTimeField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertTitleField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertAuthorField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertTopicField", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:InsertTimeFieldVar",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "v"
+              },
+              {
+                "commandUrl": ".uno:InsertTitleField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "i"
+              },
+              {
+                "commandUrl": ".uno:InsertAuthorField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "A"
+              },
+              {
+                "commandUrl": ".uno:InsertTopicField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "S"
+              },
               { "kind": "separator" },
-              { "commandUrl": ".uno:InsertField", "kind": "command", "visible": true }
-            ]
+              {
+                "commandUrl": ".uno:InsertField",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "M"
+              }
+            ],
+            "mnemonic": "d"
           }
         ],
         "kind": "menu",
-        "label": "Insert"
+        "label": "Insert",
+        "mnemonic": "I"
       },
       {
         "id": ".uno:FormatMenu",
@@ -10320,7 +10467,8 @@
               { "commandUrl": ".uno:Shrink", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Text"
+            "label": "Text",
+            "mnemonic": "x"
           },
           {
             "id": ".uno:FormatSpacingMenu",
@@ -10329,14 +10477,20 @@
               { "commandUrl": ".uno:DecrementIndent", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Spacing"
+            "label": "Spacing",
+            "mnemonic": "S"
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:FormatPaintbrush", "kind": "command", "visible": true },
           { "commandUrl": ".uno:ResetAttributes", "kind": "command", "visible": true },
           { "kind": "separator" },
-          { "commandUrl": ".uno:FontDialog", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:ParagraphDialog", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:FontDialog", "kind": "command", "visible": true, "mnemonic": "h" },
+          {
+            "commandUrl": ".uno:ParagraphDialog",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "a"
+          },
           {
             "id": ".uno:FormatBulletsMenu",
             "items": [
@@ -10347,15 +10501,21 @@
               { "commandUrl": ".uno:DecrementLevel", "kind": "command", "visible": true },
               { "commandUrl": ".uno:IncrementLevel", "kind": "command", "visible": true },
               { "kind": "separator" },
-              { "commandUrl": ".uno:ContinueNumbering", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:ContinueNumbering",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "A"
+              }
             ],
             "kind": "menu",
-            "label": "Lists"
+            "label": "Lists",
+            "mnemonic": "t"
           },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true, "mnemonic": "P" },
           { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:EditRegion", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:EditRegion", "kind": "command", "visible": true, "mnemonic": "S" },
           { "kind": "separator" },
           {
             "id": ".uno:FormatImageMenu",
@@ -10368,13 +10528,15 @@
               { "commandUrl": ".uno:GraphicSizeCheck", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Image"
+            "label": "Image",
+            "mnemonic": "I"
           },
           {
             "id": ".uno:FormatFrameMenu",
             "items": [{ "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }],
             "kind": "menu",
-            "label": "Frame and Object"
+            "label": "Frame and Object",
+            "mnemonic": "j"
           },
           { "kind": "separator" },
           {
@@ -10386,49 +10548,89 @@
               { "commandUrl": ".uno:SetAnchorAtChar", "kind": "command", "visible": true },
               { "commandUrl": ".uno:SetAnchorToChar", "kind": "command", "visible": true },
               { "commandUrl": ".uno:SetAnchorToFrame", "kind": "command", "visible": true }
-            ]
+            ],
+            "mnemonic": "h"
           },
           {
             "id": ".uno:WrapMenu",
             "items": [
               { "commandUrl": ".uno:WrapOff", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:WrapOn", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:WrapIdeal", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:WrapOn", "kind": "command", "visible": true, "mnemonic": "P" },
+              {
+                "commandUrl": ".uno:WrapIdeal",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "O"
+              },
               { "commandUrl": ".uno:WrapLeft", "kind": "command", "visible": true },
               { "commandUrl": ".uno:WrapRight", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:WrapThrough", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:WrapThrough",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "T"
+              },
               {
                 "commandUrl": ".uno:WrapThroughTransparencyToggle",
                 "kind": "command",
-                "visible": true
+                "visible": true,
+                "mnemonic": "B"
               },
               { "kind": "separator" },
               { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:ContourDialog", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:ContourDialog",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "E"
+              },
               { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:TextWrap", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Wrap"
+            "label": "Wrap",
+            "mnemonic": "W"
           },
           {
             "id": ".uno:RotateFlipMenu",
             "items": [
-              { "commandUrl": ".uno:RotateLeft", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:RotateRight", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:Rotate180", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:RotateReset", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:RotateLeft",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "L"
+              },
+              {
+                "commandUrl": ".uno:RotateRight",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "R"
+              },
+              {
+                "commandUrl": ".uno:Rotate180",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "8"
+              },
+              {
+                "commandUrl": ".uno:RotateReset",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "o"
+              },
               { "kind": "separator" },
               { "commandUrl": ".uno:FlipVertical", "kind": "command", "visible": true },
               { "commandUrl": ".uno:FlipHorizontal", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Rotate or Flip"
+            "label": "Rotate or Flip",
+            "mnemonic": "a"
           }
         ],
         "kind": "menu",
-        "label": "Format"
+        "label": "Format",
+        "mnemonic": "o"
       },
       {
         "id": ".uno:FormatStylesMenu",
@@ -10443,7 +10645,8 @@
           { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
-        "label": "Styles"
+        "label": "Styles",
+        "mnemonic": "y"
       },
       {
         "id": ".uno:TableMenu",
@@ -10454,14 +10657,25 @@
             "items": [
               { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
               { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertRowDialog", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:InsertRowDialog",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "R"
+              },
               { "kind": "separator" },
               { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
               { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertColumnDialog", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:InsertColumnDialog",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "C"
+              }
             ],
             "kind": "menu",
-            "label": "Insert"
+            "label": "Insert",
+            "mnemonic": "I"
           },
           {
             "id": ".uno:TableDeleteMenu",
@@ -10471,7 +10685,8 @@
               { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Delete"
+            "label": "Delete",
+            "mnemonic": "D"
           },
           {
             "id": ".uno:TableSelectMenu",
@@ -10482,7 +10697,8 @@
               { "commandUrl": ".uno:SelectTable", "kind": "command", "visible": true }
             ],
             "kind": "menu",
-            "label": "Select"
+            "label": "Select",
+            "mnemonic": "S"
           },
           {
             "id": ".uno:TableAutoFitMenu",
@@ -10492,10 +10708,16 @@
               { "commandUrl": ".uno:SetOptimalRowHeight", "kind": "command", "visible": true },
               { "commandUrl": ".uno:DistributeRows", "kind": "command", "visible": true },
               { "kind": "separator" },
-              { "commandUrl": ".uno:SetColumnWidth", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:SetColumnWidth",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "C"
+              }
             ],
             "kind": "menu",
-            "label": "Size"
+            "label": "Size",
+            "mnemonic": "z"
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
@@ -10508,30 +10730,57 @@
           { "commandUrl": ".uno:TableNumberRecognition", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true, "mnemonic": "B" },
           { "kind": "separator" },
           {
             "id": ".uno:TableConvertMenu",
             "items": [
-              { "commandUrl": ".uno:ConvertTextToTable", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:ConvertTableToText", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:ConvertTextToTable",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "T"
+              },
+              {
+                "commandUrl": ".uno:ConvertTableToText",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "a"
+              }
             ],
             "kind": "menu",
-            "label": "Convert"
+            "label": "Convert",
+            "mnemonic": "C"
           },
-          { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:InsertFormula",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "r"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true, "mnemonic": "b" }
         ],
         "kind": "menu",
-        "label": "Table"
+        "label": "Table",
+        "mnemonic": "a"
       },
       {
         "id": ".uno:ToolsMenu",
         "items": [
-          { "commandUrl": ".uno:WordCountDialog", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:WordCountDialog",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "W"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:LineNumberingDialog", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:LineNumberingDialog",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "L"
+          },
           { "kind": "separator" },
           {
             "id": ".uno:UpdateMenu",
@@ -10539,16 +10788,28 @@
               { "commandUrl": ".uno:Repaginate", "kind": "command", "visible": true },
               { "commandUrl": ".uno:UpdateSelectedField", "kind": "command", "visible": true },
               { "commandUrl": ".uno:ConvertSelectedField", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:UpdateFields", "kind": "command", "visible": true }
+              {
+                "commandUrl": ".uno:UpdateFields",
+                "kind": "command",
+                "visible": true,
+                "mnemonic": "F"
+              }
             ],
             "kind": "menu",
-            "label": "Update"
+            "label": "Update",
+            "mnemonic": "U"
           },
           { "kind": "separator" },
-          { "commandUrl": ".uno:OptionsTreeDialog", "kind": "command", "visible": true }
+          {
+            "commandUrl": ".uno:OptionsTreeDialog",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "O"
+          }
         ],
         "kind": "menu",
-        "label": "Tools"
+        "label": "Tools",
+        "mnemonic": "T"
       }
     ],
     "numobjectbar": [

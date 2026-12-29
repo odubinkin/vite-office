@@ -11,7 +11,13 @@ import {
 } from "react";
 import { useMenuDragRelease } from "./use-menu-drag-release";
 import { shortcutLabel } from "../accelerators/keymapping";
-import { popupKeyTarget, popupDestination, focusPopupEntry } from "./menu-popup-navigation";
+import { menuMnemonicMatch } from "./menu-mnemonics";
+import {
+  popupEntries,
+  popupKeyTarget,
+  popupDestination,
+  focusPopupEntry,
+} from "./menu-popup-navigation";
 import { flushSync } from "react-dom";
 import {
   MenuPopupPointer,
@@ -39,6 +45,7 @@ export interface MenuCommandResource {
 export type CommandMenuItemPlacement =
   | Readonly<{
       commandId: string;
+      readonly mnemonic?: string | undefined;
       kind: "command";
       label?: string | undefined;
       showsDialog?: boolean;
@@ -46,6 +53,7 @@ export type CommandMenuItemPlacement =
   | Readonly<{ kind: "separator" }>
   | Readonly<{
       id: string;
+      readonly mnemonic?: string | undefined;
       items: readonly CommandMenuItemPlacement[];
       kind: "submenu";
       commandId?: string;
@@ -54,6 +62,7 @@ export type CommandMenuItemPlacement =
 
 /** Generic generated top-level menu placement. */
 export interface CommandMenuPlacement {
+  readonly mnemonic?: string | undefined;
   readonly id: string;
   readonly items: readonly CommandMenuItemPlacement[];
   readonly label: string;
@@ -129,8 +138,6 @@ function CommandMenuBarContent({
   const ignoreFirstMove = useRef(true);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const typeahead = useRef("");
-  const typeaheadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingMenuPreselection = useRef<boolean | undefined>(undefined);
   const pendingSubmenuFocus = useRef<Readonly<{ id: string; preSelectFirst: boolean }> | undefined>(
     undefined,
@@ -249,15 +256,6 @@ function CommandMenuBarContent({
   );
 
   useEffect(
-    /** Clears the typeahead timer when the menubar unmounts. @returns Timer cleanup. */ function clearTypeaheadOnUnmount(): () => void {
-      return /** Clears the retained timeout. @returns Nothing. */ () => {
-        if (typeaheadTimer.current !== undefined) clearTimeout(typeaheadTimer.current);
-      };
-    },
-    [],
-  );
-
-  useEffect(
     /** Focuses a mounted popup and preselects its first item only for keyboard opening. @returns Nothing. */
     function focusOpenedSubmenu(): void {
       const request = pendingSubmenuFocus.current;
@@ -354,6 +352,16 @@ function CommandMenuBarContent({
       event.preventDefault();
       closeMenu(true, openMenuIndex === undefined);
       if (event.key === "F6") focusDocument?.();
+    } else if (isMnemonicKey(event)) {
+      const entries = triggerRefs.current.filter(
+        /** Keeps mounted roots. @param entry - Trigger ref. @returns Whether mounted. */
+        (entry): entry is HTMLButtonElement => entry !== null,
+      );
+      const match = menuMnemonicMatch(entries, event.key, event.currentTarget);
+      if (match) {
+        event.preventDefault();
+        openMenu(triggerRefs.current.indexOf(match.entry as HTMLButtonElement), true);
+      }
     }
   }
 
@@ -404,26 +412,23 @@ function CommandMenuBarContent({
       event.preventDefault();
       if (menu.dataset.submenu !== undefined) closePopup(menu);
       else openMenu((menuIndex - 1 + menus.length) % menus.length, true);
-    } else if (event.key.length === 1 && /\S/.test(event.key)) {
-      typeahead.current += event.key.toLocaleLowerCase();
-      if (typeaheadTimer.current !== undefined) clearTimeout(typeaheadTimer.current);
-      typeaheadTimer.current = setTimeout(
-        /** Clears the accumulated typeahead prefix. @returns Nothing. */ () => {
-          typeahead.current = "";
-        },
-        500,
+    } else if (isMnemonicKey(event)) {
+      const match = menuMnemonicMatch(popupEntries(menu), event.key, target);
+      if (!match) return;
+      event.preventDefault();
+      const entry = match.entry;
+      if (match.unique && !entry.dataset.submenuTrigger) {
+        entry.click();
+        return;
+      }
+      markMenuItem(menu, entry);
+      focusPopupEntry(menu, entry);
+      const submenu = items.find(
+        /** Resolves the matching submenu at this depth only. @param item - Resource. @returns Match. */
+        (item) => item.kind === "submenu" && item.id === entry.dataset.submenuTrigger,
       );
-      const candidates = [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter(
-        /** Retains enabled direct menu children for typeahead. @param item - Menu item candidate. @returns Whether it belongs to this menu. */ (
-          item,
-        ) => !item.hasAttribute("disabled") && item.closest('[role="menu"]') === menu,
-      );
-      const match = candidates.find(
-        /** Matches the accumulated typeahead prefix. @param item - Menu item candidate. @returns Whether its label starts with the prefix. */ (
-          item,
-        ) => item.textContent?.trim().toLocaleLowerCase().startsWith(typeahead.current),
-      );
-      if (match) focusPopupEntry(menu, match);
+      if (submenu?.kind === "submenu")
+        openSubmenu(submenu, true, entry, Number(menu.dataset.menuDepth));
     }
   }
 
@@ -475,6 +480,8 @@ function CommandMenuBarContent({
               aria-haspopup="menu"
               className="flex w-full items-center rounded-md px-2 py-2 text-left text-sm text-slate-700 data-[popup-highlighted]:bg-slate-100 disabled:opacity-45"
               data-submenu-trigger={item.id}
+              data-menu-label={label}
+              data-mnemonic={item.mnemonic}
               onMouseDown={
                 /** Opens the submenu on press, before a drag into its children. @param event - Trigger press. @returns Nothing. */
                 (event) => {
@@ -656,6 +663,8 @@ function CommandMenuBarContent({
                     : undefined
                 }
                 aria-label={label}
+                data-menu-label={label}
+                data-mnemonic={menu.mnemonic}
                 onMouseDown={
                   /** MenuBarWindow toggles the popup before mouse release. @param event - Root press. @returns Nothing. */
                   (event) => {
@@ -864,6 +873,8 @@ export function BindingsMenuCommand({
   return (
     <button
       aria-checked={isCheckable ? isChecked : undefined}
+      data-menu-label={label}
+      data-mnemonic={item.mnemonic}
       aria-description={presentation.historyComment}
       aria-label={presentation.historyComment ? resource.label : undefined}
       aria-keyshortcuts={resource.shortcuts[0]}
@@ -906,4 +917,15 @@ function focusMenuItem(container: HTMLElement, direction: string, current?: HTML
   if (!item) return;
   markMenuItem(container, item);
   focusPopupEntry(container, item);
+}
+
+/** Excludes shortcuts and composition from character selection. @param event - Menu input. @returns Whether a letter can select an entry. */
+function isMnemonicKey(event: React.KeyboardEvent): boolean {
+  return (
+    event.key.length === 1 &&
+    /\S/.test(event.key) &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.nativeEvent.isComposing
+  );
 }

@@ -9,6 +9,7 @@ import generated from "../calc-ui.generated.json" with { type: "json" };
 interface ResourceNode {
   readonly kind: string;
   readonly id?: string;
+  readonly mnemonic?: string;
   readonly label?: string;
   readonly commandUrl?: string;
   readonly visible?: boolean;
@@ -27,6 +28,7 @@ function adaptItems(nodes: readonly ResourceNode[]): CommandMenuItemPlacement[] 
           kind: "submenu",
           id: node.id as string,
           label: node.label as string,
+          mnemonic: node.mnemonic,
           items: adaptItems(node.items as readonly ResourceNode[]),
         };
       const commandId = node.commandUrl as string;
@@ -35,6 +37,7 @@ function adaptItems(nodes: readonly ResourceNode[]): CommandMenuItemPlacement[] 
       return {
         kind: "command",
         commandId: target ?? commandId,
+        mnemonic: node.mnemonic,
         label: node.label ?? (target ? resource.label : undefined),
         showsDialog: node.showsDialog ?? resource.showsDialog,
       };
@@ -76,6 +79,7 @@ export const calcMenus: readonly CommandMenuPlacement[] = (
   ) => ({
     id: menu.id as string,
     label: menu.label as string,
+    mnemonic: menu.mnemonic,
     items: adaptItems(menu.items as readonly ResourceNode[]),
   }),
 );

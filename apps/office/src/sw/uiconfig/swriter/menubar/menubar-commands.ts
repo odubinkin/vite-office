@@ -38,12 +38,13 @@ export const writerUserCommands: readonly Readonly<{
 
 /** Structural view of recursive nodes inferred too broadly from generated JSON. */
 type GeneratedMenuNode =
-  | Readonly<{ kind: "command"; commandUrl: string }>
+  | Readonly<{ kind: "command"; commandUrl: string; mnemonic?: string }>
   | Readonly<{ kind: "separator" }>
   | GeneratedMenu;
 
 /** One generated recursive menu. */
 interface GeneratedMenu {
+  readonly mnemonic?: string;
   readonly id: string;
   readonly items: readonly GeneratedMenuNode[];
   readonly kind: "menu";
@@ -78,6 +79,7 @@ function adaptItems(
         return [
           {
             commandId: commandUrl,
+            mnemonic: node.mnemonic,
             kind: "command",
             ...(resource.showsDialog ? { showsDialog: true } : {}),
             ...((contextualLabels ||
@@ -98,6 +100,7 @@ function adaptItems(
           items: adaptItems(node.items, node.id === WRITER_COMMAND_IDS.anchorMenu),
           kind: "submenu",
           label: node.label,
+          mnemonic: node.mnemonic,
         },
       ];
     },
@@ -121,6 +124,7 @@ export const writerMenuPlacements: readonly WriterMenuPlacement[] = generatedMen
       id: resourceId(menu.id),
       items: adaptItems(menu.items, false, resourceId(menu.id) === "formatstylesmenu"),
       label: menu.label,
+      mnemonic: menu.mnemonic,
     };
   },
 );

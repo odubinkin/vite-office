@@ -3,6 +3,7 @@
 export interface WriterCommandPlacement {
   readonly commandId: string;
   readonly kind: "command";
+  readonly mnemonic?: string | undefined;
   readonly label?: string;
   readonly showsDialog?: boolean;
 }
@@ -13,6 +14,7 @@ export interface WriterSubmenuPlacement {
   readonly id: string;
   readonly items: readonly WriterMenuItemPlacement[];
   readonly kind: "submenu";
+  readonly mnemonic?: string | undefined;
   readonly label: string;
 }
 
@@ -29,6 +31,7 @@ export type WriterMenuItemPlacement =
 export interface WriterMenuPlacement {
   readonly id: string;
   readonly items: readonly WriterMenuItemPlacement[];
+  readonly mnemonic?: string | undefined;
   readonly label: string;
 }
 

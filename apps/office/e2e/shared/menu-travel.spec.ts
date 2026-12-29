@@ -115,3 +115,23 @@ for (const suite of ["writer", "calc"]) {
     await expect(menu).toHaveCount(0);
   });
 }
+
+for (const suite of ["writer", "calc"]) {
+  test(`${suite} follows pinned menu mnemonics beyond the first letter`, /** Checks F10 travel and Edit > Select All with real resources. @param fixtures - Browser fixture. @param fixtures.page - Office window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/" + suite);
+    const bar = page.getByRole("menubar");
+    await expect(bar).toBeVisible();
+    await page.keyboard.press("F10");
+    await page.keyboard.press("o");
+    await expect(page.getByRole("menu", { name: "Format menu", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("F10");
+    await page.keyboard.press("e");
+    const edit = page.getByRole("menu", { name: "Edit menu", exact: true });
+    await expect(edit).toBeVisible();
+    await page.keyboard.press("a");
+    await expect(edit).toHaveCount(0);
+  });
+}

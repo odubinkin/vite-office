@@ -6,6 +6,7 @@ import {
   findEnglishLabelProperty,
   findShortcuts,
   stripMnemonic,
+  withMenuMnemonics,
 } from "./office-ui-command-catalog";
 import {
   findArgumentSchema,
@@ -914,7 +915,7 @@ const augmentedMenu = addBrowserMenuExtensions(
   ),
 );
 const surfaces = {
-  menubar: augmentedMenu,
+  menubar: withMenuMnemonics(augmentedMenu, genericCommands, writerCommands),
   numobjectbar: resourceGraphs[resourcePaths[3]]?.nodes ?? [],
   popupInsertField: insertField.items,
   popupText: resourceGraphs[resourcePaths[4]]?.nodes ?? [],

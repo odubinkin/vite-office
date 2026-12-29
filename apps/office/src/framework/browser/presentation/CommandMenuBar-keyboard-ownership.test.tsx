@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { BrowserCommandSource } from "./command-surface";
+import { menuMnemonics, menuMnemonicMatch } from "./menu-mnemonics";
 import { CommandMenuBar, type MenuCommandResource } from "./CommandMenuBar";
 
 /** Renders app-owned commands with distinct labels and a disabled sibling. @param semantics - Command presentation kind. @returns Mounted fixture and dispatch spy. */
@@ -65,9 +66,9 @@ function renderOwnedMenu(semantics: MenuCommandResource["semantics"] = "action")
               kind: "submenu",
               label: "Nested",
               items: [
-                { kind: "command", commandId: "beta" },
+                { kind: "command", commandId: "beta", mnemonic: "a" },
                 { kind: "command", commandId: "disabled" },
-                { kind: "command", commandId: "bravo" },
+                { kind: "command", commandId: "bravo", mnemonic: "a" },
               ],
             },
           ],
@@ -163,21 +164,54 @@ describe("popup keyboard ownership", /** Groups event ownership regressions. @re
     expect(fixture.execute).not.toHaveBeenCalled();
   });
 
-  it("appends each nested typeahead key once", /** Verifies that bubbling does not duplicate the prefix. @returns Nothing. */ function consumesNestedPrefixOnce(): void {
-    vi.useFakeTimers();
+  it("cycles duplicate mnemonic matches in the owning popup", /** Checks wraparound and the absence of dispatch. @returns Nothing. */ function cyclesMatches(): void {
     const fixture = renderOwnedMenu();
-    try {
-      openNestedMenu();
-      const beta = screen.getByRole("menuitem", { name: "Beta" });
-      beta.focus();
-      fireEvent.keyDown(beta, { key: "b" });
-      expect(beta).toHaveFocus();
-      fireEvent.keyDown(beta, { key: "r" });
-      expect(screen.getByRole("menuitem", { name: "Bravo" })).toHaveFocus();
-      expect(fixture.execute).not.toHaveBeenCalled();
-    } finally {
-      fixture.unmount();
-      vi.useRealTimers();
-    }
+    openNestedMenu();
+    const beta = screen.getByRole("menuitem", { name: "Beta" });
+    const bravo = screen.getByRole("menuitem", { name: "Bravo" });
+    fireEvent.keyDown(beta, { key: "A" });
+    expect(bravo).toHaveFocus();
+    fireEvent.keyDown(bravo, { key: "a" });
+    expect(beta).toHaveFocus();
+    fireEvent.keyDown(beta, { key: "d" });
+    expect(beta).toHaveFocus();
+    expect(fixture.execute).not.toHaveBeenCalled();
   });
+
+  it("opens a submenu and executes a unique access key only in that popup", /** Exercises generated keys and nested dispatch. @returns Nothing. */ function dispatchesOnce(): void {
+    const fixture = renderOwnedMenu();
+    const popup = screen.getByRole("menu", { name: "Format menu" });
+    fireEvent.keyDown(popup, { key: "n" });
+    const beta = screen.getByRole("menuitem", { name: "Beta" });
+    expect(beta).toHaveFocus();
+    fireEvent.keyDown(beta, { key: "r" });
+    expect(fixture.execute).not.toHaveBeenCalled();
+    fireEvent.keyDown(beta, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Nested" }), { key: "r" });
+    expect(fixture.execute).toHaveBeenCalledExactlyOnceWith("root", fixture.arguments_);
+  });
+});
+
+it("reserves explicit keys before trying word initials and rare letters", /** Compares the two VCL allocation passes with disabled and duplicate entries. @returns Nothing. */ function assignsKeys(): void {
+  /** Creates one rendered row. @param label - Menu text. @param key - Explicit mnemonic. @param disabled - Availability. @returns Button. */
+  function row(label: string, key?: string, disabled = false): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.dataset.menuLabel = label;
+    if (key) button.dataset.mnemonic = key;
+    button.disabled = disabled;
+    return button;
+  }
+  const saveAs = row("Save As"),
+    select = row("Select", "e");
+  const entries = [
+    saveAs,
+    row("Search"),
+    row("Settings", "S", true),
+    select,
+    row("Send", "e", true),
+    row("Record"),
+  ];
+  expect(menuMnemonics(entries)).toEqual(["a", "h", "s", "e", "e", "r"]);
+  expect(menuMnemonicMatch(entries, "S", saveAs)).toBeUndefined();
+  expect(menuMnemonicMatch(entries, "E", saveAs)).toEqual({ entry: select, unique: true });
 });

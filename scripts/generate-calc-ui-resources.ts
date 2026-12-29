@@ -13,6 +13,7 @@ import {
   findEnglishLabelProperty,
   findShortcuts,
   stripMnemonic,
+  withMenuMnemonics,
   findCommandPropertyBits,
   decodeXml,
 } from "./office-ui-command-catalog";
@@ -247,7 +248,10 @@ const projected = Object.fromEntries(
           }),
         ),
       );
-      const nodes = name === "menubar" ? graph.nodes.map(attachCalcPopups) : graph.nodes;
+      const nodes =
+        name === "menubar"
+          ? withMenuMnemonics(graph.nodes.map(attachCalcPopups), ...catalogs)
+          : graph.nodes;
       for (const url of collectResourceCommands(nodes))
         if (commands[url] === undefined) throw new Error(`Missing Calc command resource: ${url}`);
       return [name, nodes];
