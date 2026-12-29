@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291408-WQVZZP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:15:19.140Z",
+  "verdict": "pass",
+  "summary": "Honor Scroll Lock during Calc grid travel across hidden and merged cells",
+  "evaluated_sha": "5832db638302e9eb14332df99207db41019feaab",
+  "blueprint_digest": "3afa127ca4d11c2344b456fd53213996456c74b3c1a974efa9dec5b2e98ef592",
+  "findings": [
+    "Passed 75 focused Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291408-WQVZZP/README.md",
+    "5832db638302e9eb14332df99207db41019feaab"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
