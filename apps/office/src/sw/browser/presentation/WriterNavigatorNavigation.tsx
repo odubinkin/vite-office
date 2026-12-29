@@ -33,9 +33,26 @@ export function WriterNavigatorNavigation({
     /** Selects the current native tooltip pair. @param item - Chooser item. @returns Whether this is the chosen element. */
     ([id]) => id === type,
   );
-  const [pageDraft, setPageDraft] = useState<string>();
+  // Strings are uncommitted keyboard input. A numeric step is already applied
+  // and stays visible until the asynchronous canvas scroll catches up.
+  const [entry, setEntry] = useState<{ origin: number; value: string | number }>();
   const visiblePage = view.GetVisiblePageNumbers()?.first;
   const page = tree.GetPageState();
+  const currentPage = visiblePage ?? page.current;
+  // FN_STAT_PAGE and FN_NAV_ELEMENT replace stale drafts with the visible page.
+  if (entry && (type !== SwNavigationElement.Page || entry.origin !== currentPage))
+    setEntry(undefined);
+
+  /** Commits a bounded spin value without taking focus from the Navigator. @param requested - Entered page or spin target. @returns Nothing. */
+  function goToPage(requested: number): void {
+    if (!Number.isFinite(requested)) {
+      setEntry(undefined);
+      return;
+    }
+    const target = Math.max(1, Math.min(page.count, Math.trunc(requested)));
+    if (view.MoveToPhysicalPage(target)) setEntry({ origin: currentPage, value: target });
+  }
+
   /** Executes the native movement slot and reveals the result. @param forward - True for next. @returns Nothing. */
   function move(forward: boolean): void {
     if (type === SwNavigationElement.Page) editingHost.current?.focus({ preventScroll: true });
@@ -93,25 +110,53 @@ export function WriterNavigatorNavigation({
           type="number"
           min={1}
           max={page.count}
-          value={pageDraft ?? visiblePage ?? page.current}
+          value={entry?.value ?? currentPage}
+          title={label("go-to-page", "Go to page")}
           aria-label={label("go-to-page", "Go to page")}
           className="w-14 rounded border border-slate-300 px-1 text-sm"
           onChange={
-            /** Retains an unsubmitted physical page number. @param event - Browser input. @returns Nothing. */
-            (event) => setPageDraft(event.currentTarget.value)
+            /** Native spin buttons send a plain input event. Text edits wait for activation or blur. @param event - Input change. @returns Nothing. */
+            (event) => {
+              if (event.nativeEvent.type === "input" && !(event.nativeEvent instanceof InputEvent))
+                goToPage(event.currentTarget.valueAsNumber);
+              else setEntry({ origin: currentPage, value: event.currentTarget.value });
+            }
+          }
+          onBlur={
+            /** Commit only pending edits, leaving an untouched cursor in place. @param event - Focus departure. @returns Nothing. */
+            (event) => {
+              if (typeof entry?.value !== "string") return;
+              const requested = event.currentTarget.valueAsNumber;
+              setEntry(undefined);
+              if (!Number.isFinite(requested)) return;
+              // Allow Tab to finish transferring focus before Writer restores its DOM selection.
+              const field = event.currentTarget;
+              window.setTimeout(() => {
+                if (field.isConnected) goToPage(requested);
+              }, 0);
+            }
           }
           onKeyDown={
-            /** Sends an explicit page jump to the model cursor. @param event - Browser key. @returns Nothing. */
+            /** Applies the Navigator adjustment increments without scrolling the panel. @param event - Spin key. @returns Nothing. */
             (event) => {
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              const requested = event.currentTarget.valueAsNumber;
-              if (!Number.isFinite(requested)) return;
-              const number = Math.max(1, Math.min(page.count, Math.trunc(requested)));
-              if (view.MoveToPhysicalPage(number)) {
-                setPageDraft(undefined);
-                editingHost.current?.focus({ preventScroll: true });
+              if (
+                event.nativeEvent.isComposing ||
+                event.altKey ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey
+              )
+                return;
+              const value = event.currentTarget.valueAsNumber;
+              if (event.key === "Enter") {
+                event.preventDefault();
+                goToPage(value);
+                return;
               }
+              const step = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[event.key];
+              if (step === undefined) return;
+              event.preventDefault();
+              goToPage((Number.isFinite(value) ? value : currentPage) + step);
             }
           }
         />

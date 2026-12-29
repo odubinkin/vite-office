@@ -1014,3 +1014,62 @@ test("Writer Navigator keeps the focused category visible at compact sizes", /**
   await expect(panel).toBeHidden();
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
 });
+
+for (const mode of ["step", "blur"] as const)
+  test(`Writer Navigator page field updates the physical page on ${mode}`, /** Verifies value changes while the input has focus and after it loses focus. @param fixtures - Browser fixtures. @param fixtures.page - Writer view. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const body = page.getByLabel("Writer document body", { exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    await page.keyboard.insertText("First page");
+    for (const label of ["Second page", "Third page"]) {
+      await page.getByRole("button", { name: "Page Break", exact: true }).click();
+      await page.keyboard.insertText(label);
+    }
+    const sheets = body.locator("[data-writer-page]");
+    await expect(sheets).toHaveCount(3);
+    await page.keyboard.press("Control+Home");
+    await expect(sheets.first()).toBeInViewport();
+    await page.keyboard.press("F5");
+    const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+    const input = navigator.getByRole("spinbutton", { name: "Go to page" });
+    const next = navigator.getByRole("button", { name: "Next page", exact: true });
+    await expect(input).toHaveValue("1");
+    if (mode === "step") {
+      const bounds = await input.boundingBox();
+      if (!bounds) throw Error("Missing Navigator spin field");
+      await input.click({ position: { x: bounds.width - 10, y: bounds.height * 0.32 } });
+      await expect(sheets.nth(1)).toBeInViewport({ timeout: 2000 });
+      await input.press("ArrowDown");
+      await expect(sheets.first()).toBeInViewport({ timeout: 2000 });
+      await input.press("ArrowUp");
+      await expect(sheets.nth(1)).toBeInViewport({ timeout: 2000 });
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue("2");
+      await input.press("PageUp");
+      await expect(sheets.last()).toBeInViewport({ timeout: 2000 });
+      await expect(input).toHaveValue("3");
+      await input.press("ArrowDown");
+      await expect(sheets.nth(1)).toBeInViewport({ timeout: 2000 });
+      await input.press("PageDown");
+      await expect(sheets.first()).toBeInViewport({ timeout: 2000 });
+      await expect(input).toHaveValue("1");
+    } else {
+      await input.fill("99");
+      await input.press("Tab");
+      await expect(next).toBeFocused({ timeout: 2000 });
+      await expect(sheets.last()).toBeInViewport({ timeout: 2000 });
+      await expect(input).toHaveValue("3");
+      await input.fill("");
+      await input.press("Tab");
+      await expect(input).toHaveValue("3", { timeout: 2000 });
+      await next.click();
+      await expect(input).toHaveValue("1", { timeout: 2000 });
+      await expect(sheets.first()).toBeInViewport();
+      await input.fill("2");
+      await input.press("Enter");
+      await expect(sheets.nth(1)).toBeInViewport();
+      await expect(input).toHaveValue("2");
+    }
+  });
