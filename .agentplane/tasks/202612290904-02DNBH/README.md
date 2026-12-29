@@ -1,10 +1,11 @@
 ---
 id: "202612290904-02DNBH"
 title: "Audit Writer selection boundaries in merged and protected tables"
-status: "DOING"
+result_summary: "Resolve Writer Select Table endpoints through visible table content"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f55410621c86bef09234094bede4dc48cb862dc8"
   findings:
     - "Passed 61 focused Writer tests and 8 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f55410621c86bef09234094bede4dc48cb862dc8"
+  message: "🐛 02DNBH code: Resolve Writer Select Table endpoints through visible table content"
 comments:
   -
     author: "CODER"
     body: "Start: Check scrolling and focus across Writer table selection boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Passed 61 focused Writer tests and 8 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 61 focused Writer tests and 8 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T09:21:53.544Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 61 focused Writer tests and 8 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T09:18:32.892Z"
+doc_updated_at: "2026-12-29T09:21:53.545Z"
 doc_updated_by: "CODER"
 description: "Compare connected row and column selection with pinned table cursor rules. Verify and correct boundary handling and subsequent keyboard travel."
 sections:
