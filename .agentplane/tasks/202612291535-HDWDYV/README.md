@@ -1,10 +1,11 @@
 ---
 id: "202612291535-HDWDYV"
 title: "Align Calc function wizard and document properties notebook behavior"
-status: "DOING"
+result_summary: "Preserve Calc wizard argument selections and align wizard and properties tab travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8625d5e0fbae6298c5d9b46dbc16fe35adeda18b"
   findings:
     - "Passed 8 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8625d5e0fbae6298c5d9b46dbc16fe35adeda18b"
+  message: "🐛 HDWDYV code: Preserve Calc wizard argument selections and align wizard and properties tab travel"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc function wizard and document properties surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 8 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 8 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:41:19.380Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 8 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:40:12.836Z"
+doc_updated_at: "2026-12-29T15:41:19.381Z"
 doc_updated_by: "CODER"
 description: "Audit keyboard travel, focus and compact layout in existing Calc function wizard and document properties. Preserve sheet range selection and verify with targeted browser tests."
 sections:
