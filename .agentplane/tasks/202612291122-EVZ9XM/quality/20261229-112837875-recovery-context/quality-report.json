@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291122-EVZ9XM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T11:28:37.875Z",
+  "verdict": "pass",
+  "summary": "Keep Writer selection visible across merged cell page fragments",
+  "evaluated_sha": "10e3652bc0af6ced6b67b65dc212e472b9522ee8",
+  "blueprint_digest": "aa864776ea6b8ebc8995e7a7869c715ab61062464257415306a7e558cf732daa",
+  "findings": [
+    "Passed 102 targeted Writer tests in 11 files, 9 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291122-EVZ9XM/README.md",
+    "10e3652bc0af6ced6b67b65dc212e472b9522ee8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
