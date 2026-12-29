@@ -1,10 +1,11 @@
 ---
 id: "202612291900-53RBEQ"
 title: "Align number format entry selection and editing with CUI"
-status: "DOING"
+result_summary: "Retain pending number format comments across code and option edits"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1c0b5c569364bf41958928431c958237a8abb4a1"
   findings:
     - "Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1c0b5c569364bf41958928431c958237a8abb4a1"
+  message: "🐛 53RBEQ code: Retain pending number format comments across code and option edits"
 comments:
   -
     author: "CODER"
     body: "Start: Preserve pending comments through code and digit edits including temporary empty input. Isolate existing entries and suppress the default user-defined placeholder on implicit Add. Cover Calc and Writer transitions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:04:42.114Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:03:35.856Z"
+doc_updated_at: "2026-12-29T19:04:42.115Z"
 doc_updated_by: "CODER"
 description: "Audit and correct the existing shared Numbers editor selection and user format transitions against pinned CUI and cover both dialog hosts."
 sections:
