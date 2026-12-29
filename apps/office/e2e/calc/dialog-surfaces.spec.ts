@@ -200,3 +200,46 @@ test("Calc name dialogs keep actions visible and preserve grid picking", /** Exe
     await expect(panel).toBeHidden();
   }
 });
+
+test("Calc keeps Consolidate references and actions usable on compact screens", /** Checks the expanded options and collapsed reference picker. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Consolidate/u }).click();
+  const panel = page.getByRole("dialog", { name: "Consolidate" });
+  await panel.locator("summary").click();
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  for (const [width, height] of [
+    [640, 360],
+    [320, 600],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(ok).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await checkPanel(panel);
+    for (const name of ["Source data ranges", "Copy results to"]) {
+      const input = panel.getByRole("textbox", { name });
+      await input.scrollIntoViewIfNeeded();
+      expect((await input.boundingBox())?.width).toBeGreaterThan(120);
+      await expect(input).toBeInViewport({ ratio: 1 });
+    }
+    await panel.getByRole("checkbox", { name: "Link to source data" }).check();
+    await expect(ok).toBeInViewport({ ratio: 1 });
+  }
+  const source = panel.getByRole("textbox", { name: "Source data ranges" });
+  await source.fill("$Unknown.$A$1:$A$2");
+  await panel.getByRole("button", { name: "Add", exact: true }).click();
+  const warning = panel.getByRole("alertdialog", { name: "Invalid sheet reference." });
+  await expect(warning).toBeInViewport({ ratio: 1 });
+  await warning.getByRole("button", { name: "OK" }).click();
+  await expect(source).toBeFocused();
+  await expect(source).toBeInViewport({ ratio: 1 });
+  await panel.getByRole("button", { name: "Shrink Source data ranges" }).click();
+  await expect(panel.getByRole("textbox", { name: "Source data ranges" })).toBeInViewport({
+    ratio: 1,
+  });
+  await panel.getByRole("button", { name: "Expand Source data ranges" }).click();
+  await panel.getByRole("button", { name: "Cancel" }).click();
+  await expect(panel).toBeHidden();
+});

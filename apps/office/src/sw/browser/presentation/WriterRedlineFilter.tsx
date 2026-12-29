@@ -33,7 +33,7 @@ export function WriterRedlineFilter({
       next: WriterRedlineFilterState[K],
     ) => onChange({ ...value, [key]: next });
   return (
-    <div className="grid grid-cols-[max-content_1fr] items-start gap-3">
+    <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[max-content_minmax(0,1fr)]">
       <label>
         <input
           type="checkbox"
@@ -46,7 +46,7 @@ export function WriterRedlineFilter({
         />{" "}
         {text("date", "Date")}
       </label>
-      <div className="grid gap-2">
+      <div className="grid min-w-0 grid-cols-1 gap-2">
         <select
           aria-label={text("date-condition", "Date Condition")}
           disabled={!value.date}
@@ -68,7 +68,7 @@ export function WriterRedlineFilter({
           )}
         </select>
         {value.condition !== "since saving" && (
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             <input
               aria-label={text("start-date", "Start Date")}
               type="date"
@@ -108,7 +108,7 @@ export function WriterRedlineFilter({
           </div>
         )}
         {value.condition === "between" && (
-          <label className="flex items-center gap-1">
+          <label className="flex flex-wrap items-center gap-1">
             {text("and", "and")}
             <input
               aria-label={text("end-date", "End Date")}

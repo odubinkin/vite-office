@@ -76,7 +76,7 @@ export function WriterWordCountDialog({
     <div
       aria-label={title}
       role="dialog"
-      className="fixed top-28 right-4 z-40 w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-slate-300 bg-white shadow-xl"
+      className="office-dialog-panel fixed top-28 right-4 z-[55] w-[min(28rem,calc(100vw-2rem))]"
       onKeyDown={
         /** Closes the modeless child when Escape originates inside it. @param event - Child keyboard event. @returns Nothing. */ (
           event,
@@ -88,8 +88,8 @@ export function WriterWordCountDialog({
       }
     >
       <WriterDialogHeader title={title} onClose={onClose} />
-      <div className="writer-dialog-content">
-        <table className="w-full text-sm tabular-nums">
+      <div className="writer-dialog-content grid-cols-1 max-sm:!px-3">
+        <table className="w-full text-sm tabular-nums [overflow-wrap:anywhere]">
           <thead>
             <tr>
               <td />

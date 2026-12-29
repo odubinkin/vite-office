@@ -388,7 +388,7 @@ export function WriterManageChangesDialog({
       ref={dialog}
       role="dialog"
       aria-label={title}
-      className="fixed top-28 right-4 z-40 w-[min(43rem,calc(100vw-2rem))] rounded-lg border border-slate-300 bg-white shadow-xl"
+      className="office-dialog-panel fixed top-28 right-4 z-[55] w-[min(43rem,calc(100vw-2rem))]"
       onKeyDown={
         /** Closes the context menu or modeless dialog on Escape. @param e - Browser event. @returns Nothing. */ (
           e,
@@ -401,7 +401,7 @@ export function WriterManageChangesDialog({
       }
     >
       <WriterDialogHeader title={title} onClose={onClose} />
-      <div className="writer-dialog-content">
+      <div className="writer-dialog-content grid-cols-1 max-sm:!px-3">
         <div
           role="tablist"
           aria-label={title}
