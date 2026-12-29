@@ -1,10 +1,11 @@
 ---
 id: "202612292312-BZJJKJ"
 title: "Align Calc paragraph arrow travel with EditEngine"
-status: "DOING"
+result_summary: "Preserve Calc edit column across empty paragraphs and wrapped lines"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "329d2a7457d033597786db2053d78d8d2d6ce246"
   findings:
     - "Passed 56 targeted Calc unit tests, 41 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "329d2a7457d033597786db2053d78d8d2d6ce246"
+  message: "🐛 BZJJKJ code: Preserve Calc edit column across empty paragraphs and wrapped lines"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Calc paragraph navigation in both edit surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 56 targeted Calc unit tests, 41 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 56 targeted Calc unit tests, 41 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:18:14.718Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 56 targeted Calc unit tests, 41 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:17:09.850Z"
+doc_updated_at: "2026-12-29T23:18:14.718Z"
 doc_updated_by: "CODER"
 description: "Audit existing Calc paragraph movement and selection in both the input line and cell editor against pinned EditEngine and fix verified differences."
 sections:
