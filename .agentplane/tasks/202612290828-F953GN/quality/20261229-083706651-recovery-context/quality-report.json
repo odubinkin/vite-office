@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290828-F953GN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T08:37:06.651Z",
+  "verdict": "pass",
+  "summary": "Preserve Writer scroll on menu focus and reveal the caret after page reflow",
+  "evaluated_sha": "9f6556f219875c7443fce453c68b04b70102e6d1",
+  "blueprint_digest": "5a7f6641e91eb60060ae4e72aac5b8b22472a70ff68c293a8fdca73c30ac66a6",
+  "findings": [
+    "Passed 17 Writer tests, 95 shared menu tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290828-F953GN/README.md",
+    "9f6556f219875c7443fce453c68b04b70102e6d1"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
