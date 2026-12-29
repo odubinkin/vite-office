@@ -1,10 +1,11 @@
 ---
 id: "202612290708-X5V10F"
 title: "Audit Writer table cursor travel across page fragments"
-status: "DOING"
+result_summary: "skip covered Writer cell fragments during keyboard travel across pages"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e3a3157034f78e7bd33b2b46a39395ec197947fe"
   findings:
     - "44 focused Writer unit tests and 17 browser tests passed. Vite build, TypeScript, scoped lint and git diff --check passed."
-commit: null
+commit:
+  hash: "e3a3157034f78e7bd33b2b46a39395ec197947fe"
+  message: "🐛 X5V10F code: skip covered Writer cell fragments during keyboard travel across pages"
 comments:
   -
     author: "CODER"
     body: "Start: Verify and repair Writer cursor coordinates across split table rows."
+  -
+    author: "CODER"
+    body: "Verified: 44 focused Writer unit tests and 17 browser tests passed. Vite build, TypeScript, scoped lint and git diff --check passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "44 focused Writer unit tests and 17 browser tests passed. Vite build, TypeScript, scoped lint and git diff --check passed."
+  -
+    type: "status"
+    at: "2026-12-29T07:17:47.546Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 44 focused Writer unit tests and 17 browser tests passed. Vite build, TypeScript, scoped lint and git diff --check passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T07:16:20.408Z"
+doc_updated_at: "2026-12-29T07:17:47.547Z"
 doc_updated_by: "CODER"
 description: "Check logical and physical keyboard movement within existing Writer tables split across pages. Repair demonstrated discrepancies and verify with focused tests."
 sections:
