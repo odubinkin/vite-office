@@ -316,6 +316,9 @@ function adjacentFrame(
     bounds && table && !table.parentElement?.closest("[data-writer-table-box]")
       ? (bounds[start] + bounds[end]) / 2 - table.getBoundingClientRect()[start]
       : undefined;
+  let target: number | undefined;
+  let previousTable: HTMLElement | undefined;
+  let previousOrigin: number | undefined;
   for (const frame of adjacentTextFrames(source, down)) {
     const owner = frame.closest<HTMLElement>("[data-writer-table-node]");
     if (!owner) return cell || x !== undefined ? frame : undefined;
@@ -328,18 +331,26 @@ function adjacentFrame(
     if (box === cell) return frame;
     if (!box) continue;
     const rect = box.getBoundingClientRect();
-    const bounds = owner.getBoundingClientRect();
     const vertical = owner === table ? tableVertical : writingMode(owner) !== "horizontal-tb";
     const low = vertical ? "top" : "left",
       high = vertical ? "bottom" : "right";
-    // Only an outer table clamps hits to its print area. Clamping every
-    // nested table would pull travel sideways into an unrelated parent cell.
-    const target = nested
-      ? x
-      : Math.max(
-          bounds[low] + 1,
-          Math.min(bounds[high] - 1, middle === undefined ? x : bounds[low] + middle),
-        );
+    // lcl_UpDown clamps once in the first candidate table. Later outer
+    // tables translate the hit without pulling it into a narrower row.
+    if (target === undefined || owner !== previousTable) {
+      const bounds = owner.getBoundingClientRect();
+      if (target === undefined) {
+        target = nested
+          ? x
+          : Math.max(
+              bounds[low] + 1,
+              Math.min(bounds[high] - 1, middle === undefined ? x : bounds[low] + middle),
+            );
+      } else if (!nested && previousOrigin !== undefined) {
+        target += bounds[low] - previousOrigin;
+      }
+      previousTable = owner;
+      previousOrigin = nested ? undefined : bounds[low];
+    }
     if (rect[low] <= target && target < rect[high]) return frame;
   }
 }

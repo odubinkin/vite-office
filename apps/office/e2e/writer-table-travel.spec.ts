@@ -2735,3 +2735,42 @@ test("Writer Select All keeps manual scrolling when expanding to the table", /**
   await expect(selected.getByText("R1C0", { exact: true })).toBeInViewport();
   await expect(text).not.toBeInViewport();
 });
+
+test("vertical travel skips a narrow intervening table outside the merged cell column", /** Verifies the retained position across table boundaries. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  for (const name of ["Before", "Narrow", "After"]) {
+    const narrow = name === "Narrow";
+    const table = doc.nodes.MakeTableNode(name, { width: narrow ? 1800 : 7200, align: "left" });
+    const columns = narrow ? 1 : 3;
+    for (let i = 0; i < columns; i++) table.AddColumnWidth(narrow ? 1800 : 2400);
+    table.SetRowsToRepeat(0);
+    for (const span of narrow ? [1] : [2, -1]) {
+      const boxes = doc.nodes.AppendTableRow(table, columns).GetTabBoxes();
+      for (const [i, box] of boxes.entries()) {
+        if (i === 1) box.setRowSpan(span);
+        if (i !== 1 || span > 0) box.GetParagraphs()[0]?.SetText(name + i);
+      }
+    }
+  }
+  await openTables(page, doc);
+  const middle = await page
+    .locator("[data-writer-table-box]")
+    .filter({ hasText: "Before1" })
+    .boundingBox();
+  const intervening = await page.getByRole("table", { name: "Narrow" }).boundingBox();
+  if (!middle || !intervening) throw Error("Missing table geometry");
+  expect(intervening.width).toBeLessThan(middle.width);
+  // From the final box the narrow table is the first candidate, so clamp there.
+  await page.getByText("Before2", { exact: true }).last().click();
+  await travel(page, "ArrowDown", "Narrow0");
+  await page.getByText("Before1", { exact: true }).click();
+  await travel(page, "ArrowDown", "After1");
+  await expect(page.getByText("After1", { exact: true })).toBeInViewport();
+  await travel(page, "ArrowUp", "Before1");
+  await expect(page.getByText("Before1", { exact: true })).toBeInViewport();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect(page.getByText("Before1!", { exact: true })).toBeVisible();
+});
