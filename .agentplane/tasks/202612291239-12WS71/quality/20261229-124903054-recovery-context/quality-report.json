@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291239-12WS71",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T12:49:03.054Z",
+  "verdict": "pass",
+  "summary": "Resolve Writer and Calc popup access keys using native context labels",
+  "evaluated_sha": "a5d9bd2fd8ae5a1ce568363b4566f5b0b950982a",
+  "blueprint_digest": "8daf332233c2d94e469f12681b626d70db31fa28cefee4b885f79eedb013bb3c",
+  "findings": [
+    "Passed 99 Writer, 3 Calc and 91 shared menu tests, 13 Chrome scenarios, resource checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291239-12WS71/README.md",
+    "a5d9bd2fd8ae5a1ce568363b4566f5b0b950982a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
