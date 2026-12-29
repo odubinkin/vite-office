@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291049-32NHC4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T10:55:39.886Z",
+  "verdict": "pass",
+  "summary": "Keep Calc reference drags in the captured split pane",
+  "evaluated_sha": "37b6e57a16b8bc0eaaaf64d28b413c2581b6fe6d",
+  "blueprint_digest": "c341c117d748198dc7bab067d8b547e0b73fda29416fbc7ae6ce20cdf64c16a5",
+  "findings": [
+    "Passed 45 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291049-32NHC4/README.md",
+    "37b6e57a16b8bc0eaaaf64d28b413c2581b6fe6d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
