@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292220-375F4P",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:25:06.237Z",
+  "verdict": "pass",
+  "summary": "Mirror Calc formula line selection in the active cell and reveal the selected text",
+  "evaluated_sha": "a3927d057b463dd1efa4a00b290c300d5c536529",
+  "blueprint_digest": "d06df2bd0eff2686429cb23eeb7b6c0a782b701dec5fd28d1bc142a417124223",
+  "findings": [
+    "Passed 68 targeted Calc tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292220-375F4P/README.md",
+    "a3927d057b463dd1efa4a00b290c300d5c536529"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
