@@ -1,10 +1,11 @@
 ---
 id: "202612291632-0DDP68"
 title: "Audit Writer keyboard travel and editing at protected table boundaries"
-status: "DOING"
+result_summary: "Respect protected Writer table selections in formatting and browser shortcuts"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6cef56bbaa8195b30293633e285416c77dd0cc9f"
   findings:
     - "Passed 81 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6cef56bbaa8195b30293633e285416c77dd0cc9f"
+  message: "🐛 0DDP68 code: Respect protected Writer table selections in formatting and browser shortcuts"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Writer protected table cell editing, boundary movement and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 81 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 81 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:41:52.389Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 81 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:40:46.241Z"
+doc_updated_at: "2026-12-29T16:41:52.390Z"
 doc_updated_by: "CODER"
 description: "Compare existing table cursor travel and editing near protected cells to pinned Writer, reproduce discrepancies and verify fixes in targeted tests."
 sections:
