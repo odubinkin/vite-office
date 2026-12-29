@@ -1,10 +1,11 @@
 ---
 id: "202612291721-QHDQE1"
 title: "Audit connected office toolbar icons and labels"
-status: "DOING"
+result_summary: "Use native images for Calc reference controls and office filter buttons"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c20b32229186c465d9b5aad36f513c7f98a0852f"
   findings:
     - "Passed 11 Calc and 9 Writer unit tests, 13 Chrome scenarios, four SVG comparisons, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c20b32229186c465d9b5aad36f513c7f98a0852f"
+  message: "🐛 QHDQE1 code: Use native images for Calc reference controls and office filter buttons"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct office toolbar icon mismatches."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 Calc and 9 Writer unit tests, 13 Chrome scenarios, four SVG comparisons, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 Calc and 9 Writer unit tests, 13 Chrome scenarios, four SVG comparisons, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:26:58.184Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 Calc and 9 Writer unit tests, 13 Chrome scenarios, four SVG comparisons, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:25:51.232Z"
+doc_updated_at: "2026-12-29T17:26:58.185Z"
 doc_updated_by: "CODER"
 description: "Inspect Calc and Writer toolbars for text substitutions or mismatched icons, align with upstream resources while preserving accessible labels and verify rendered controls."
 sections:
