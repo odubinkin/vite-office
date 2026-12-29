@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292137-ZCZ1CZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:39:57.833Z",
+  "verdict": "pass",
+  "summary": "Keep selected ranges and reveal Calc Navigator comment destinations",
+  "evaluated_sha": "f698b42bda1f8b5de39850422dfc720fdb1aa319",
+  "blueprint_digest": "16c78369d1de7dd6baab22404b70edb42ecbb8fa8e537996e17645f500268dc8",
+  "findings": [
+    "Passed 35 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292137-ZCZ1CZ/README.md",
+    "f698b42bda1f8b5de39850422dfc720fdb1aa319"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
