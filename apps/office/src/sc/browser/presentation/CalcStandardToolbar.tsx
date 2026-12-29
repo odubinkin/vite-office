@@ -24,7 +24,7 @@ import {
   CharacterHistoryGroup,
   type CharacterDialogLabel,
 } from "../../../svx/browser/dialog/SpecialCharacterDialog";
-import { SvxCharacterMap } from "../../../svx/browser/dialog/character-map";
+import { characterInfoText, SvxCharacterMap } from "../../../svx/browser/dialog/character-map";
 import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import { CalcFormatPaintbrushControl } from "./CalcFormatPaintbrushControl";
 import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
@@ -148,13 +148,7 @@ function CalcCharacterMapControl({
     );
   }
 
-  const code = inspected?.character.codePointAt(0);
-  const detail =
-    inspected && code !== undefined
-      ? [inspected.character, resources?.GetName(code), "U+" + code.toString(16).toUpperCase()]
-          .filter(Boolean)
-          .join(" ")
-      : "";
+  const detail = inspected ? characterInfoText(inspected.character, resources) : "";
   return (
     <div className="relative" ref={root}>
       <button
@@ -188,7 +182,8 @@ function CalcCharacterMapControl({
           }
         >
           <CharacterHistoryGroup
-            caption="Favorite Characters"
+            columns={6}
+            caption="Favorites"
             rows={favorites}
             label={sourceLabel}
             resources={resources}
@@ -205,6 +200,7 @@ function CalcCharacterMapControl({
             }
           />
           <CharacterHistoryGroup
+            columns={6}
             caption={recent.length ? "Recent Characters" : "No Recent Characters"}
             rows={recent}
             label={sourceLabel}

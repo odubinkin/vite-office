@@ -68,3 +68,12 @@ export class SvxCharacterMap {
     return matches;
   }
 }
+
+/** Mirrors SfxCharmapContainer::GetCharInfoText for the focused glyph and its tooltip. @param character - Stored glyph. @param resources - Loaded ICU names. @returns Glyph, available name and uppercase hexadecimal code. */
+export function characterInfoText(character: string, resources?: SvxCharacterMap): string {
+  const code = character.codePointAt(0);
+  if (code === undefined) return "";
+  return [character, resources?.GetName(code), "U+" + code.toString(16).toUpperCase()]
+    .filter(Boolean)
+    .join(" ");
+}

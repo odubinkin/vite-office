@@ -13,7 +13,7 @@ import {
   type CharAndFont,
   type CharacterList,
 } from "../../../sfx2/browser/control/charmapcontainer";
-import { SvxCharacterMap } from "./character-map";
+import { characterInfoText, SvxCharacterMap } from "./character-map";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Resolves source character-picker labels at the caller's locale boundary. */
@@ -374,6 +374,7 @@ export function SpecialCharacterDialog({
           (list) => (
             <CharacterHistoryGroup
               key={list}
+              columns={16}
               caption={
                 list === "recent"
                   ? label("recent-characters", "Recent Characters")
@@ -440,6 +441,7 @@ export function SpecialCharacterDialog({
 }
 /** Displays one shared Sfx character history group and its native context actions. @param props - History list and interaction ports. @returns Native history controls. */
 export function CharacterHistoryGroup({
+  columns,
   caption,
   rows,
   label,
@@ -450,6 +452,7 @@ export function CharacterHistoryGroup({
   onChange,
   focusFallback,
 }: Readonly<{
+  columns: 6 | 16;
   caption: string;
   rows: readonly CharAndFont[];
   label: CharacterDialogLabel;
@@ -462,26 +465,77 @@ export function CharacterHistoryGroup({
 }>): React.JSX.Element {
   const [context, setContext] = useState<CharAndFont>();
   const menuOrigin = useRef<HTMLButtonElement>(null);
+  const [cursor, setCursor] = useState(0);
+  /** Moves the icon view cursor without activating the character. @param event - Focused glyph key. @param index - Current history position. @returns Nothing. */
+  function travel(event: React.KeyboardEvent<HTMLButtonElement>, index: number): void {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const last = rows.length - 1;
+    const start = index - (index % columns);
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft":
+        next = Math.max(0, index - 1);
+        break;
+      case "ArrowRight":
+        next = Math.min(last, index + 1);
+        break;
+      case "ArrowUp":
+        next = start === 0 ? index : index - columns;
+        break;
+      case "ArrowDown":
+        next = start + columns > last ? index : Math.min(last, index + columns);
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = last;
+        break;
+      case "PageUp":
+        next = index % columns;
+        break;
+      case "PageDown":
+        next = Math.min(last, last - (last % columns) + (index % columns));
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+  }
   return (
-    <fieldset className="grid gap-1 rounded border border-slate-200 p-2">
+    <fieldset className="grid min-w-0 grid-cols-1 gap-1 rounded border border-slate-200 p-2">
       <legend className="px-1 text-sm">{caption}</legend>
-      <div className="grid grid-cols-8 gap-1">
+      <div
+        className={
+          columns === 16 ? "grid gap-px overflow-x-auto py-1" : "grid gap-1 overflow-x-auto py-1"
+        }
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(1.5rem, 1fr))` }}
+      >
         {rows.map(
           /** Renders a saved glyph in its stored font. @param row - Character and font. @param index - Native list position. @returns Glyph control. */
           (row, index) => {
-            const name = resources?.GetName(row.character.codePointAt(0) ?? 0);
             return (
               <button
                 key={index}
                 type="button"
                 style={{ fontFamily: row.font }}
-                className="rounded border border-slate-300 p-1"
-                title={name || row.character}
+                className="rounded border border-slate-300 px-0.5 py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
+                title={characterInfoText(row.character, resources)}
+                tabIndex={index === Math.min(cursor, rows.length - 1) ? 0 : -1}
+                onKeyDown={
+                  /** Moves within this history group. @param event - Glyph key. @returns Nothing. */ (
+                    event,
+                  ) => travel(event, index)
+                }
                 aria-label={`${row.character} — ${row.font}`}
                 onClick={/** Selects the saved character. @returns Nothing. */ () => onChoose(row)}
                 onFocus={
-                  /** Reports the character under keyboard focus. @returns Nothing. */ () =>
-                    onInspect?.(row)
+                  /** Keeps one tab stop at the current icon. @returns Nothing. */ () => {
+                    setCursor(index);
+                    onInspect?.(row);
+                  }
                 }
                 onPointerEnter={
                   /** Reports the character under the pointer. @returns Nothing. */ () =>

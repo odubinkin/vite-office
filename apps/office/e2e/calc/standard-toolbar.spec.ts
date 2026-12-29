@@ -60,6 +60,7 @@ for (const viewport of [
     ).toEqual(labels);
     for (let index = 0; index < labels.length; index++) {
       const button = buttons.nth(index);
+      await expect(button).toHaveText("");
       await expect(button.locator("svg")).toHaveCount(labels[index] === "Symbol" ? 2 : 1);
       if (labels[index] === "Undo" || labels[index] === "Redo") await expect(button).toBeDisabled();
       else await expect(button).toBeEnabled();
@@ -162,3 +163,107 @@ for (const viewport of [
     expect(errors).toEqual([]);
   });
 }
+
+test("Calc Symbol popup uses native icon view navigation and focus", /** Checks the six-column history views and an actual insertion. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const toolbar = page.getByRole("toolbar", { name: "Calc standard toolbar" });
+  const trigger = toolbar.getByRole("button", { name: "Symbol", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Symbol", exact: true });
+  await trigger.click();
+  const favorites = dialog.getByRole("group").first();
+  const glyphs = favorites.getByRole("button");
+  await expect(glyphs.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(glyphs.nth(6)).toBeFocused({ timeout: 1500 });
+  const first = await glyphs.first().boundingBox();
+  const seventh = await glyphs.nth(6).boundingBox();
+  expect(seventh?.x).toBe(first?.x);
+  expect(seventh?.y).toBeGreaterThan(first?.y ?? 0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(glyphs.nth(5)).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(glyphs.last()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(glyphs.last()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(glyphs.nth(5)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "More Characters…" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(glyphs.nth(5)).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(glyphs.first()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(glyphs.nth(1)).toBeFocused();
+  await expect(glyphs.nth(1)).toHaveAttribute("title", "¥ YEN SIGN U+A5");
+  await expect(dialog.getByLabel("Character Information")).toHaveText("¥ YEN SIGN U+A5");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await trigger.press("ArrowDown");
+  await expect(glyphs.first()).toBeFocused({ timeout: 1800 });
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("gridcell", { name: "A1 ¥", exact: true })).toHaveText("¥");
+});
+
+test("Calc Symbol history clamps partial rows and retains separate group cursors", /** Exercises a short recent row and the full character dialog without using a system clipboard. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.addInitScript(
+    /** Seeds a two-row native recent history in this isolated browser profile. @returns Nothing. */ () => {
+      const recent = Array.from("ABCDEFG😀");
+      localStorage.setItem(
+        "org.openoffice.Office.Common/RecentCharacters",
+        JSON.stringify({
+          RecentCharacterList: recent,
+          RecentCharacterFontList: recent.map(() => "Liberation Serif"),
+        }),
+      );
+    },
+  );
+  await page.goto("/calc");
+  const trigger = page
+    .getByRole("toolbar", { name: "Calc standard toolbar" })
+    .getByRole("button", { name: "Symbol", exact: true });
+  await trigger.press("ArrowUp");
+  const panel = page.getByRole("dialog", { name: "Symbol", exact: true });
+  const favorites = panel.getByRole("group", { name: "Favorites" }).getByRole("button");
+  const recent = panel.getByRole("group", { name: "Recent Characters" }).getByRole("button");
+  await expect(favorites.first()).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect(favorites.nth(6)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(recent.first()).toBeFocused();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(recent.last()).toBeFocused();
+  await expect(panel.getByLabel("Character Information")).toHaveText(/😀 .*U\+1F600/);
+  await page.keyboard.press("ArrowDown");
+  await expect(recent.last()).toBeFocused();
+  await page.keyboard.press("PageUp");
+  await expect(recent.nth(1)).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(favorites.nth(6)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(recent.nth(1)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  const picker = page.getByRole("dialog", { name: "Special Characters", exact: true });
+  const group = picker.getByRole("group", { name: "Favorite Characters" }).getByRole("button");
+  expect(
+    await group
+      .first()
+      .locator("..")
+      .evaluate((grid) => grid.scrollWidth - grid.clientWidth),
+  ).toBe(0);
+  await group.first().focus();
+  await page.keyboard.press("End");
+  await expect(group.last()).toBeFocused();
+  expect((await group.first().boundingBox())?.y).toBe((await group.last().boundingBox())?.y);
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+});
