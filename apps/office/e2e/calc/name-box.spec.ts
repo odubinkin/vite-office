@@ -55,3 +55,71 @@ test("Escape returns to the active formula line without committing the draft", /
   await page.keyboard.type("1)");
   await expect(line).toHaveValue("=SUM(1)");
 });
+
+for (const mode of ["direct", "repeat", "sheet"]) {
+  test(`Name Box aligns ${mode} jumps with the worksheet pane`, /** Checks position-box jumps after manual scrolling and sheet restoration. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const field = page.getByRole("textbox", { name: "Name Box", exact: true });
+    /** Dispatches an address without scrolling the grid via pointer actions. @param address - Cell or range. @returns Completion. */
+    async function jump(address: string) {
+      await field.fill(address);
+      await field.press("Enter");
+      await expect(grid).toBeFocused();
+    }
+    const cell = grid.getByRole("gridcell", { name: "AZ500", exact: true });
+    if (mode === "repeat") {
+      await jump("AZ500");
+      await expect(cell).toBeInViewport();
+      await grid.evaluate(
+        /** Pans away without moving the worksheet cursor. @param el - Grid. @returns Nothing. */ (
+          el,
+        ) => el.scrollTo(0, 0),
+      );
+      await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeInViewport();
+      await expect(field).toHaveValue("AZ500");
+    } else if (mode === "sheet") {
+      await jump("L90");
+      await page.getByRole("button", { name: "Insert Sheet" }).click();
+      await expect(page.getByRole("tab", { name: "Sheet2", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      // The requested cell is already on screen on the outgoing sheet only.
+      await jump("AZ500");
+      await expect(cell).toBeInViewport();
+    }
+    await jump(mode === "sheet" ? "Sheet1.AZ500" : mode === "direct" ? "AZ500:BB510" : "AZ500");
+    if (mode === "sheet")
+      await expect(page.getByRole("tab", { name: "Sheet1", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    await expect(cell).toBeInViewport({ ratio: 1, timeout: 2000 });
+    const pane = await grid.boundingBox(),
+      target = await cell.boundingBox();
+    if (!pane || !target) throw new Error("Missing worksheet bounds");
+    expect(Math.abs(target.x + target.width / 2 - pane.x - pane.width / 2)).toBeLessThan(
+      target.width + 48,
+    );
+    expect(Math.abs(target.y + target.height / 2 - pane.y - pane.height / 2)).toBeLessThan(
+      target.height + 24,
+    );
+    const before = await grid.evaluate(
+      /** Reads the centered pane origin. @param el - Grid. @returns Pixel offsets. */ (el) => [
+        el.scrollLeft,
+        el.scrollTop,
+      ],
+    );
+    await jump("BA501");
+    expect(
+      await grid.evaluate(
+        /** Checks an already visible destination. @param el - Grid. @returns Pixel offsets. */ (
+          el,
+        ) => [el.scrollLeft, el.scrollTop],
+      ),
+    ).toEqual(before);
+  });
+}

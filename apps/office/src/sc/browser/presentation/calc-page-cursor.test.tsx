@@ -856,3 +856,21 @@ it("routes Scroll Lock to the left and bottom panes and respects frozen columns"
   cleanup();
   frozen.session.Close();
 });
+
+it("centers position box jumps only on axes outside the pane", /** Checks exact three-column and five-row worksheet origins. @returns Nothing. */ () => {
+  const { session, c } = fixture(228, 122);
+  render(<CalcWorkbench {...session} />);
+  const box = screen.getByRole("textbox", { name: "Name Box" });
+  /** Moves the editing cursor using the mounted entry. @param address - Cell destination. @returns First column and row. */
+  function jump(address: string) {
+    fireEvent.change(box, { target: { value: address } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    return [c.viewport.firstColumn, c.viewport.firstRow];
+  }
+  expect(jump("M51")).toEqual([11, 48]);
+  expect(jump("N52")).toEqual([11, 48]);
+  expect(jump("N100")).toEqual([11, 97]);
+  expect(jump("D101")).toEqual([2, 97]);
+  cleanup();
+  session.Close();
+});

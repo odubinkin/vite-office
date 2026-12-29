@@ -67,6 +67,7 @@ export function GoToAddress(this: CalcViewController): boolean {
   if (action.kind === "name" || action.kind === "database" || action.kind === "range")
     this.GetViewShell().MarkRange(range, false);
   this.SyncSheetView();
+  if (this["gridViewport"].FollowAddress(this.viewData, origin)) this["PublishView"](true);
   return true;
 }
 
