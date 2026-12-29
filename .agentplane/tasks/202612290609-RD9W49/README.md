@@ -1,10 +1,11 @@
 ---
 id: "202612290609-RD9W49"
 title: "Unify opaque dialog surfaces across Calc and Writer"
-status: "DOING"
+result_summary: "restore opaque dialog panels and responsive Calc selection controls"
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "15fe4a83f2ef06c90c1c86987010fa75ea7afa7e"
   findings:
     - "20 Calc unit checks, 5 Calc surface tests, 3 Writer layout tests and 2 sheet menu tests passed. Build, scoped lint and whitespace passed."
-commit: null
+commit:
+  hash: "15fe4a83f2ef06c90c1c86987010fa75ea7afa7e"
+  message: "🐛 RD9W49 code: restore opaque dialog panels and responsive Calc selection controls"
 comments:
   -
     author: "CODER"
     body: "Start: repair existing dialog rendering and check consistent responsive presentation as requested."
+  -
+    author: "CODER"
+    body: "Verified: 20 Calc unit checks, 5 Calc surface tests, 3 Writer layout tests and 2 sheet menu tests passed. Build, scoped lint and whitespace passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "20 Calc unit checks, 5 Calc surface tests, 3 Writer layout tests and 2 sheet menu tests passed. Build, scoped lint and whitespace passed."
+  -
+    type: "status"
+    at: "2026-12-29T06:22:00.296Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 20 Calc unit checks, 5 Calc surface tests, 3 Writer layout tests and 2 sheet menu tests passed. Build, scoped lint and whitespace passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T06:20:53.271Z"
+doc_updated_at: "2026-12-29T06:22:00.297Z"
 doc_updated_by: "CODER"
 description: "Repair transparent or malformed dialogs including Delete Contents and Delete Sheet. Audit existing dialog styles and verify layout in Chromium without changing workflows."
 sections:
