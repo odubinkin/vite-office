@@ -75,6 +75,7 @@ import { isMoveLeftMargin, moveLeftMarginAtShell } from "../../core/edit/edattr"
 import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { setPageDescriptor } from "./wrtsh1-page";
+import { SwUndoTableNumFormat } from "../../core/undo/untbl.numformat";
 import { SwUndoAttrTable } from "../../core/undo/untbl";
 import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwUndoNumOrNoNum } from "../../core/undo/unnum";
@@ -93,6 +94,7 @@ export type { WriterParagraphIndentValue } from "./wrtsh-editing";
 function formattingRevealsCursor(action: SfxUndoAction<SwUndoRedoContext>): boolean {
   if (action instanceof SwUndoParagraphItem) return true;
   if (action instanceof SwUndoAttrTable) return action.frameCommand;
+  if (action instanceof SwUndoTableNumFormat) return action.explicitFormat;
   if (action instanceof SfxListUndoAction) {
     for (let index = 0; index < action.GetActionCount(); ++index)
       if (formattingRevealsCursor(action.GetUndoAction(index))) return true;

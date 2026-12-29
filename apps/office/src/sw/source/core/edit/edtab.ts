@@ -18,6 +18,8 @@ import type { SwTableBox } from "../table/swtable";
 
 /** Source-owned table operations extend the existing editing shell's native numbering methods. */
 export abstract class SwEditShell extends SwNumberingEditShell {
+  protected cursorRevealRevision = 0;
+
   /** Delegates native table rename to the document. @param format - Frame owner. @param name - Requested name. @returns Nothing. */
   public SetTableName(format: SwFrameFormat, name: string): void {
     this.GetDoc().SetTableName(format, name);
@@ -78,6 +80,8 @@ export abstract class SwEditShell extends SwNumberingEditShell {
             try {
               const cursor = this.CaptureCursorState();
               for (const box of boxes) SetTableBoxFormulaAttrs(box, items, cursor);
+              // EndAllAction requests SCROLLWIN even when the text stays unchanged.
+              ++this.cursorRevealRevision;
               return true;
             } finally {
               undo.EndUndo();

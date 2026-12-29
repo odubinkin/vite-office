@@ -23,6 +23,11 @@ export class SwUndoTableNumFormat extends SwUndo {
   private readonly numberColor: Color | undefined;
   private readonly userColor: Color | undefined;
 
+  /** Identifies explicit box formatting separately from automatic number recognition. @returns Whether a cell command supplied items. */
+  public get explicitFormat(): boolean {
+    return this.accepted !== undefined;
+  }
+
   /** Captures cell item and paragraph state using native history. @param box - Original box. @param items - Number format request. @param cursor - Live shell selection. @returns Nothing. */
   public constructor(box: SwTableBox, items: SfxItemSet | undefined, cursor: SwUndoCursorState) {
     super("Number Format", cursor, cursor);

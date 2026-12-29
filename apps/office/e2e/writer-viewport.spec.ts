@@ -1088,3 +1088,44 @@ for (const command of [
     }
   });
 }
+
+// SwTableBox removes built-in numeric formats from nonnumeric text, but retains explicit text.
+for (const [picture, retained] of [
+  ["@", "@"],
+  ["0.00", ""],
+] as const)
+  test(`Writer reveals a stationary cell after number formatting with ${picture} and history but preserves scrolling on Cancel`, /** Checks explicit cell formatting without changing the displayed text. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor } = await laterTable(page);
+    const dialog = page.getByRole("dialog", { name: "Format Number" });
+    const code = dialog.getByRole("textbox", { name: "Format Code" });
+    for (const action of ["Cancel", "OK", "Undo", "Redo"]) {
+      await canvas.evaluate(
+        /** Scrolls away without changing the caret. @param el - Document canvas. @returns Nothing. */ (
+          el,
+        ) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(anchor).not.toBeInViewport();
+      if (action === "Cancel" || action === "OK") {
+        await openBrowserMenu(page, "Table");
+        await page.getByRole("menuitem", { name: /Number Format/ }).click();
+        await code.fill(picture);
+        await dialog.getByRole("button", { name: action, exact: true }).click();
+      } else {
+        await page.getByRole("button", { name: action, exact: true }).click();
+      }
+      await expect(body).toBeFocused({ timeout: 2500 });
+      await expect(anchor).toHaveCount(1, { timeout: 2500 });
+      if (action === "Cancel") await expect(anchor).not.toBeInViewport();
+      else await expect(anchor, action).toBeInViewport({ timeout: 2500 });
+      await openBrowserMenu(page, "Table");
+      await page.getByRole("menuitem", { name: /Number Format/ }).click();
+      await expect(code, action).toHaveValue(action === "OK" || action === "Redo" ? retained : "", {
+        timeout: 2500,
+      });
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+    }
+  });

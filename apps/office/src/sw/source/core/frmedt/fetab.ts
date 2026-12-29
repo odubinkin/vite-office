@@ -95,7 +95,6 @@ export interface SwFlyNavigationLayout {
 
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
 export abstract class SwFEShell extends SwEditShell {
-  protected cursorRevealRevision = 0;
   private selectedFly: SwFlyFrameFormat | undefined;
   private cropFly: SwFlyFrameFormat | undefined;
   private flyNavigationLayout: SwFlyNavigationLayout | undefined;
