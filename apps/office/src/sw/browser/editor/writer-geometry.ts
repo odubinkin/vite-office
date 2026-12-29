@@ -329,6 +329,16 @@ function lastBoxFrame(source: HTMLElement): HTMLElement {
   return frames?.[frames.length - 1] ?? source;
 }
 
+/** Reads the SwTextFrame origin before paragraph indents and list labels.
+ * @param paragraph - Mounted text portion of the frame.
+ * @param vertical - Whether text advances on the vertical axis.
+ * @returns Frame origin in viewport pixels.
+ */
+function writerFrameOrigin(paragraph: HTMLElement, vertical: boolean): number {
+  const frame = paragraph.closest("[data-writer-text-frame]") ?? paragraph;
+  return frame.getBoundingClientRect()[vertical ? "top" : "left"];
+}
+
 /** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted text frame. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether the table cursor is active. @param sameBox - Whether both endpoints are in one box. @returns Device target and native endpoint, or no move at the document edge. */
 function verticalTarget(
   source: HTMLElement,
@@ -339,7 +349,7 @@ function verticalTarget(
   sameBox = false,
 ) {
   const vertical = writingMode(source) !== "horizontal-tb";
-  const origin = source.getBoundingClientRect()[vertical ? "top" : "left"];
+  const origin = writerFrameOrigin(source, vertical);
   const lines = measureWriterCursorTextLines(source);
   let index = lines.length - 1;
   while (index > 0 && (lines[index]?.start ?? 0) > point.offset) index--;
@@ -356,12 +366,19 @@ function verticalTarget(
   if (trailing) index--;
   // lcl_UpDown chooses the cell using GetCharRect. SwCursor::UpDown
   // then projects the retained offset onto the destination text line.
-  const caretInline = inlineCaret(
-    source,
-    point.offset - Number(source.dataset.writerFragmentStart ?? 0),
-    vertical,
-    trailing,
-  );
+  const label = point.inFrontOfLabel
+    ? source.previousElementSibling
+        ?.querySelector("[data-writer-label-caret]")
+        ?.getBoundingClientRect()
+    : undefined;
+  const caretInline =
+    label?.[vertical ? "top" : "left"] ??
+    inlineCaret(
+      source,
+      point.offset - Number(source.dataset.writerFragmentStart ?? 0),
+      vertical,
+      trailing,
+    );
   const x = retainedX ?? caretInline - origin;
   // SwTextFrame::UnitUp_ still visits lines inside a single selected box.
   // UnitDown starts from the last content of that box (SwCursor::UpDown).
@@ -394,9 +411,12 @@ function verticalTarget(
   }
   const targetLines = frame === source ? lines : measureWriterCursorTextLines(frame);
   line ??= targetLines.at(down ? 0 : -1);
-  const target = writerLineTarget(frame, line, x);
+  const targetOrigin =
+    frame === source ? origin : writerFrameOrigin(frame, writingMode(frame) !== "horizontal-tb");
+  const destination = writerLineTarget(frame, line, targetOrigin + x);
+  if (!destination) return;
+  const target = { point: destination, x };
   if (
-    target &&
     line &&
     line.end > line.start &&
     target.point.offset === line.end &&
@@ -407,15 +427,14 @@ function verticalTarget(
   return target;
 }
 
-/** Resolves a device inline offset on a measured Writer line, including off-screen graphemes. @param frame - Painted paragraph fragment. @param line - Source line. @param x - Inline distance from the frame. @returns Projected Writer point with retained inline distance. */
+/** Resolves a viewport coordinate on a measured Writer line, including off-screen graphemes. @param frame - Painted paragraph fragment. @param line - Source line. @param inline - Absolute inline coordinate in CSS pixels. @returns Projected Writer point. */
 export function writerLineTarget(
   frame: HTMLElement,
   line: ReturnType<typeof measureWriterCursorTextLines>[number] | undefined,
-  x: number,
+  inline: number,
 ) {
   const start = Number(frame.dataset.writerFragmentStart ?? 0);
   const targetVertical = writingMode(frame) !== "horizontal-tb";
-  const inline = frame.getBoundingClientRect()[targetVertical ? "top" : "left"] + x;
   let offset = (line?.start ?? start) - start;
   if (line && line.end > line.start) {
     const range = frame.ownerDocument.createRange();
@@ -434,7 +453,7 @@ export function writerLineTarget(
       );
       if (hit && frame.contains(hit.startContainer)) {
         const position = getWriterDomPosition(hit.startContainer, hit.startOffset);
-        if (position) return { point: position, x };
+        if (position) return position;
       }
     }
     // Outside the viewport the browser cannot hit-test. Compare actual grapheme boundaries.
@@ -451,8 +470,7 @@ export function writerLineTarget(
     }
   }
   const target = getWriterTextCaretPoint(frame, offset);
-  const position = getWriterDomPosition(target.node, target.offset);
-  return position && { point: position, x };
+  return getWriterDomPosition(target.node, target.offset);
 }
 
 /** Moves by one grapheme when vertical text or a selection requires logical movement. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */

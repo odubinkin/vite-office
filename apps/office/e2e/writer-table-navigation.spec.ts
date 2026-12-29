@@ -247,6 +247,53 @@ for (const [key, sourceRow, destinationRow, alignment, expected] of [
     await expect(target).toHaveText(expected, { timeout: 2000 });
   });
 
+for (const start of ["indented text", "list text", "list marker", "plain text"] as const)
+  test(`Writer retains the visual column from ${start} across different cell indents`, /** Checks frame-relative travel and actual insertion. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const indented = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const plain = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    const text = "MMMMMMMMMMMM";
+    await plain.click();
+    await page.keyboard.insertText(text);
+    await indented.click();
+    await page.keyboard.insertText(text);
+    const indent = start === "indented text";
+    await page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: indent ? "Increase" : "Ordered List", exact: true })
+      .click();
+    if (indent) await expect(indented).not.toHaveCSS("margin-inline-start", "0px");
+    else await expect(indented).toHaveAttribute("data-list-kind", "numbered");
+    const up = start === "plain text";
+    if (up) await plain.click();
+    await page.keyboard.press("Home");
+    if (start === "list marker") await page.keyboard.press("ArrowLeft");
+    else for (let i = 0; i < (up ? 7 : 3); ++i) await page.keyboard.press("ArrowRight");
+    /** Reads the visible marker or insertion bar. @returns Horizontal position in CSS pixels. */
+    const position = () =>
+      page.evaluate(
+        /** Measures the focused caret. @returns Inline coordinate. */
+        () =>
+          (
+            document.querySelector("[data-writer-label-caret]") ??
+            window.getSelection()?.getRangeAt(0)
+          )?.getBoundingClientRect().left,
+      );
+    if (start === "list marker")
+      await expect(page.locator("[data-writer-label-caret]")).toBeVisible();
+    const before = await position();
+    await page.keyboard.press(up ? "ArrowUp" : "ArrowDown");
+    const target = up ? indented : plain;
+    expect(await caret(page)).toBe(await target.getAttribute("aria-label"));
+    const after = await position();
+    if (before === undefined || after === undefined) throw new Error("Missing caret");
+    expect(Math.abs(after - before)).toBeLessThan(9);
+    await page.keyboard.insertText("!");
+    await expect(target).toContainText("!");
+  });
+
 test("Writer modified arrows distinguish word stops from empty paragraph stops", /** Checks logical travel across the end of a table row. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {

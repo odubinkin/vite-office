@@ -226,6 +226,7 @@ export function WriterEditableParagraph({
   return (
     <div
       className="relative shrink-0"
+      data-writer-text-frame=""
       data-active={isActive}
       hidden={paragraph.hiddenByParaField}
       style={{

@@ -146,8 +146,7 @@ function screenTarget(frame: HTMLElement, x: number, y: number) {
       high = mid;
     else low = mid;
   }
-  const point = writerLineTarget(frame, lines[low], vertical ? row - box.top : x - box.left)?.point;
-  return point;
+  return writerLineTarget(frame, lines[low], vertical ? row : x);
 }
 
 /** Retains only the active sequence of screen moves. */
