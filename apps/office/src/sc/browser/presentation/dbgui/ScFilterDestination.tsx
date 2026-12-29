@@ -1,6 +1,7 @@
 /** @fileoverview Standard Filter destination list and original first-cell reference selection. */
 import { ScReferenceButton } from "../ScReferenceRow";
-import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from "react";
+import { useLayoutEffect, type Ref } from "react";
+import { useFilterReference } from "./use-filter-reference";
 import { ScRange } from "../../../inc/address";
 import type { ScFilterOptionsMgr, ScFilterOptions } from "../../../source/ui/dbgui/foptmgr";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
@@ -30,40 +31,29 @@ export function ScFilterDestination({
   onFocus,
   onChange,
 }: Props): React.JSX.Element {
-  const address = useRef<HTMLInputElement>(null);
-  useImperativeHandle(
+  const {
+    edit: address,
+    toggle,
+    onKeyDown,
+  } = useFilterReference(
     referenceInput,
-    /** Binds first-cell reference selection to the active Calc worksheet. @returns Current reference input. */ () => ({
-      /** Sends the source first cell to the original address field. @param position - Grid reference. @returns Nothing. */
-      Start(position) {
-        if (
-          !options.copy ||
-          (!picking && address.current !== address.current?.ownerDocument.activeElement)
-        )
-          return;
-        onChange({ ...options, destination: model.FormatDestination(position) });
-        onReference(new ScRange(position, position));
-      },
-      /** Keeps the original first-cell destination while dragging. @returns Nothing. */
-      Move() {},
-      /** Restores the active address entry after the grid selection. @returns Nothing. */
-      End() {
-        if (!picking) return;
-        onPick(false);
-        address.current?.focus();
-      },
-    }),
-    [model, options, onChange, onPick, onReference, picking],
+    picking,
+    onPick,
+    /** Writes the top-left address even for a reverse drag. @param range - Ordered reference. @returns Nothing. */
+    (range) => {
+      onChange({ ...options, destination: model.FormatDestination(range.aStart) });
+      onReference(new ScRange(range.aStart, range.aStart));
+    },
   );
   useLayoutEffect(
     /** Returns focus to the invalid destination as in the original dialog. @returns Nothing. */ () => {
       if (invalid) address.current?.focus();
     },
-    [invalid],
+    [address, invalid],
   );
   return (
     <>
-      <label className="flex items-center gap-2">
+      <label hidden={picking} className="flex items-center gap-2">
         <input
           type="checkbox"
           checked={options.copy}
@@ -83,7 +73,7 @@ export function ScFilterDestination({
         />
         Copy results to:
       </label>
-      <label className="flex items-center gap-2">
+      <label hidden={picking} className="flex items-center gap-2">
         <input
           type="checkbox"
           checked={options.persistent}
@@ -97,6 +87,7 @@ export function ScFilterDestination({
         Keep filter criteria
       </label>
       <select
+        hidden={picking}
         className="min-w-0 rounded border border-slate-300 px-2"
         aria-label="Destination range"
         disabled={!options.copy}
@@ -127,7 +118,7 @@ export function ScFilterDestination({
           ),
         )}
       </select>
-      <div className="flex gap-1">
+      <div onKeyDown={onKeyDown} className="flex gap-1">
         <input
           aria-label="Copy results to"
           aria-invalid={invalid}
@@ -151,9 +142,7 @@ export function ScFilterDestination({
           disabled={!options.copy}
           aria-label={picking ? "Stop picking destination" : "Pick destination"}
           aria-pressed={picking}
-          onClick={
-            /** Activates native grid reference picking. @returns Nothing. */ () => onPick(!picking)
-          }
+          onClick={toggle}
         />
       </div>
       {invalid && (

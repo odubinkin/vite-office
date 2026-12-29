@@ -1,11 +1,12 @@
 /** @fileoverview Native Advanced Filter modeless reference dialog and shared options. */
 import { ScReferenceButton } from "../ScReferenceRow";
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
-import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScRange } from "../../../inc/address";
 import type { ScFilterOutput, ScSpecialFilterDlg } from "../../../source/ui/dbgui/sfiltdlg";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 import { ScFilterDestination, ScFilterOptionChecks } from "./ScFilterDestination";
+import { useFilterReference } from "./use-filter-reference";
 
 /** Active Advanced Filter child request and its existing grid reference channel. */
 interface Props {
@@ -30,63 +31,28 @@ export function ScSpecialFilterWindow({
   const [target, setTarget] = useState<"criteria" | "destination">("criteria");
   const [picking, setPicking] = useState(false);
   const panel = useRef<HTMLFormElement>(null);
-  const criteriaInput = useRef<HTMLInputElement>(null);
   const details = useRef<HTMLDetailsElement>(null);
-  const start = useRef<ScAddress | undefined>(undefined);
-  const destinationInput = useRef<ScPrintReferenceInput>(null);
-
-  /** Routes the grid rectangle to the original Advanced Filter range field. @param from - First pressed cell. @param to - Current reference cell. @returns Nothing. */
-  function updateCriteria(from: ScAddress, to: ScAddress): void {
-    const range = new ScRange(from, to);
-    range.PutInOrder();
-    setCriteria(model.FormatCriteria(range));
-    onReference(range);
-    setError(undefined);
-  }
-
+  const {
+    edit: criteriaInput,
+    toggle,
+    onKeyDown,
+  } = useFilterReference(
+    target === "criteria" ? referenceInput : null,
+    picking && target === "criteria",
+    setPicking,
+    /** Writes the selected source rectangle. @param range - Ordered criteria range. @returns Nothing. */
+    (range) => {
+      setCriteria(model.FormatCriteria(range));
+      onReference(range);
+      setError(undefined);
+    },
+  );
   useLayoutEffect(
     /** Focuses the native child on open. @returns Nothing. */ () => {
       panel.current?.focus();
     },
     [],
   );
-
-  useImperativeHandle(
-    referenceInput,
-    /** Routes grid gestures to the source or destination reference owner. @returns Original reference actions. */ () => ({
-      /** Anchors a criteria selection or delegates to the existing destination picker. @param position - Pressed cell. @param kind - Source surface. @param append - Whether the grid requested additive selection. @returns Nothing. */
-      Start(position, kind, append) {
-        if (target === "destination")
-          return destinationInput.current?.Start(position, kind, append);
-        if (
-          !picking &&
-          criteriaInput.current !== criteriaInput.current?.ownerDocument.activeElement
-        )
-          return;
-        start.current = new ScAddress(position);
-        updateCriteria(position, position);
-      },
-      /** Updates the full source rectangle during a native drag. @param position - Current cell. @returns Nothing. */
-      Move(position) {
-        if (target === "destination") return destinationInput.current?.Move(position);
-        if (start.current) updateCriteria(start.current, position);
-      },
-      /** Finishes reference input and returns focus to its editor. @returns Nothing. */
-      End() {
-        if (target === "destination") return destinationInput.current?.End();
-        if (!start.current) return;
-        start.current = undefined;
-        setPicking(false);
-        criteriaInput.current?.focus();
-      },
-    }),
-  );
-
-  /** Selects the active reference editor and collapses the window when the picker is requested. @param editor - Source or destination edit. @param active - Whether picking is active. @returns Nothing. */
-  function pick(editor: typeof target, active: boolean): void {
-    setTarget(editor);
-    setPicking(active);
-  }
 
   /** Validates both original source fields and sends the fully prepared native query. @returns Nothing. */
   function submit(): void {
@@ -110,12 +76,17 @@ export function ScSpecialFilterWindow({
       role="dialog"
       aria-label="Advanced Filter"
       tabIndex={-1}
-      className="office-dialog-panel fixed left-1/2 top-20 z-[60] w-[34rem] -translate-x-1/2"
+      className={
+        picking
+          ? "office-dialog-panel fixed right-4 top-24 z-[60] w-[28rem]"
+          : "office-dialog-panel fixed left-1/2 top-20 z-[60] w-[34rem] -translate-x-1/2"
+      }
       onSubmit={
         /** Accepts the native Advanced Filter query. @param event - Submit event. @returns Nothing. */ (
           event,
         ) => {
           event.preventDefault();
+          if (picking) return;
           submit();
         }
       }
@@ -135,10 +106,11 @@ export function ScSpecialFilterWindow({
       <div className="office-dialog-body">
         <fieldset
           hidden={picking && target !== "criteria"}
-          className="my-2 grid grid-cols-1 gap-2 sm:grid-cols-2"
+          className={picking ? "grid grid-cols-1" : "my-2 grid grid-cols-1 gap-2 sm:grid-cols-2"}
         >
           <legend>Read Filter Criteria From</legend>
           <select
+            hidden={picking}
             aria-label="Criteria range"
             className="min-w-0 rounded border border-slate-300 px-2"
             value={
@@ -170,7 +142,7 @@ export function ScSpecialFilterWindow({
               ),
             )}
           </select>
-          <div className="flex gap-1">
+          <div onKeyDown={onKeyDown} className="flex gap-1">
             <input
               ref={criteriaInput}
               aria-label="Read Filter Criteria From"
@@ -196,10 +168,7 @@ export function ScSpecialFilterWindow({
               className="office-dialog-secondary inline-flex size-10 shrink-0 items-center justify-center !p-0"
               aria-pressed={picking && target === "criteria"}
               aria-label="Pick criteria range"
-              onClick={
-                /** Activates or closes the native source range picker. @returns Nothing. */ () =>
-                  pick("criteria", !picking || target !== "criteria")
-              }
+              onClick={toggle}
             />
           </div>
           {error === "criteria" && (
@@ -213,25 +182,27 @@ export function ScSpecialFilterWindow({
           hidden={picking && target === "criteria"}
           className="my-3 border-y border-slate-200 py-2"
         >
-          <summary className="cursor-pointer">Options</summary>
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ScFilterOptionChecks options={options} headerLocked onChange={setOptions} />
+          <summary hidden={picking} className="cursor-pointer">
+            Options
+          </summary>
+          <div
+            className={picking ? "grid grid-cols-1" : "mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2"}
+          >
+            {!picking && (
+              <ScFilterOptionChecks options={options} headerLocked onChange={setOptions} />
+            )}
             <ScFilterDestination
               model={model}
               options={options}
               invalid={error === "destination"}
               picking={picking && target === "destination"}
-              referenceInput={destinationInput}
+              referenceInput={target === "destination" ? referenceInput : null}
               onReference={onReference}
               onFocus={
                 /** Makes the destination field own grid references. @returns Nothing. */ () =>
                   setTarget("destination")
               }
-              onPick={
-                /** Switches to destination picking. @param active - Picker state. @returns Nothing. */ (
-                  active,
-                ) => pick("destination", active)
-              }
+              onPick={setPicking}
               onChange={
                 /** Stores the common output flags and address. @param next - Edited options. @returns Nothing. */ (
                   next,
@@ -241,7 +212,7 @@ export function ScSpecialFilterWindow({
                 }
               }
             />
-            {model.areaLabel && <div>Data range {model.areaLabel}</div>}
+            {!picking && model.areaLabel && <div>Data range {model.areaLabel}</div>}
           </div>
         </details>
       </div>

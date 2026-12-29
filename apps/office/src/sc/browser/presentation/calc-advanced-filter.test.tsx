@@ -197,6 +197,9 @@ it("picks the Advanced Filter criteria sheet, validates fields, and copies match
   fireEvent.pointerDown(cell, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(cell, { pointerId: 1, button: 0 });
   expect(reference).toHaveValue("$Sheet2.$A$1");
+  expect(dialog.queryByRole("button", { name: "OK" })).toBeNull();
+  fireEvent.keyDown(reference, { key: "Enter" });
+  expect(reference).toHaveFocus();
   fireEvent.change(reference, { target: { value: "$Sheet2.$A$1:$A$3" } });
   fireEvent.click(dialog.getByText("Options"));
   fireEvent.click(dialog.getByRole("checkbox", { name: "Copy results to:" }));

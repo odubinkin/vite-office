@@ -1237,3 +1237,67 @@ test("Calc deletion dialogs keep enlarged text and controls inside compact panel
   });
   await question.getByRole("button", { name: "No", exact: true }).click();
 });
+
+for (const name of ["Standard Filter", "Advanced Filter"]) {
+  test(`Calc filter reference input in ${name} separates manual and drag picking`, /** Checks RefInputDone for the explicit button and a temporary drag. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+    await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).click({ modifiers: ["Shift"] });
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+    await page.getByRole("menuitem", { name: "More Filters" }).click();
+    await page.getByRole("menuitem", { name: new RegExp("^" + name, "u") }).click();
+    const panel = page.getByRole("dialog", { name });
+    const ok = panel.getByRole("button", { name: "OK", exact: true });
+    const criteria = panel.getByRole("textbox", { name: "Read Filter Criteria From" });
+    const destination = panel.getByRole("textbox", { name: "Copy results to" });
+    const advanced = name === "Advanced Filter";
+    const end = grid.getByRole("gridcell", { name: /^B2(?:\s|$)/u });
+    const start = grid.getByRole("gridcell", { name: /^D4(?:\s|$)/u });
+    if (advanced) {
+      await panel.getByRole("button", { name: "Pick criteria range" }).click();
+      await expect(criteria).toBeFocused({ timeout: 1500 });
+      await start.click({ timeout: 3000 });
+      await expect(ok).toBeHidden({ timeout: 1500 });
+      await expect(criteria).toHaveValue("$Sheet1.$D$4");
+      await page.keyboard.press("Escape");
+      await expect(criteria).toBeFocused();
+      await expect(ok).toBeVisible();
+      await start.hover();
+      await page.mouse.down();
+      try {
+        await end.hover();
+        await expect(ok).toBeHidden({ timeout: 1800 });
+      } finally {
+        await page.mouse.up();
+      }
+      await expect(criteria).toHaveValue("$Sheet1.$B$2:$D$4");
+      await expect(criteria).toBeFocused();
+    }
+    await panel.getByText("Options", { exact: true }).click();
+    await panel.getByRole("checkbox", { name: "Copy results to:" }).check();
+    await panel.getByRole("button", { name: "Pick destination" }).click();
+    await expect(destination).toBeFocused({ timeout: 1500 });
+    await start.click({ timeout: 3000 });
+    await expect(destination).toHaveValue("$Sheet1.$D$4");
+    await expect(ok).toBeHidden({ timeout: 1500 });
+    await page.keyboard.press("Enter");
+    await expect(destination).toBeFocused();
+    await expect(ok).toBeVisible();
+    await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).hover({ timeout: 3000 });
+    await page.mouse.down();
+    try {
+      await end.hover();
+      await expect(ok).toBeHidden({ timeout: 1800 });
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(destination).toHaveValue("$Sheet1.$B$2");
+    await expect(destination).toBeFocused();
+    if (advanced) await expect(criteria).toHaveValue("$Sheet1.$B$2:$D$4");
+    await panel.getByRole("button", { name: "Cancel" }).click();
+    await expect(panel).toBeHidden();
+  });
+}

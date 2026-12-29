@@ -211,6 +211,9 @@ it("picks a result cell on another sheet and runs with Keep filter criteria off"
   fireEvent.pointerDown(picked, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(picked, { pointerId: 1, button: 0 });
   expect(address).toHaveValue("$Sheet2.$B$2");
+  expect(dialog.queryByRole("button", { name: "OK" })).toBeNull();
+  fireEvent.keyDown(address, { key: "Enter" });
+  expect(address).toHaveFocus();
   await accept(dialog);
   expect(doc.GetValue(new ScAddress(1, 2, 1))).toBe(1);
   expect(doc.GetValue(new ScAddress(3, 3, 1))).toBe(6);

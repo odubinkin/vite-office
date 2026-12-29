@@ -150,12 +150,17 @@ function ScFilterDlg({
       role="dialog"
       tabIndex={-1}
       aria-label="Standard Filter"
-      className="office-dialog-panel fixed left-1/2 top-20 z-[60] w-[44rem] -translate-x-1/2"
+      className={
+        picking
+          ? "office-dialog-panel fixed right-4 top-24 z-[60] w-[28rem]"
+          : "office-dialog-panel fixed left-1/2 top-20 z-[60] w-[44rem] -translate-x-1/2"
+      }
       onSubmit={
         /** Submits the native filter parameter. @param event - Form event. @returns Nothing. */ (
           event,
         ) => {
           event.preventDefault();
+          if (picking) return;
           if (options.copy && !model.VerifyPosStr(options.destination)) {
             if (optionPanel.current) optionPanel.current.open = true;
             setInvalid(true);
@@ -410,13 +415,19 @@ function ScFilterDlg({
           </div>
         </div>
         <details ref={optionPanel} className="my-3 border-y border-slate-200 py-2">
-          <summary className="cursor-pointer">Options</summary>
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ScFilterOptionChecks
-              options={options}
-              headerLocked={Boolean(model.areaLabel)}
-              onChange={setOptions}
-            />
+          <summary hidden={picking} className="cursor-pointer">
+            Options
+          </summary>
+          <div
+            className={picking ? "grid grid-cols-1" : "mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2"}
+          >
+            {!picking && (
+              <ScFilterOptionChecks
+                options={options}
+                headerLocked={Boolean(model.areaLabel)}
+                onChange={setOptions}
+              />
+            )}
             <ScFilterDestination
               model={model}
               options={options}
@@ -434,11 +445,11 @@ function ScFilterDlg({
                 }
               }
             />
-            {model.areaLabel && <div>Data range {model.areaLabel}</div>}
+            {!picking && model.areaLabel && <div>Data range {model.areaLabel}</div>}
           </div>
         </details>
       </div>
-      <div className="office-dialog-actions">
+      <div className={picking ? undefined : "office-dialog-actions"} hidden={picking}>
         <button
           type="button"
           className="office-dialog-secondary mr-auto"
