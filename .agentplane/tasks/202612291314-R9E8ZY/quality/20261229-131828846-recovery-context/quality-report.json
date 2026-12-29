@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291314-R9E8ZY",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T13:18:28.846Z",
+  "verdict": "pass",
+  "summary": "Cover Writer viewport and direct formatting resets on style reapplication",
+  "evaluated_sha": "29836962eef1d496253b55498ecd277fd429be47",
+  "blueprint_digest": "99d9f100cfbd82d78bd4c7b131e07cac1b267f7d9ebae3d708e9d1078ecc964f",
+  "findings": [
+    "Passed 121 targeted Writer tests, 10 Chrome scenarios, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291314-R9E8ZY/README.md",
+    "29836962eef1d496253b55498ecd277fd429be47"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
