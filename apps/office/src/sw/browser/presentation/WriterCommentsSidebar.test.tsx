@@ -702,12 +702,15 @@ it("paints native note formatting and records formatting and line breaks in Writ
     act(
       /** Selects only the non-BMP character in the second run. @returns Nothing. */ () => {
         comment.focus();
-        selectNote(comment, 4, 6);
+        selectNote(comment, 6, 4);
       },
     );
     expect(noteInput(comment, "formatUnderline")).toBe(true);
     expect(within(comment).getByText("😀").style.textDecorationLine).toBe("underline");
     expect(document.getSelection()?.toString()).toBe("😀");
+    const selection = document.getSelection();
+    expect(selection?.focusNode).toBe(selection?.getRangeAt(0).startContainer);
+    expect(selection?.focusOffset).toBe(selection?.getRangeAt(0).startOffset);
     act(
       /** Replays a formatting-only edit without changing the note text. @returns Nothing. */ () => {
         expect(shell.Undo()).toBe(true);

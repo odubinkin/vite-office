@@ -134,6 +134,7 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 /** Binds native EditEngine text and selection to the mounted annotation window. */
 export class WriterCommentEditor extends SwTextAPIEditSource {
   private readonly selection = new EditSelection();
+  private backwards = false;
   private storedText: string | undefined;
   private storedObject: EditTextObject | undefined;
   private compositionSelection: EditSelection | undefined;
@@ -224,6 +225,7 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
           !thread ||
           !canvas ||
           !selection?.rangeCount ||
+          !selection.focusNode ||
           !this.input.contains(selection.focusNode) ||
           this.input.offsetHeight <= Math.min(thread.clientHeight, canvas.clientHeight)
         ) {
@@ -233,7 +235,8 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
         // ImpEditView::ShowCursor follows the editing endpoint inside a long
         // comment. Re-measure after scrolling the thread before moving Writer.
         const range = selection.getRangeAt(0).cloneRange();
-        range.collapse(false);
+        range.setStart(selection.focusNode, selection.focusOffset);
+        range.collapse(true);
         for (const port of [thread, canvas]) {
           const rect = range.getBoundingClientRect?.();
           if (!rect?.height) return;
@@ -312,8 +315,8 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
   ShowCursor(): void {
     const document = this.input.ownerDocument;
     if (document.activeElement !== this.input) return;
-    const start = this.DomPoint(this.selection.Min());
-    const end = this.DomPoint(this.selection.Max());
+    const start = this.DomPoint(this.backwards ? this.selection.Max() : this.selection.Min());
+    const end = this.DomPoint(this.backwards ? this.selection.Min() : this.selection.Max());
     if (start && end)
       document.getSelection()?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
   }
@@ -344,8 +347,9 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     return this.selection;
   }
 
-  /** Updates the original editor selection. @param value - Selection. @returns Nothing. */
-  SetEditSelection(value: EditSelection): void {
+  /** Updates the original editor selection. @param value - Selection. @param backwards - Whether focus precedes the anchor. @returns Nothing. */
+  SetEditSelection(value: EditSelection, backwards = false): void {
+    this.backwards = backwards;
     if (this.selection.equals(value)) return;
     this.selection.assign(value);
     this.selectionChanged();
@@ -362,6 +366,33 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
   /** Keeps tab insertion in EditEngine and routes shortcuts through the Writer shell. @param event - Keyboard event. @returns Nothing. */
   HandleKeyDown(event: KeyboardEvent): void {
     if (event.isComposing || this.compositionSelection || event.altKey) return;
+    if ((event.ctrlKey || event.metaKey) && (event.key === "Home" || event.key === "End")) {
+      const doc = this.getImpl().GetEditDoc();
+      const point = this.DomPoint(event.key === "Home" ? doc.GetStartPaM() : doc.GetEndPaM());
+      const selection = this.input.ownerDocument.getSelection();
+      if (!point || !selection) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.shiftKey && this.input.contains(selection.anchorNode))
+        selection.extend(point.node, point.offset);
+      else selection.collapse(point.node, point.offset);
+      this.ReadSelection();
+      this.RevealActiveNote();
+      return;
+    }
+    if (!event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      // ImpEditEngine::MoveCursor moves from the active endpoint even with
+      // a range. Let the browser handle the visual step and grapheme boundaries.
+      const selection = this.input.ownerDocument.getSelection();
+      if (
+        selection &&
+        !selection.isCollapsed &&
+        this.input.contains(selection.anchorNode) &&
+        this.input.contains(selection.focusNode)
+      )
+        selection.collapse(selection.focusNode, selection.focusOffset);
+      return;
+    }
     if (!event.ctrlKey && !event.metaKey) {
       if (event.key !== "Tab") return;
       event.preventDefault();
@@ -440,7 +471,7 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
       if (this.input.getAttribute("aria-readonly") === "true") return;
       this.ReadSelection();
       const target = event.getTargetRanges?.()[0];
-      if (target)
+      if (target && !event.inputType.startsWith("format"))
         this.SetDomRange(
           target.startContainer,
           target.startOffset,
@@ -647,7 +678,7 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     if (!first || !last) return false;
     const selection = new EditSelection(first, last);
     selection.Adjust(this.getImpl().GetEditDoc());
-    this.SetEditSelection(selection);
+    this.SetEditSelection(selection, !selection.Min().equals(first));
     return true;
   }
 

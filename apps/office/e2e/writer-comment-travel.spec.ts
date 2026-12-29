@@ -208,3 +208,50 @@ for (const action of ["undo", "redo", "long"]) {
     expect(await canvas.evaluate((el) => el.scrollTop)).toBeGreaterThan(1000);
   });
 }
+
+for (const [key, expected] of [
+  ["ArrowLeft", "oneab?cdef"],
+  ["ArrowRight", "oneabcd?ef"],
+  ["Control+b", "oneab?"],
+] as const) {
+  test(`Writer comment selection moves from the active end after ${key}`, /** Exercises a backwards selection on the second line. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page
+      .getByLabel("Writer document body", { exact: true })
+      .click({ position: { x: 220, y: 130 } });
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    const note = page.locator('[data-writer-editing-host="annotation"]');
+    await expect(note).toBeFocused();
+    await page.keyboard.insertText("one\nabcdef");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press(key);
+    if (key === "Control+b") await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.insertText("?");
+    await expect(note).toHaveJSProperty("textContent", expected, { timeout: 1800 });
+  });
+}
+
+test("Writer comment selection crosses paragraphs and advances over a whole emoji", /** Moves from a forward selection in a multiline note. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page
+    .getByLabel("Writer document body", { exact: true })
+    .click({ position: { x: 220, y: 130 } });
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  const note = page.locator('[data-writer-editing-host="annotation"]');
+  await expect(note).toBeFocused();
+  await page.keyboard.insertText("one\na😀b");
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("Control+Shift+End");
+  await expect
+    .poll(() => note.evaluate(() => document.getSelection()?.toString().replace(/\s/g, "")))
+    .toBe("onea😀b");
+  await page.keyboard.press("Control+Home");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.insertText("?");
+  await expect(note).toHaveJSProperty("textContent", "onea😀?b", { timeout: 1800 });
+});
