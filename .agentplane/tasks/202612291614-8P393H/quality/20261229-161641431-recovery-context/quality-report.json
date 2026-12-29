@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291614-8P393H",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:16:41.431Z",
+  "verdict": "pass",
+  "summary": "Keep the Calc AutoFilter popup and actions visible as conditions and viewport change",
+  "evaluated_sha": "efeb1dc144a0ee966cdeda72840a7d5aab9530b4",
+  "blueprint_digest": "ef2dbdc84ea6cd049a7b5dcb4490bf27e62ec3350ed83f9dcb6225bba5ea5cce",
+  "findings": [
+    "Passed 21 targeted Calc tests, four Chrome scenarios, a focused keyboard rerun, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291614-8P393H/README.md",
+    "efeb1dc144a0ee966cdeda72840a7d5aab9530b4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
