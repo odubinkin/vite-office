@@ -307,7 +307,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             atOffset.find(
               /** Retains the current physical occurrence. @param element - Mounted fragment. @returns Whether the caret belongs here. */ (
                 element,
-              ) => element.contains(focusNode ?? null),
+              ) =>
+                element.contains(focusNode ?? null) &&
+                // GotoTable resets the physical point even at an unchanged model offset.
+                (allowRepeat || !element.closest("[data-writer-repeated-headline]")),
             ) ??
             (restoreHeadline && atOffset.length > 1 ? nearestHeadline(atOffset) : undefined) ??
             atOffset.find(

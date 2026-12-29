@@ -40,7 +40,12 @@ export class BrowserWriterSelectionMapper {
       current.point.offset === cursor.point.offset &&
       (current.point.inFrontOfLabel === true) === (cursor.point.inFrontOfLabel === true) &&
       current.mark?.paragraphId === cursor.mark?.paragraphId &&
-      current.mark?.offset === cursor.mark?.offset
+      current.mark?.offset === cursor.mark?.offset &&
+      // A repeated heading shares its source coordinates with the original cell.
+      (!current.point.inRepeatedHeadline ||
+        this.resolveParagraph(cursor.point.paragraphId, cursor.point.offset)?.contains(
+          this.environment.getSelection()?.focusNode ?? null,
+        ))
     )
       return true;
     return restoreWriterDomSelection(

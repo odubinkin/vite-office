@@ -74,6 +74,31 @@ describe("Writer selection shell" /** Groups nested Writer DOM selection bridge 
     expect(getWriterCollapsedCaretOffset(first, null)).toBeUndefined();
   });
 
+  it("resolves the physical header before reusing identical cursor coordinates", /** Checks a named table jump after editing a repeated heading. @returns Nothing. */ () => {
+    const { first, second } = createSelectionFixture();
+    second.dataset.writerParagraphId = "p-1";
+    second.dataset.writerTableBox = "A1";
+    second.dataset.writerRepeatedHeadline = "true";
+    second.textContent = first.textContent;
+    let target = second;
+    const mapper = new BrowserWriterSelectionMapper(
+      {
+        document,
+        getSelection: /** Reads the active caret. @returns Browser selection. */ () =>
+          globalThis.getSelection(),
+      },
+      /** Resolves the physical frame chosen by Writer. @returns Mounted paragraph. */ () => target,
+    );
+    const cursor = { point: { paragraphId: "p-1", offset: 2 } };
+    restoreWriterCollapsedCaret(second, 2, globalThis.getSelection());
+    expect(mapper.Read()?.point.inRepeatedHeadline).toBe(true);
+    expect(mapper.Restore(cursor)).toBe(true);
+    expect(second.contains(globalThis.getSelection()?.focusNode ?? null)).toBe(true);
+    target = first;
+    expect(mapper.Restore(cursor)).toBe(true);
+    expect(getWriterCollapsedCaretOffset(first, globalThis.getSelection())).toBe(2);
+  });
+
   it("routes native endpoint writes only through the central selection mapper", /** Verifies writable and unavailable native selection surfaces. @returns Nothing. */ function writesNativeEndpoints(): void {
     const { first } = createSelectionFixture();
     const setBaseAndExtent = (globalThis.getSelection() as Selection).setBaseAndExtent.bind(

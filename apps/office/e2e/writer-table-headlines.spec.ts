@@ -238,4 +238,28 @@ for (const width of [1280, 390])
     await expect(page.getByRole("textbox", { name: "Writer paragraph 2", exact: true })).toHaveText(
       "After",
     );
+
+    // A named table jump must discard the physical copy even at the same model offset.
+    await final.click();
+    await page.keyboard.press("Home");
+    await expect.poll(activePage).toBe(3);
+    await page.keyboard.press("F5");
+    const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+    const row = navigator.getByRole("treeitem", { name: "Headlines", exact: true });
+    await row.press("Enter");
+    await expect(page.locator("[data-writer-editing-host]")).toBeFocused();
+    await expect.poll(activePage, { timeout: 2500 }).toBe(1);
+    await expect.poll(activeText).toBe("HeaderX");
+    await expect(copies.first()).toBeInViewport();
+    const canvas = page.locator('[data-layout-mode="paged"]');
+    const scrollTop = () =>
+      canvas.evaluate(
+        /** Reads the physical document origin. @param view - Writer scrollport. @returns Vertical position. */
+        (view) => view.scrollTop,
+      );
+    const before = await scrollTop();
+    await row.dblclick();
+    await expect(page.locator("[data-writer-editing-host]")).toBeFocused();
+    await expect.poll(activePage).toBe(1);
+    expect(await scrollTop()).toBe(before);
   });
