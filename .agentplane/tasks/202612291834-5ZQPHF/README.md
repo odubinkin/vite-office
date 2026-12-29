@@ -1,10 +1,11 @@
 ---
 id: "202612291834-5ZQPHF"
 title: "Audit remaining custom dialog panels and compact layout"
-status: "DOING"
+result_summary: "Keep Calc Data Form fields visible and align record keyboard controls"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "085d88572afcadaa3e5a958560475babdeeffbcd"
   findings:
     - "Passed 18 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "085d88572afcadaa3e5a958560475babdeeffbcd"
+  message: "🐛 5ZQPHF code: Keep Calc Data Form fields visible and align record keyboard controls"
 comments:
   -
     author: "CODER"
     body: "Start: Audit standalone panels and fix confirmed Calc Data Form clipping and interaction mismatches using existing controls. Verify dialog appearance and keyboard behavior at narrow and standard widths."
+  -
+    author: "CODER"
+    body: "Verified: Passed 18 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 18 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:40:28.223Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 18 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:39:22.606Z"
+doc_updated_at: "2026-12-29T18:40:28.224Z"
 doc_updated_by: "CODER"
 description: "Review connected office dialog surfaces after shared background fixes. Correct residual panel, clipping and layout issues and verify in Chrome."
 sections:
