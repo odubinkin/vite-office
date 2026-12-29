@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290850-E8ZPKQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T08:55:13.987Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer cursor after row and column sizing commands and replay",
+  "evaluated_sha": "7adf58a088b6913febbd39c8d1101d772f39c25c",
+  "blueprint_digest": "2039c3a61c0446c37f00dd36f655e16ca768c745202ef9dcfe2b892662d2a84c",
+  "findings": [
+    "Passed 80 focused Writer tests, 19 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290850-E8ZPKQ/README.md",
+    "7adf58a088b6913febbd39c8d1101d772f39c25c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
