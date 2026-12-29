@@ -1,10 +1,11 @@
 ---
 id: "202612291403-VZ1Q33"
 title: "Align recent and favorite character interactions with LibreOffice"
-status: "DOING"
+result_summary: "Separate character history preview and document activation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "97e6894dae733298ef2023ec734cbd177d43e844"
   findings:
     - "Passed 10 targeted Calc and Writer tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "97e6894dae733298ef2023ec734cbd177d43e844"
+  message: "🐛 VZ1Q33 code: Separate character history preview and document activation"
 comments:
   -
     author: "CODER"
     body: "Start: Align history preview and frame activation in the existing character dialog with pinned LibreOffice."
+  -
+    author: "CODER"
+    body: "Verified: Passed 10 targeted Calc and Writer tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 10 targeted Calc and Writer tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:08:13.072Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 10 targeted Calc and Writer tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:07:21.587Z"
+doc_updated_at: "2026-12-29T14:08:13.073Z"
 doc_updated_by: "CODER"
 description: "Audit the existing character history controls in Calc and Writer, correct selection and activation mismatches and verify with focused tests."
 sections:
