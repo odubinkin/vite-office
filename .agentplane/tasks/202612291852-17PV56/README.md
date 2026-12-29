@@ -1,10 +1,11 @@
 ---
 id: "202612291852-17PV56"
 title: "Match shared number format code editing and error handling"
-status: "DOING"
+result_summary: "Respect number format syntax offsets and preserve other Calc tab edits"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "42f426ff7a058e5868e4dd0b96553dc6a0abd440"
   findings:
     - "Passed 21 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "42f426ff7a058e5868e4dd0b96553dc6a0abd440"
+  message: "🐛 17PV56 code: Respect number format syntax offsets and preserve other Calc tab edits"
 comments:
   -
     author: "CODER"
     body: "Start: Forward native syntax positions to the shared editor. Preserve unrelated Calc changes when a malformed number format is ignored. Verify Add, correction, OK and cancellation in the connected dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:55:54.286Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:54:49.373Z"
+doc_updated_at: "2026-12-29T18:55:54.286Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer and Calc Numbers page editing, Add and acceptance with pinned CUI. Fix confirmed interaction mismatches and add focused regression checks."
 sections:
