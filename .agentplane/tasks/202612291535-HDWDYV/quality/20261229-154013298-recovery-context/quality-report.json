@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291535-HDWDYV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:40:13.298Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc wizard argument selections and align wizard and properties tab travel",
+  "evaluated_sha": "8625d5e0fbae6298c5d9b46dbc16fe35adeda18b",
+  "blueprint_digest": "e2fda4b4be8abdf8b4a8daee2c3d78cfe785e7b8dcb2e0e3cfeefb40dbcff685",
+  "findings": [
+    "Passed 8 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291535-HDWDYV/README.md",
+    "8625d5e0fbae6298c5d9b46dbc16fe35adeda18b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
