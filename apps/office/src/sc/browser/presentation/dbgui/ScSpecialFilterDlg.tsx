@@ -37,6 +37,7 @@ export function ScSpecialFilterWindow({
     toggle,
     onKeyDown,
   } = useFilterReference(
+    model,
     target === "criteria" ? referenceInput : null,
     picking && target === "criteria",
     setPicking,

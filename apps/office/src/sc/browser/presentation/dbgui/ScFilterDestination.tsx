@@ -36,6 +36,7 @@ export function ScFilterDestination({
     toggle,
     onKeyDown,
   } = useFilterReference(
+    model,
     referenceInput,
     picking,
     onPick,

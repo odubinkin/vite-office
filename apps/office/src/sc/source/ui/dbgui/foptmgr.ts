@@ -55,6 +55,20 @@ export class ScFilterOptionsMgr {
     this.destinations = destinations;
   }
 
+  /** Extends header references to the document boundary. @param anchor - Initial cell or first cell of the header. @param position - Current grid position. @param kind - Surface where the gesture started. @returns Ordered reference. */
+  GetReferenceRange(
+    anchor: ScAddress,
+    position: ScAddress,
+    kind: "cell" | "row" | "column",
+  ): ScRange {
+    const end = new ScAddress(
+      kind === "row" ? this.doc.MaxCol() : position.Col(),
+      kind === "column" ? this.doc.MaxRow() : position.Row(),
+      position.Tab(),
+    );
+    return new ScRange(anchor, end);
+  }
+
   /** Formats the picked first cell as an absolute sheet-qualified reference. @param position - Destination cell. @returns Native address spelling. */
   FormatDestination(position: ScAddress): string {
     const value = position.Format(

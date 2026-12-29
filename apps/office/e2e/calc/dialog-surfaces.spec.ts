@@ -1281,6 +1281,7 @@ for (const name of ["Standard Filter", "Advanced Filter"]) {
     await panel.getByRole("button", { name: "Pick destination" }).click();
     await expect(destination).toBeFocused({ timeout: 1500 });
     await start.click({ timeout: 3000 });
+    await grid.getByRole("button", { name: "Select all cells", exact: true }).click();
     await expect(destination).toHaveValue("$Sheet1.$D$4");
     await expect(ok).toBeHidden({ timeout: 1500 });
     await page.keyboard.press("Enter");
@@ -1301,3 +1302,41 @@ for (const name of ["Standard Filter", "Advanced Filter"]) {
     await expect(panel).toBeHidden();
   });
 }
+
+test("Calc filter reference headers select whole axes and ignore the sheet corner", /** Checks reverse header gestures. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  const name = "Advanced Filter";
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).click({ modifiers: ["Shift"] });
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: "More Filters" }).click();
+  await page.getByRole("menuitem", { name: new RegExp("^" + name, "u") }).click();
+  const panel = page.getByRole("dialog", { name });
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  const criteria = panel.getByRole("textbox", { name: "Read Filter Criteria From" });
+
+  await panel.getByRole("button", { name: "Pick criteria range" }).click();
+  await grid.getByRole("columnheader", { name: "Column B", exact: true }).click();
+  await expect(criteria).toHaveValue("$Sheet1.$B$1:$B$1048576", { timeout: 2000 });
+  await page.keyboard.press("Enter");
+  for (const [role, from, to, expected] of [
+    ["columnheader", "Column D", "Column B", "$Sheet1.$B$1:$D$1048576"],
+    ["rowheader", "Row 4", "Row 2", "$Sheet1.$A$2:$XFD$4"],
+  ] as const) {
+    await grid.getByRole(role, { name: from, exact: true }).hover();
+    await page.mouse.down();
+    try {
+      await expect(ok).toBeHidden({ timeout: 1800 });
+      await grid.getByRole(role, { name: to, exact: true }).hover();
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(criteria).toHaveValue(expected, { timeout: 2000 });
+    await expect(criteria).toBeFocused();
+    await expect(ok).toBeVisible();
+  }
+  await panel.getByRole("button", { name: "Cancel" }).click();
+});
