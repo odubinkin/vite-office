@@ -1,10 +1,11 @@
 ---
 id: "202612291939-TFM9RD"
 title: "Audit Calc deletion dialogs and keyboard interaction"
-status: "DOING"
+result_summary: "Keep Calc deletion options paired and focused labels fully visible"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "43c244b51be5ecf8d0490b3615eb6cf749f6ce5b"
   findings:
     - "Passed 12 targeted tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "43c244b51be5ecf8d0490b3615eb6cf749f6ce5b"
+  message: "🐛 TFM9RD code: Keep Calc deletion options paired and focused labels fully visible"
 comments:
   -
     author: "CODER"
     body: "Start: Keep Delete Contents options in the upstream two-column order where space permits, with a single column on narrow panels. Ensure keyboard navigation reveals the complete focused option. Check Delete Sheet alongside the shared surface."
+  -
+    author: "CODER"
+    body: "Verified: Passed 12 targeted tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 12 targeted tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:43:38.951Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 12 targeted tests, 9 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:42:47.000Z"
+doc_updated_at: "2026-12-29T19:43:38.952Z"
 doc_updated_by: "CODER"
 description: "Check existing Calc Delete Contents and Delete Sheet dialogs against pinned resources, including compact layout, keyboard focus and state. Correct verified gaps without adding UI."
 sections:
