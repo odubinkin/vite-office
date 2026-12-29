@@ -573,12 +573,71 @@ export function CharacterHistoryGroup({
   onChange: (rows: readonly CharAndFont[]) => void;
   focusFallback: () => void;
 }>): React.JSX.Element {
-  const [context, setContext] = useState<CharAndFont>();
-  const menuOrigin = useRef<HTMLButtonElement>(null);
+  const [context, setContext] = useState<{
+    choice: CharAndFont;
+    origin: HTMLButtonElement;
+    x: number;
+    y: number;
+  }>();
+  const menu = useRef<HTMLDivElement>(null);
+  /** Mirrors HandleContextMenu at the pointer or the selected icon centre. @param origin - Invoking icon. @param choice - Selected glyph. @param pointer - Optional mouse anchor. @returns Nothing. */
+  function openMenu(
+    origin: HTMLButtonElement,
+    choice: CharAndFont,
+    pointer?: { clientX: number; clientY: number },
+  ): void {
+    const rect = origin.getBoundingClientRect();
+    onSelect(choice);
+    setContext({
+      choice,
+      origin,
+      x: pointer ? pointer.clientX - rect.left : rect.width / 2,
+      y: pointer ? pointer.clientY - rect.top : rect.height / 2,
+    });
+  }
+  useLayoutEffect(
+    /** Keeps the menu above both the toolbar and the modal character picker. @returns Listener cleanup. */
+    () => {
+      const panel = menu.current;
+      if (!context || !panel) return;
+      if (panel.showPopover) {
+        panel.popover = "manual";
+        panel.showPopover();
+      }
+      /** Keeps both commands inside the viewport without resizing the history group. @returns Nothing. */
+      const place = () => {
+        const rect = context.origin.getBoundingClientRect();
+        const x = rect.left + context.x,
+          y = rect.top + context.y;
+        panel.style.left =
+          Math.max(4, Math.min(x, window.innerWidth - panel.offsetWidth - 4)) + "px";
+        const bottom = window.innerHeight - panel.offsetHeight - 4;
+        panel.style.top =
+          Math.max(4, y > bottom ? Math.min(bottom, y - panel.offsetHeight) : y) + "px";
+      };
+      place();
+      panel.querySelector("button")?.focus({ preventScroll: true });
+      window.addEventListener("resize", place);
+      document.addEventListener("scroll", place, true);
+      return /** Stops tracking the invoking icon on dismissal. @returns Nothing. */ () => {
+        window.removeEventListener("resize", place);
+        document.removeEventListener("scroll", place, true);
+      };
+    },
+    [context],
+  );
   const [cursor, setCursor] = useState(0);
   /** Handles native icon view travel and full-dialog activation. @param event - Focused glyph key. @param index - Current history position. @returns Nothing. */
   function travel(event: React.KeyboardEvent<HTMLButtonElement>, index: number): void {
-    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.altKey || event.metaKey || event.ctrlKey || event.nativeEvent.isComposing) return;
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      event.preventDefault();
+      event.stopPropagation();
+      const choice = rows[index];
+      if (choice && !event.repeat) openMenu(event.currentTarget, choice);
+      return;
+    }
+    if (event.shiftKey) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       event.stopPropagation();
@@ -672,9 +731,8 @@ export function CharacterHistoryGroup({
                   /** Shows the source Remove and Clear All actions. @param event - Pointer or keyboard context event. @returns Nothing. */
                   (event) => {
                     event.preventDefault();
-                    onSelect(row);
-                    menuOrigin.current = event.currentTarget;
-                    setContext(row);
+                    event.stopPropagation();
+                    openMenu(event.currentTarget, row, event.button === 2 ? event : undefined);
                   }
                 }
               >
@@ -686,9 +744,10 @@ export function CharacterHistoryGroup({
       </div>
       {context && (
         <div
+          ref={menu}
           role="menu"
           aria-label={caption}
-          className="flex gap-2 rounded border border-slate-300 bg-white p-1 shadow"
+          className="fixed inset-auto m-0 z-[110] grid w-max max-w-[calc(100vw-8px)] max-h-[calc(100dvh-8px)] overflow-auto rounded-lg border border-slate-200 bg-white p-1 text-sm text-slate-800 shadow-lg"
           onBlur={
             /** Closes the context menu when focus leaves. @param event - Focus change. @returns Nothing. */
             (event) => {
@@ -701,13 +760,19 @@ export function CharacterHistoryGroup({
               if (event.key === "Escape") {
                 event.stopPropagation();
                 event.preventDefault();
-                menuOrigin.current?.focus();
+                context.origin.focus({ preventScroll: true });
                 setContext(undefined);
-              } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+                event.stopPropagation();
                 event.preventDefault();
                 const [first, last] =
                   event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
-                (event.target === first ? last : first)?.focus();
+                (event.key === "Home"
+                  ? first
+                  : event.key === "End" || event.target === first
+                    ? last
+                    : first
+                )?.focus();
               }
             }
           }
@@ -715,14 +780,11 @@ export function CharacterHistoryGroup({
           <button
             type="button"
             role="menuitem"
-            ref={
-              /** Places keyboard focus on the first context action. @param button - Menu item. @returns Nothing. */
-              (button) => button?.focus()
-            }
+            className="rounded px-3 py-1.5 text-left hover:bg-indigo-50 focus:bg-indigo-100 focus:outline-none"
             onClick={
               /** Removes the invoking glyph. @returns Nothing. */
               () => {
-                onChange(removeCharacter(rows, context));
+                onChange(removeCharacter(rows, context.choice));
                 setContext(undefined);
                 focusFallback();
               }
@@ -733,6 +795,7 @@ export function CharacterHistoryGroup({
           <button
             type="button"
             role="menuitem"
+            className="rounded px-3 py-1.5 text-left hover:bg-indigo-50 focus:bg-indigo-100 focus:outline-none"
             onClick={
               /** Clears the selected history list. @returns Nothing. */
               () => {

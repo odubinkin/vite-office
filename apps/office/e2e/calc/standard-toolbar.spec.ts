@@ -398,3 +398,67 @@ test("Calc history previews on focus and activates only on Enter, Space or doubl
   await page.keyboard.press("Enter");
   await expect(page.getByRole("gridcell", { name: "A1 A¥£©A", exact: true })).toHaveText("A¥£©A");
 });
+
+for (const keyboard of [false, true])
+  test(`Calc Symbol context menu anchors without moving the popup keyboard=${keyboard}`, /** Exercises history actions and their keyboard lifecycle. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await page.goto("/calc");
+    const trigger = page
+      .getByRole("toolbar", { name: "Calc standard toolbar" })
+      .getByRole("button", { name: "Symbol", exact: true });
+    await trigger.click();
+    const popup = page.getByRole("dialog", { name: "Symbol", exact: true });
+    const glyphs = popup.getByRole("group", { name: "Favorites" }).getByRole("button");
+    const glyph = glyphs.nth(1);
+    await glyph.focus();
+    await expect(glyph).toBeFocused();
+    const origin = await glyph.boundingBox();
+    if (!origin) throw Error("Missing symbol bounds");
+    const height = await popup.evaluate(
+      /** Measures the popup content. @param el - Popup. @returns Height. */ (el) =>
+        el.scrollHeight,
+    );
+    if (keyboard) await page.keyboard.press("Shift+F10");
+    else await glyph.click({ button: "right", position: { x: 4, y: 5 } });
+    const menu = popup.getByRole("menu", { name: "Favorites" });
+    const remove = menu.getByRole("menuitem", { name: "Remove" });
+    const clear = menu.getByRole("menuitem", { name: "Clear All" });
+    await expect(remove).toBeFocused({ timeout: 1600 });
+    expect(
+      await popup.evaluate(
+        /** Measures the popup content. @param el - Popup. @returns Height. */ (el) =>
+          el.scrollHeight,
+      ),
+    ).toBe(height);
+    const bounds = await menu.boundingBox();
+    if (!bounds) throw Error("Missing menu bounds");
+    expect(Math.abs(bounds.x - origin.x - (keyboard ? origin.width / 2 : 4))).toBeLessThan(3);
+    expect(Math.abs(bounds.y - origin.y - (keyboard ? origin.height / 2 : 5))).toBeLessThan(3);
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("End");
+    await expect(clear).toBeFocused({ timeout: 1600 });
+    await page.keyboard.press("Home");
+    await expect(remove).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(glyph).toBeFocused();
+    await expect(menu).toHaveCount(0);
+    const count = await glyphs.count();
+    await glyph.press("Shift+F10");
+    await expect(remove).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(glyphs).toHaveCount(count - 1);
+    await expect(popup.getByRole("button", { name: "More Characters…" })).toBeFocused();
+    await glyphs.nth(5).press("Shift+F10");
+    await expect(remove).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 280 });
+    await expect(menu).toBeInViewport({ ratio: 1, timeout: 1600 });
+    await page.keyboard.press("ArrowUp");
+    await expect(clear).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(glyphs).toHaveCount(0);
+    await expect(popup.getByRole("button", { name: "More Characters…" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+  });
