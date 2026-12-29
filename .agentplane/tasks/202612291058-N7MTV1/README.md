@@ -1,10 +1,11 @@
 ---
 id: "202612291058-N7MTV1"
 title: "Align Calc frozen pane drag transitions with upstream"
-status: "DOING"
+result_summary: "Match Calc frozen pane transitions during reference and page break drags"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c4c8d420950d358bc34c55ce2a23a22935ed15c4"
   findings:
     - "Passed 47 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c4c8d420950d358bc34c55ce2a23a22935ed15c4"
+  message: "🐛 N7MTV1 code: Match Calc frozen pane transitions during reference and page break drags"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct frozen pane tracking in existing Calc drags."
+  -
+    author: "CODER"
+    body: "Verified: Passed 47 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 47 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:03:17.615Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 47 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:02:25.516Z"
+doc_updated_at: "2026-12-29T11:03:17.617Z"
 doc_updated_by: "CODER"
 description: "Audit and correct existing Calc reference and grid drag tracking across frozen pane boundaries, including pointer release."
 sections:
