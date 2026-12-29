@@ -136,3 +136,78 @@ test("Calc dispatches sheet and style status fields on press", /** Checks activa
     await expect(target).toBeVisible();
   }
 });
+
+test("Calc Page Style keeps controls visible and restores each page when switching from fields", /** Checks compact page geometry and VCL shortcuts. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("status", { name: "Calc status bar" }).getByTitle("Page style").click();
+  await page.setViewportSize({ width: 390, height: 500 });
+  const dialog = page.getByRole("dialog", { name: "Page Style" });
+  const panel = dialog.getByRole("tabpanel");
+  await expect(dialog.locator("form")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  for (const title of ["Page", "Borders", "Background", "Header", "Footer", "Sheet", "General"]) {
+    await dialog.getByRole("tab", { name: title, exact: true }).click();
+    await expect.soft(dialog.getByRole("button", { name: "OK" })).toBeInViewport({ ratio: 1 });
+    const overflow = await panel.evaluate(
+      /** Measures clipped page content. @param element - Visible panel. @returns Horizontal overflow. */ (
+        element,
+      ) => element.scrollWidth - element.clientWidth,
+    );
+    expect.soft(overflow, title).toBeLessThanOrEqual(1);
+  }
+  await panel.getByRole("textbox", { name: "Name" }).focus();
+  await page.keyboard.press("Control+PageDown");
+  await expect(dialog.getByRole("tab", { name: "Page", exact: true })).toBeFocused({
+    timeout: 2000,
+  });
+  await panel.evaluate(
+    /** Scrolls down the page. @param element - Active panel. @returns Offset. */ (element) =>
+      (element.scrollTop = 100),
+  );
+  await expect(panel).toHaveJSProperty("scrollTop", 100);
+  await page.keyboard.press("Control+PageDown");
+  await expect(panel).toHaveJSProperty("scrollTop", 0);
+  await page.keyboard.press("Control+PageUp");
+  await expect(panel).toHaveJSProperty("scrollTop", 100);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Calc Page Style routes shortcuts to the innermost header and character tabs", /** Checks nested notebooks and cancellation. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("status", { name: "Calc status bar" }).getByTitle("Page style").click();
+  const dialog = page.getByRole("dialog", { name: "Page Style" });
+  await dialog.getByRole("tab", { name: "Header" }).click();
+  await dialog.getByRole("checkbox", { name: "Header on" }).check();
+  await dialog.getByRole("checkbox", { name: "Same content on first page" }).uncheck();
+  const edit = dialog.getByRole("button", { name: "Edit…" });
+  await edit.click();
+  await page.setViewportSize({ width: 390, height: 500 });
+  const variants = page.getByRole("tablist", { name: "Header and footer variants" });
+  const tabs = variants.getByRole("tab");
+  const editor = page.getByRole("dialog", { name: /^Headers/ });
+  await expect(editor).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(editor.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Control+PageDown");
+  await expect(tabs.nth(1)).toBeFocused({ timeout: 2000 });
+  await page.getByRole("button", { name: "Text Attributes" }).click();
+  const attributes = page.getByRole("dialog", { name: "Text Attributes" });
+  await expect(attributes).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await attributes.getByRole("textbox", { name: "Font Name" }).focus();
+  await page.keyboard.press("Control+PageUp");
+  await expect(attributes.getByRole("tab", { name: "Position" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(attributes.getByRole("tab", { name: "Font", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Escape");
+  await expect(edit).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

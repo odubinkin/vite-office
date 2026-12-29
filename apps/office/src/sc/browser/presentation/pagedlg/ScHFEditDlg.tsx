@@ -1,4 +1,5 @@
 /** @fileoverview Browser presentation for the Calc header and footer content dialog. */
+import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { assert } from "../../../../sal/inc/cassert";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
@@ -83,6 +84,8 @@ function at<T>(entries: readonly T[], index: number): NonNullable<T> {
 /** Renders the source presets, format and field tools, and three editable regions. @param props - Session and callbacks. @returns Browser dialog. */
 export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Element {
   const id = useId();
+  const variants = useRef<HTMLDivElement>(null);
+  const formats = useRef<HTMLDivElement>(null);
   const roots = useRef<(HTMLDivElement | null)[]>([]);
   const current = useRef(0);
   const selections = useRef(
@@ -144,7 +147,7 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
           );
         },
       );
-      focusRegion(0, new ESelection());
+      if (!variants.current?.contains(document.activeElement)) focusRegion(0, new ESelection());
       return /** Releases all editable regions owned by the preview effect. @returns Nothing. */ () => {
         for (const cleanup of cleanups) cleanup();
       };
@@ -305,6 +308,11 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
         inert={attributes}
         data-office-modal-panel="true"
         className="office-dialog-form flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        onKeyDownCapture={
+          /** Routes shortcuts to the active notebook. @param event - Dialog key. @returns Nothing. */ (
+            event,
+          ) => handleTabControlKey(event, variants.current)
+        }
         onKeyDown={
           /** Updates the files and closes the active dialog. @param event - Browser event. @returns Nothing. */ (
             event,
@@ -322,28 +330,8 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
           <div
             role="tablist"
             aria-label="Header and footer variants"
-            className="flex flex-wrap gap-1 border-b border-slate-200 px-4 pt-2"
-            onKeyDown={
-              /** Handles keyboard input on the "Header and footer variants" control. @param event - Browser event. @returns Nothing. */ (
-                event,
-              ) => {
-                const count = model.pages.length;
-                const next =
-                  event.key === "ArrowRight"
-                    ? (tab + 1) % count
-                    : event.key === "ArrowLeft"
-                      ? (tab + count - 1) % count
-                      : event.key === "Home"
-                        ? 0
-                        : event.key === "End"
-                          ? count - 1
-                          : undefined;
-                if (next === undefined) return;
-                event.preventDefault();
-                model.Visit(next);
-                setTab(next);
-              }
-            }
+            ref={variants}
+            className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 pt-2 sm:flex-wrap"
           >
             {model.layout.panes.map(
               /** Renders one button for the source entry. @param pane - Source entry. @param index - Entry index. @returns Rendered element. */ (
@@ -361,6 +349,13 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                   key={pane.which}
                   onClick={
                     /** Activates the selected pane and updates the tab. @returns Nothing. */ () => {
+                      if (tab !== index) {
+                        current.current = 0;
+                        selections.current = headerFooterAreas.map(
+                          /** Clears offsets belonging to the previous variant. @returns Initial caret. */ () =>
+                            new ESelection(),
+                        );
+                      }
                       model.Visit(index);
                       setTab(index);
                     }
@@ -565,7 +560,7 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
               ),
             )}
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid gap-2 sm:grid-cols-3">
             {headerFooterAreas.map(
               /** Renders one div for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
                 label,
@@ -657,6 +652,11 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
             aria-label="Text Attributes"
             data-office-modal-panel="true"
             className="office-dialog-form w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            onKeyDownCapture={
+              /** Routes shortcuts to the active notebook. @param event - Dialog key. @returns Nothing. */ (
+                event,
+              ) => handleTabControlKey(event, formats.current)
+            }
             onKeyDown={
               /** Handles keyboard input on the "Text Attributes" control. @param event - Browser event. @returns Nothing. */ (
                 event,
@@ -743,7 +743,8 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
             <div
               role="tablist"
               aria-label="Text attributes tabs"
-              className="flex gap-2 border-b border-slate-200 px-4 pt-2"
+              ref={formats}
+              className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 pt-2 sm:flex-wrap"
             >
               {attributeTabs.map(
                 /** Renders one button for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
@@ -756,6 +757,7 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
                     id={id + "-attribute-" + index}
                     aria-controls={id + "-attributes-" + index}
                     aria-selected={index === attributeTab}
+                    tabIndex={index === attributeTab ? 0 : -1}
                     key={label}
                     className="border-b-2 border-transparent px-2 pb-2 text-sm aria-selected:border-indigo-600"
                     onClick={

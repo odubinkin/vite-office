@@ -1,5 +1,6 @@
 /** @fileoverview Calc PageTemplateDialog over the original style and pooled item sets. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useDialogTabs } from "../../../../vcl/browser/tab-control";
+import { useLayoutEffect, useRef, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { getPageFormatDefaultLimits } from "../../../../cui/browser/dialog/page-format-defaults";
 import { MetricSpinButton } from "../../../../svtools/browser/control/MetricSpinButton";
@@ -48,14 +49,20 @@ function formatBorder(line: SvxBorderLine | undefined): string {
 
 /** Renders the source tabs and applies their output to one asynchronous style request. @param props - Original dialog model and responses. @returns Page Style dialog. */
 export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): React.JSX.Element {
-  const id = useId();
-  const tabList = useRef<HTMLDivElement>(null);
+  const {
+    tabIdentity: id,
+    activeTab,
+    setActiveTab,
+    list: tabList,
+    panel,
+    onKeyDownCapture,
+  } = useDialogTabs<(typeof pageStyleTabs)[number]>("General");
+  const tab = pageStyleTabs.indexOf(activeTab);
   const [nested, setNested] = useState<ScHFEditModel>();
   const editor = useRef<{ model: ScHFEditModel; input: SfxItemSet; opener: HTMLButtonElement }>(
     undefined,
   );
   const contents = useRef<SfxItemSet>(undefined);
-  const [tab, setTab] = useState(0);
   const [name, setName] = useState(model.name);
   const [error, setError] = useState<string>();
   const [original] = useState(
@@ -103,13 +110,6 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
   const [filled, setFilled] = useState(!initialBackground.IsFullyTransparent());
   const shareSides = layout.usage !== SvxPageUsage.Left && layout.usage !== SvxPageUsage.Right;
   const unit = ScOptionsUtil.IsMetricSystem() ? FieldUnit.CM : FieldUnit.INCH;
-
-  useLayoutEffect(
-    /** Focuses the selected page style tab. @returns Nothing. */ () => {
-      tabList.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
-    },
-    [tab],
-  );
 
   useLayoutEffect(
     /** Registers cleanup for the active page settings editors. @returns Cleanup that disposes the current editor and input models. */ () =>
@@ -160,14 +160,15 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
   /** Activates the source tab and records lazy creation of Sheet's output owner. @param index - Tab index. @returns Nothing. */
   function activate(index: number): void {
     setError(undefined);
-    setTab(index);
-    if (pageStyleTabs[index] === "Sheet") setSheetVisited(true);
+    const next = pageStyleTabs[index];
+    if (next) setActiveTab(next);
+    if (next === "Sheet") setSheetVisited(true);
   }
 
   /** Resets only the active source page. @returns Nothing. */
   function reset(): void {
     setError(undefined);
-    switch (pageStyleTabs[tab]) {
+    switch (activeTab) {
       case "General":
         setName(model.name);
         break;
@@ -241,6 +242,7 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
       aria-modal="true"
       data-office-modal="true"
       className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={
         /** Handles keyboard input on the "Page Style" control. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -269,27 +271,7 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
           ref={tabList}
           role="tablist"
           aria-label="Page style tabs"
-          className="flex shrink-0 flex-wrap gap-1 border-b border-slate-200 px-4 pt-2"
-          onKeyDown={
-            /** Handles keyboard input on the "Page style tabs" control. @param event - Browser event. @returns Nothing. */ (
-              event,
-            ) => {
-              const count = pageStyleTabs.length;
-              const next =
-                event.key === "ArrowRight"
-                  ? (tab + 1) % count
-                  : event.key === "ArrowLeft"
-                    ? (tab + count - 1) % count
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? count - 1
-                        : undefined;
-              if (next === undefined) return;
-              event.preventDefault();
-              activate(next);
-            }
-          }
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 pt-2 sm:flex-wrap"
         >
           {pageStyleTabs.map(
             /** Renders one button for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
@@ -316,13 +298,14 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
           )}
         </div>
         <div
+          ref={panel}
           role="tabpanel"
           id={id + "-panel"}
           aria-labelledby={id + "-" + tab}
           tabIndex={0}
           className="office-dialog-content min-h-0 flex-1 overflow-auto"
         >
-          {pageStyleTabs[tab] === "General" ? (
+          {activeTab === "General" ? (
             <fieldset className="grid gap-3 text-sm">
               <legend className="mb-2 font-semibold">Style</legend>
               <label className="grid max-w-sm gap-1">
@@ -348,10 +331,10 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
               ) : null}
             </fieldset>
           ) : null}
-          {pageStyleTabs[tab] === "Page" ? (
+          {activeTab === "Page" ? (
             <ScPageFormatTab {...{ page, layout, unit }} onChange={setLayout} />
           ) : null}
-          {pageStyleTabs[tab] === "Borders" ? (
+          {activeTab === "Borders" ? (
             <BorderTabPage
               page={border}
               unit={unit}
@@ -368,7 +351,7 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
               }
             />
           ) : null}
-          {pageStyleTabs[tab] === "Background" ? (
+          {activeTab === "Background" ? (
             <fieldset className="grid gap-3 text-sm">
               <legend className="mb-2 font-semibold">Background</legend>
               <label className="grid max-w-sm gap-1">
@@ -402,7 +385,7 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
               ) : null}
             </fieldset>
           ) : null}
-          {pageStyleTabs[tab] === "Header" ? (
+          {activeTab === "Header" ? (
             <ScHFPage
               title="Header"
               state={headerState}
@@ -416,7 +399,7 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
               }
             />
           ) : null}
-          {pageStyleTabs[tab] === "Footer" ? (
+          {activeTab === "Footer" ? (
             <ScHFPage
               title="Footer"
               state={footerState}
@@ -430,7 +413,7 @@ export function ScPageStyleDlg({ model, onCancel, onSubmit }: DialogProps): Reac
               }
             />
           ) : null}
-          {pageStyleTabs[tab] === "Sheet" ? (
+          {activeTab === "Sheet" ? (
             <ScTablePage state={sheetState} onChange={setSheetState} />
           ) : null}
         </div>
