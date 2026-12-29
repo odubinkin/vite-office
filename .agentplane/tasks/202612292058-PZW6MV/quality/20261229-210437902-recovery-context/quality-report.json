@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292058-PZW6MV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:04:37.902Z",
+  "verdict": "pass",
+  "summary": "Align Calc Function Wizard compact layout and dialog mnemonics",
+  "evaluated_sha": "b3b1c0624b9b59be4c2d02fb4a66af8f800047ee",
+  "blueprint_digest": "aefee3998d7a5103f59e91cb3f2b9d803ae965aafcbbb9bcd05d62037ded3ca1",
+  "findings": [
+    "Passed 6 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292058-PZW6MV/README.md",
+    "b3b1c0624b9b59be4c2d02fb4a66af8f800047ee"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
