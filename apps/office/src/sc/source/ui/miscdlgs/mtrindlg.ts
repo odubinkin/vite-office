@@ -23,6 +23,8 @@ export class ScMetricInputDlg {
       this.value.normalize(BigInt(maximum)),
       FieldUnit.TWIP,
     );
+    const increment = this.value.normalize(1n);
+    this.value.set_increments(increment / 10n, increment, FieldUnit.NONE);
     this.value.set_value(this.value.normalize(BigInt(defaultValue)), FieldUnit.TWIP);
     this.defaultValue = this.value.get_value(FieldUnit.NONE);
     this.value.set_value(this.value.normalize(BigInt(current)), FieldUnit.TWIP);

@@ -61,11 +61,14 @@ for (const width of [1280, 390]) {
     await page.getByRole("button", { name: "Increase width", exact: true }).click();
     await expect(entry).toHaveAttribute(
       "aria-valuenow",
-      String(Math.round((originalValue + 0.1) * 100) / 100),
+      String((Math.floor(originalValue * 10) + 1) / 10),
     );
     await expect(entry).toBeFocused();
     await page.getByRole("button", { name: "Decrease width", exact: true }).click();
-    await expect(entry).toHaveAttribute("aria-valuenow", String(originalValue));
+    await expect(entry).toHaveAttribute(
+      "aria-valuenow",
+      String(Math.floor(originalValue * 10) / 10),
+    );
 
     expect(
       (await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations,

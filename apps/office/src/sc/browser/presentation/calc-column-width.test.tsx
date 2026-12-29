@@ -116,10 +116,11 @@ it("presents native centimetre precision,default restoration and decimal spin in
     decrease = screen.getByRole("button", { name: "Decrease width" });
   fireEvent.mouseDown(increase);
   fireEvent.click(increase);
-  expect(input).toHaveValue("2.64 cm");
+  expect(input).toHaveValue("2.60 cm");
   fireEvent.mouseDown(decrease);
   fireEvent.click(decrease);
-  expect(input).toHaveValue("2.54 cm");
+  expect(input).toHaveValue("2.50 cm");
+  fireEvent.change(input, { target: { value: "2.54 cm" } });
 
   expect(checkbox).not.toBeChecked();
   fireEvent.click(checkbox);
@@ -129,9 +130,13 @@ it("presents native centimetre precision,default restoration and decimal spin in
   fireEvent.change(input, { target: { value: "invalid" } });
   fireEvent.blur(input);
   expect(input).toHaveValue("2.54 cm");
-  for (const key of ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "x"])
-    fireEvent.keyDown(input, { key });
-  expect(input).toHaveValue("2.54 cm");
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(input).toHaveValue("2.50 cm");
+  fireEvent.keyDown(input, { key: "PageUp" });
+  expect(input).toHaveValue("100.00 cm");
+  fireEvent.keyDown(input, { key: "PageDown" });
+  expect(input).toHaveValue("0.00 cm");
+  fireEvent.change(input, { target: { value: "1in" } });
   fireEvent.keyDown(input, { key: "Enter" });
   fireEvent.submit(input.closest("form") as HTMLFormElement);
   expect(values).toEqual([1440]);

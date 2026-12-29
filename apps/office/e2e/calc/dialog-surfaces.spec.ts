@@ -2095,3 +2095,91 @@ test("Calc sheet name controls stay usable in a compact insertion dialog", /** V
   await page.keyboard.press("Escape");
   await expect(page.getByRole("grid")).toBeFocused();
 });
+
+/** Opens the existing Calc metric form through its format submenu. @param page - Calc tab. @param title - Native dimension title. @returns Active dimension dialog. */
+async function openMetricDialog(page: Page, title: string) {
+  await page.goto("/calc");
+  for (const name of ["Format", title.includes("Column") ? "Columns" : "Rows", title + "…"])
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  return page.getByRole("dialog", { name: title, exact: true });
+}
+
+for (const title of ["Column Width", "Row Height", "Optimal Column Width", "Optimal Row Height"]) {
+  test(`Calc metric field follows native spin boundaries and keyboard travel for ${title}`, /** Verifies the four native size dialogs against SpinField and FormattedField. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    const dialog = await openMetricDialog(page, title);
+    const input = dialog.getByRole("spinbutton");
+    const reset = dialog.getByRole("checkbox", { name: "Default value" });
+    await expect(input).toBeFocused();
+    await input.fill("0.34");
+    await page.keyboard.press("ArrowUp");
+    await expect(input).toHaveAttribute("aria-valuenow", "0.4", { timeout: 1500 });
+    await page.keyboard.press("Shift+ArrowDown");
+    await expect(input).toHaveAttribute("aria-valuenow", "0.4");
+    await page.keyboard.press("PageUp");
+    await expect(input).toHaveAttribute(
+      "aria-valuenow",
+      String(await input.getAttribute("aria-valuemax")),
+    );
+    await expect(dialog.getByRole("button", { name: /^Increase /u })).toBeDisabled();
+    await page.keyboard.press("PageDown");
+    await expect(input).toHaveAttribute(
+      "aria-valuenow",
+      String(await input.getAttribute("aria-valuemin")),
+    );
+    await expect(dialog.getByRole("button", { name: /^Decrease /u })).toBeDisabled();
+    await input.fill("0.34");
+    await page.keyboard.press("Alt+d");
+    await expect(reset).toBeFocused();
+    await expect(reset).toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(input).toHaveAttribute("aria-valuenow", "0.34");
+    await page.keyboard.press("Shift+Tab");
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("grid")).toBeFocused();
+  });
+}
+
+test("Calc metric arrows reclaim the entry and wheel steps only the focused value", /** Checks pointer focus, wheel increments and accepted geometry. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openMetricDialog(page, "Column Width");
+  const input = dialog.getByRole("spinbutton");
+  await input.fill("0.34");
+  await page.keyboard.press("Tab");
+  await input.hover();
+  await page.mouse.wheel(0, -100);
+  await dialog.getByRole("button", { name: "Increase width" }).click();
+  await expect(input).toBeFocused({ timeout: 1500 });
+  await expect(input).toHaveAttribute("aria-valuenow", "0.4");
+  await input.hover();
+  await page.mouse.wheel(0, 100);
+  await expect(input).toHaveAttribute("aria-valuenow", "0.3");
+  await input.fill("1in");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).first()).toHaveCSS(
+    "width",
+    "96px",
+  );
+  await expect(page.getByRole("grid")).toBeFocused();
+});
+
+test("Calc metric controls fit a compact panel with enlarged text", /** Checks the longest title, default control and actions together. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openMetricDialog(page, "Optimal Column Width");
+  await page.addStyleTag({ content: "html {font-size:24px}" });
+  await page.setViewportSize({ width: 320, height: 400 });
+  await checkPanel(dialog.locator("form"));
+  await expect(dialog.getByRole("spinbutton")).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("checkbox")).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({ ratio: 1 });
+});

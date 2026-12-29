@@ -1,6 +1,7 @@
 /** @fileoverview React presentation of native ColWidthDialog/RowHeightDialog over the source ScMetricInputDlg and shared Writer dialog styling. */
-import { ChevronUp, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState, useId, type MouseEvent } from "react";
+import { SpinArrows } from "../../../svtools/browser/control/SpinArrows";
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
+import { useEffect, useRef, useState, useId } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import {
@@ -26,8 +27,7 @@ export function ScMetricInputDlg({
     dimension = width ? "Column Width" : "Row Height",
     title = optimal ? "Optimal " + dimension : dimension,
     label = optimal ? "Add" : width ? "Width" : "Height",
-    scale = 10 ** model.decimals,
-    increment = model.value.normalize(1n);
+    scale = 10 ** model.decimals;
   const decimal = getSystemDecimalSeparator(),
     alternate = getSystemDecimalSeparatorAlternate(),
     valueId = useId(),
@@ -56,16 +56,12 @@ export function ScMetricInputDlg({
     setText(format());
     setDefault(model.IsDefault());
   }
-  /** Native normalized step/page increments clamp through the shared metric owner. @param delta - Normalized increment. @returns Nothing. */
-  function step(delta: bigint): void {
+  /** Applies a VCL formatted step or range endpoint. @param direction - Step sign. @param boundary - Whether to jump to an endpoint. @returns Nothing. */
+  function step(direction: 1 | -1, boundary = false): void {
     model.value.set_text(text, decimal, alternate);
-    model.value.set_value(model.value.get_value(FieldUnit.NONE) + delta, FieldUnit.NONE);
+    model.value.StepFormatted(direction, boundary);
     setText(format());
     setDefault(model.IsDefault());
-  }
-  /** Native spin arrows retain entry focus during pointer adjustment. @param event - Pointer press. @returns Nothing. */
-  function retainInputFocus(event: MouseEvent<HTMLButtonElement>): void {
-    event.preventDefault();
   }
   return (
     <div
@@ -73,7 +69,7 @@ export function ScMetricInputDlg({
       aria-label={title}
       aria-modal="true"
       data-office-modal="true"
-      className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 max-sm:p-2 backdrop-blur-[2px]"
       onKeyDown={
         /** Native Escape cancellation. @param event - Key. @returns Nothing. */ (event) => {
           if (event.key === "Escape") {
@@ -84,8 +80,9 @@ export function ScMetricInputDlg({
       }
     >
       <form
+        onKeyDownCapture={handleDialogControls}
         data-office-modal-panel="true"
-        className="office-dialog-form w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="office-dialog-form office-dialog-panel w-full max-w-md!"
         onSubmit={
           /** Accepts parsed native metric twips. @param event - Submission. @returns Nothing. */ (
             event,
@@ -105,6 +102,7 @@ export function ScMetricInputDlg({
                 ref={input}
                 id={valueId}
                 role="spinbutton"
+                inputMode="decimal"
                 aria-valuemin={Number(minimum) / scale}
                 aria-valuemax={Number(maximum) / scale}
                 aria-valuenow={Number(model.value.get_value(FieldUnit.NONE)) / scale}
@@ -132,57 +130,38 @@ export function ScMetricInputDlg({
                   }
                 }
                 onKeyDown={
-                  /** Native decimal increments and page increments. @param event - Key. @returns Nothing. */ (
+                  /** Unmodified arrows step and page keys move to the range endpoints. @param event - Key. @returns Nothing. */ (
                     event,
                   ) => {
+                    if (
+                      event.altKey ||
+                      event.ctrlKey ||
+                      event.metaKey ||
+                      event.shiftKey ||
+                      event.nativeEvent.isComposing
+                    )
+                      return;
                     const key = event.key;
                     if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
                       event.preventDefault();
-                      const delta =
-                        key === "PageUp" || key === "PageDown" ? increment : increment / 10n;
-                      step(key === "ArrowUp" || key === "PageUp" ? delta : -delta);
+                      step(key === "ArrowUp" || key === "PageUp" ? 1 : -1, key.startsWith("Page"));
                     }
                   }
                 }
               />
-              <div className="grid grid-rows-2 border-l border-slate-300">
-                {([1n, -1n] as const).map(
-                  /** Projects the native increment/decrement actions. @param direction - Step sign. @returns Arrow control. */ (
-                    direction,
-                  ) => (
-                    <button
-                      key={String(direction)}
-                      type="button"
-                      tabIndex={-1}
-                      aria-label={
-                        (direction > 0n ? "Increase " : "Decrease ") + label.toLowerCase()
-                      }
-                      disabled={
-                        direction > 0n
-                          ? model.value.get_value(FieldUnit.NONE) >= maximum
-                          : model.value.get_value(FieldUnit.NONE) <= minimum
-                      }
-                      className="grid w-7 place-items-center bg-slate-50 text-slate-600 hover:bg-indigo-50 disabled:text-slate-300"
-                      onMouseDown={retainInputFocus}
-                      onClick={
-                        /** Applies the native one-tenth display-unit increment. @returns Nothing. */ () =>
-                          step(direction * (increment / 10n))
-                      }
-                    >
-                      {direction > 0n ? (
-                        <ChevronUp className="size-3" aria-hidden="true" />
-                      ) : (
-                        <ChevronDown className="size-3" aria-hidden="true" />
-                      )}
-                    </button>
-                  ),
-                )}
-              </div>
+              <SpinArrows
+                input={input}
+                label={label.toLowerCase()}
+                step={step}
+                disableUp={model.value.get_value(FieldUnit.NONE) >= maximum}
+                disableDown={model.value.get_value(FieldUnit.NONE) <= minimum}
+              />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input
               type="checkbox"
+              aria-keyshortcuts="Alt+D"
               checked={isDefault}
               onChange={
                 /** Original user toggle saves/restores the previous native value. @param event - Toggle. @returns Nothing. */ (
