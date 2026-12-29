@@ -1,5 +1,5 @@
 /** @fileoverview Original Calc sheet and scenario Yes or No question. */
-import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Presents a native Yes or No question with the original caller-supplied default response. @param props - Native message and replies. @returns Confirmation dialog. */
@@ -16,9 +16,10 @@ export function ScSheetQuestionDlg({
   readonly onAccept: () => void;
   readonly onCancel: () => void;
 }): React.JSX.Element {
+  const { heldCancel, handlers } = useDialogButtonKeys(onCancel);
   return (
     <form
-      onKeyDownCapture={handleDialogControls}
+      {...handlers}
       className="office-dialog-panel fixed left-1/2 top-1/3 z-[60] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
       role="alertdialog"
       aria-label={title}
@@ -38,10 +39,6 @@ export function ScSheetQuestionDlg({
           event,
         ) => {
           event.stopPropagation();
-          if (event.key === "Escape") {
-            event.preventDefault();
-            onCancel();
-          }
         }
       }
     >
@@ -53,7 +50,8 @@ export function ScSheetQuestionDlg({
           aria-keyshortcuts="Alt+N"
           autoFocus={defaultNo}
           onClick={defaultNo ? undefined : onCancel}
-          className="office-dialog-secondary"
+          className="office-dialog-secondary data-[held=true]:brightness-90"
+          data-held={heldCancel}
         >
           No
         </button>
@@ -62,7 +60,9 @@ export function ScSheetQuestionDlg({
           aria-keyshortcuts="Alt+Y"
           autoFocus={!defaultNo}
           onClick={defaultNo ? onAccept : undefined}
-          className="office-dialog-primary"
+          className="office-dialog-primary data-[held=true]:brightness-90"
+          value="accept"
+          data-held={heldCancel === false}
         >
           Yes
         </button>

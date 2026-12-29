@@ -685,9 +685,8 @@ test("Calc delete contents keeps keyboard focus and applies only accepted choice
   await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toHaveCount(0);
 });
 
-test("Calc sheet question moves between answers without activating them", /** Checks keyboard cancellation on a populated sheet. @param fixtures - Browser page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens the deletion question for a sheet with data. @param page - Calc tab. @returns Worksheet and question controls. */
+async function populatedSheetQuestion(page: Page) {
   await page.goto("/calc");
   await page.getByRole("button", { name: "Insert Sheet" }).click();
   const grid = page.getByRole("grid");
@@ -704,6 +703,41 @@ test("Calc sheet question moves between answers without activating them", /** Ch
   const dialog = page.getByRole("alertdialog", { name: "Delete Sheet" });
   const yes = dialog.getByRole("button", { name: "Yes", exact: true });
   await expect(yes).toBeFocused();
+
+  return { grid, sheet, requestDelete, dialog, yes };
+}
+
+for (const key of ["Enter", "Space"]) {
+  test(`Calc sheet question held ${key} can be disarmed before deletion`, /** Checks cancellation during repeat and intentional activation. @param fixtures - Browser session. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { grid, sheet, requestDelete, dialog, yes } = await populatedSheetQuestion(page);
+    for (const answer of [yes, dialog.getByRole("button", { name: "No", exact: true })]) {
+      await answer.focus();
+      await page.keyboard.down(key);
+      await page.keyboard.down(key);
+      await expect(answer).toBeFocused({ timeout: 1200 });
+      await page.keyboard.press("Escape");
+      await page.keyboard.up(key);
+      await expect(answer).toBeFocused({ timeout: 1200 });
+    }
+    await page.keyboard.press("Escape");
+    await expect(grid).toBeFocused();
+    await expect(sheet).toBeVisible();
+    await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toBeVisible();
+    await requestDelete();
+    await page.keyboard.down(key);
+    await expect(yes).toBeFocused();
+    await page.keyboard.up(key);
+    await expect(sheet).toHaveCount(0);
+    await expect(grid).toBeFocused();
+  });
+}
+
+test("Calc sheet question moves between answers without activating them", /** Checks keyboard cancellation on a populated sheet. @param fixtures - Browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, sheet, requestDelete, dialog, yes } = await populatedSheetQuestion(page);
   await page.keyboard.press("ArrowLeft");
   await expect(dialog.getByRole("button", { name: "No", exact: true })).toBeFocused({
     timeout: 1500,
@@ -2276,6 +2310,10 @@ for (const control of ["OK", "Text", "Cancel"]) {
       });
       await page.keyboard.press("Shift+ArrowUp");
       await expect(target).toBeFocused();
+      await expect(target).toBeChecked();
+      await target.press("Space");
+      await expect(target).not.toBeChecked();
+      await target.press("Space");
       await expect(target).toBeChecked();
     }
     await page.keyboard.down("Enter");

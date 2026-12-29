@@ -1,5 +1,5 @@
 /** @fileoverview VCL dlgctrl.cxx keyboard travel for modal inputs and action buttons. */
-import type { FocusEvent, KeyboardEvent } from "react";
+import { useState, type FocusEvent, type KeyboardEvent } from "react";
 
 /** Reveals the whole option when keyboard focus reaches a checkbox or radio in a scrolling dialog. @param event - Focused control. @returns Nothing. */
 export function revealDialogOption(event: FocusEvent<HTMLFieldSetElement>): void {
@@ -117,4 +117,50 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   event.preventDefault();
   event.stopPropagation();
   if (next) focusDialogControl(next);
+}
+
+/** Holds a VCL dialog response until key release. Unmarked buttons (including the title close button) cancel. @param onCancel - Negative response. @returns Form handlers and visual button state. */
+export function useDialogButtonKeys(onCancel: () => void) {
+  const [pressed, setPressed] = useState<{ key: string; cancel: boolean }>();
+  /** Preserves native Space handling on checkboxes. @param event - Dialog key. @returns Whether to handle the response here. */
+  function responseKey(event: KeyboardEvent<HTMLFormElement>): boolean {
+    return (
+      event.key === "Enter" ||
+      event.key === "Escape" ||
+      (event.key === " " && event.target instanceof HTMLButtonElement)
+    );
+  }
+  return {
+    heldCancel: pressed?.cancel,
+    handlers: {
+      /** Escape disarms either held button without answering the question. @param event - Dialog key. @returns Nothing. */
+      onKeyDownCapture(event: KeyboardEvent<HTMLFormElement>) {
+        if (!responseKey(event)) return handleDialogControls(event);
+        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) return;
+        const key = event.key;
+        const cancel =
+          key === "Escape" ||
+          (event.target instanceof HTMLButtonElement && event.target.value !== "accept");
+        setPressed(key === "Escape" && pressed ? undefined : { key, cancel });
+      },
+      /** Losing focus cancels a pending click. @returns Nothing. */
+      onBlur() {
+        setPressed(undefined);
+      },
+      /** Dispatches only a matching release. @param event - Dialog key. @returns Nothing. */
+      onKeyUpCapture(event: KeyboardEvent<HTMLFormElement>) {
+        if (!responseKey(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (pressed?.key !== event.key) return;
+        setPressed(undefined);
+        if (event.key === "Escape") onCancel();
+        else if (event.target instanceof HTMLButtonElement) event.target.click();
+        else event.currentTarget.requestSubmit();
+      },
+    },
+  };
 }

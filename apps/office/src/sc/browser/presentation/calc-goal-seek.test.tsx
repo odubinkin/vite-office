@@ -93,7 +93,14 @@ it("ports the original Goal Seek UI fixture with confirmation, native Undo and r
   expect(reopened.getByRole("textbox", { name: /^Variable cell/u })).toHaveValue("$B$1");
   await click(reopened, "OK");
   question = within(screen.getByRole("alertdialog", { name: "Vite Office Calc" }));
-  await click(question, "No");
+  const no = question.getByRole("button", { name: "No" });
+  fireEvent.keyDown(no, { key: "Enter" });
+  expect(no).toHaveFocus();
+  await act(
+    /** Releases the default negative response. @returns Completion. */ async () =>
+      fireEvent.keyUp(no, { key: "Enter" }),
+  );
+  expect(no).not.toBeInTheDocument();
   expect(doc.GetValue(variable)).toBe(100000);
   expect(doc.GetValue(formula)).toBe(7500);
 });
