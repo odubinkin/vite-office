@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291434-K5BDGK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:36:43.774Z",
+  "verdict": "pass",
+  "summary": "Align Calc Format Cells tab shortcuts and compact dialog scrolling",
+  "evaluated_sha": "415be5d3799c9e83388cbbc91ef2b6ff712e738c",
+  "blueprint_digest": "2d7a734a7bf36dd8697fc8297eb0212842e2462ba02687fcb8e047ade67a32a2",
+  "findings": [
+    "Passed 20 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291434-K5BDGK/README.md",
+    "415be5d3799c9e83388cbbc91ef2b6ff712e738c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
