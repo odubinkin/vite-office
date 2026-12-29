@@ -1065,3 +1065,56 @@ test("Calc Scroll Lock moves the viewport independently of the cell cursor", /**
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("D7");
 });
+
+test("Calc traversal distinguishes input line paragraphs from reverse cell travel", /** Checks marked travel across input modes. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const line = page.getByRole("textbox", { name: "Input line", exact: true });
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ }).click();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(name).toHaveValue("B2:C3");
+  await line.click();
+  await page.keyboard.type("first");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("second");
+  await expect(line).toBeFocused();
+  await expect(line).toHaveValue("first\nsecond");
+  await page.keyboard.press("Shift+Tab");
+  await expect(grid).toBeFocused();
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-2$/);
+  await expect(name).toHaveValue("B2:C3");
+  await page.keyboard.press("7");
+  await page.keyboard.press("Shift+Enter");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-1$/);
+  await page.keyboard.press("Shift+Tab");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
+  await expect(line).toHaveValue("first\nsecond");
+  await expect(name).toHaveValue("B2:C3");
+});
+
+test("Calc traversal keeps the block endpoint independent of the active cell", /** Checks ExpandBlock after marked travel. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ }).click();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Tab");
+  for (const [key, range] of [
+    ["Shift+ArrowRight", "B2:D3"],
+    ["Shift+ArrowLeft", "B2:C3"],
+    ["Shift+ArrowUp", "B2:C2"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(range, { timeout: 2500 });
+    await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-1$/);
+  }
+  await page.keyboard.press("ArrowDown");
+  await expect(name).toHaveValue("C3");
+});
