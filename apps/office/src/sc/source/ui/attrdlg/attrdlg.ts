@@ -124,7 +124,7 @@ export class ScAttrDlg {
   readonly items: SfxItemSet;
   readonly sample: number | string | undefined;
   readonly formatter;
-  readonly numbers: SvxNumberFormatShell;
+  private numberShell: SvxNumberFormatShell;
   readonly borders: SvxBorderTabPage;
   readonly background: SvxBkgTabPage;
   readonly alignment: AlignmentTabPage;
@@ -193,7 +193,18 @@ export class ScAttrDlg {
       const formula = cell.getFormula();
       this.sample = formula?.IsValue() ? formula.GetValue() : undefined;
     }
-    this.numbers = new SvxNumberFormatShell(this.formatter, this.sample);
+    this.numberShell = new SvxNumberFormatShell(this.formatter, this.sample);
+  }
+
+  /** Supplies the current Numbers page session. @returns Active format shell. */
+  get numbers(): SvxNumberFormatShell {
+    return this.numberShell;
+  }
+
+  /** Discards pending catalog changes as in SvxNumberFormatTabPage::Reset. @returns Nothing. */
+  ResetNumbers(): void {
+    this.numberShell.Dispose();
+    this.numberShell = new SvxNumberFormatShell(this.formatter, this.sample);
   }
 
   /** Completes the original number-info exchange after successful dialog admission.

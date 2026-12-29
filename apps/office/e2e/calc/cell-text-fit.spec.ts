@@ -342,3 +342,37 @@ test("Calc number format gallery accepts a double-click in the compact notebook"
   await expect(dialog).toBeHidden({ timeout: 2500 });
   await expect(cell).toHaveText("42.00");
 });
+
+test("Calc number format Reset keeps the original custom format after OK", /** Verifies that a pending removal is discarded in the workbook. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await enter(page, "42");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/u });
+  await cell.click();
+  const dialog = await alignment(page);
+  const numbers = dialog.getByRole("tab", { name: "Numbers", exact: true });
+  await numbers.click();
+  const code = dialog.getByRole("textbox", { name: "Format Code" });
+  const picture = '0.0" kg"';
+  await code.fill(picture);
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await ok.click();
+  await expect(cell).toHaveText("42.0 kg");
+  await alignment(page);
+  await numbers.click();
+  const remove = dialog.getByRole("button", { name: "Remove", exact: true });
+  await remove.click();
+  await expect(code).not.toHaveValue(picture);
+  await dialog.getByRole("button", { name: "Reset" }).click();
+  await expect(code).toHaveValue(picture);
+  await expect(remove).toBeEnabled({ timeout: 2500 });
+  await ok.click();
+  await expect(dialog).toBeHidden();
+  await expect(cell).toHaveText("42.0 kg");
+  await alignment(page);
+  await numbers.click();
+  await expect(code).toHaveValue(picture);
+  await expect(remove).toBeEnabled();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+});

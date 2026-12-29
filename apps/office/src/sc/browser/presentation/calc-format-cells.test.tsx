@@ -546,6 +546,40 @@ it("uses the native Add, Edit Comment and Remove controls for document number fo
   expect(doc.GetNumberFormat(0, 0, 0)).not.toBe(key);
 });
 
+it("resets pending Numbers additions and removals only on that page", /** Verifies that Reset restores the actual document catalog before OK. @returns Completion. */ async () => {
+  const { controller } = mount();
+  const doc = controller.shell.GetDocument();
+  const formatter = doc.GetFormatTable();
+  const code = '0.0000" retained"';
+  open();
+  fireEvent.change(dialog().getByRole("textbox", { name: "Format Code" }), {
+    target: { value: code },
+  });
+  await accept();
+  const key = doc.GetNumberFormat(0, 0, 0);
+  const entry = formatter.GetEntry(key);
+  assert(entry);
+  open();
+  const modal = dialog();
+  const size = formatter.GetROFormatData().GetFormatEntryMap().size;
+  fireEvent.click(modal.getByRole("button", { name: "Remove" }));
+  fireEvent.change(modal.getByRole("textbox", { name: "Format Code" }), {
+    target: { value: '0.00" transient"' },
+  });
+  fireEvent.click(modal.getByRole("button", { name: "Add" }));
+  fireEvent.click(modal.getByRole("tab", { name: "Alignment" }));
+  fireEvent.click(modal.getByRole("button", { name: "Reset" }));
+  expect(formatter.GetROFormatData().GetFormatEntryMap().size).toBe(size + 1);
+  fireEvent.click(modal.getByRole("tab", { name: "Numbers" }));
+  fireEvent.click(modal.getByRole("button", { name: "Reset" }));
+  expect(formatter.GetROFormatData().GetFormatEntryMap().size).toBe(size);
+  expect(modal.getByRole("textbox", { name: "Format Code" })).toHaveValue(code);
+  expect(modal.getByRole("button", { name: "Remove" })).toBeEnabled();
+  await accept();
+  expect(doc.GetNumberFormat(0, 0, 0)).toBe(key);
+  expect(formatter.GetEntry(key)).toBe(entry);
+});
+
 it("rolls back a newly added format on Cancel and accepts a comment on implicit Add" /** Checks the known native Add side effect and its acceptance boundary. @returns Completion. */, async () => {
   const { controller } = mount();
   const doc = controller.shell.GetDocument();

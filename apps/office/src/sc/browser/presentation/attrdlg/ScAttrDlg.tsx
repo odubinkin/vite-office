@@ -108,6 +108,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
   function reset(): void {
     switch (cellFormatPages[tab]?.[0]) {
       case "numbers":
+        model.ResetNumbers();
         setNumbers(undefined);
         setResetNumber(resetNumber + 1);
         break;
