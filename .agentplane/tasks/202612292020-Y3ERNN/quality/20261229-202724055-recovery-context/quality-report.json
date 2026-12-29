@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292020-Y3ERNN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:27:24.055Z",
+  "verdict": "pass",
+  "summary": "Align Writer table size controls and restore editor focus",
+  "evaluated_sha": "497df27ce60ffd69dd1dc9bb3560b7445fd0ea4e",
+  "blueprint_digest": "b74eca9541101c6831c5ff64c46fe656e34b782c39f6df4643aef5e726f189f0",
+  "findings": [
+    "Passed 13 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292020-Y3ERNN/README.md",
+    "497df27ce60ffd69dd1dc9bb3560b7445fd0ea4e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
