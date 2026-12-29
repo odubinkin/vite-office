@@ -1,5 +1,6 @@
 /** @fileoverview Checks actual Writer modal geometry, shared styling and reachable actions. */
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { expectDialogPanel } from "./shared/dialog-panel";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 // Chromium's headless default hides scrollbars, which would invalidate visual affordance evidence.
@@ -45,7 +46,7 @@ async function inspect(
   info: TestInfo,
 ): Promise<void> {
   const panel = page.locator("[data-writer-modal-panel],[data-office-modal-panel]");
-  await expect(panel).toBeVisible();
+  await expectDialogPanel(panel);
   expect(await surface(panel)).toEqual(reference);
   const issues = await panel.evaluate(
     /** Measures actual controls and text, excluding intentionally crossing border-preview hit regions. @param element - Panel. @returns Geometry violations. */ (
@@ -475,6 +476,7 @@ test("Writer Field Names confirmation keeps actions visible on short screens", /
   await openBrowserMenu(page, "View");
   await page.getByRole("menuitemcheckbox", { name: "Field Names", exact: true }).click();
   const panel = page.getByRole("dialog", { name: "You activated Field Names" });
+  await expectDialogPanel(panel);
   const no = panel.getByRole("button", { name: "No" });
   await expect(no).toBeFocused();
   await page.setViewportSize({ width: 360, height: 280 });

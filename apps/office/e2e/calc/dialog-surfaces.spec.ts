@@ -1,13 +1,12 @@
 /** @fileoverview Checks the actual Calc dialog surfaces above an editable worksheet. */
 import { fileURLToPath } from "node:url";
+import { expectDialogPanel } from "../shared/dialog-panel";
 import { expectCommandImages } from "../shared/command-images";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** Checks the opaque panel and its vertical layout independently of the worksheet. @param panel - Visible dialog. @returns Completion. */
 async function checkPanel(panel: Locator) {
-  await expect(panel).toBeVisible();
-  await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(panel).toHaveCSS("flex-direction", "column");
+  await expectDialogPanel(panel);
   const visible = await panel.evaluate(
     /** Checks that content sits between the title and actions within the viewport. @param element - Dialog container. @returns Whether the surface fits. */
     (element) => {
