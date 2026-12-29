@@ -2494,3 +2494,40 @@ test("Shift travel reveals the selected cell frame horizontally on a narrow canv
   await travel(page, "Shift+ArrowRight", "Column2");
   await expect(cells.nth(2)).toBeInViewport({ ratio: 0.98, timeout: 2000 });
 });
+
+test("Writer reveals the active cell after border changes and history", /** Checks table formatting without cursor movement. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { canvas, tables } = await openPagedTable(page);
+  const text = tables.getByText("R41C0", { exact: true });
+  const cell = tables.locator("[data-writer-table-box]").filter({ hasText: "R41C0" });
+  await text.click();
+  await expect(cell).toHaveCSS("border-left-style", "none", { timeout: 2000 });
+  /** Scrolls independently of the retained current cell. @returns Completion. */
+  async function scrollAway(): Promise<void> {
+    await canvas.evaluate(
+      /** Moves the viewport to the first page. @param el - Canvas. */ (el) => {
+        el.scrollTop = 0;
+      },
+    );
+    await expect(text).not.toBeInViewport();
+  }
+  await scrollAway();
+  await page
+    .getByRole("toolbar", { name: "Table options" })
+    .getByRole("button", { name: "More Options", exact: true })
+    .click();
+  await page.getByRole("tab", { name: "Borders", exact: true }).click();
+  await page.getByRole("button", { name: "Outer Border and All Inner Lines", exact: true }).click();
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(cell).toHaveCSS("border-left-style", "solid", { timeout: 2500 });
+  await expect(text).toBeInViewport({ timeout: 2500 });
+  for (const name of ["Undo", "Redo"]) {
+    await scrollAway();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(cell).toHaveCSS("border-left-style", name === "Undo" ? "none" : "solid", {
+      timeout: 2500,
+    });
+    await expect(text).toBeInViewport({ timeout: 2500 });
+  }
+});

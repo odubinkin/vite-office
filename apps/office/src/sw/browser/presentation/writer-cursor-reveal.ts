@@ -2,6 +2,7 @@
 import type { SwPageDescriptorLayout } from "../../source/core/layout/newfrm";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import type { SvxBoxItem } from "../../../editeng/source/items/frmitems";
 import type { SvxBrushItem } from "../../../editeng/source/items/frmitems.brush";
 import { RES_BACKGROUND } from "../../inc/hintids";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
@@ -283,22 +284,27 @@ export function queueWriterCaretReveal(
 }
 
 /** Captures table changes that request SCROLLWIN even when the point stays fixed. Exclude resize geometry so a border drag does not pull the viewport back. @param node - Active text node. @returns Table and cell state, or undefined in body text. */
-function tableRevealState(node: SwTextNode): string | undefined {
+function tableRevealState(
+  node: SwTextNode,
+): { attributes: string; borders?: SvxBoxItem } | undefined {
   const table = node.FindTableNode()?.GetTable();
   if (!table) return undefined;
   const box = node.GetTableBox();
   const row = box?.GetUpper();
   const cell = box?.GetFrameFormat();
   const background = cell?.GetAttrSet().Get(RES_BACKGROUND) as SvxBrushItem | undefined;
-  return JSON.stringify([
-    table.GetTabSortBoxes().size(),
-    table.GetRowsToRepeat(),
-    row?.GetFrameFormat().GetRowSplit().GetValue(),
-    cell?.GetVertOrient().GetVertOrient(),
-    background?.GetColor().toUInt32(),
-    row?.GetRedlineType(),
-    box?.GetRedlineType(),
-  ]);
+  return {
+    ...(box && { borders: box.GetBox() }),
+    attributes: JSON.stringify([
+      table.GetTabSortBoxes().size(),
+      table.GetRowsToRepeat(),
+      row?.GetFrameFormat().GetRowSplit().GetValue(),
+      cell?.GetVertOrient().GetVertOrient(),
+      background?.GetColor().toUInt32(),
+      row?.GetRedlineType(),
+      box?.GetRedlineType(),
+    ]),
+  };
 }
 
 /** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param characterFormat - Explicit formatting command revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @param pageStyles - Model page geometry independent of provisional pagination. @returns Nothing. */
@@ -339,7 +345,7 @@ export function useWriterEditReveal(
     offset,
     text,
     format,
-    table: undefined as string | undefined,
+    table: undefined as ReturnType<typeof tableRevealState>,
   });
   useLayoutEffect(
     /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
@@ -366,7 +372,9 @@ export function useWriterEditReveal(
           last.offset === offset &&
           last.text === text &&
           last.format === format &&
-          last.table === table
+          last.table?.attributes === table?.attributes &&
+          (last.table?.borders === table?.borders ||
+            (table?.borders && last.table?.borders?.equals(table.borders)))
         )
           return;
       }
