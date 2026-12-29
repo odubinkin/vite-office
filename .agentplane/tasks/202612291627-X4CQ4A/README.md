@@ -1,10 +1,11 @@
 ---
 id: "202612291627-X4CQ4A"
 title: "Audit Writer table arrow travel across cell boundaries"
-status: "DOING"
+result_summary: "Limit Writer covered-row arrow replay to cells within the same table"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2f2289e6779ab3947f54e65c8dbb4641225042ff"
   findings:
     - "Passed 29 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "2f2289e6779ab3947f54e65c8dbb4641225042ff"
+  message: "🐛 X4CQ4A code: Limit Writer covered-row arrow replay to cells within the same table"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Writer table cursor travel across selections and cell boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Passed 29 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 29 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:31:50.800Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 29 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:30:58.075Z"
+doc_updated_at: "2026-12-29T16:31:50.801Z"
 doc_updated_by: "CODER"
 description: "Check connected Writer table keyboard travel against pinned Writer, including selections and merged cells. Correct discrepancies and verify in focused tests."
 sections:
