@@ -1,6 +1,7 @@
 /** @fileoverview Browser projection of the original modeless Calc Function Wizard. */
 import { ScReferenceButton } from "../ScReferenceRow";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { handleDialogMnemonic } from "../../../../vcl/browser/dialog-controls";
 import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
 import { Star } from "lucide-react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
@@ -210,10 +211,10 @@ export function ScFormulaDialog({
     return (
       <div
         key={index}
-        className="grid grid-cols-[minmax(5rem,auto)_minmax(0,1fr)_auto] [overflow-wrap:anywhere] items-center gap-2"
+        className="grid grid-cols-[minmax(0,1fr)_auto] @min-[20rem]:grid-cols-[minmax(5rem,1fr)_minmax(0,2fr)_auto] [overflow-wrap:anywhere] items-center gap-2"
       >
         <label
-          className={optional ? "" : "font-semibold"}
+          className={`col-span-full @min-[20rem]:col-span-1 ${optional ? "" : "font-semibold"}`}
           htmlFor={`calc-formula-argument-${index}`}
           title={help}
         >
@@ -259,11 +260,14 @@ export function ScFormulaDialog({
       ref={dialog}
       role="dialog"
       aria-label="Function Wizard"
-      className={`office-dialog-form fixed right-5 z-[60] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${collapsed ? "top-20 w-96 p-3" : "top-20 flex max-h-[calc(100dvh-6rem)] w-[48rem] flex-col"}`}
+      className={`office-dialog-panel fixed right-5 top-20 z-[60] @container ${collapsed ? "w-96 p-3" : "w-[48rem]"}`}
       onKeyDownCapture={
         /** Routes VCL notebook keys while the wizard is expanded. @param event - Dialog key. @returns Nothing. */ (
           event,
-        ) => handleTabControlKey(event, tabs.current)
+        ) => {
+          if (!collapsed) handleDialogMnemonic(event);
+          if (!event.defaultPrevented) handleTabControlKey(event, tabs.current);
+        }
       }
       onKeyDown={
         /** Routes native child cancellation before the Calc grid receives Escape. @param event - Dialog key. @returns Nothing. */ (
@@ -289,15 +293,20 @@ export function ScFormulaDialog({
       ) : (
         <>
           <DialogHeader title="Function Wizard" onClose={onCancel} />
-          <div className="office-dialog-content grid min-h-0 grid-cols-1 sm:grid-cols-2 gap-4 overflow-auto px-6 py-4 text-sm text-slate-700">
+          <div className="office-dialog-content scroll-py-2 grid min-h-0 grid-cols-1 @min-[35rem]:grid-cols-2 gap-4 overflow-auto px-6 py-4 text-sm text-slate-700">
             <div className="min-w-0">
-              <div ref={tabs} role="tablist" aria-label="Formula pages" className="mb-3 flex gap-2">
+              <div
+                ref={tabs}
+                role="tablist"
+                aria-label="Formula pages"
+                className="mb-3 flex flex-wrap gap-2"
+              >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={page === "functions"}
                   tabIndex={page === "functions" ? 0 : -1}
-                  className="border px-3 py-1.5 text-sm"
+                  className="border px-2 py-1.5 text-sm"
                   onClick={
                     /** Shows the source Functions page. @returns Nothing. */ () =>
                       setPage("functions")
@@ -310,7 +319,7 @@ export function ScFormulaDialog({
                   role="tab"
                   aria-selected={page === "structure"}
                   tabIndex={page === "structure" ? 0 : -1}
-                  className="border px-3 py-1.5 text-sm"
+                  className="border px-2 py-1.5 text-sm"
                   onClick={
                     /** Shows the source Structure page. @returns Nothing. */ () =>
                       setPage("structure")
@@ -325,6 +334,7 @@ export function ScFormulaDialog({
                     Search
                     <input
                       ref={input}
+                      aria-keyshortcuts="Alt+S"
                       className={officeTextInputClassName}
                       value={query}
                       onChange={
@@ -350,6 +360,7 @@ export function ScFormulaDialog({
                     Category
                     <select
                       className={officeTextInputClassName}
+                      aria-keyshortcuts="Alt+C"
                       value={model.category}
                       onChange={
                         /** Retains the source selected category for the next open. @param event - Category change. @returns Nothing. */ (
@@ -375,6 +386,7 @@ export function ScFormulaDialog({
                   <label className="grid gap-1">
                     Function
                     <select
+                      aria-keyshortcuts="Alt+F"
                       size={10}
                       className="min-h-32 w-full rounded border border-slate-300 bg-white p-1"
                       value={description?.name ?? ""}
@@ -484,7 +496,8 @@ export function ScFormulaDialog({
                 <textarea
                   ref={formula}
                   rows={3}
-                  className={officeTextInputClassName}
+                  aria-keyshortcuts="Alt+M"
+                  className={officeTextInputClassName + " h-auto! resize-y scroll-my-1"}
                   value={model.GetFormula()}
                   onChange={
                     /** Updates and reparses the actual formula. @param event - Formula editor. @returns Nothing. */ (
@@ -534,6 +547,7 @@ export function ScFormulaDialog({
             <button
               type="button"
               className="office-dialog-secondary"
+              aria-keyshortcuts="Alt+B"
               disabled={!model.CanNavigate(true)}
               onClick={
                 /** Navigates one original function backward. @returns Nothing. */ () => {
@@ -546,6 +560,7 @@ export function ScFormulaDialog({
             <button
               type="button"
               className="office-dialog-secondary"
+              aria-keyshortcuts="Alt+N"
               disabled={(!description || description === current) && !model.CanNavigate(false)}
               onClick={next}
             >
@@ -553,6 +568,7 @@ export function ScFormulaDialog({
             </button>
             <button
               type="button"
+              aria-keyshortcuts="Alt+O"
               className="office-dialog-primary"
               onClick={
                 /** Completes the original formula insertion request. @returns Nothing. */ () =>
@@ -561,7 +577,12 @@ export function ScFormulaDialog({
             >
               OK
             </button>
-            <button type="button" className="office-dialog-secondary" onClick={onCancel}>
+            <button
+              type="button"
+              aria-keyshortcuts="Alt+C"
+              className="office-dialog-secondary"
+              onClick={onCancel}
+            >
               Cancel
             </button>
           </div>

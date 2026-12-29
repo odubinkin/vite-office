@@ -18,44 +18,70 @@ function focusDialogControl(control: HTMLElement): void {
     control.select();
 }
 
+/** Collects enabled controls for navigation and mnemonic lookup. @param root - Dialog owner. @returns Controls in display order. */
+function dialogControls(root: HTMLElement): HTMLElement[] {
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(
+      "input:enabled:not([type=hidden], [hidden]), select:enabled, textarea[aria-keyshortcuts]:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
+    ),
+  );
+}
+
+/** Runs an explicit Alt shortcut without taking over a modeless dialog's tab order. @param event - Dialog key. @returns Nothing. */
+export function handleDialogMnemonic(event: KeyboardEvent<HTMLElement>): void {
+  if (
+    !event.altKey ||
+    event.defaultPrevented ||
+    event.nativeEvent.isComposing ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return;
+
+  if (event.key.length !== 1 || event.getModifierState("AltGraph")) return;
+  const letter = /^[a-z]$/i.test(event.key)
+    ? event.key.toUpperCase()
+    : event.code.match(/^Key([A-Z])$/)?.[1];
+  if (!letter) return;
+  const controls = dialogControls(event.currentTarget);
+  const matches = controls.filter(
+    /** Uses explicit resource mnemonics only. @param control - Enabled dialog control. @returns Whether it matches. */
+    (control) => control.getAttribute("aria-keyshortcuts") === "Alt+" + letter,
+  );
+  // ImplControlFocus activates only unique mnemonics. Repeated letters
+  // move focus to the next matching control and wrap in dialog order.
+  const focus = event.currentTarget.ownerDocument.activeElement;
+  const match =
+    matches.find(
+      /** Finds the next match in document order. @param control - Matching widget. @returns Whether focus precedes it. */ (
+        control,
+      ) => focus && focus.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ) ?? matches[0];
+  if (!match) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat) {
+    focusDialogControl(match);
+    if (matches.length === 1 && match.matches("button, input[type=radio], input[type=checkbox]"))
+      match.click();
+  }
+}
+
 /** Keeps Tab inside the dialog, arrows within each group, and Alt letters on enabled controls. @param event - Keyboard input from the modal form. @returns Nothing. */
 export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): void {
+  if (event.altKey) return handleDialogMnemonic(event);
   if (event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey)
     return;
   const form = event.currentTarget;
   const target = event.target;
-  const controls = Array.from(
-    form.querySelectorAll<HTMLElement>(
-      "input:enabled:not([type=hidden], [hidden]), select:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
-    ),
-  ).filter(
+  const controls = dialogControls(form).filter(
     /** Tab enters a named radio group at its selection, while mnemonics can select any choice. @param control - Enabled widget. @returns Whether this key can reach it. */
     (control) =>
-      event.altKey ||
       !(control instanceof HTMLInputElement) ||
       control.type !== "radio" ||
       !control.name ||
       control.checked,
   );
-  if (event.altKey) {
-    if (event.key.length !== 1 || event.getModifierState("AltGraph")) return;
-    const letter = /^[a-z]$/i.test(event.key)
-      ? event.key.toUpperCase()
-      : event.code.match(/^Key([A-Z])$/)?.[1];
-    if (!letter) return;
-    const match = controls.find(
-      /** Uses explicit resource mnemonics only. @param control - Enabled dialog control. @returns Whether it matches. */
-      (control) => control.getAttribute("aria-keyshortcuts") === "Alt+" + letter,
-    );
-    if (!match) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) {
-      focusDialogControl(match);
-      if (match.matches("button, input[type=radio], input[type=checkbox]")) match.click();
-    }
-    return;
-  }
   if (event.key === "Enter" && target instanceof HTMLInputElement && target.type === "checkbox") {
     event.preventDefault();
     event.stopPropagation();

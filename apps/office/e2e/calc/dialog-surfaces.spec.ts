@@ -2183,3 +2183,70 @@ test("Calc metric controls fit a compact panel with enlarged text", /** Checks t
   await expect(dialog.getByRole("checkbox")).toBeInViewport({ ratio: 1, timeout: 1500 });
   await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({ ratio: 1 });
 });
+
+test("Calc function wizard enlarged text keeps both argument and actions usable", /** Exercises a real SUM draft at compact sizes. @param fixtures - Browser context. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const { dialog, argument } = await openSumDraft(page);
+  await argument.fill("23");
+  await page.addStyleTag({ content: "html {font-size:22px!important}" });
+  for (const [width, height] of [
+    [320, 420],
+    [640, 360],
+    [390, 600],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkPanel(dialog);
+    const body = dialog.locator(".office-dialog-content");
+    expect((await body.boundingBox())?.height).toBeGreaterThan(60);
+    expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await argument.scrollIntoViewIfNeeded();
+    await expect(argument).toBeInViewport({ ratio: 0.98, timeout: 1600 });
+    expect((await argument.boundingBox())?.width).toBeGreaterThan(60);
+    const formula = dialog.getByRole("textbox", { name: "Formula", exact: true });
+    await formula.scrollIntoViewIfNeeded();
+    await expect(formula).toBeInViewport({ ratio: 1, timeout: 1600 });
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeInViewport({
+      ratio: 0.98,
+      timeout: 1600,
+    });
+  }
+  await expect(argument).toHaveValue("23");
+  await argument.press("Alt+o");
+  await expect(dialog).toBeHidden({ timeout: 1600 });
+  await expect(page.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toContainText("23", {
+    timeout: 1800,
+  });
+});
+
+test("Calc function wizard action mnemonics advance and cycle duplicate letters", /** Checks the original navigation keys from the catalog. @param fixtures - Browser context. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("button", { name: "Function Wizard", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Function Wizard" });
+  await dialog.getByRole("combobox", { name: "Category" }).selectOption("2");
+  await dialog.getByRole("textbox", { name: "Search" }).fill("SUM");
+  const list = dialog.getByRole("listbox", { name: "Function" });
+  await list.selectOption("SUM");
+  await list.press("Alt+s");
+  await expect(dialog.getByRole("textbox", { name: "Search" })).toBeFocused();
+  await page.keyboard.press("Alt+f");
+  await expect(list).toBeFocused();
+  await list.press("Alt+n");
+  const argument = dialog.getByRole("textbox", { name: "Number 1", exact: true });
+  await expect(argument).toBeVisible({ timeout: 1500 });
+  await argument.fill("23");
+  await argument.press("Alt+m");
+  await expect(dialog.getByRole("textbox", { name: "Formula", exact: true })).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  const cancel = dialog.getByRole("button", { name: "Cancel" });
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  await expect(dialog.getByRole("combobox", { name: "Category" })).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  await expect(cancel).toBeFocused();
+  await expect(argument).toHaveValue("23");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden({ timeout: 1500 });
+});
