@@ -1,10 +1,11 @@
 ---
 id: "202612291541-1FK4E9"
 title: "Audit Calc reference picking in validation and named ranges"
-status: "DOING"
+result_summary: "Restore Calc name and validation picker focus and activation with shared icon buttons"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "eb5f185395ada36b2afeaf600e874e2a3795dd33"
   findings:
     - "Passed 13 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "eb5f185395ada36b2afeaf600e874e2a3795dd33"
+  message: "🐛 1FK4E9 code: Restore Calc name and validation picker focus and activation with shared icon buttons"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc validation and name reference picker surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:47:24.099Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:46:18.758Z"
+doc_updated_at: "2026-12-29T15:47:24.099Z"
 doc_updated_by: "CODER"
 description: "Compare existing validation and name dialog reference picking, focus, selection and collapse behavior with pinned Calc. Repair demonstrated discrepancies and add targeted coverage."
 sections:
