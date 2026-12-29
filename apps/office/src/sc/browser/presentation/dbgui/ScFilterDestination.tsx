@@ -158,7 +158,7 @@ export function ScFilterDestination({
         </button>
       </div>
       {invalid && (
-        <p className="col-span-2 text-red-700" role="alert">
+        <p className="col-span-full text-red-700" role="alert">
           Enter a valid destination reference.
         </p>
       )}

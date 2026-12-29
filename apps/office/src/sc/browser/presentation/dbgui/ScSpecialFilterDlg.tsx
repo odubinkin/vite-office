@@ -109,7 +109,7 @@ export function ScSpecialFilterWindow({
       role="dialog"
       aria-label="Advanced Filter"
       tabIndex={-1}
-      className="fixed left-1/2 top-20 z-[60] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed left-1/2 top-20 z-[60] w-[34rem] -translate-x-1/2"
       onSubmit={
         /** Accepts the native Advanced Filter query. @param event - Submit event. @returns Nothing. */ (
           event,
@@ -131,117 +131,122 @@ export function ScSpecialFilterWindow({
       }
     >
       <DialogHeader title="Advanced Filter" onClose={onCancel} />
-      <fieldset hidden={picking && target !== "criteria"} className="my-2 grid grid-cols-2 gap-2">
-        <legend>Read Filter Criteria From</legend>
-        <select
-          aria-label="Criteria range"
-          className="min-w-0 rounded border border-slate-300 px-2"
-          value={
-            model.criteriaNames.some(
-              /** Tests selection in the live area list. @param item - Named criteria area. @returns Whether selected. */ (
-                item,
-              ) => item.reference === criteria,
-            )
-              ? criteria
-              : ""
-          }
-          onChange={
-            /** Copies the original named criteria reference into the field. @param event - Chosen range. @returns Nothing. */ (
-              event,
-            ) => {
-              setCriteria(event.currentTarget.value);
-              setError(undefined);
-            }
-          }
+      <div className="office-dialog-body">
+        <fieldset
+          hidden={picking && target !== "criteria"}
+          className="my-2 grid grid-cols-1 gap-2 sm:grid-cols-2"
         >
-          <option value="">- undefined -</option>
-          {model.criteriaNames.map(
-            /** Projects the original criteria name and address. @param item - Named criteria range. @returns List option. */ (
-              item,
-            ) => (
-              <option key={item.name} value={item.reference}>
-                {item.name}
-              </option>
-            ),
-          )}
-        </select>
-        <div className="flex gap-1">
-          <input
-            ref={criteriaInput}
-            aria-label="Read Filter Criteria From"
-            aria-invalid={error === "criteria"}
-            className="min-w-0 flex-1 rounded border border-slate-300 px-2"
-            value={criteria}
-            onFocus={
-              /** Makes the criteria reference the active picker owner. @returns Nothing. */ () =>
-                setTarget("criteria")
+          <legend>Read Filter Criteria From</legend>
+          <select
+            aria-label="Criteria range"
+            className="min-w-0 rounded border border-slate-300 px-2"
+            value={
+              model.criteriaNames.some(
+                /** Tests selection in the live area list. @param item - Named criteria area. @returns Whether selected. */ (
+                  item,
+                ) => item.reference === criteria,
+              )
+                ? criteria
+                : ""
             }
             onChange={
-              /** Stores the address spelling and clears old grid reference painting. @param event - Criteria input. @returns Nothing. */ (
+              /** Copies the original named criteria reference into the field. @param event - Chosen range. @returns Nothing. */ (
                 event,
               ) => {
                 setCriteria(event.currentTarget.value);
                 setError(undefined);
-                onReference(undefined);
               }
-            }
-          />
-          <button
-            type="button"
-            className="office-dialog-secondary"
-            aria-pressed={picking && target === "criteria"}
-            aria-label="Pick criteria range"
-            onClick={
-              /** Activates or closes the native source range picker. @returns Nothing. */ () =>
-                pick("criteria", !picking || target !== "criteria")
             }
           >
-            ↗
-          </button>
-        </div>
-        {error === "criteria" && (
-          <p className="col-span-2 text-red-700" role="alert">
-            Enter a valid filter criteria range.
-          </p>
-        )}
-      </fieldset>
-      <details
-        ref={details}
-        hidden={picking && target === "criteria"}
-        className="my-3 border-y border-slate-200 py-2"
-      >
-        <summary className="cursor-pointer">Options</summary>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <ScFilterOptionChecks options={options} headerLocked onChange={setOptions} />
-          <ScFilterDestination
-            model={model}
-            options={options}
-            invalid={error === "destination"}
-            picking={picking && target === "destination"}
-            referenceInput={destinationInput}
-            onReference={onReference}
-            onFocus={
-              /** Makes the destination field own grid references. @returns Nothing. */ () =>
-                setTarget("destination")
-            }
-            onPick={
-              /** Switches to destination picking. @param active - Picker state. @returns Nothing. */ (
-                active,
-              ) => pick("destination", active)
-            }
-            onChange={
-              /** Stores the common output flags and address. @param next - Edited options. @returns Nothing. */ (
-                next,
-              ) => {
-                setError(undefined);
-                setOptions(next);
+            <option value="">- undefined -</option>
+            {model.criteriaNames.map(
+              /** Projects the original criteria name and address. @param item - Named criteria range. @returns List option. */ (
+                item,
+              ) => (
+                <option key={item.name} value={item.reference}>
+                  {item.name}
+                </option>
+              ),
+            )}
+          </select>
+          <div className="flex gap-1">
+            <input
+              ref={criteriaInput}
+              aria-label="Read Filter Criteria From"
+              aria-invalid={error === "criteria"}
+              className="min-w-0 flex-1 rounded border border-slate-300 px-2"
+              value={criteria}
+              onFocus={
+                /** Makes the criteria reference the active picker owner. @returns Nothing. */ () =>
+                  setTarget("criteria")
               }
-            }
-          />
-          {model.areaLabel && <div>Data range {model.areaLabel}</div>}
-        </div>
-      </details>
-      <div className="flex justify-end gap-2" hidden={picking}>
+              onChange={
+                /** Stores the address spelling and clears old grid reference painting. @param event - Criteria input. @returns Nothing. */ (
+                  event,
+                ) => {
+                  setCriteria(event.currentTarget.value);
+                  setError(undefined);
+                  onReference(undefined);
+                }
+              }
+            />
+            <button
+              type="button"
+              className="office-dialog-secondary"
+              aria-pressed={picking && target === "criteria"}
+              aria-label="Pick criteria range"
+              onClick={
+                /** Activates or closes the native source range picker. @returns Nothing. */ () =>
+                  pick("criteria", !picking || target !== "criteria")
+              }
+            >
+              ↗
+            </button>
+          </div>
+          {error === "criteria" && (
+            <p className="col-span-full text-red-700" role="alert">
+              Enter a valid filter criteria range.
+            </p>
+          )}
+        </fieldset>
+        <details
+          ref={details}
+          hidden={picking && target === "criteria"}
+          className="my-3 border-y border-slate-200 py-2"
+        >
+          <summary className="cursor-pointer">Options</summary>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ScFilterOptionChecks options={options} headerLocked onChange={setOptions} />
+            <ScFilterDestination
+              model={model}
+              options={options}
+              invalid={error === "destination"}
+              picking={picking && target === "destination"}
+              referenceInput={destinationInput}
+              onReference={onReference}
+              onFocus={
+                /** Makes the destination field own grid references. @returns Nothing. */ () =>
+                  setTarget("destination")
+              }
+              onPick={
+                /** Switches to destination picking. @param active - Picker state. @returns Nothing. */ (
+                  active,
+                ) => pick("destination", active)
+              }
+              onChange={
+                /** Stores the common output flags and address. @param next - Edited options. @returns Nothing. */ (
+                  next,
+                ) => {
+                  setError(undefined);
+                  setOptions(next);
+                }
+              }
+            />
+            {model.areaLabel && <div>Data range {model.areaLabel}</div>}
+          </div>
+        </details>
+      </div>
+      <div className={picking ? undefined : "office-dialog-actions"} hidden={picking}>
         <button type="button" className="office-dialog-secondary" disabled>
           Help
         </button>

@@ -146,7 +146,7 @@ function ScFilterDlg({
       role="dialog"
       tabIndex={-1}
       aria-label="Standard Filter"
-      className="fixed left-1/2 top-20 z-[60] w-[min(44rem,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed left-1/2 top-20 z-[60] w-[44rem] -translate-x-1/2"
       onSubmit={
         /** Submits the native filter parameter. @param event - Form event. @returns Nothing. */ (
           event,
@@ -173,259 +173,267 @@ function ScFilterDlg({
       }
     >
       <DialogHeader title="Standard Filter" onClose={onCancel} />
-      <div
-        hidden={picking}
-        className="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_2rem] gap-2 pb-1 font-medium"
-      >
-        <span>Operator</span>
-        <span>Field name</span>
-        <span>Condition</span>
-        <span>Value</span>
-        <span />
-      </div>
-      <div hidden={picking} ref={criteria} className="max-h-36 overflow-y-auto pr-1">
-        {Array.from(
-          { length: Math.max(8, rows.length) },
-          /** Renders one native criterion and guards row activation in order. @param unused - Sparse index. @param index - Criterion index. @returns Criteria controls. */ (
-            unused,
-            index,
-          ) => {
-            void unused;
-            const row = rows[index] ?? blank;
-            const enabled = index === 0 || row.connect !== undefined;
-            const colorType = GetFilterColorType(row.operation);
-            const values =
-              row.field === undefined || colorType ? [] : model.UpdateValueList(row.field, options);
-            const colors =
-              row.field !== undefined && colorType
-                ? model.UpdateColorList(row.field, options.header, colorType)
-                : [];
-            const labels = `${id}-${index}`;
-            /** Edits a displayed criterion with a newly typed query item. @param partial - Changed criterion fields. @returns Independent draft row. */
-            function rewrite(partial: Partial<ScFilterRow>): ScFilterRow {
-              return {
-                operation: row.operation,
-                value: row.value,
-                color: row.color,
-                ...(row.field === undefined ? {} : { field: row.field }),
-                ...(row.connect === undefined ? {} : { connect: row.connect }),
-                ...partial,
-              };
-            }
-            return (
-              <div
-                className="grid h-9 grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_2rem] items-center gap-2"
-                key={index}
-              >
-                {index === 0 ? (
-                  <span />
-                ) : (
-                  <select
-                    aria-label={`Operator ${index + 1}`}
-                    className={input}
-                    disabled={rows[index - 1]?.field === undefined}
-                    value={row.connect ?? ""}
-                    onChange={
-                      /** Changes the connector and opens the next row. @param event - Selected connector. @returns Nothing. */ (
-                        event,
-                      ) => {
-                        const value = event.currentTarget.value;
-                        if (!value) setRow(index, blank, true);
-                        else setRow(index, { ...row, connect: Number(value) });
-                      }
-                    }
-                  >
-                    <option value="" />
-                    <option value={ScQueryConnect.SC_AND}>AND</option>
-                    <option value={ScQueryConnect.SC_OR}>OR</option>
-                  </select>
-                )}
-                <select
-                  aria-label={`Field name ${index + 1}`}
-                  className={input}
-                  disabled={!enabled}
-                  value={row.field ?? ""}
-                  onChange={
-                    /** Sets the actual worksheet field. @param event - Selected column. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      const value = event.currentTarget.value;
-                      if (value) setRow(index, rewrite({ field: Number(value) }));
-                      else
-                        setRow(
-                          index,
-                          row.connect === undefined ? blank : { ...blank, connect: row.connect },
-                          true,
-                        );
-                    }
+      <div className="office-dialog-body">
+        <div hidden={picking} className="overflow-x-auto">
+          <div className="min-w-[34rem]">
+            <div className="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_2rem] gap-2 pb-1 font-medium">
+              <span>Operator</span>
+              <span>Field name</span>
+              <span>Condition</span>
+              <span>Value</span>
+              <span />
+            </div>
+            <div ref={criteria} className="max-h-40 overflow-y-auto pr-1">
+              {Array.from(
+                { length: Math.max(8, rows.length) },
+                /** Renders one native criterion and guards row activation in order. @param unused - Sparse index. @param index - Criterion index. @returns Criteria controls. */ (
+                  unused,
+                  index,
+                ) => {
+                  void unused;
+                  const row = rows[index] ?? blank;
+                  const enabled = index === 0 || row.connect !== undefined;
+                  const colorType = GetFilterColorType(row.operation);
+                  const values =
+                    row.field === undefined || colorType
+                      ? []
+                      : model.UpdateValueList(row.field, options);
+                  const colors =
+                    row.field !== undefined && colorType
+                      ? model.UpdateColorList(row.field, options.header, colorType)
+                      : [];
+                  const labels = `${id}-${index}`;
+                  /** Edits a displayed criterion with a newly typed query item. @param partial - Changed criterion fields. @returns Independent draft row. */
+                  function rewrite(partial: Partial<ScFilterRow>): ScFilterRow {
+                    return {
+                      operation: row.operation,
+                      value: row.value,
+                      color: row.color,
+                      ...(row.field === undefined ? {} : { field: row.field }),
+                      ...(row.connect === undefined ? {} : { connect: row.connect }),
+                      ...partial,
+                    };
                   }
-                >
-                  <option value="">- none -</option>
-                  {model.fields.map(
-                    /** Substitutes the native column letter when labels are disabled or empty. @param field - Worksheet column. @returns Field choice. */ (
-                      field,
-                    ) => (
-                      <option value={field.col} key={field.col}>
-                        {(options.header && field.header) || `Column ${columnLabel(field.col)}`}
-                      </option>
-                    ),
-                  )}
-                </select>
-                <select
-                  aria-label={`Condition ${index + 1}`}
-                  className={input}
-                  value={row.operation}
-                  disabled={
-                    row.field === undefined ||
-                    row.value === FILTER_EMPTY ||
-                    row.value === FILTER_NOT_EMPTY
-                  }
-                  onChange={
-                    /** Chooses a native query operation. @param event - Condition selection. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      setRow(
-                        index,
-                        rewrite({
-                          operation: Number(event.currentTarget.value),
-                          color: undefined,
-                        }),
-                      );
-                    }
-                  }
-                >
-                  {conditions.map(
-                    /** Displays the original operation order. @param label - Native label. @param operation - Query enum value. @returns Condition option. */ (
-                      label,
-                      operation,
-                    ) => (
-                      <option key={label} value={operation}>
-                        {label}
-                      </option>
-                    ),
-                  )}
-                </select>
-                {colorType ? (
-                  <div className="flex min-w-0 items-center gap-1">
-                    {row.color && <ScFilterColor color={row.color} />}
-                    <select
-                      className={input}
-                      aria-label={`Color ${index + 1}`}
-                      value={row.color?.value.toUInt32() ?? ""}
-                      onChange={
-                        /** Selects one of the source colors. @param event - Changed color choice. @returns Nothing. */ (
-                          event,
-                        ) => {
-                          const value = event.currentTarget.value;
-                          const color = colors.find(
-                            /** Finds the selected colored item. @param item - Color option. @returns Whether selected. */ (
-                              item,
-                            ) => value !== "" && item.value.toUInt32() === Number(value),
-                          );
-                          setRow(index, rewrite({ color }));
-                        }
-                      }
+                  return (
+                    <div
+                      className="grid min-h-10 grid-cols-[5rem_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_2rem] items-center gap-2"
+                      key={index}
                     >
-                      <option value="" />
-                      {colors.map(
-                        /** Lists one original fill or font color. @param color - Color option. @returns Choice. */ (
-                          color,
-                        ) => (
-                          <option key={color.value.toUInt32()} value={color.value.toUInt32()}>
-                            {FilterColorLabel(color)}
-                          </option>
-                        ),
+                      {index === 0 ? (
+                        <span />
+                      ) : (
+                        <select
+                          aria-label={`Operator ${index + 1}`}
+                          className={input}
+                          disabled={rows[index - 1]?.field === undefined}
+                          value={row.connect ?? ""}
+                          onChange={
+                            /** Changes the connector and opens the next row. @param event - Selected connector. @returns Nothing. */ (
+                              event,
+                            ) => {
+                              const value = event.currentTarget.value;
+                              if (!value) setRow(index, blank, true);
+                              else setRow(index, { ...row, connect: Number(value) });
+                            }
+                          }
+                        >
+                          <option value="" />
+                          <option value={ScQueryConnect.SC_AND}>AND</option>
+                          <option value={ScQueryConnect.SC_OR}>OR</option>
+                        </select>
                       )}
-                    </select>
-                  </div>
-                ) : (
-                  <input
-                    className={input}
-                    aria-label={`Value ${index + 1}`}
-                    list={labels}
-                    value={row.value}
-                    disabled={row.field === undefined}
-                    onChange={
-                      /** Edits the original value or special empty test. @param event - Typed or selected value. @returns Nothing. */ (
-                        event,
-                      ) => {
-                        const value = event.currentTarget.value;
-                        const operation =
-                          value === FILTER_EMPTY || value === FILTER_NOT_EMPTY
-                            ? ScQueryOp.SC_EQUAL
-                            : row.operation;
-                        setRow(index, rewrite({ value, operation }));
-                      }
-                    }
-                  />
-                )}
-                <datalist id={labels}>
-                  <option value={FILTER_EMPTY} />
-                  <option value={FILTER_NOT_EMPTY} />
-                  {values.map(
-                    /** Displays the native distinct formatted value. @param value - Candidate value. @returns Value choice. */ (
-                      value,
-                    ) => (
-                      <option key={value} value={value} />
-                    ),
-                  )}
-                </datalist>
-                <button
-                  type="button"
-                  aria-label={`Remove criterion ${index + 1}`}
-                  disabled={row.field === undefined}
-                  className="office-dialog-secondary px-1"
-                  onClick={
-                    /** Removes the selected native condition. @returns Nothing. */ () =>
-                      setRows(
-                        rows.filter(
-                          /** Retains the other criteria. @param unusedRow - Draft criterion. @param current - Position in the draft. @returns Whether retained. */ (
-                            unusedRow,
-                            current,
+                      <select
+                        aria-label={`Field name ${index + 1}`}
+                        className={input}
+                        disabled={!enabled}
+                        value={row.field ?? ""}
+                        onChange={
+                          /** Sets the actual worksheet field. @param event - Selected column. @returns Nothing. */ (
+                            event,
                           ) => {
-                            void unusedRow;
-                            return current !== index;
-                          },
-                        ),
-                      )
-                  }
-                >
-                  −
-                </button>
-              </div>
-            );
-          },
-        )}
-      </div>
-      <details ref={optionPanel} className="my-3 border-y border-slate-200 py-2">
-        <summary className="cursor-pointer">Options</summary>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <ScFilterOptionChecks
-            options={options}
-            headerLocked={Boolean(model.areaLabel)}
-            onChange={setOptions}
-          />
-          <ScFilterDestination
-            model={model}
-            options={options}
-            invalid={invalid}
-            picking={picking}
-            referenceInput={referenceInput}
-            onReference={onReference}
-            onPick={setPicking}
-            onChange={
-              /** Stores destination changes and clears the corresponding validation message. @param next - Edited query options. @returns Nothing. */ (
-                next,
-              ) => {
-                setInvalid(false);
-                setOptions(next);
-              }
-            }
-          />
-          {model.areaLabel && <div>Data range {model.areaLabel}</div>}
+                            const value = event.currentTarget.value;
+                            if (value) setRow(index, rewrite({ field: Number(value) }));
+                            else
+                              setRow(
+                                index,
+                                row.connect === undefined
+                                  ? blank
+                                  : { ...blank, connect: row.connect },
+                                true,
+                              );
+                          }
+                        }
+                      >
+                        <option value="">- none -</option>
+                        {model.fields.map(
+                          /** Substitutes the native column letter when labels are disabled or empty. @param field - Worksheet column. @returns Field choice. */ (
+                            field,
+                          ) => (
+                            <option value={field.col} key={field.col}>
+                              {(options.header && field.header) ||
+                                `Column ${columnLabel(field.col)}`}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                      <select
+                        aria-label={`Condition ${index + 1}`}
+                        className={input}
+                        value={row.operation}
+                        disabled={
+                          row.field === undefined ||
+                          row.value === FILTER_EMPTY ||
+                          row.value === FILTER_NOT_EMPTY
+                        }
+                        onChange={
+                          /** Chooses a native query operation. @param event - Condition selection. @returns Nothing. */ (
+                            event,
+                          ) => {
+                            setRow(
+                              index,
+                              rewrite({
+                                operation: Number(event.currentTarget.value),
+                                color: undefined,
+                              }),
+                            );
+                          }
+                        }
+                      >
+                        {conditions.map(
+                          /** Displays the original operation order. @param label - Native label. @param operation - Query enum value. @returns Condition option. */ (
+                            label,
+                            operation,
+                          ) => (
+                            <option key={label} value={operation}>
+                              {label}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                      {colorType ? (
+                        <div className="flex min-w-0 items-center gap-1">
+                          {row.color && <ScFilterColor color={row.color} />}
+                          <select
+                            className={input}
+                            aria-label={`Color ${index + 1}`}
+                            value={row.color?.value.toUInt32() ?? ""}
+                            onChange={
+                              /** Selects one of the source colors. @param event - Changed color choice. @returns Nothing. */ (
+                                event,
+                              ) => {
+                                const value = event.currentTarget.value;
+                                const color = colors.find(
+                                  /** Finds the selected colored item. @param item - Color option. @returns Whether selected. */ (
+                                    item,
+                                  ) => value !== "" && item.value.toUInt32() === Number(value),
+                                );
+                                setRow(index, rewrite({ color }));
+                              }
+                            }
+                          >
+                            <option value="" />
+                            {colors.map(
+                              /** Lists one original fill or font color. @param color - Color option. @returns Choice. */ (
+                                color,
+                              ) => (
+                                <option key={color.value.toUInt32()} value={color.value.toUInt32()}>
+                                  {FilterColorLabel(color)}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        </div>
+                      ) : (
+                        <input
+                          className={input}
+                          aria-label={`Value ${index + 1}`}
+                          list={labels}
+                          value={row.value}
+                          disabled={row.field === undefined}
+                          onChange={
+                            /** Edits the original value or special empty test. @param event - Typed or selected value. @returns Nothing. */ (
+                              event,
+                            ) => {
+                              const value = event.currentTarget.value;
+                              const operation =
+                                value === FILTER_EMPTY || value === FILTER_NOT_EMPTY
+                                  ? ScQueryOp.SC_EQUAL
+                                  : row.operation;
+                              setRow(index, rewrite({ value, operation }));
+                            }
+                          }
+                        />
+                      )}
+                      <datalist id={labels}>
+                        <option value={FILTER_EMPTY} />
+                        <option value={FILTER_NOT_EMPTY} />
+                        {values.map(
+                          /** Displays the native distinct formatted value. @param value - Candidate value. @returns Value choice. */ (
+                            value,
+                          ) => (
+                            <option key={value} value={value} />
+                          ),
+                        )}
+                      </datalist>
+                      <button
+                        type="button"
+                        aria-label={`Remove criterion ${index + 1}`}
+                        disabled={row.field === undefined}
+                        className="rounded-lg border border-slate-300 bg-white px-1 py-1 hover:bg-slate-50"
+                        onClick={
+                          /** Removes the selected native condition. @returns Nothing. */ () =>
+                            setRows(
+                              rows.filter(
+                                /** Retains the other criteria. @param unusedRow - Draft criterion. @param current - Position in the draft. @returns Whether retained. */ (
+                                  unusedRow,
+                                  current,
+                                ) => {
+                                  void unusedRow;
+                                  return current !== index;
+                                },
+                              ),
+                            )
+                        }
+                      >
+                        −
+                      </button>
+                    </div>
+                  );
+                },
+              )}
+            </div>
+          </div>
         </div>
-      </details>
-      <div className="flex gap-2">
+        <details ref={optionPanel} className="my-3 border-y border-slate-200 py-2">
+          <summary className="cursor-pointer">Options</summary>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ScFilterOptionChecks
+              options={options}
+              headerLocked={Boolean(model.areaLabel)}
+              onChange={setOptions}
+            />
+            <ScFilterDestination
+              model={model}
+              options={options}
+              invalid={invalid}
+              picking={picking}
+              referenceInput={referenceInput}
+              onReference={onReference}
+              onPick={setPicking}
+              onChange={
+                /** Stores destination changes and clears the corresponding validation message. @param next - Edited query options. @returns Nothing. */ (
+                  next,
+                ) => {
+                  setInvalid(false);
+                  setOptions(next);
+                }
+              }
+            />
+            {model.areaLabel && <div>Data range {model.areaLabel}</div>}
+          </div>
+        </details>
+      </div>
+      <div className="office-dialog-actions">
         <button
           type="button"
           className="office-dialog-secondary mr-auto"

@@ -84,3 +84,47 @@ test("Calc range picker keeps the worksheet visible and interactive", /** Exerci
   await grid.getByRole("gridcell", { name: /^B5(?:\s|$)/u }).click();
   await expect(panel.getByRole("textbox").first()).toHaveValue(/B\$?5/i);
 });
+
+for (const name of ["Standard Filter", "Advanced Filter", "Zoom & View Layout"]) {
+  test(`Calc keeps ${name} actions reachable when the viewport shrinks`, /** Checks the expanded controls and action row. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+    const panel = page.getByRole("dialog", { name });
+    if (name === "Zoom & View Layout") {
+      await page.getByRole("button", { name: "Zoom: 100%" }).click();
+    } else {
+      await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).click({ modifiers: ["Shift"] });
+      await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+      await page.getByRole("menuitem", { name: "More Filters" }).click();
+      await page
+        .getByRole("menuitem", { name: new RegExp("^" + name, "u") })
+        .click({ timeout: 3000 });
+      await panel.getByText("Options", { exact: true }).click();
+    }
+    for (const [width, height] of [
+      [640, 360],
+      [320, 600],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(panel.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+        ratio: 1,
+        timeout: 1500,
+      });
+      await checkPanel(panel);
+      if (name !== "Zoom & View Layout") {
+        const destination = panel.getByRole("textbox", { name: "Copy results to" });
+        await destination.scrollIntoViewIfNeeded();
+        await expect(destination).toBeInViewport({ ratio: 1 });
+        expect((await destination.boundingBox())?.width).toBeGreaterThan(120);
+        await expect(panel.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+          ratio: 1,
+        });
+      }
+    }
+    await panel.getByRole("button", { name: "Cancel" }).click();
+    await expect(panel).toBeHidden();
+  });
+}

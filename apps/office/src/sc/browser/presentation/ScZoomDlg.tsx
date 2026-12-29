@@ -13,7 +13,6 @@ const choices = [
 ] as const;
 const custom = "custom";
 const title = "Zoom & View Layout";
-const button = "rounded border border-slate-300 px-3 py-1";
 
 /** Shows the original Zoom Factor group and emits the native zoom item. @param props - Source request and dialog responses. @returns Modal dialog. */
 export function ScZoomDlg({
@@ -75,7 +74,7 @@ export function ScZoomDlg({
       aria-modal="true"
       aria-label={title}
       noValidate
-      className="fixed left-1/2 top-1/2 z-50 w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed left-1/2 z-50 w-96"
       onSubmit={
         /** Accepts the selected factor. @param event - Form submission. @returns Nothing. */
         (event) => {
@@ -94,63 +93,67 @@ export function ScZoomDlg({
       }
     >
       <DialogHeader title={title} onClose={onCancel} />
-      <fieldset className="space-y-2 rounded border border-slate-200 px-3 pb-3">
-        <legend className="font-medium">Zoom Factor</legend>
-        {choices.map(
-          /** Projects an available native factor radio button. @param choice - Mode, source flag and label. @returns Radio choice. */
-          ([mode, flag, label]) => (
-            <label key={mode} className="flex items-center gap-2">
+      <div className="office-dialog-body">
+        <fieldset className="space-y-2 rounded border border-slate-200 px-3 pb-3">
+          <legend className="font-medium">Zoom Factor</legend>
+          {choices.map(
+            /** Projects an available native factor radio button. @param choice - Mode, source flag and label. @returns Radio choice. */
+            ([mode, flag, label]) => (
+              <label key={mode} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name={name}
+                  checked={factor === mode}
+                  autoFocus={factor === mode}
+                  disabled={!(item.GetValueSet() & flag)}
+                  onChange={/** Chooses this factor. @returns Nothing. */ () => select(mode)}
+                />
+                {label}
+              </label>
+            ),
+          )}
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2">
               <input
                 type="radio"
                 name={name}
-                checked={factor === mode}
-                autoFocus={factor === mode}
-                disabled={!(item.GetValueSet() & flag)}
-                onChange={/** Chooses this factor. @returns Nothing. */ () => select(mode)}
+                checked={factor === custom}
+                onChange={
+                  /** Activates the numeric factor. @returns Nothing. */ () => select(custom)
+                }
               />
-              {label}
+              Custom:
             </label>
-          ),
-        )}
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2">
             <input
-              type="radio"
-              name={name}
-              checked={factor === custom}
-              onChange={/** Activates the numeric factor. @returns Nothing. */ () => select(custom)}
-            />
-            Custom:
-          </label>
-          <input
-            ref={spin}
-            aria-label="Custom zoom"
-            type="number"
-            min={MINZOOM}
-            max={MAXZOOM}
-            step={1}
-            value={amount}
-            disabled={factor !== custom}
-            className="w-16 rounded border border-slate-300 px-2 py-1"
-            onChange={
-              /** Stages the current spin value. @param event - Input change. @returns Nothing. */
-              (event) => {
-                setAmount(event.currentTarget.value);
-                setModified(true);
+              ref={spin}
+              aria-label="Custom zoom"
+              type="number"
+              min={MINZOOM}
+              max={MAXZOOM}
+              step={1}
+              value={amount}
+              disabled={factor !== custom}
+              className="w-16 rounded border border-slate-300 px-2 py-1"
+              onChange={
+                /** Stages the current spin value. @param event - Input change. @returns Nothing. */
+                (event) => {
+                  setAmount(event.currentTarget.value);
+                  setModified(true);
+                }
               }
-            }
-          />
-          <span aria-hidden="true">%</span>
-        </div>
-      </fieldset>
-      <div className="flex gap-2">
-        <button type="button" className={`${button} mr-auto`} disabled>
+            />
+            <span aria-hidden="true">%</span>
+          </div>
+        </fieldset>
+      </div>
+      <div className="office-dialog-actions">
+        <button type="button" className="mr-auto" disabled>
           Help
         </button>
-        <button type="button" className={button} onClick={onCancel}>
+        <button type="button" className="office-dialog-secondary" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className={button}>
+        <button type="submit" className="office-dialog-primary">
           OK
         </button>
       </div>
