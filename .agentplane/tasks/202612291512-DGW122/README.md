@@ -1,10 +1,11 @@
 ---
 id: "202612291512-DGW122"
 title: "Audit Calc delete dialog keyboard and selection behavior"
-status: "DOING"
+result_summary: "Align Calc deletion dialog focus travel, mnemonics and default actions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d440dc54165eaefaf77f615e7f705a7d168e9d48"
   findings:
     - "Passed 33 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d440dc54165eaefaf77f615e7f705a7d168e9d48"
+  message: "🐛 DGW122 code: Align Calc deletion dialog focus travel, mnemonics and default actions"
 comments:
   -
     author: "CODER"
     body: "Start: Review Calc deletion dialog keyboard and retained state against pinned sources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 33 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 33 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:17:53.059Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 33 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:16:20.456Z"
+doc_updated_at: "2026-12-29T15:17:53.060Z"
 doc_updated_by: "CODER"
 description: "Verify existing Delete Contents and Delete Sheet actions against pinned Calc, including keyboard ownership, options, cancellation and focus. Repair confirmed discrepancies."
 sections:
