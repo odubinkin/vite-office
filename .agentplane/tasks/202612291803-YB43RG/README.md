@@ -1,10 +1,11 @@
 ---
 id: "202612291803-YB43RG"
 title: "Audit Writer travel from repeated headlines into table rows"
-status: "DOING"
+result_summary: "Use the current repeated table heading page in Writer Go to Page"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "97402b2af99fb2d975246958c86b78384485963d"
   findings:
     - "Passed 42 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "97402b2af99fb2d975246958c86b78384485963d"
+  message: "🐛 YB43RG code: Use the current repeated table heading page in Writer Go to Page"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct navigation in existing Writer repeated table headings."
+  -
+    author: "CODER"
+    body: "Verified: Passed 42 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 42 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:10:40.163Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 42 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:09:47.863Z"
+doc_updated_at: "2026-12-29T18:10:40.163Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer arrow and Tab handling near repeated headings with pinned Writer and correct physical cursor and viewport discrepancies after table reflow."
 sections:
