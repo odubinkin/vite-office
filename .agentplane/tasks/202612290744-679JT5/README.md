@@ -1,10 +1,11 @@
 ---
 id: "202612290744-679JT5"
 title: "Keep Calc named range dialogs readable and usable across viewport sizes"
-status: "DOING"
+result_summary: "Keep Calc name dialogs and label warnings visible on small screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6c9c9cb573ae789e867e989354d07404f7a916fc"
   findings:
     - "Passed 16 Calc unit tests, one Chromium workflow across five dialogs, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "6c9c9cb573ae789e867e989354d07404f7a916fc"
+  message: "🐛 679JT5 code: Keep Calc name dialogs and label warnings visible on small screens"
 comments:
   -
     author: "CODER"
     body: "Start: Verify named range dialog controls and worksheet selection."
+  -
+    author: "CODER"
+    body: "Verified: Passed 16 Calc unit tests, one Chromium workflow across five dialogs, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 16 Calc unit tests, one Chromium workflow across five dialogs, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T07:58:32.871Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 16 Calc unit tests, one Chromium workflow across five dialogs, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T07:54:08.772Z"
+doc_updated_at: "2026-12-29T07:58:32.875Z"
 doc_updated_by: "CODER"
 description: "Audit the existing name and label dialogs for clipping and style consistency and check worksheet picking."
 sections:
