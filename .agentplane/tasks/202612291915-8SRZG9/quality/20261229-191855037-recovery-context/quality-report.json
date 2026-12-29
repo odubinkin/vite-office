@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291915-8SRZG9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:18:55.037Z",
+  "verdict": "pass",
+  "summary": "Keep Writer word movement in the logical row across vertical merges",
+  "evaluated_sha": "ba2f2b71cd839c0f207ed78440796fb938a5acab",
+  "blueprint_digest": "cd882ed1c063f49e7fdaba0a9497f225c027a76a2f34d314af942d305cd5c024",
+  "findings": [
+    "Passed 31 targeted tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291915-8SRZG9/README.md",
+    "ba2f2b71cd839c0f207ed78440796fb938a5acab"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
