@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291145-XWJBDH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T11:50:42.321Z",
+  "verdict": "pass",
+  "summary": "Retain a device hairline on Writer table selections across density changes",
+  "evaluated_sha": "039407da5a3e41837a60ab1cd8d91ccfa7b6ed03",
+  "blueprint_digest": "8cd778672ba5a0e67072b910b1216464e8a3c7d6760fdcf986e64d02b8644f29",
+  "findings": [
+    "Passed 18 targeted Writer tests in 3 files, 5 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291145-XWJBDH/README.md",
+    "039407da5a3e41837a60ab1cd8d91ccfa7b6ed03"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
