@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291547-HPMPMH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:52:41.077Z",
+  "verdict": "pass",
+  "summary": "Align Calc consolidation and database range picking and deletion confirmation",
+  "evaluated_sha": "5859f4a12da5a9b2e4188d4d607c7b2a64de4e54",
+  "blueprint_digest": "8ebd9794606e8637d0c2fe6f4e6d858d937b836e8bc70632f1ee2e9f8c3cda48",
+  "findings": [
+    "Passed 23 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291547-HPMPMH/README.md",
+    "5859f4a12da5a9b2e4188d4d607c7b2a64de4e54"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
