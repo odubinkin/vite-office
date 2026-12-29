@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291716-Y7G1BE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:20:49.351Z",
+  "verdict": "pass",
+  "summary": "Keep compact office dialogs readable with enlarged text",
+  "evaluated_sha": "8c931d2c0347b6a4f3895170a527b6931ca2de55",
+  "blueprint_digest": "86b8285a9229861001cd346e73c4cf640f4c6563a5971a294456fd6acbe33449",
+  "findings": [
+    "Passed 5 Calc tests, 11 Calc and 3 Writer Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291716-Y7G1BE/README.md",
+    "8c931d2c0347b6a4f3895170a527b6931ca2de55"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
