@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291908-V143HX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:14:25.222Z",
+  "verdict": "pass",
+  "summary": "Route Writer arrow shortcuts by text direction before table resizing",
+  "evaluated_sha": "b06789ff876eda701f0bd1e270d10ff40745f2f9",
+  "blueprint_digest": "91b14c317f23b720fbe98febe41167db32c60dbc3d6007455139b8a96f22b02e",
+  "findings": [
+    "Passed 28 targeted tests, 10 Chrome scenarios including both strengthened rotated cases, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291908-V143HX/README.md",
+    "b06789ff876eda701f0bd1e270d10ff40745f2f9"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
