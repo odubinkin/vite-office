@@ -282,3 +282,42 @@ for (const wrap of [false, true])
       await cdp.detach();
     }
   });
+
+test("Format Cells keeps actions reachable and scroll local to each page", /** Checks the compact notebook. @param fixtures - Browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = await alignment(page);
+  await page.setViewportSize({ width: 390, height: 480 });
+  const strip = dialog.getByRole("tablist", { name: "Format Cells tabs" });
+  const panel = dialog.locator('form > [role="tabpanel"]:visible');
+  for (const tab of await strip.getByRole("tab").all()) {
+    await tab.click();
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    expect(
+      await panel.evaluate(
+        /** Measures excess width. @param el - Active page. @returns Horizontal overflow. */ (el) =>
+          el.scrollWidth - el.clientWidth,
+      ),
+    ).toBe(0);
+    await expect(dialog.getByRole("button", { name: "OK", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+  }
+  await strip.getByRole("tab", { name: "Numbers" }).click();
+  await panel.locator("input:visible").first().focus();
+  await panel.evaluate(
+    /** Scrolls the Numbers page. @param el - Active page. @returns Nothing. */ (el) =>
+      (el.scrollTop = 100),
+  );
+  await expect(panel).toHaveJSProperty("scrollTop", 100);
+  await page.keyboard.press("Control+PageDown");
+  await expect(strip.getByRole("tab", { name: "Font", exact: true })).toBeFocused();
+  await expect(panel).toHaveJSProperty("scrollTop", 0);
+  await page.keyboard.press("Control+PageUp");
+  await expect(panel).toHaveJSProperty("scrollTop", 100);
+  await page.keyboard.press("ArrowLeft");
+  await expect(strip.getByRole("tab", { name: "Cell Protection" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+});

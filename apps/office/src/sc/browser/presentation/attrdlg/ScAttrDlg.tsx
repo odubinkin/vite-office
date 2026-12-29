@@ -1,5 +1,6 @@
 /** @fileoverview Async browser presentation of the native Calc Format Cells notebook. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import {
@@ -146,7 +147,12 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
       role="dialog"
       aria-label="Format Cells"
       aria-modal="true"
-      className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
+      data-office-modal="true"
+      className="fixed inset-0 z-[60] p-4"
+      onKeyDownCapture={
+        /** Routes notebook shortcuts from page controls. @param event - Browser keyboard event. @returns Nothing. */
+        (event) => handleTabControlKey(event, tabs.current)
+      }
       onKeyDown={
         /** Cancels the active dialog on Escape. @param event - Browser control event. @returns Nothing. */ (
           event,
@@ -160,7 +166,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
     >
       <form
         data-office-modal-panel="true"
-        className="office-dialog-form flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="office-dialog-form w-full max-w-3xl text-sm text-slate-700"
         onSubmit={
           /** Submits the valid pending cell item set. @param event - Browser control event. @returns Nothing. */ (
             event,
@@ -183,27 +189,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
           ref={tabs}
           role="tablist"
           aria-label="Format Cells tabs"
-          className="flex flex-wrap gap-1 border-b border-slate-200 px-4 pt-2"
-          onKeyDown={
-            /** Moves between native notebook tabs using the keyboard. @param event - Browser control event. @returns Nothing. */ (
-              event,
-            ) => {
-              const count = cellFormatPages.length;
-              const next =
-                event.key === "ArrowRight"
-                  ? (tab + 1) % count
-                  : event.key === "ArrowLeft"
-                    ? (tab + count - 1) % count
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? count - 1
-                        : undefined;
-              if (next === undefined) return;
-              event.preventDefault();
-              selectTab(next);
-            }
-          }
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b border-slate-200 px-4 py-2 sm:flex-wrap"
         >
           {cellFormatPages.map(
             /** Projects each available page into the tab strip. @param entry - Original row data. @param index - Source position. @returns Tab element. */ (
@@ -218,12 +204,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
                 aria-selected={tab === index}
                 aria-controls={id + "-" + page}
                 tabIndex={tab === index ? 0 : -1}
-                className={
-                  "rounded-t px-3 py-2 text-sm " +
-                  (tab === index
-                    ? "bg-indigo-50 font-semibold text-indigo-900"
-                    : "text-slate-700 hover:bg-slate-100")
-                }
+                className="rounded-lg border border-transparent px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 aria-selected:border-indigo-600 aria-selected:bg-indigo-50 aria-selected:text-indigo-700"
                 onClick={
                   /** Selects the clicked source page. @returns Nothing. */ () => selectTab(index)
                 }
@@ -233,80 +214,75 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
             ),
           )}
         </div>
-        <div className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-3">
-          {cellFormatPages.map(
-            /** Keeps each page state during notebook navigation. @param entry - Original row data. @param index - Source position. @returns Page panel. */ (
-              [page],
-              index,
-            ) => (
-              <div
-                role="tabpanel"
-                key={page}
-                hidden={tab !== index}
-                id={id + "-" + page}
-                aria-labelledby={id + "-tab-" + page}
-              >
-                {page === "numbers" ? (
-                  <NumberFormatTabPage
-                    key={resetNumber}
-                    model={model}
-                    edit={numbers}
-                    setEdit={setNumbers}
-                  />
-                ) : page === "font" ? (
-                  <FontTabPage key={resetFont} model={model} onChange={stage} />
-                ) : page === "fonteffects" ? (
-                  <FontEffectsTabPage model={model} onChange={stage} />
-                ) : page === "borders" ? (
-                  <CellBordersTabPage
-                    model={model}
-                    onChange={stage}
-                    resetKey={resetBorder}
-                    onChangeFrame={frameChanged}
-                  />
-                ) : page === "alignment" ? (
-                  alignmentVisited && (
-                    <AlignmentTabPage
-                      page={model.alignment}
-                      changed={
-                        /** Refreshes the pending selection and its dependent controls. @returns Nothing. */ () =>
-                          setRevision(revision + 1)
-                      }
-                    />
-                  )
-                ) : page === "asiantypography" ? (
-                  <AsianTypographyTabPage
-                    model={model.asianTypography}
-                    onChange={
-                      /** Stages the native checkbox state. @param slot - Native paragraph slot. @param checked - Control state. @returns Nothing. */
-                      (slot, checked) => {
-                        model.asianTypography.SetValue(slot, checked);
-                        setRevision(revision + 1);
-                      }
+        {cellFormatPages.map(
+          /** Keeps each page state during notebook navigation. @param entry - Original row data. @param index - Source position. @returns Page panel. */ (
+            [page],
+            index,
+          ) => (
+            <div
+              role="tabpanel"
+              className="min-h-0 min-w-0 flex-auto overflow-auto overscroll-contain px-4 py-3"
+              key={page}
+              hidden={tab !== index}
+              id={id + "-" + page}
+              aria-labelledby={id + "-tab-" + page}
+            >
+              {page === "numbers" ? (
+                <NumberFormatTabPage
+                  key={resetNumber}
+                  model={model}
+                  edit={numbers}
+                  setEdit={setNumbers}
+                />
+              ) : page === "font" ? (
+                <FontTabPage key={resetFont} model={model} onChange={stage} />
+              ) : page === "fonteffects" ? (
+                <FontEffectsTabPage model={model} onChange={stage} />
+              ) : page === "borders" ? (
+                <CellBordersTabPage
+                  model={model}
+                  onChange={stage}
+                  resetKey={resetBorder}
+                  onChangeFrame={frameChanged}
+                />
+              ) : page === "alignment" ? (
+                alignmentVisited && (
+                  <AlignmentTabPage
+                    page={model.alignment}
+                    changed={
+                      /** Refreshes the pending selection and its dependent controls. @returns Nothing. */ () =>
+                        setRevision(revision + 1)
                     }
                   />
-                ) : page === "background" ? (
-                  backgroundVisited && (
-                    <AreaTabPage
-                      key={resetBackground}
-                      page={model.background.GetAreaPage()}
-                      changed={backgroundChanged}
-                      label={backgroundLabel}
-                    />
-                  )
-                ) : (
-                  <CellProtectionTabPage model={model} onChange={stage} />
-                )}
-              </div>
-            ),
-          )}
-        </div>
-        <div className="flex items-center gap-2 border-t border-slate-200 px-4 py-3">
-          <button
-            type="button"
-            className="rounded border border-slate-300 px-3 py-1 text-sm"
-            onClick={reset}
-          >
+                )
+              ) : page === "asiantypography" ? (
+                <AsianTypographyTabPage
+                  model={model.asianTypography}
+                  onChange={
+                    /** Stages the native checkbox state. @param slot - Native paragraph slot. @param checked - Control state. @returns Nothing. */
+                    (slot, checked) => {
+                      model.asianTypography.SetValue(slot, checked);
+                      setRevision(revision + 1);
+                    }
+                  }
+                />
+              ) : page === "background" ? (
+                backgroundVisited && (
+                  <AreaTabPage
+                    key={resetBackground}
+                    page={model.background.GetAreaPage()}
+                    changed={backgroundChanged}
+                    label={backgroundLabel}
+                  />
+                )
+              ) : (
+                <CellProtectionTabPage model={model} onChange={stage} />
+              )}
+            </div>
+          ),
+        )}
+        <div className="office-dialog-actions items-center">
+          <button type="button" className="office-dialog-secondary" onClick={reset}>
             Reset
           </button>
           {invalid && (
@@ -314,18 +290,10 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
               Invalid format code
             </output>
           )}
-          <button
-            type="button"
-            className="ml-auto rounded border border-slate-300 px-3 py-1 text-sm"
-            onClick={onCancel}
-          >
+          <button type="button" className="office-dialog-secondary ml-auto" onClick={onCancel}>
             Cancel
           </button>
-          <button
-            type="submit"
-            className="rounded bg-indigo-700 px-4 py-1 text-sm text-white disabled:opacity-50"
-            disabled={invalid}
-          >
+          <button type="submit" className="office-dialog-primary" disabled={invalid}>
             OK
           </button>
         </div>
