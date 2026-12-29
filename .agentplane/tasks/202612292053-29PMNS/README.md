@@ -1,10 +1,11 @@
 ---
 id: "202612292053-29PMNS"
 title: "Align Writer caret reveal at manual and formatted line boundaries"
-status: "DOING"
+result_summary: "Reveal the active Writer line at manual breaks and formatted wraps"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0a6ed591f7eeefcad895d569b41dbbc7ddab12e8"
   findings:
     - "Passed 35 targeted Writer tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0a6ed591f7eeefcad895d569b41dbbc7ddab12e8"
+  message: "🐛 29PMNS code: Reveal the active Writer line at manual breaks and formatted wraps"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise keyboard reveal on manual breaks and wrapped character runs after manual scrolling. Share measured line geometry for caret reveal and travel where discrepancies are confirmed and add targeted regression coverage."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Writer tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Writer tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:58:11.817Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Writer tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:57:06.870Z"
+doc_updated_at: "2026-12-29T20:58:11.818Z"
 doc_updated_by: "CODER"
 description: "Check Writer caret and scroll placement in long paragraphs and table cells at breaks and wrapped formatting boundaries. Correct confirmed discrepancies with focused regressions."
 sections:
