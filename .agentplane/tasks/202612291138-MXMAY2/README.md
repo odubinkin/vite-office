@@ -1,10 +1,11 @@
 ---
 id: "202612291138-MXMAY2"
 title: "Join adjacent Writer table selection outlines"
-status: "DOING"
+result_summary: "Join adjacent Writer cell selection outlines across merged edges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "32ccdaf8abf83b7fb3123d9fecd59b75662f1e2a"
   findings:
     - "Passed 113 targeted Writer tests in 12 files, 12 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "32ccdaf8abf83b7fb3123d9fecd59b75662f1e2a"
+  message: "🐛 MXMAY2 code: Join adjacent Writer cell selection outlines across merged edges"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer table selection outlines at common edges."
+  -
+    author: "CODER"
+    body: "Verified: Passed 113 targeted Writer tests in 12 files, 12 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 113 targeted Writer tests in 12 files, 12 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:44:55.606Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 113 targeted Writer tests in 12 files, 12 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:43:26.244Z"
+doc_updated_at: "2026-12-29T11:44:55.608Z"
 doc_updated_by: "CODER"
 description: "Match the upstream outer outline for existing selected Writer table cells, including merged edges and independent table fragments. Keep authored borders, print and pointer behavior intact."
 sections:
