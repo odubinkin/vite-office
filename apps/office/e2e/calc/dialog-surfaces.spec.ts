@@ -52,9 +52,13 @@ for (const [width, height] of [
     await expect(contents.getByRole("checkbox", { name: "Text", exact: true })).toBeDisabled();
     await contents.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Insert Sheet" }).click();
-    await page.getByRole("grid").focus();
+    await page
+      .getByRole("grid")
+      .getByRole("gridcell", { name: /^A1(?:\s|$)/u })
+      .click();
     await page.keyboard.type("Keep");
     await page.keyboard.press("Enter");
+    await expect(page.getByRole("gridcell", { name: "A1 Keep", exact: true })).toHaveText("Keep");
     await page.getByRole("tab", { name: "Sheet2", exact: true }).click({ button: "right" });
     await page.getByRole("menuitem", { name: "Delete Sheet…", exact: true }).click();
     const question = page.getByRole("alertdialog", { name: "Delete Sheet" });

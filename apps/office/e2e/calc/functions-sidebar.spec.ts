@@ -129,3 +129,20 @@ test("Calc Functions search retains text navigation and inserts a flat result wi
   await expect(draft).toHaveValue("=SUM(Number)");
   await expect(draft).toBeFocused();
 });
+
+test("Calc keeps the first row clickable beside the sidebar on short screens", /** Checks the dock with its rail and an expanded deck. @param fixtures - Playwright fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto("/calc");
+  const first = page.getByRole("gridcell", { name: "A1", exact: true });
+  const functions = page.getByRole("button", { name: "Functions", exact: true });
+  await first.click();
+  await functions.click();
+  const panel = page.getByRole("complementary", { name: "Calc Functions sidebar" });
+  await expect(panel.getByRole("textbox", { name: "Search all functions" })).toBeInViewport();
+  await first.click();
+  await expect(page.getByRole("grid")).toBeFocused();
+  await functions.click();
+  await expect(first).toBeInViewport();
+});

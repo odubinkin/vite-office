@@ -383,6 +383,20 @@ body:has([aria-label="Writer workspace"]) {
   opacity: 0.5;
 }
 
+/* Below the desktop breakpoint the stacked sidebar can consume every
+   worksheet row on short screens. Keep the rail beside the cells instead. */
+@media (max-height: 32rem) and (width < 64rem) {
+  .calc-sheet-dock {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .calc-sheet-tools {
+    max-width: 50vw;
+    overflow: auto;
+  }
+}
+
 @media (max-height: 550px) {
   [data-office-palette] {
     top: auto;

@@ -43,9 +43,9 @@ export function CalcSheetDock({
   const objectShell = controller.shell;
   return (
     <>
-      <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="calc-sheet-dock grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
         <div className="flex min-h-0 min-w-0 flex-col">{children}</div>
-        <div className="flex min-h-0 min-w-0 justify-end">
+        <div className="calc-sheet-tools flex min-h-0 min-w-0 justify-end">
           <div className={sidebar.checked ? "contents" : undefined} hidden={!sidebar.checked}>
             <SidebarDeck
               ariaLabel="Calc properties sidebar"
