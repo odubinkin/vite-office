@@ -1,10 +1,11 @@
 ---
 id: "202612292213-6FXGDN"
 title: "Audit Calc split window editing and cursor overlays"
-status: "DOING"
+result_summary: "Show live Calc edits in all visible panes and during formula line input"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "9d718e505968a40bce654f641ace74d7bbcdaf5b"
   findings:
     - "Passed 68 targeted Calc tests including a nine-test rerun with additional assertions, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "9d718e505968a40bce654f641ace74d7bbcdaf5b"
+  message: "🐛 6FXGDN code: Show live Calc edits in all visible panes and during formula line input"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard behavior of existing Calc grid with pinned ScTabView and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 68 targeted Calc tests including a nine-test rerun with additional assertions, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 68 targeted Calc tests including a nine-test rerun with additional assertions, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T22:20:13.052Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 68 targeted Calc tests including a nine-test rerun with additional assertions, 25 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T22:19:07.290Z"
+doc_updated_at: "2026-12-29T22:20:13.053Z"
 doc_updated_by: "CODER"
 description: "Compare visible edit state, cursor and interaction in split Calc views with pinned ScTabView, repair confirmed discrepancies in existing grid editing and cover live input, cancel and commit."
 sections:
