@@ -1,10 +1,11 @@
 ---
 id: "202612292002-51YY10"
 title: "Align Calc tab color palette navigation and selection"
-status: "DOING"
+result_summary: "Align Calc tab color navigation and shared palette preferences"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8331919ec341a50ff055b403e3d187d7fef2200a"
   findings:
     - "Passed 14 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8331919ec341a50ff055b403e3d187d7fef2200a"
+  message: "🐛 51YY10 code: Align Calc tab color navigation and shared palette preferences"
 comments:
   -
     author: "CODER"
     body: "Start: Align existing Tab Color dialog with the 12-column icon view, shared profile palette, keyboard activation, focus cycling and compact styling. Cover the existing palette choices without adding commands or palettes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:08:41.081Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:07:32.713Z"
+doc_updated_at: "2026-12-29T20:08:41.082Z"
 doc_updated_by: "CODER"
 description: "Compare the existing Tab Color dialog with LibreOffice palette and icon view controls. Correct confirmed keyboard, activation, focus and rendering differences and cover them with targeted tests."
 sections:
