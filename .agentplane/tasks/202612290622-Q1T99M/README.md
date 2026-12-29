@@ -1,10 +1,11 @@
 ---
 id: "202612290622-Q1T99M"
 title: "Keep the Calc grid usable on short screens"
-status: "DOING"
+result_summary: "keep the Calc worksheet beside its tools on short screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "17fca8680567a5ecbc1703c2c11546f7ebb7bdba"
   findings:
     - "15 focused unit tests and 11 Chromium scenarios passed along with build, scoped lint and whitespace."
-commit: null
+commit:
+  hash: "17fca8680567a5ecbc1703c2c11546f7ebb7bdba"
+  message: "🐛 Q1T99M code: keep the Calc worksheet beside its tools on short screens"
 comments:
   -
     author: "CODER"
     body: "Start: correct the short-screen Calc worksheet in the connected UI audit."
+  -
+    author: "CODER"
+    body: "Verified: 15 focused unit tests and 11 Chromium scenarios passed along with build, scoped lint and whitespace."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "15 focused unit tests and 11 Chromium scenarios passed along with build, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-29T06:26:57.983Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 15 focused unit tests and 11 Chromium scenarios passed along with build, scoped lint and whitespace."
 doc_version: 3
-doc_updated_at: "2026-12-29T06:25:33.228Z"
+doc_updated_at: "2026-12-29T06:26:57.983Z"
 doc_updated_by: "CODER"
 description: "Resolve the 640x360 hidden first row found while checking dialog layout. Preserve normal worksheet, dock and dialog behavior with targeted browser coverage."
 sections:
