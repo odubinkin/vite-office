@@ -1,10 +1,11 @@
 ---
 id: "202612290627-C44DS3"
 title: "Audit Calc arrow travel and selection against native view code"
-status: "DOING"
+result_summary: "skip hidden Calc pane origins before recounting visible cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a14bdea0bff3902bdebc33c36bd62fc0cc6dd26b"
   findings:
     - "24 focused Calc unit tests and 8 browser tests passed. Production build, scoped ESLint and git diff --check passed."
-commit: null
+commit:
+  hash: "a14bdea0bff3902bdebc33c36bd62fc0cc6dd26b"
+  message: "🐛 C44DS3 code: skip hidden Calc pane origins before recounting visible cells"
 comments:
   -
     author: "CODER"
     body: "Start: audit Calc travel against pinned source and verify existing grid interaction."
+  -
+    author: "CODER"
+    body: "Verified: 24 focused Calc unit tests and 8 browser tests passed. Production build, scoped ESLint and git diff --check passed."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "24 focused Calc unit tests and 8 browser tests passed. Production build, scoped ESLint and git diff --check passed."
+  -
+    type: "status"
+    at: "2026-12-29T06:35:44.083Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 24 focused Calc unit tests and 8 browser tests passed. Production build, scoped ESLint and git diff --check passed."
 doc_version: 3
-doc_updated_at: "2026-12-29T06:34:14.789Z"
+doc_updated_at: "2026-12-29T06:35:44.084Z"
 doc_updated_by: "CODER"
 description: "Check existing Calc grid cursor and range motion against the pinned view implementation, repair demonstrated discrepancies, and cover with targeted tests."
 sections:
