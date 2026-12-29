@@ -123,7 +123,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
           }}
           onKeyDown={(event) => {
             const menu = event.currentTarget;
-            if (event.key === " " && event.target === menu) event.preventDefault();
+            if (event.key === " ") event.preventDefault();
             if (["Home", "End", "ArrowUp", "ArrowDown"].includes(event.key)) {
               event.preventDefault();
               const next = popupDestination(
@@ -134,6 +134,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
               if (next) focusPopupEntry(menu, next);
             } else if (
               event.key === "Escape" ||
+              (event.key === "F6" && event.ctrlKey) ||
               event.key === "Tab" ||
               (event.key === "Enter" &&
                 (event.target === menu ||

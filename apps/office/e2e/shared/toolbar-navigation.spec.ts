@@ -454,3 +454,36 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " overflow keeps the highlighted toggle unchanged until Enter",
+    /** Checks VCL popup keys without changing the toolbar trigger keys. @param fixtures - Browser. @param fixtures.page - Document frame. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 270, height: 820 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      const bold = menu.getByRole("menuitemcheckbox", { name: "Bold", exact: true });
+      await more.click();
+      await bold.focus();
+      await page.keyboard.press("Space");
+      await expect(bold).toBeFocused();
+      await expect(bold).not.toBeChecked();
+      await page.keyboard.press("Enter");
+      await expect(menu).toHaveCount(0);
+      await more.click();
+      await expect(bold).toBeChecked();
+      await bold.focus();
+      await page.keyboard.press("Control+F6");
+      await expect(menu).toHaveCount(0);
+      await expect(more).toBeFocused();
+      await expect(bar.getByRole("button", { name: "Bold", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    },
+  );
+}
