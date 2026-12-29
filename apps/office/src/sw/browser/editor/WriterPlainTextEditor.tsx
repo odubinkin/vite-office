@@ -125,6 +125,22 @@ function nearestHeadline(frames: HTMLElement[]): HTMLElement | undefined {
   return nearest;
 }
 
+/** Finds the closest surviving headline when repagination detached the old caret frame. @param frames - Occurrences of one text node. @param page - Former physical page. @returns Nearest remaining occurrence. */
+function survivingHeadline(frames: HTMLElement[], page: string): HTMLElement | undefined {
+  if (!frames.some((frame) => frame.closest("[data-writer-repeated-headline]"))) return;
+  let nearest: HTMLElement | undefined;
+  let distance = Infinity;
+  for (const frame of frames) {
+    const number = frame.closest<HTMLElement>("[data-writer-page]")?.dataset.writerPage;
+    const delta = Math.abs(Number(number) - Number(page));
+    if (delta < distance) {
+      nearest = frame;
+      distance = delta;
+    }
+  }
+  return nearest;
+}
+
 /** Renders one root `contenteditable` and forwards browser events to one stable controller. @param props - Immutable projection and edit-window owner. @returns Logical Writer document editing host. */
 export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.JSX.Element {
   const rulerLane = useContext(WriterRulerLaneContext);
@@ -285,15 +301,15 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             if (master && follow) return SwTextCursor.IsRightMargin() ? master : follow;
           }
           const focusNode = globalThis.getSelection()?.focusNode;
+          const restoreHeadline = history && !shell.IsTableMode();
+          const allowRepeat = shell.IsInRepeatedHeadline() || restoreHeadline;
           return (
             atOffset.find(
               /** Retains the current physical occurrence. @param element - Mounted fragment. @returns Whether the caret belongs here. */ (
                 element,
               ) => element.contains(focusNode ?? null),
             ) ??
-            (history && !shell.IsTableMode() && atOffset.length > 1
-              ? nearestHeadline(atOffset)
-              : undefined) ??
+            (restoreHeadline && atOffset.length > 1 ? nearestHeadline(atOffset) : undefined) ??
             atOffset.find(
               /** Keeps page stories and repeated table headlines on the current physical page. @param element - Mounted fragment. @returns Whether it belongs to that story. */ (
                 element,
@@ -302,9 +318,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                 element.closest<HTMLElement>("[data-writer-page]")?.dataset.writerPage ===
                   preferredPage &&
                 (element.closest("[data-writer-page-story]") !== null ||
-                  (element.closest("[data-writer-repeated-headline]") !== null &&
-                    (shell.IsInRepeatedHeadline() || (history && !shell.IsTableMode())))),
+                  (element.closest("[data-writer-repeated-headline]") !== null && allowRepeat)),
             ) ??
+            (preferredPage !== undefined && allowRepeat && atOffset.length > 1
+              ? survivingHeadline(atOffset, preferredPage)
+              : undefined) ??
             atOffset[0] ??
             fragments.at(-1)
           );

@@ -189,6 +189,31 @@ for (const width of [1280, 390])
     for (let index = 0; index < 3; index++) await expect(copies.nth(index)).toHaveText("Header");
     await page.keyboard.press("Control+Shift+z");
     for (let index = 0; index < 3; index++) await expect(copies.nth(index)).toHaveText("HeaderX");
+    await page.setViewportSize({ width, height: 410 });
+    const final = copies.last();
+    await final.click();
+    await page.keyboard.press("End");
+    // Grow the repeated row until the table needs another physical page.
+    // Undo from that page removes the very frame that owned the selection.
+    const activePage = () =>
+      page.evaluate(
+        /** Gets the physical page holding the current caret. @returns Page number. */ () => {
+          const node = getSelection()?.focusNode;
+          return Number(
+            (node instanceof Element ? node : node?.parentElement)?.closest<HTMLElement>(
+              "[data-writer-page]",
+            )?.dataset.writerPage,
+          );
+        },
+      );
+    await page.keyboard.insertText("\nOne\nTwo\nThree\nFour\nFive");
+    await expect.poll(() => copies.count(), { timeout: 2000 }).toBeGreaterThan(3);
+    await final.click();
+    await expect.poll(activePage, { timeout: 2000 }).toBeGreaterThan(3);
+    await page.keyboard.press("Control+z");
+    await expect(copies).toHaveCount(3);
+    await expect.poll(activePage, { timeout: 2000 }).toBe(3);
+    await expect(final).toBeInViewport({ timeout: 1500 });
     for (let row = 2; row <= 5; row++)
       await expect(
         page.getByRole("textbox", { name: `Row ${row} column 1 paragraph 1`, exact: true }),
