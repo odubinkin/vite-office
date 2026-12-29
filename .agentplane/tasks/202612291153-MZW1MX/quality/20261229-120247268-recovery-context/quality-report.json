@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291153-MZW1MX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T12:02:47.268Z",
+  "verdict": "pass",
+  "summary": "Restore Colibre command images in Writer and Calc toolbar overflow",
+  "evaluated_sha": "0c8134c730eef05dd09c85b9ea96f8fe62ea25de",
+  "blueprint_digest": "ca15b4eb629cc5217a35b4d6c3f4b1a49d948b2f6618a4184877e3090fa8b7ef",
+  "findings": [
+    "Passed 37 targeted shared tests in 5 files, 19 Chrome toolbar scenarios, Vite build, exact SVG comparisons, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291153-MZW1MX/README.md",
+    "0c8134c730eef05dd09c85b9ea96f8fe62ea25de"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
