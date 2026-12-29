@@ -1,10 +1,11 @@
 ---
 id: "202612292152-XQE1F3"
 title: "Audit Writer comment keyboard navigation and selection"
-status: "DOING"
+result_summary: "Preserve Writer comment selection direction and move from the active endpoint"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "25e2bd3e8d20feca3b6da1de1e3e3678c48de07b"
   findings:
     - "Passed 35 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "25e2bd3e8d20feca3b6da1de1e3e3678c48de07b"
+  message: "🐛 XQE1F3 code: Preserve Writer comment selection direction and move from the active endpoint"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard behavior of existing Writer comment editor with pinned EditEngine and test in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:58:11.562Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:57:06.410Z"
+doc_updated_at: "2026-12-29T21:58:11.563Z"
 doc_updated_by: "CODER"
 description: "Compare existing multi-line annotation editing with pinned EditEngine, correct confirmed keyboard navigation or selection discrepancies and cover them in targeted tests."
 sections:
