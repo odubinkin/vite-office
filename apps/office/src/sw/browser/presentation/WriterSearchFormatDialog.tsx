@@ -542,11 +542,14 @@ export function WriterSearchFormatDialog(
       width="max-w-2xl"
       initialFocus='[role="tab"][aria-selected="true"]'
       restoreFocus={props.restoreFocus}
+      cancelLabel={localization.GetText("writer.search.cancel", "Cancel")}
+      okLabel={localization.GetText("writer.search.ok", "OK")}
+      reset={{ label: label("reset", "Reset"), run: reset }}
       onCancel={cancel}
       onAccept={accept}
       onKeyDownCapture={handleTabKey}
     >
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <div
           ref={tabs}
           role="tablist"
@@ -968,25 +971,6 @@ export function WriterSearchFormatDialog(
           )}
         </div>
       </div>
-      <footer className="flex justify-end gap-2">
-        <button
-          type="button"
-          className="mr-auto rounded border border-slate-300 px-3 py-1"
-          onClick={reset}
-        >
-          {label("reset", "Reset")}
-        </button>
-        <button
-          type="button"
-          className="rounded border border-slate-300 px-3 py-1"
-          onClick={cancel}
-        >
-          {localization.GetText("writer.search.cancel", "Cancel")}
-        </button>
-        <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
-          {localization.GetText("writer.search.ok", "OK")}
-        </button>
-      </footer>
     </WriterSearchModal>
   );
 }

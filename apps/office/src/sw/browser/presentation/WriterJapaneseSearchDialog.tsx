@@ -81,6 +81,8 @@ export function WriterJapaneseSearchDialog(
       width="max-w-2xl"
       initialFocus='input[type="checkbox"]'
       restoreFocus={props.restoreFocus}
+      cancelLabel={localization.GetText("writer.search.japanese.cancel", "Cancel")}
+      okLabel={localization.GetText("writer.search.japanese.ok", "OK")}
       onCancel={cancel}
       onAccept={
         /** The native single-tab dialog returns no accepted flags when the page is unchanged. @returns Nothing. */ () =>
@@ -89,18 +91,6 @@ export function WriterJapaneseSearchDialog(
     >
       {group(localization.GetText("writer.search.japanese.equal", "Treat as Equal"), equivalences)}
       {group(localization.GetText("writer.search.japanese.ignore", "Ignore"), ignored)}
-      <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          className="rounded border border-slate-300 px-3 py-1"
-          onClick={cancel}
-        >
-          {localization.GetText("writer.search.japanese.cancel", "Cancel")}
-        </button>
-        <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
-          {localization.GetText("writer.search.japanese.ok", "OK")}
-        </button>
-      </div>
     </WriterSearchModal>
   );
 }

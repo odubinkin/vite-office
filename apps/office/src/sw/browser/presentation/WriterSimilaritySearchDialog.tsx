@@ -32,6 +32,8 @@ export function WriterSimilaritySearchDialog(
       width="max-w-sm"
       initialFocus='input[type="number"]'
       restoreFocus={props.restoreFocus}
+      cancelLabel={localization.GetText("writer.search.similarity.cancel", "Cancel")}
+      okLabel={localization.GetText("writer.search.similarity.ok", "OK")}
       onCancel={cancel}
       onAccept={
         /** Accepts the three limits and the Combine flag. @returns Nothing. */ () =>
@@ -73,18 +75,6 @@ export function WriterSimilaritySearchDialog(
         />
         {localization.GetText("writer.search.similarity.combine", "Combine")}
       </label>
-      <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          className="rounded border border-slate-300 px-3 py-1"
-          onClick={cancel}
-        >
-          {localization.GetText("writer.search.similarity.cancel", "Cancel")}
-        </button>
-        <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
-          {localization.GetText("writer.search.similarity.ok", "OK")}
-        </button>
-      </div>
     </WriterSearchModal>
   );
 }

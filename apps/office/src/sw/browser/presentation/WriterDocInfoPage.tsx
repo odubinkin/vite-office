@@ -119,7 +119,7 @@ export function WriterDocInfoPage({
 
   return (
     <form
-      className={edit ? "writer-dialog-form" : "grid gap-3"}
+      className="writer-dialog-form"
       onSubmit={
         /** Sends the selected field values. @param event - Form submission. @returns Nothing. */ (
           event,
@@ -131,8 +131,8 @@ export function WriterDocInfoPage({
         }
       }
     >
-      <div className={edit ? "writer-dialog-content" : "grid gap-3"}>
-        <div className="grid grid-cols-3 gap-2">
+      <div className="writer-dialog-content grid-cols-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <label className="grid min-w-0 gap-1">
             Type
             <select

@@ -40,7 +40,6 @@ type FieldDraft = {
 };
 
 const framed = "min-w-0 rounded border border-slate-300 bg-white px-2 py-1";
-const panel = "rounded-lg border border-slate-300 bg-white text-slate-800 shadow-xl";
 const button = "rounded border border-slate-300 px-3 py-1 hover:bg-slate-50 disabled:opacity-50";
 const documentTypes: readonly Choice[] = [
   [Type.Date, "Date"],
@@ -168,7 +167,7 @@ function InputList({
   return (
     <div className="grid gap-2">
       <div className="flex items-end gap-2">
-        <label className="grid flex-1 gap-1">
+        <label className="grid flex-1 grid-cols-1 gap-1">
           Item
           <input
             className={framed}
@@ -195,7 +194,7 @@ function InputList({
         </button>
       </div>
       <div className="flex gap-2">
-        <label className="grid flex-1 gap-1">
+        <label className="grid flex-1 grid-cols-1 gap-1">
           Items on list
           <select
             className={framed}
@@ -296,7 +295,7 @@ function FieldPage({
       types[0]?.[0] ?? Type.Date,
   );
   return (
-    <div role="tabpanel" id={panelId} aria-labelledby={tabId}>
+    <div className="writer-dialog-form" role="tabpanel" id={panelId} aria-labelledby={tabId}>
       <FieldOptions
         key={type}
         page={page}
@@ -468,7 +467,7 @@ function FieldOptions({
 
   return (
     <form
-      className={edit ? "writer-dialog-form" : "grid gap-3"}
+      className="writer-dialog-form"
       onSubmit={
         /** Sends the page values to the attached-field editor or the live cursor. @param event - Form submission. @returns Nothing. */ (
           event,
@@ -479,8 +478,8 @@ function FieldOptions({
         }
       }
     >
-      <div className={edit ? "writer-dialog-content" : "grid gap-3"}>
-        <div className="grid grid-cols-3 gap-2">
+      <div className="writer-dialog-content grid-cols-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <FieldChoices
             label="Type"
             value={type}
@@ -691,7 +690,7 @@ export function WriterFieldsDialog({
     <section
       role="dialog"
       aria-label={title}
-      className={`fixed right-4 top-28 z-40 w-[min(34rem,calc(100vw-2rem))] max-h-[calc(100vh-8rem)] overflow-auto ${panel}`}
+      className="office-dialog-panel fixed right-4 top-28 z-50 w-[34rem]"
       onKeyDown={
         /** Closes the child on Escape from within it. @param event - Key event. @returns Nothing. */ (
           event,
@@ -704,8 +703,12 @@ export function WriterFieldsDialog({
       }
     >
       <WriterDialogHeader title={title} onClose={onClose} />
-      <div className="writer-dialog-content">
-        <div role="tablist" aria-label={title} className="flex flex-wrap gap-1">
+      <div className="writer-dialog-content writer-dialog-tabbed">
+        <div
+          role="tablist"
+          aria-label={title}
+          className="flex shrink-0 gap-1 overflow-x-auto whitespace-nowrap border-b px-3 py-2"
+        >
           {pages.map(
             /** Renders a notebook tab with keyboard travel. @param tab - Page and caption. @param index - Tab position. @returns Tab button. */ (
               [pageId, caption],
@@ -747,9 +750,18 @@ export function WriterFieldsDialog({
           /** Keeps a notebook page's controls mounted while it is inactive. @param tab - Page and caption. @returns Page wrapper. */ ([
             pageId,
           ]) => (
-            <div key={pageId} hidden={pageId !== active}>
+            <div
+              key={pageId}
+              hidden={pageId !== active}
+              className={pageId === active ? "writer-dialog-form" : undefined}
+            >
               {pageId === "ref" ? (
-                <div role="tabpanel" id={`${id}-panel-ref`} aria-labelledby={`${id}-ref`}>
+                <div
+                  className="writer-dialog-form"
+                  role="tabpanel"
+                  id={`${id}-panel-ref`}
+                  aria-labelledby={`${id}-ref`}
+                >
                   <WriterCrossReferencesPage
                     owner={owner}
                     active={pageId === active}
@@ -757,7 +769,12 @@ export function WriterFieldsDialog({
                   />
                 </div>
               ) : pageId === "docinfo" ? (
-                <div role="tabpanel" id={`${id}-panel-docinfo`} aria-labelledby={`${id}-docinfo`}>
+                <div
+                  className="writer-dialog-form"
+                  role="tabpanel"
+                  id={`${id}-panel-docinfo`}
+                  aria-labelledby={`${id}-docinfo`}
+                >
                   <WriterDocInfoPage owner={owner} active={pageId === active} onClose={onClose} />
                 </div>
               ) : (
@@ -837,7 +854,7 @@ export function WriterInputListEditPage({
       }
     >
       <div className="writer-dialog-content">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <FieldChoices
             label="Type"
             choices={[[Type.Dropdown, "Input list"]]}

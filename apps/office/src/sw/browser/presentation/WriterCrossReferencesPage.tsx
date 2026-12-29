@@ -135,7 +135,7 @@ export function WriterCrossReferencesPage({
 
   return (
     <form
-      className={edit ? "writer-dialog-form" : "grid gap-3"}
+      className="writer-dialog-form"
       onSubmit={
         /** Keeps the native child open after insertion. @param event - Submit event. @returns Nothing. */ (
           event,
@@ -145,8 +145,8 @@ export function WriterCrossReferencesPage({
         }
       }
     >
-      <div className={edit ? "writer-dialog-content" : "grid gap-3"}>
-        <div className="grid grid-cols-3 items-start gap-2">
+      <div className="writer-dialog-content grid-cols-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 items-start gap-2">
           <label className="grid gap-1">
             Type
             <select

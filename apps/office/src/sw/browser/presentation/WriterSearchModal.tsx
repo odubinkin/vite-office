@@ -12,6 +12,9 @@ import { WriterDialogHeader } from "./WriterDialogHeader";
 export function WriterSearchModal(
   props: Readonly<{
     title: string;
+    cancelLabel: string;
+    okLabel: string;
+    reset?: { label: string; run: () => void };
     width: string;
     initialFocus: string;
     restoreFocus: RefObject<HTMLElement | null>;
@@ -47,7 +50,7 @@ export function WriterSearchModal(
       ref={dialog}
       aria-label={props.title}
       aria-modal="true"
-      className={`m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] ${props.width} rounded-lg border border-slate-300 bg-white p-0 shadow-xl backdrop:bg-slate-950/40`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] ${props.width} rounded-2xl border-0 bg-white p-0 shadow-xl backdrop:bg-slate-950/40`}
       onCancel={
         /** Returns no output when the platform dismisses the modal. @param event - Native cancellation. @returns Nothing. */ (
           event,
@@ -58,7 +61,7 @@ export function WriterSearchModal(
       }
     >
       <form
-        className="grid gap-3 p-4"
+        className="office-dialog-panel"
         onSubmit={
           /** Commits edits through the search subdialog. @param event - Form submission. @returns Nothing. */ (
             event,
@@ -81,7 +84,20 @@ export function WriterSearchModal(
         }
       >
         <WriterDialogHeader title={props.title} onClose={props.onCancel} />
-        {props.children}
+        <div className="office-dialog-body grid grid-cols-1 gap-3">{props.children}</div>
+        <footer className="office-dialog-actions">
+          {props.reset && (
+            <button type="button" className="mr-auto" onClick={props.reset.run}>
+              {props.reset.label}
+            </button>
+          )}
+          <button type="button" onClick={props.onCancel}>
+            {props.cancelLabel}
+          </button>
+          <button type="submit" className="office-dialog-primary">
+            {props.okLabel}
+          </button>
+        </footer>
       </form>
     </dialog>
   );

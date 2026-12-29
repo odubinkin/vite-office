@@ -587,338 +587,346 @@ export function WriterSearch({
         aria-label={dialogLabel}
         role="dialog"
         inert={japaneseOptionsOpen || similarityOptionsOpen || formatDialog !== undefined}
-        className="fixed bottom-8 right-4 z-40 grid max-h-[85dvh] max-w-[calc(100vw-2rem)] gap-3 overflow-auto rounded-lg border border-slate-300 bg-white p-4 shadow-xl"
+        className="office-dialog-panel fixed bottom-4 right-4 !top-auto z-[55] w-[32rem] [@media(min-height:33rem)]:bottom-8"
         onKeyDown={onKeyDown}
       >
-        <h2 className="office-dialog-header border-b border-slate-200 pb-3 text-xl font-bold text-slate-950">
+        <h2 className="office-dialog-header border-b border-slate-200 px-6 py-4 text-xl font-bold text-slate-950">
           {dialogLabel}
         </h2>
-        <fieldset className="grid gap-2 rounded border border-slate-200 p-2">
-          <legend className="px-1 text-sm">{text("search-for", "Search For")}</legend>
-          {styleOptions === undefined ? (
-            <>
-              {field}
-              {searchHistory}
-            </>
-          ) : (
-            <select
-              aria-label={findLabel}
-              ref={searchStyleField}
-              className={fieldStyle}
-              value={searchStyle}
-              onBlur={saveDialogEntries}
-              onChange={
-                /** Updates the native find collection. @param event - Selection. @returns Nothing. */ (
-                  event,
-                ) => update({ searchStyle: event.currentTarget.value }, false)
-              }
-            >
-              {styleOptions.search.map(
-                /** Projects one used collection. @param style - Style choice. @returns Browser option. */ (
-                  style,
-                ) => (
-                  <option key={style.id} value={style.id}>
-                    {style.name}
-                  </option>
-                ),
-              )}
-            </select>
-          )}
-          {hasSearchAttributes && (
-            <span className="text-sm">{describeSearchAttributes(item.searchAttributes, text)}</span>
-          )}
-          {matchCase}
-          <label className="flex items-center gap-1 text-sm">
-            <input
-              type="checkbox"
-              checked={item.wholeWords}
-              disabled={
-                item.regularExpression ||
-                styleOptions !== undefined ||
-                !hasOption(SearchOptionFlags.WHOLE_WORDS)
-              }
-              onChange={
-                /** Stores the whole-word option. @param event - Updated control. @returns Nothing. */ (
-                  event,
-                ) => update({ wholeWords: event.currentTarget.checked })
-              }
-            />
-            {text("whole-words", "Whole words only")}
-          </label>
-          {feedback}
-        </fieldset>
-        <fieldset disabled={!canReplace} className="grid gap-2 rounded border border-slate-200 p-2">
-          <legend className="px-1 text-sm">{text("replace-with-group", "Replace With")}</legend>
-          {styleOptions === undefined ? (
-            <>
-              <input
-                aria-label={text("replace-with", "Replace with")}
-                data-writer-find-entry=""
-                ref={replaceField}
-                list={replacementList}
+        <div className="office-dialog-body grid grid-cols-1 gap-3">
+          <fieldset className="grid grid-cols-1 gap-2 rounded border border-slate-200 p-2">
+            <legend className="px-1 text-sm">{text("search-for", "Search For")}</legend>
+            {styleOptions === undefined ? (
+              <>
+                {field}
+                {searchHistory}
+              </>
+            ) : (
+              <select
+                aria-label={findLabel}
+                ref={searchStyleField}
                 className={fieldStyle}
-                value={item.replacement}
+                value={searchStyle}
                 onBlur={saveDialogEntries}
-                onFocus={
-                  /** Targets replace-side formatting. @returns Nothing. */ () =>
-                    setFormatTarget("replace")
-                }
                 onChange={
-                  /** Stores replacement text. @param event - Updated control. @returns Nothing. */ (
+                  /** Updates the native find collection. @param event - Selection. @returns Nothing. */ (
                     event,
-                  ) => update({ replacement: event.currentTarget.value }, false)
-                }
-              />
-              <datalist id={replacementList}>
-                {history.replacement.map(
-                  /** Projects a recent replacement. @param value - Stored value. @returns Browser option. */ (
-                    value,
-                  ) => (
-                    <option key={value} value={value} />
-                  ),
-                )}
-              </datalist>
-            </>
-          ) : (
-            <select
-              aria-label={text("replace-with", "Replace with")}
-              className={fieldStyle}
-              value={replaceStyle}
-              onBlur={saveDialogEntries}
-              onChange={
-                /** Updates the native replacement collection. @param event - Selection. @returns Nothing. */ (
-                  event,
-                ) => update({ replaceStyle: event.currentTarget.value }, false)
-              }
-            >
-              {styleOptions.replace.map(
-                /** Projects one available collection. @param style - Style choice. @returns Browser option. */ (
-                  style,
-                ) => (
-                  <option key={style.id} value={style.id}>
-                    {style.name}
-                  </option>
-                ),
-              )}
-            </select>
-          )}
-          {hasReplaceAttributes && (
-            <span className="text-sm">
-              {describeSearchAttributes(item.replaceAttributes, text)}
-            </span>
-          )}
-        </fieldset>
-        <div className="flex flex-wrap gap-1">
-          {all}
-          {previous}
-          {next}
-          <button
-            type="button"
-            className={buttonStyle}
-            disabled={cannotSearch || !canReplace}
-            onClick={
-              /** Replaces the current match. @returns Nothing. */ () =>
-                execute(SvxSearchCmd.REPLACE, replaceBackward)
-            }
-          >
-            {text("replace", "Replace")}
-          </button>
-          <button
-            type="button"
-            className={buttonStyle}
-            disabled={cannotSearch || !canReplaceAll}
-            onClick={
-              /** Replaces all matches. @returns Nothing. */ () => execute(SvxSearchCmd.REPLACE_ALL)
-            }
-          >
-            {text("replace-all", "Replace All")}
-          </button>
-        </div>
-        <details open={otherOptionsOpen}>
-          <summary className="cursor-pointer text-sm">
-            {text("other-options", "Other options")}
-          </summary>
-          <div className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
-            <label className="flex items-center gap-1 text-sm sm:col-start-1 sm:row-start-1">
-              <input
-                type="checkbox"
-                disabled={!canSearchSelection}
-                checked={canSearchSelection && item.selection}
-                onChange={
-                  /** Restricts search to the Writer selection. @param event - Updated control. @returns Nothing. */ (
-                    event,
-                  ) => update({ selection: event.currentTarget.checked })
-                }
-              />
-              {text("selection", "Current selection only")}
-            </label>
-            <label className="flex items-center gap-1 text-sm sm:col-start-2 sm:row-start-1">
-              <input
-                type="checkbox"
-                checked={replaceBackward}
-                disabled={!hasOption(SearchOptionFlags.BACKWARDS)}
-                onChange={
-                  /** Sets the native replacement direction. @param event - Updated control. @returns Nothing. */ (
-                    event,
-                  ) => {
-                    const backward = event.currentTarget.checked;
-                    setReplaceBackward(backward);
-                    saveDialogItem(item, backward);
-                  }
-                }
-              />
-              {text("replace-backward", "Replace backwards")}
-            </label>
-            <label className="flex items-center gap-1 text-sm sm:col-start-2 sm:row-start-2">
-              <input
-                type="checkbox"
-                checked={item.styleSearch}
-                disabled={
-                  item.similaritySearch ||
-                  item.searchInNotes ||
-                  !hasOption(SearchOptionFlags.FAMILIES)
-                }
-                onChange={
-                  /** Switches between text fields and native paragraph style lists. @param event - Updated control. @returns Nothing. */ (
-                    event,
-                  ) =>
-                    update({
-                      styleSearch: event.currentTarget.checked,
-                      ...(event.currentTarget.checked && !hasAttributes
-                        ? { wholeWords: false, matchCase: false, regularExpression: false }
-                        : {}),
-                    })
-                }
-              />
-              {hasSearchAttributes
-                ? text("including-styles", "Including Styles")
-                : text("search-for-styles", "Search for styles")}
-            </label>
-            <WriterSearchAlgorithmOptions
-              item={item}
-              styleMode={styleOptions !== undefined}
-              hasOption={hasOption}
-              update={update}
-              text={text}
-              buttonStyle={buttonStyle}
-              similarityOptionsButton={similarityOptionsButton}
-              openSimilarity={
-                /** Opens the similarity limits dialog. @returns Nothing. */ () =>
-                  setSimilarityOptionsOpen(true)
-              }
-            />
-            <div className="flex items-center gap-2 sm:col-start-2 sm:row-start-4">
-              <label className="flex items-center gap-1 text-sm">
-                <input
-                  type="checkbox"
-                  checked={item.useAsianOptions}
-                  onChange={
-                    /** Enables the configured Japanese rules. @param event - Updated control. @returns Nothing. */ (
-                      event,
-                    ) => update({ useAsianOptions: event.currentTarget.checked })
-                  }
-                />
-                {text("sounds-like-japanese", "Sounds like (Japanese)")}
-              </label>
-              <button
-                type="button"
-                ref={japaneseOptionsButton}
-                className={buttonStyle}
-                disabled={!item.useAsianOptions}
-                onClick={
-                  /** Opens the Japanese options dialog. @returns Nothing. */ () =>
-                    setJapaneseOptionsOpen(true)
+                  ) => update({ searchStyle: event.currentTarget.value }, false)
                 }
               >
-                {text("sounds", "Sounds…")}
-              </button>
-            </div>
-            <label className="flex items-center gap-1 text-sm sm:col-start-1 sm:row-start-5">
+                {styleOptions.search.map(
+                  /** Projects one used collection. @param style - Style choice. @returns Browser option. */ (
+                    style,
+                  ) => (
+                    <option key={style.id} value={style.id}>
+                      {style.name}
+                    </option>
+                  ),
+                )}
+              </select>
+            )}
+            {hasSearchAttributes && (
+              <span className="text-sm">
+                {describeSearchAttributes(item.searchAttributes, text)}
+              </span>
+            )}
+            {matchCase}
+            <label className="flex items-center gap-1 text-sm">
               <input
                 type="checkbox"
-                checked={item.matchDiacritics}
+                checked={item.wholeWords}
+                disabled={
+                  item.regularExpression ||
+                  styleOptions !== undefined ||
+                  !hasOption(SearchOptionFlags.WHOLE_WORDS)
+                }
                 onChange={
-                  /** Updates the full search dialog option. @param event - Updated control. @returns Nothing. */ (
+                  /** Stores the whole-word option. @param event - Updated control. @returns Nothing. */ (
                     event,
-                  ) => update({ matchDiacritics: event.currentTarget.checked })
+                  ) => update({ wholeWords: event.currentTarget.checked })
                 }
               />
-              {text("diacritic-sensitive", "Diacritic-sensitive")}
+              {text("whole-words", "Whole words only")}
             </label>
-            <label className="flex items-center gap-1 text-sm sm:col-start-2 sm:row-start-5">
-              <input
-                type="checkbox"
-                checked={item.matchKashida}
+            {feedback}
+          </fieldset>
+          <fieldset
+            disabled={!canReplace}
+            className="grid grid-cols-1 gap-2 rounded border border-slate-200 p-2"
+          >
+            <legend className="px-1 text-sm">{text("replace-with-group", "Replace With")}</legend>
+            {styleOptions === undefined ? (
+              <>
+                <input
+                  aria-label={text("replace-with", "Replace with")}
+                  data-writer-find-entry=""
+                  ref={replaceField}
+                  list={replacementList}
+                  className={fieldStyle}
+                  value={item.replacement}
+                  onBlur={saveDialogEntries}
+                  onFocus={
+                    /** Targets replace-side formatting. @returns Nothing. */ () =>
+                      setFormatTarget("replace")
+                  }
+                  onChange={
+                    /** Stores replacement text. @param event - Updated control. @returns Nothing. */ (
+                      event,
+                    ) => update({ replacement: event.currentTarget.value }, false)
+                  }
+                />
+                <datalist id={replacementList}>
+                  {history.replacement.map(
+                    /** Projects a recent replacement. @param value - Stored value. @returns Browser option. */ (
+                      value,
+                    ) => (
+                      <option key={value} value={value} />
+                    ),
+                  )}
+                </datalist>
+              </>
+            ) : (
+              <select
+                aria-label={text("replace-with", "Replace with")}
+                className={fieldStyle}
+                value={replaceStyle}
+                onBlur={saveDialogEntries}
                 onChange={
-                  /** Updates the dialog kashida option. @param event - Updated control. @returns Nothing. */ (
+                  /** Updates the native replacement collection. @param event - Selection. @returns Nothing. */ (
                     event,
-                  ) => update({ matchKashida: event.currentTarget.checked })
+                  ) => update({ replaceStyle: event.currentTarget.value }, false)
                 }
-              />
-              {text("kashida-sensitive", "Kashida-sensitive")}
-            </label>
-            <label className="flex items-center gap-1 text-sm sm:col-start-1 sm:row-start-6">
-              <input
-                type="checkbox"
-                checked={item.searchInNotes ?? false}
-                disabled={styleOptions !== undefined}
-                onChange={
-                  /** Includes anchored comment text. @param event - Changed checkbox. @returns Nothing. */ (
-                    event,
-                  ) => update({ searchInNotes: event.currentTarget.checked })
-                }
-              />
-              {text("notes", "Comments")}
-            </label>
+              >
+                {styleOptions.replace.map(
+                  /** Projects one available collection. @param style - Style choice. @returns Browser option. */ (
+                    style,
+                  ) => (
+                    <option key={style.id} value={style.id}>
+                      {style.name}
+                    </option>
+                  ),
+                )}
+              </select>
+            )}
+            {hasReplaceAttributes && (
+              <span className="text-sm">
+                {describeSearchAttributes(item.replaceAttributes, text)}
+              </span>
+            )}
+          </fieldset>
+          <div className="flex flex-wrap gap-1">
+            {all}
+            {previous}
+            {next}
+            <button
+              type="button"
+              className={buttonStyle}
+              disabled={cannotSearch || !canReplace}
+              onClick={
+                /** Replaces the current match. @returns Nothing. */ () =>
+                  execute(SvxSearchCmd.REPLACE, replaceBackward)
+              }
+            >
+              {text("replace", "Replace")}
+            </button>
+            <button
+              type="button"
+              className={buttonStyle}
+              disabled={cannotSearch || !canReplaceAll}
+              onClick={
+                /** Replaces all matches. @returns Nothing. */ () =>
+                  execute(SvxSearchCmd.REPLACE_ALL)
+              }
+            >
+              {text("replace-all", "Replace All")}
+            </button>
           </div>
-          <div className="mt-2 flex flex-wrap gap-1">
-            <button
-              type="button"
-              className={buttonStyle}
-              disabled={formatTarget !== "search" || styleOptions !== undefined || !canFormat}
-              onClick={
-                /** Opens the native attribute checklist. @returns Nothing. */ () =>
-                  setFormatDialog("attributes")
-              }
-            >
-              {text("attributes", "Attributes…")}
-            </button>
-            <button
-              type="button"
-              className={buttonStyle}
-              disabled={styleOptions !== undefined || !canFormat}
-              onClick={
-                /** Opens exact formatting for the active field. @returns Nothing. */ () =>
-                  setFormatDialog("format")
-              }
-            >
-              {text("format", "Format…")}
-            </button>
-            <button
-              type="button"
-              className={buttonStyle}
-              disabled={
-                !canFormat ||
-                (formatTarget === "search" ? !hasSearchAttributes : !hasReplaceAttributes)
-              }
-              onClick={
-                /** Clears formatting for the focused entry. @returns Nothing. */ () => {
-                  if (formatTarget === "search") {
-                    update({ searchAttributes: undefined, styleSearch: false }, false);
-                    searchField.current?.focus();
-                  } else {
-                    update({ replaceAttributes: undefined, styleSearch: false }, false);
-                    replaceField.current?.focus();
+          <details open={otherOptionsOpen}>
+            <summary className="cursor-pointer text-sm">
+              {text("other-options", "Other options")}
+            </summary>
+            <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+              <label className="flex items-center gap-1 text-sm sm:col-start-1 sm:row-start-1">
+                <input
+                  type="checkbox"
+                  disabled={!canSearchSelection}
+                  checked={canSearchSelection && item.selection}
+                  onChange={
+                    /** Restricts search to the Writer selection. @param event - Updated control. @returns Nothing. */ (
+                      event,
+                    ) => update({ selection: event.currentTarget.checked })
+                  }
+                />
+                {text("selection", "Current selection only")}
+              </label>
+              <label className="flex items-center gap-1 text-sm sm:col-start-2 sm:row-start-1">
+                <input
+                  type="checkbox"
+                  checked={replaceBackward}
+                  disabled={!hasOption(SearchOptionFlags.BACKWARDS)}
+                  onChange={
+                    /** Sets the native replacement direction. @param event - Updated control. @returns Nothing. */ (
+                      event,
+                    ) => {
+                      const backward = event.currentTarget.checked;
+                      setReplaceBackward(backward);
+                      saveDialogItem(item, backward);
+                    }
+                  }
+                />
+                {text("replace-backward", "Replace backwards")}
+              </label>
+              <label className="flex items-center gap-1 text-sm sm:col-start-2 sm:row-start-2">
+                <input
+                  type="checkbox"
+                  checked={item.styleSearch}
+                  disabled={
+                    item.similaritySearch ||
+                    item.searchInNotes ||
+                    !hasOption(SearchOptionFlags.FAMILIES)
+                  }
+                  onChange={
+                    /** Switches between text fields and native paragraph style lists. @param event - Updated control. @returns Nothing. */ (
+                      event,
+                    ) =>
+                      update({
+                        styleSearch: event.currentTarget.checked,
+                        ...(event.currentTarget.checked && !hasAttributes
+                          ? { wholeWords: false, matchCase: false, regularExpression: false }
+                          : {}),
+                      })
+                  }
+                />
+                {hasSearchAttributes
+                  ? text("including-styles", "Including Styles")
+                  : text("search-for-styles", "Search for styles")}
+              </label>
+              <WriterSearchAlgorithmOptions
+                item={item}
+                styleMode={styleOptions !== undefined}
+                hasOption={hasOption}
+                update={update}
+                text={text}
+                buttonStyle={buttonStyle}
+                similarityOptionsButton={similarityOptionsButton}
+                openSimilarity={
+                  /** Opens the similarity limits dialog. @returns Nothing. */ () =>
+                    setSimilarityOptionsOpen(true)
+                }
+              />
+              <div className="flex flex-wrap items-center gap-2 sm:col-start-2 sm:row-start-4">
+                <label className="flex items-center gap-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={item.useAsianOptions}
+                    onChange={
+                      /** Enables the configured Japanese rules. @param event - Updated control. @returns Nothing. */ (
+                        event,
+                      ) => update({ useAsianOptions: event.currentTarget.checked })
+                    }
+                  />
+                  {text("sounds-like-japanese", "Sounds like (Japanese)")}
+                </label>
+                <button
+                  type="button"
+                  ref={japaneseOptionsButton}
+                  className={buttonStyle}
+                  disabled={!item.useAsianOptions}
+                  onClick={
+                    /** Opens the Japanese options dialog. @returns Nothing. */ () =>
+                      setJapaneseOptionsOpen(true)
+                  }
+                >
+                  {text("sounds", "Sounds…")}
+                </button>
+              </div>
+              <label className="flex items-center gap-1 text-sm sm:col-start-1 sm:row-start-5">
+                <input
+                  type="checkbox"
+                  checked={item.matchDiacritics}
+                  onChange={
+                    /** Updates the full search dialog option. @param event - Updated control. @returns Nothing. */ (
+                      event,
+                    ) => update({ matchDiacritics: event.currentTarget.checked })
+                  }
+                />
+                {text("diacritic-sensitive", "Diacritic-sensitive")}
+              </label>
+              <label className="flex items-center gap-1 text-sm sm:col-start-2 sm:row-start-5">
+                <input
+                  type="checkbox"
+                  checked={item.matchKashida}
+                  onChange={
+                    /** Updates the dialog kashida option. @param event - Updated control. @returns Nothing. */ (
+                      event,
+                    ) => update({ matchKashida: event.currentTarget.checked })
+                  }
+                />
+                {text("kashida-sensitive", "Kashida-sensitive")}
+              </label>
+              <label className="flex items-center gap-1 text-sm sm:col-start-1 sm:row-start-6">
+                <input
+                  type="checkbox"
+                  checked={item.searchInNotes ?? false}
+                  disabled={styleOptions !== undefined}
+                  onChange={
+                    /** Includes anchored comment text. @param event - Changed checkbox. @returns Nothing. */ (
+                      event,
+                    ) => update({ searchInNotes: event.currentTarget.checked })
+                  }
+                />
+                {text("notes", "Comments")}
+              </label>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1">
+              <button
+                type="button"
+                className={buttonStyle}
+                disabled={formatTarget !== "search" || styleOptions !== undefined || !canFormat}
+                onClick={
+                  /** Opens the native attribute checklist. @returns Nothing. */ () =>
+                    setFormatDialog("attributes")
+                }
+              >
+                {text("attributes", "Attributes…")}
+              </button>
+              <button
+                type="button"
+                className={buttonStyle}
+                disabled={styleOptions !== undefined || !canFormat}
+                onClick={
+                  /** Opens exact formatting for the active field. @returns Nothing. */ () =>
+                    setFormatDialog("format")
+                }
+              >
+                {text("format", "Format…")}
+              </button>
+              <button
+                type="button"
+                className={buttonStyle}
+                disabled={
+                  !canFormat ||
+                  (formatTarget === "search" ? !hasSearchAttributes : !hasReplaceAttributes)
+                }
+                onClick={
+                  /** Clears formatting for the focused entry. @returns Nothing. */ () => {
+                    if (formatTarget === "search") {
+                      update({ searchAttributes: undefined, styleSearch: false }, false);
+                      searchField.current?.focus();
+                    } else {
+                      update({ replaceAttributes: undefined, styleSearch: false }, false);
+                      replaceField.current?.focus();
+                    }
                   }
                 }
-              }
-            >
-              {text("no-format", "No Format")}
-            </button>
-          </div>
-        </details>
-        <footer className="flex justify-end border-t border-slate-200 pt-2">
-          <button type="button" className={buttonStyle} onClick={closeSearch}>
+              >
+                {text("no-format", "No Format")}
+              </button>
+            </div>
+          </details>
+        </div>
+        <footer className="office-dialog-actions">
+          <button type="button" onClick={closeSearch}>
             {closeLabel}
           </button>
         </footer>

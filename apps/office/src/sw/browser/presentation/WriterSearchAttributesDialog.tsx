@@ -67,10 +67,12 @@ export function WriterSearchAttributesDialog(
       width="max-w-sm"
       initialFocus='input[type="checkbox"]'
       restoreFocus={props.restoreFocus}
+      cancelLabel={localization.GetText("writer.search.cancel", "Cancel")}
+      okLabel={localization.GetText("writer.search.ok", "OK")}
       onCancel={cancel}
       onAccept={accept}
     >
-      <div className="grid max-h-64 gap-1 overflow-auto rounded border border-slate-300 p-2">
+      <div className="grid gap-1 rounded border border-slate-300 p-2">
         {rows.map(
           /** Renders one native attribute choice. @param entry - Attribute descriptor. @returns Checkbox. */ ({
             slot,
@@ -98,18 +100,6 @@ export function WriterSearchAttributesDialog(
           },
         )}
       </div>
-      <footer className="flex justify-end gap-2">
-        <button
-          type="button"
-          className="rounded border border-slate-300 px-3 py-1"
-          onClick={cancel}
-        >
-          {localization.GetText("writer.search.cancel", "Cancel")}
-        </button>
-        <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
-          {localization.GetText("writer.search.ok", "OK")}
-        </button>
-      </footer>
     </WriterSearchModal>
   );
 }
