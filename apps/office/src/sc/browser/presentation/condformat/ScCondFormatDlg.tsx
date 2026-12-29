@@ -1,7 +1,9 @@
 /** @fileoverview Browser view of the original conditional format rule list and range edit. */
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
-import { ScRange, type ScAddress } from "../../../inc/address";
+import { ScReferenceRow } from "../ScReferenceRow";
+import { referenceRange, type ReferenceAnchor } from "../reference-range";
+import { ScRefFlags, type ScRange, type ScAddress } from "../../../inc/address";
 import { ScIconSetType } from "../../../inc/colorscale";
 import {
   FormatConditionalRange,
@@ -86,15 +88,18 @@ export function ScCondFormatDlg({
   const [rules, setRules] = useState([...model.rules]);
   const [selected, setSelected] = useState(0);
   const [range, setRange] = useState(model.rangeText);
-  const [collapsed, setCollapsed] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const collapsed = manual || dragging;
+  const editorRef = useRef<HTMLFormElement>(null);
+  const pendingSelection = useRef<[number, number]>(undefined);
   const [dataBarOptions, setDataBarOptions] = useState<DataBarSettings>();
   const optionsButton = useRef<HTMLButtonElement>(null);
   const returnToOptions = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const [activeField, setActiveField] = useState<"range" | "first" | "second">("range");
   const gesture = useRef<{
-    anchor: ScAddress;
-    kind: Parameters<ScPrintReferenceInput["Start"]>[1];
+    anchor: ReferenceAnchor;
     prefix: string;
     suffix: string;
     index: number;
@@ -142,47 +147,51 @@ export function ScCondFormatDlg({
   function pick(position: ScAddress): void {
     const drag = gesture.current;
     if (!drag) return;
-    const rows = drag.kind === "row" || drag.kind === "all";
-    const cols = drag.kind === "column" || drag.kind === "all";
-    const area = new ScRange(
-      rows ? 0 : drag.anchor.Col(),
-      cols ? 0 : drag.anchor.Row(),
-      model.tab,
-      rows ? model.document.MaxCol() : position.Col(),
-      cols ? model.document.MaxRow() : position.Row(),
-      model.tab,
-    );
-    area.PutInOrder();
-    const value = drag.prefix + FormatConditionalRange(area, model.document) + drag.suffix;
-    if (drag.field === "range") setRange(value);
+    const area = referenceRange(model.document, drag.anchor, position);
+    if (!manual && !area.aStart.equals(area.aEnd)) setDragging(true);
+    if (drag.field === "range") setRange(FormatConditionalRange(area, model.document));
     else {
       const rule = rules[drag.index];
-      if (rule) change(drag.index, { ...rule, [drag.field]: value });
+      const reference = FormatConditionalRange(area, model.document, ScRefFlags.RANGE_ABS_3D);
+      pendingSelection.current = [drag.prefix.length, drag.prefix.length + reference.length];
+      if (rule)
+        change(drag.index, { ...rule, [drag.field]: drag.prefix + reference + drag.suffix });
     }
     onReference(area);
   }
 
+  useLayoutEffect(
+    /** Keep the inserted operand selected so another pick replaces it. @returns Nothing. */ () => {
+      if (!pendingSelection.current || dragging) return;
+      const input = editorRef.current?.querySelector<HTMLInputElement>(
+        `[data-reference="${activeField}"]`,
+      );
+      input?.focus();
+      input?.setSelectionRange(...pendingSelection.current);
+      pendingSelection.current = undefined;
+    },
+    [activeField, dragging, rules],
+  );
+
   useImperativeHandle(
     referenceInput,
     /** Exposes grid-picking operations for the conditional format range. @returns Reference selection handle. */ () => ({
-      /** Starts selecting cells for the original active reference field. @param position - Initial cell. @param kind - Original grid surface. @param append - Whether the modifier extends the range list. @returns Nothing. */
-      Start(position, kind, append) {
-        const fieldKind = activeField;
-        const element = document.activeElement;
-        const actual =
-          element instanceof HTMLInputElement && element.dataset.reference === fieldKind
-            ? element
-            : undefined;
-        const value = fieldKind === "range" ? range : (current?.[fieldKind] ?? "");
-        const appendRange = append && fieldKind === "range" && value.length > 0;
-        const start = appendRange ? value.length : (actual?.selectionStart ?? 0);
-        const end = appendRange ? value.length : (actual?.selectionEnd ?? value.length);
+      /** Starts a replacement in the range or the selected rule operand. @param position - First cell. @param kind - Sheet hit. @returns Nothing. */
+      Start(position, kind) {
+        const operand =
+          !easy &&
+          activeField !== "range" &&
+          editorRef.current?.querySelector<HTMLInputElement>(`[data-reference="${activeField}"]`);
+        const fieldKind = operand ? activeField : "range";
+        const value = operand ? operand.value : "";
+        const start = operand ? (operand.selectionStart ?? 0) : 0;
+        const end = operand ? (operand.selectionEnd ?? value.length) : 0;
+        if (!operand) field.current?.focus();
         gesture.current = {
-          anchor: position,
-          kind,
+          anchor: { position, kind },
           field: fieldKind,
           index: selected,
-          prefix: value.slice(0, start) + (appendRange ? ";" : ""),
+          prefix: value.slice(0, start),
           suffix: value.slice(end),
         };
         pick(position);
@@ -191,6 +200,7 @@ export function ScCondFormatDlg({
       /** Finishes the current native reference drag. @returns Nothing. */
       End() {
         gesture.current = undefined;
+        setDragging(false);
       },
     }),
   );
@@ -211,10 +221,18 @@ export function ScCondFormatDlg({
     [dataBarOptions],
   );
 
+  /** Restores the rule editor without accepting the dialog draft. @returns Nothing. */
+  function finishReference() {
+    gesture.current = undefined;
+    setDragging(false);
+    setManual(false);
+  }
+
   const validRange = !rules.length || !!ParseConditionalRanges(range, model.document, model.tab);
 
   const editor = (
     <form
+      ref={editorRef}
       role="dialog"
       aria-label={title}
       inert={!!dataBarOptions}
@@ -222,12 +240,12 @@ export function ScCondFormatDlg({
       data-office-modal-panel="true"
       className="office-dialog-form fixed right-4 top-4 z-[60] w-[min(38rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
       onSubmit={
-        /** Updates the collapsed and submits the current selection. @param event - Browser event. @returns Nothing. */ (
+        /** Completes a reference or accepts the rule draft. @param event - Browser event. @returns Nothing. */ (
           event,
         ) => {
           event.preventDefault();
           if (collapsed) {
-            setCollapsed(false);
+            finishReference();
             return;
           }
           const result = model.CreateResult(range, rules);
@@ -235,12 +253,13 @@ export function ScCondFormatDlg({
         }
       }
       onKeyDown={
-        /** Updates the collapsed and closes the active dialog. @param event - Browser event. @returns Nothing. */ (
+        /** Leaves the picker before cancelling the whole dialog. @param event - Browser event. @returns Nothing. */ (
           event,
         ) => {
           if (event.key === "Escape") {
+            event.preventDefault();
             event.stopPropagation();
-            if (collapsed) setCollapsed(false);
+            if (collapsed) finishReference();
             else onCancel();
           }
         }
@@ -550,41 +569,47 @@ export function ScCondFormatDlg({
             )}
           </>
         )}
-        <div className="flex items-end gap-2">
-          <label className="grid min-w-0 flex-1 gap-1">
-            Range
-            <input
-              ref={field}
-              data-reference="range"
-              className={control}
-              value={range}
-              aria-invalid={!validRange}
-              onFocus={
-                /** Records focus for the `range` control. @returns Nothing. */ () => {
-                  setActiveField("range");
-                }
-              }
-              onChange={
-                /** Updates the range. @param event - Control change event. @returns Nothing. */ (
-                  event,
-                ) => setRange(event.target.value)
-              }
-            />
-          </label>
-          <button
-            className="office-dialog-secondary"
-            type="button"
-            aria-pressed={collapsed}
-            onClick={
-              /** Updates the active field and updates the collapsed. @returns Nothing. */ () => {
-                setActiveField("range");
-                setCollapsed(!collapsed);
-              }
+        {dragging && activeField !== "range" ? (
+          <input
+            aria-label={
+              current?.kind === "formula"
+                ? "Formula"
+                : activeField === "first"
+                  ? "Value 1"
+                  : "Value 2"
             }
+            readOnly
+            className={control}
+            value={current?.[activeField] ?? ""}
+          />
+        ) : (
+          <ScReferenceRow
+            label={dragging ? undefined : manual ? "Expand" : "Select Range"}
+            collapsed={manual}
+            onCollapse={setManual}
           >
-            {collapsed ? "Expand" : "Select Range"}
-          </button>
-        </div>
+            <label className="grid min-w-0 flex-1 gap-1">
+              Range
+              <input
+                ref={field}
+                data-reference="range"
+                className={control}
+                value={range}
+                aria-invalid={!validRange}
+                onFocus={
+                  /** Records focus for the `range` control. @returns Nothing. */ () => {
+                    setActiveField("range");
+                  }
+                }
+                onChange={
+                  /** Updates the range. @param event - Control change event. @returns Nothing. */ (
+                    event,
+                  ) => setRange(event.target.value)
+                }
+              />
+            </label>
+          </ScReferenceRow>
+        )}
       </div>
       {!collapsed && (
         <div className="office-dialog-actions">

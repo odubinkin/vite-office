@@ -644,3 +644,35 @@ it("applies native signed IconSet arguments for scales, bars and icons", /** Use
     saved.Dispose();
   }
 });
+
+it("replaces only the selected conditional formula operand on repeated grid picks", /** Checks absolute sheet qualification and selection retention. @returns Completion. */ async () => {
+  mount();
+  open(".uno:ConditionalFormatDialog");
+  const editor = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
+  fireEvent.change(within(editor).getByRole("combobox", { name: "Rule type" }), {
+    target: { value: "formula" },
+  });
+  const formula = within(editor).getByRole<HTMLInputElement>("textbox", { name: "Formula" });
+  fireEvent.change(formula, { target: { value: "1+A1+2" } });
+  act(
+    /** Sets the native argument selection before pointing. @returns Nothing. */ () => {
+      formula.focus();
+      formula.setSelectionRange(2, 4);
+    },
+  );
+  for (const [cell, expected] of [
+    ["B4", "$Sheet1.$B$4"],
+    ["C3", "$Sheet1.$C$3"],
+  ] as const) {
+    fireEvent.pointerDown(screen.getByRole("gridcell", { name: cell }), {
+      button: 0,
+      pointerId: 1,
+    });
+    fireEvent.pointerUp(window, { button: 0, pointerId: 1 });
+    expect(formula).toHaveValue("1+" + expected + "+2");
+    expect(formula).toHaveFocus();
+    expect(formula.selectionStart).toBe(2);
+    expect(formula.selectionEnd).toBe(2 + expected.length);
+  }
+  await respond(editor, "Cancel");
+});

@@ -49,7 +49,9 @@ export function ScFormulaDialog({
   const [query, setQuery] = useState("");
   const [similar, setSimilar] = useState(false);
   const [active, setActive] = useState<number>();
-  const [collapsed, setCollapsed] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const collapsed = manual || dragging;
   const [version, setVersion] = useState(0);
   const dialog = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
@@ -105,7 +107,7 @@ export function ScFormulaDialog({
     if (field) referenceSelection.current = [field.selectionStart ?? 0, field.selectionEnd ?? 0];
     requestArgumentFocus.current = true;
     setActive(index);
-    setCollapsed(!collapsed);
+    setManual(!manual);
   }
 
   /** Activates a selected function in the Functions list. @returns Nothing. */
@@ -140,12 +142,28 @@ export function ScFormulaDialog({
     if (range.aStart.Row() !== range.aEnd.Row()) flags |= ScRefFlags.ROW_ABS | ScRefFlags.ROW2_ABS;
     const formatted = range.Format(model.document, flags);
     try {
-      model.SetArgument(argument, prefix + text(formatted) + suffix);
+      const reference = text(formatted);
+      model.SetArgument(argument, prefix + reference + suffix);
+      referenceSelection.current = [prefix.length, prefix.length + reference.length];
+      requestArgumentFocus.current = true;
+      if (!manual && !range.aStart.equals(range.aEnd)) setDragging(true);
     } finally {
       formatted.dispose();
     }
     onReference(range);
     refresh();
+  }
+
+  /** Returns from an automatic range drag with the inserted reference still selected. @returns Nothing. */
+  function finishDrag() {
+    if (!gesture.current) return;
+    gesture.current = undefined;
+    if (dragging && active !== undefined) {
+      const entry = getArgumentInput(active);
+      if (entry) referenceSelection.current = [entry.selectionStart ?? 0, entry.selectionEnd ?? 0];
+      requestArgumentFocus.current = true;
+      setDragging(false);
+    }
   }
 
   useImperativeHandle(
@@ -169,10 +187,7 @@ export function ScFormulaDialog({
       /** Updates the selected range. @param position - Pointer position. @returns Nothing. */
       Move: moveReference,
       /** Ends tracking without leaving the active wizard. @returns Nothing. */
-      End() {
-        gesture.current = undefined;
-        if (active !== undefined) getArgumentInput(active)?.focus({ preventScroll: true });
-      },
+      End: finishDrag,
     }),
   );
 
@@ -218,16 +233,18 @@ export function ScFormulaDialog({
             ) => changeArgument(index, event.currentTarget.value)
           }
         />
-        <ScReferenceButton
-          collapsed={collapsed}
-          className={officeToolbarButtonClassName}
-          aria-label={collapsed ? "Expand formula dialog" : `Select range for ${name.trim()}`}
-          onClick={
-            /** Toggles the original collapsible reference field. @returns Nothing. */ () => {
-              toggleReference(index);
+        {!dragging && (
+          <ScReferenceButton
+            collapsed={collapsed}
+            className={officeToolbarButtonClassName}
+            aria-label={collapsed ? "Expand formula dialog" : `Select range for ${name.trim()}`}
+            onClick={
+              /** Toggles the original collapsible reference field. @returns Nothing. */ () => {
+                toggleReference(index);
+              }
             }
-          }
-        />
+          />
+        )}
       </div>
     );
   }
@@ -252,10 +269,15 @@ export function ScFormulaDialog({
         /** Routes native child cancellation before the Calc grid receives Escape. @param event - Dialog key. @returns Nothing. */ (
           event,
         ) => {
-          if (event.key !== "Escape") return;
+          if (
+            event.nativeEvent.isComposing ||
+            (event.key !== "Escape" && !(collapsed && event.key === "Enter"))
+          )
+            return;
           event.preventDefault();
           event.stopPropagation();
-          if (collapsed && active !== undefined) toggleReference(active);
+          if (dragging) finishDrag();
+          else if (manual && active !== undefined) toggleReference(active);
           else onCancel();
         }
       }

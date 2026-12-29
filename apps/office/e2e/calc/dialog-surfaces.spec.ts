@@ -1420,3 +1420,81 @@ test("Calc Show Changes keeps range picking active until explicit completion", /
   }
   await panel.getByRole("button", { name: "Cancel" }).click();
 });
+
+test("Calc conditional formatting picker replaces the range and restores focus", /** Exercises explicit and temporary RefInput modes. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page
+    .getByRole("toolbar", { name: "Calc formatting toolbar" })
+    .getByRole("button", { name: "Conditional", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: /Formatting: Condition$/ }).click();
+  await page.getByRole("menuitem", { name: /Greater Than/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Highlight cells…" });
+  const range = dialog.getByRole("textbox", { name: "Range", exact: true });
+  const operand = dialog.getByRole("textbox", { name: "Value 1" });
+  const select = dialog.getByRole("button", { name: "Select Range", exact: true });
+  const expand = dialog.getByRole("button", { name: "Expand", exact: true });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  const first = page.getByRole("gridcell", { name: /^B2(?:\s|$)/u });
+  const last = page.getByRole("gridcell", { name: /^D4(?:\s|$)/u });
+  await range.fill("A1:A4");
+  await range.press("End");
+  await expectCommandImages(select);
+  await select.click();
+  await expectCommandImages(expand);
+  await expect(range).toBeFocused();
+  await first.click();
+  await last.click();
+  await expect(range).toHaveValue("$D$4");
+  await expect(ok).toBeHidden();
+  await expand.press("Escape");
+  await expect(range).toBeFocused();
+  await operand.fill("42");
+  await last.hover();
+  await page.mouse.down();
+  try {
+    await first.hover();
+    await expect(ok).toBeHidden({ timeout: 1600 });
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(range).toHaveValue("$B$2:$D$4");
+  await expect(range).toBeFocused();
+  await expect(operand).toHaveValue("42");
+  await select.click();
+  await range.press("Enter");
+  await expect(ok).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("Calc function wizard finishes manual picking with Enter and restores temporary drags", /** Checks argument focus and preserved wizard drafts. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { dialog, argument } = await openSumDraft(page);
+  const select = dialog.getByRole("button", { name: "Select range for Number 1", exact: true });
+  const first = page.getByRole("gridcell", { name: /^B2(?:\s|$)/u });
+  const last = page.getByRole("gridcell", { name: /^C3(?:\s|$)/u });
+  await select.click();
+  await first.click();
+  await argument.press("Enter");
+  await expect(select).toBeVisible({ timeout: 1800 });
+  await expect(argument).toBeFocused();
+  await expect(argument).toHaveJSProperty("selectionStart", 0);
+  await expect(argument).toHaveJSProperty("selectionEnd", 2);
+
+  await last.hover();
+  await page.mouse.down();
+  try {
+    await first.hover();
+    await expect(dialog.getByRole("tab", { name: "Functions" })).toBeHidden({ timeout: 1800 });
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(select).toBeVisible();
+  await expect(argument).toBeFocused();
+  await expect(argument).toHaveValue("$B$2:$C$3");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
