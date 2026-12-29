@@ -98,7 +98,8 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
     next = controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length];
   } else if (target instanceof HTMLElement) {
     if (
-      (event.shiftKey && !target.matches('input[type="checkbox"]')) ||
+      (event.shiftKey &&
+        !target.matches('input[type="checkbox"], .office-dialog-actions button')) ||
       target.matches('select, [role="listbox"], [role="radio"]') ||
       (target instanceof HTMLInputElement && target.type !== "checkbox")
     )
@@ -121,13 +122,15 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
 
 /** Holds a VCL dialog response until key release. Unmarked buttons (including the title close button) cancel. @param onCancel - Negative response. @returns Form handlers and visual button state. */
 export function useDialogButtonKeys(onCancel: () => void) {
-  const [pressed, setPressed] = useState<{ key: string; cancel: boolean }>();
-  /** Preserves native Space handling on checkboxes. @param event - Dialog key. @returns Whether to handle the response here. */
+  const [pressed, setPressed] = useState<{ key: string; cancel?: boolean }>();
+  /** Tracks Space on checkboxes and buttons until release or cancellation. @param event - Dialog key. @returns Whether to handle the response here. */
   function responseKey(event: KeyboardEvent<HTMLFormElement>): boolean {
     return (
       event.key === "Enter" ||
       event.key === "Escape" ||
-      (event.key === " " && event.target instanceof HTMLButtonElement)
+      (event.key === " " &&
+        (event.target instanceof HTMLButtonElement ||
+          (event.target instanceof HTMLInputElement && event.target.type === "checkbox")))
     );
   }
   return {
@@ -141,6 +144,14 @@ export function useDialogButtonKeys(onCancel: () => void) {
         event.stopPropagation();
         if (event.repeat) return;
         const key = event.key;
+        if (key === " ") {
+          if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.target instanceof HTMLInputElement) {
+            // A checkbox press can be disarmed without pressing either response button.
+            setPressed({ key });
+            return;
+          }
+        }
         const cancel =
           key === "Escape" ||
           (event.target instanceof HTMLButtonElement && event.target.value !== "accept");
@@ -158,7 +169,11 @@ export function useDialogButtonKeys(onCancel: () => void) {
         if (pressed?.key !== event.key) return;
         setPressed(undefined);
         if (event.key === "Escape") onCancel();
-        else if (event.target instanceof HTMLButtonElement) event.target.click();
+        else if (
+          event.target instanceof HTMLButtonElement ||
+          (event.key === " " && event.target instanceof HTMLInputElement)
+        )
+          event.target.click();
         else event.currentTarget.requestSubmit();
       },
     },

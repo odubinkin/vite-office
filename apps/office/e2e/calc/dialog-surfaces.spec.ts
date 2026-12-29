@@ -2332,3 +2332,49 @@ for (const control of ["OK", "Text", "Cancel"]) {
     await expect(cell).toBeVisible();
   });
 }
+
+test("Calc delete contents Space can be disarmed on a checkbox", /** Checks VCL checkbox cancellation, repeat and focus loss. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("grid").press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  const all = dialog.getByRole("checkbox", { name: "Delete all" });
+  const text = dialog.getByRole("checkbox", { name: "Text", exact: true });
+  await all.focus();
+  await page.keyboard.down("Space");
+  await page.keyboard.down("Space");
+  await expect(all).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(all).toBeFocused({ timeout: 1500 });
+  await expect(all).not.toBeChecked();
+  await page.keyboard.down("Space");
+  await page.keyboard.press("Tab");
+  await page.keyboard.up("Space");
+  await expect(text).toBeFocused();
+  await expect(text).toBeChecked();
+  await expect(all).not.toBeChecked();
+  await all.press("Space");
+  await expect(text).toBeDisabled();
+  await all.press("Space");
+  await expect(text).toBeEnabled();
+  await all.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Calc delete contents Space with Shift leaves choices and buttons alone", /** Checks modified key presses. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("grid").press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  const all = dialog.getByRole("checkbox", { name: "Delete all" });
+  await all.press("Shift+Space");
+  await expect(all).not.toBeChecked({ timeout: 1500 });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await ok.press("Shift+Space");
+  await expect(ok).toBeFocused({ timeout: 1500 });
+  await ok.press("Shift+ArrowLeft");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused({ timeout: 1500 });
+});
