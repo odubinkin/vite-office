@@ -9,6 +9,14 @@ const InsertTableIcon = standardCommandIcons[".uno:InsertTable"];
 
 const COLUMNS = 10;
 const ROWS = 15;
+const CELL = 15;
+
+/** Places the dimension label a cell away from the selection as in TableWidget::Paint. @param count - Selected cells. @param extent - Label size. @param start - Visible lower bound. @param end - Visible upper bound. @returns Offset within the grid. */
+function tipOffset(count: number, extent: number, start: number, end: number): number {
+  const edge = count * CELL;
+  const preferred = edge > extent + CELL ? edge - CELL - extent : edge + CELL;
+  return Math.max(start, Math.min(preferred, end - extent));
+}
 
 /** Presents the pinned 10 × 15 table picker. @param props - Grid callbacks. @returns Quick control. */
 export function WriterTableInsertControl({
@@ -22,6 +30,7 @@ export function WriterTableInsertControl({
 }>): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<readonly [number, number]>([0, 0]);
   const [open, setOpen] = useState(false);
@@ -63,10 +72,28 @@ export function WriterTableInsertControl({
     },
     [open],
   );
+  useLayoutEffect(
+    /** Keeps the live dimensions inside the visible grid while scrolling or resizing. @returns Nothing. */
+    () => {
+      const grid = gridRef.current,
+        popup = popupRef.current,
+        tip = tipRef.current;
+      if (!open || !grid || !popup || !tip || !hover[0]) return;
+      const top = Math.max(0, popup.scrollTop - grid.offsetTop);
+      const bottom = Math.min(
+        grid.clientHeight,
+        popup.scrollTop + popup.clientHeight - grid.offsetTop,
+      );
+      tip.style.left = tipOffset(hover[0], tip.offsetWidth, 0, grid.clientWidth) + "px";
+      tip.style.top = tipOffset(hover[1], tip.offsetHeight, top, bottom) + "px";
+    },
+    [hover, open, position],
+  );
   useEffect(
     /** Installs dismissal listeners. @returns Cleanup. */ () => {
-      /** Closes the grid when a pointer press starts outside it. @param event - Pointer event. @returns Nothing. */
-      function dismiss(event: PointerEvent): void {
+      if (!open) return;
+      /** Closes the grid on outside focus or pointer press. @param event - Dismissal event. @returns Nothing. */
+      function dismiss(event: PointerEvent | FocusEvent): void {
         if (
           !ref.current?.contains(event.target as Node) &&
           !popupRef.current?.contains(event.target as Node)
@@ -81,13 +108,15 @@ export function WriterTableInsertControl({
         }
       }
       document.addEventListener("pointerdown", dismiss);
+      document.addEventListener("focusin", dismiss);
       document.addEventListener("keydown", onKeyDown);
       return /** Removes dismissal listeners. @returns Nothing. */ () => {
         document.removeEventListener("pointerdown", dismiss);
+        document.removeEventListener("focusin", dismiss);
         document.removeEventListener("keydown", onKeyDown);
       };
     },
-    [],
+    [open],
   );
   return (
     <div className="relative" ref={ref}>
@@ -126,11 +155,8 @@ export function WriterTableInsertControl({
             ref={popupRef}
             style={position}
           >
-            <p className="mb-2 text-xs font-semibold" aria-live="polite">
-              {hover[0] > 0 ? `${hover[0]} × ${hover[1]}` : "Insert Table"}
-            </p>
             <div
-              className="grid grid-cols-10 w-[151px] border-r border-b border-slate-300 select-none"
+              className="relative grid grid-cols-10 w-[151px] border-r border-b border-slate-300 select-none"
               aria-label="Table size"
               ref={gridRef}
               role="group"
@@ -228,6 +254,15 @@ export function WriterTableInsertControl({
                   );
                 },
               )}
+              <span
+                ref={tipRef}
+                aria-live="polite"
+                aria-atomic="true"
+                dir="ltr"
+                className="pointer-events-none absolute max-w-full whitespace-nowrap rounded border border-slate-400 bg-white px-1 py-0.5 text-xs font-semibold text-slate-900 shadow-sm empty:hidden"
+              >
+                {hover[0] > 0 ? `${hover[0]} × ${hover[1]}` : null}
+              </span>
             </div>
             <button
               className="mt-3 w-full border-t border-slate-200 pt-2 text-left text-sm hover:text-indigo-700"

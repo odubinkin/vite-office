@@ -831,3 +831,79 @@ for (const [kind, separator] of [
     await expect(cell).toHaveJSProperty("textContent", first + "!" + last, { timeout: 1800 });
   });
 }
+
+for (const method of ["keyboard", "mouse"])
+  test(`Writer table picker returns typing to the first cell after ${method} insertion`, /** Tests immediate text entry without refocusing the document. @param fixtures - Browser context. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    if (method === "mouse")
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    else {
+      for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "Control+Enter"])
+        await page.keyboard.press(key);
+    }
+    const table = page.getByRole("table", { name: "Table1" });
+    await expect(table.locator("th,td")).toHaveCount(4);
+    await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused({
+      timeout: 2000,
+    });
+    await page.keyboard.type("Alpha");
+    await expect(table.locator("th,td").first()).toContainText("Alpha", { timeout: 2000 });
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("Beta");
+    await expect(table.locator("th,td").nth(1)).toContainText("Beta");
+  });
+
+test("Writer table picker preview follows the active corner in a short viewport", /** Checks live dimensions at both extremes of the scrolled popup. @param fixtures - Browser context. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 300 });
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  const grid = page.getByLabel("Table size");
+  for (const key of ["ArrowDown", "ArrowUp"]) {
+    for (let i = 0; i < (key === "ArrowDown" ? 15 : 14); i++) await page.keyboard.press(key);
+    const row = key === "ArrowDown" ? 15 : 1;
+    const cell = grid.getByRole("button", { name: `1 columns, ${row} rows`, exact: true });
+    const tip = page.getByText(`1 × ${row}`, { exact: true });
+    await expect(cell).toBeInViewport({ ratio: 0.99 });
+    await expect(tip).toBeInViewport({ ratio: 0.99, timeout: 1800 });
+    const corner = await cell.boundingBox(),
+      box = await tip.boundingBox();
+    if (!corner || !box) throw new Error("Missing grid corner or dimension tip");
+    expect(box.x).toBeGreaterThan(corner.x + corner.width);
+    expect(Math.abs(box.y - corner.y)).toBeLessThan(60);
+  }
+  const right = grid.getByRole("button", { name: "10 columns, 15 rows", exact: true });
+  await right.hover();
+  const dimensions = page.getByText("10 × 15", { exact: true });
+  await expect(dimensions).toBeInViewport({ ratio: 0.99 });
+  const end = await right.boundingBox(),
+    tipBox = await dimensions.boundingBox();
+  if (!end || !tipBox) throw new Error("Missing last cell or dimension tip");
+  expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(end.x);
+  expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(end.y);
+  await page.mouse.move(tipBox.x + 2, tipBox.y + 2);
+  await expect(dimensions).toHaveCount(0);
+  await page.keyboard.press("Escape");
+});
+
+test("Writer table picker dismisses on direct focus return but keeps internal travel", /** Verifies focus leaving the popup never captures a later Escape. @param fixtures - Browser context. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  const grid = page.getByLabel("Table size");
+  await page.keyboard.press("Tab");
+  await expect(grid.locator("..").getByRole("button", { name: "More Options" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("Control+F6");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await expect(body).toBeFocused({ timeout: 2000 });
+  await expect(grid).toHaveCount(0, { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(body).toBeFocused();
+});
