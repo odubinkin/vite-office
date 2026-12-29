@@ -1,10 +1,11 @@
 ---
 id: "202612291818-1M4TAM"
 title: "Align Writer Navigator content activation with upstream"
-status: "DOING"
+result_summary: "Align activated Writer Navigator headings at the viewport top"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c748c6c963553dd66c37c25099fea6095fe75ad2"
   findings:
     - "Passed 25 targeted Writer tests, 4 Chrome checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c748c6c963553dd66c37c25099fea6095fe75ad2"
+  message: "🐛 1M4TAM code: Align activated Writer Navigator headings at the viewport top"
 comments:
   -
     author: "CODER"
     body: "Start: Compare native Writer tree activation and viewport behavior with the browser and test targeted corrections."
+  -
+    author: "CODER"
+    body: "Verified: Passed 25 targeted Writer tests, 4 Chrome checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 25 targeted Writer tests, 4 Chrome checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:22:46.022Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 25 targeted Writer tests, 4 Chrome checks, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:21:39.998Z"
+doc_updated_at: "2026-12-29T18:22:46.023Z"
 doc_updated_by: "CODER"
 description: "Check existing table and heading navigation, keyboard and mouse activation and focus against pinned Writer and correct confirmed mismatches."
 sections:
