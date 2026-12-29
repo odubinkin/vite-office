@@ -1,10 +1,11 @@
 ---
 id: "202612291745-2EZE4T"
 title: "Align Calc Show Changes range picker with upstream"
-status: "DOING"
+result_summary: "Keep Calc Show Changes range picking active and use native icons"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f9b26cf233ef5d8c1ef2362b94455d3840f2701f"
   findings:
     - "Passed 9 targeted Calc tests, Chrome Show Changes scenario at three viewport sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f9b26cf233ef5d8c1ef2362b94455d3840f2701f"
+  message: "🐛 2EZE4T code: Keep Calc Show Changes range picking active and use native icons"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Show Changes range dialog behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 targeted Calc tests, Chrome Show Changes scenario at three viewport sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 targeted Calc tests, Chrome Show Changes scenario at three viewport sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:49:49.145Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 targeted Calc tests, Chrome Show Changes scenario at three viewport sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:48:43.248Z"
+doc_updated_at: "2026-12-29T17:49:49.146Z"
 doc_updated_by: "CODER"
 description: "Correct the existing Show Changes dialog reference control, appearance, focus and completion behavior using the pinned Calc implementation and targeted tests."
 sections:
