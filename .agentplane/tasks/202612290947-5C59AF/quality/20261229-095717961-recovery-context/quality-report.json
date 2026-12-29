@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290947-5C59AF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T09:57:17.961Z",
+  "verdict": "pass",
+  "summary": "Omit fully covered rows when copying uniform Writer table spans to HTML",
+  "evaluated_sha": "8bde222433053fc71b5f9258d4323e632ee6d295",
+  "blueprint_digest": "084db090eaaa78e6431d71143ec026ca3e4efd18836b3acb62c76991c9d2703f",
+  "findings": [
+    "Passed 53 targeted Writer tests across 6 files, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290947-5C59AF/README.md",
+    "8bde222433053fc71b5f9258d4323e632ee6d295"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
