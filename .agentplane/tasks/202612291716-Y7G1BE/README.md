@@ -1,10 +1,11 @@
 ---
 id: "202612291716-Y7G1BE"
 title: "Check Calc deletion dialog layout at reduced viewport sizes"
-status: "DOING"
+result_summary: "Keep compact office dialogs readable with enlarged text"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8c931d2c0347b6a4f3895170a527b6931ca2de55"
   findings:
     - "Passed 5 Calc tests, 11 Calc and 3 Writer Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8c931d2c0347b6a4f3895170a527b6931ca2de55"
+  message: "🐛 Y7G1BE code: Keep compact office dialogs readable with enlarged text"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct layout defects in Calc deletion dialogs and shared surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 5 Calc tests, 11 Calc and 3 Writer Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 5 Calc tests, 11 Calc and 3 Writer Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:21:19.541Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 5 Calc tests, 11 Calc and 3 Writer Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:20:48.813Z"
+doc_updated_at: "2026-12-29T17:21:19.541Z"
 doc_updated_by: "CODER"
 description: "Inspect existing Calc deletion dialogs and shared surfaces for legibility, overflow and control access at narrow sizes and higher zoom, correct verified defects and cover with focused tests."
 sections:
