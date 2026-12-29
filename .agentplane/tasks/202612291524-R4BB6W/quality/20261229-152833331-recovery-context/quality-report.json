@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291524-R4BB6W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T15:28:33.331Z",
+  "verdict": "pass",
+  "summary": "Align Calc Page Style and nested header dialog tab travel and compact layouts",
+  "evaluated_sha": "38b86810efac791cdca5268d13ec2bc3b9ac822b",
+  "blueprint_digest": "218184cbb243bb33c93ef104c7946f3b1e34c3afd775b0df383f358b3edb6888",
+  "findings": [
+    "Passed 9 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291524-R4BB6W/README.md",
+    "38b86810efac791cdca5268d13ec2bc3b9ac822b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
