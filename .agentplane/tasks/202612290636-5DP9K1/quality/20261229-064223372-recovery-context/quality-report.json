@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290636-5DP9K1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T06:42:23.372Z",
+  "verdict": "pass",
+  "summary": "follow the Writer list label caret on horizontal arrow travel",
+  "evaluated_sha": "c40b7b193ffcd18bbd9c315902902a79401e50de",
+  "blueprint_digest": "5fe2d438f80c9cc49ed45a217abbcfc226feeff98ef2788a2ce56064a67e2bd0",
+  "findings": [
+    "41 targeted Writer unit tests and 10 browser tests passed. Build, scoped ESLint and git diff --check passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290636-5DP9K1/README.md",
+    "c40b7b193ffcd18bbd9c315902902a79401e50de"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
