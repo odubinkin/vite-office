@@ -974,3 +974,43 @@ test("Writer opens the native Wrap page for a text frame", /** Checks the frame 
   await openWrapPage(page);
   await expect(bottom).toHaveAttribute("aria-valuetext", after ?? "");
 });
+
+test("Writer Navigator keeps the focused category visible at compact sizes", /** Checks modeless tree travel independently of document scrolling. @param fixtures - Browser fixtures. @param fixtures.page - Writer workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.locator("[data-writer-paragraph-id]").first().click();
+  await page.keyboard.press("F5");
+  const panel = page.getByRole("dialog", { name: "Navigator", exact: true });
+  const tree = panel.getByRole("tree");
+  const rows = tree.getByRole("treeitem");
+  await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  for (const [width, height] of [
+    [640, 360],
+    [320, 600],
+    [480, 320],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(panel).toBeInViewport({ ratio: 1, timeout: 1800 });
+    await expect
+      .poll(async () => (await tree.boundingBox())?.height, { timeout: 1600 })
+      .toBeGreaterThanOrEqual(72);
+    await page.keyboard.press("End");
+    await expect(rows.last()).toBeFocused({ timeout: 1800 });
+    await expect(rows.last()).toBeInViewport({ ratio: 1, timeout: 1800 });
+    await page.keyboard.press("Home");
+    await expect(rows.first()).toBeFocused();
+    await expect(rows.first()).toBeInViewport({ ratio: 1, timeout: 1800 });
+    await page.keyboard.press("ArrowDown");
+    await expect(rows.nth(1)).toBeFocused({ timeout: 1800 });
+    await expect(rows.nth(1)).toBeInViewport({ ratio: 1, timeout: 1800 });
+    await panel
+      .getByRole("combobox", { name: "Navigate By" })
+      .click({ trial: true, timeout: 1800 });
+    expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
+});

@@ -699,7 +699,7 @@ export function WriterNavigator({
       hidden={!visible}
       className={
         visible
-          ? "absolute top-3 right-3 z-30 flex max-h-[calc(100%-1.5rem)] w-72 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xl print:hidden"
+          ? "office-dialog-panel absolute top-4 right-4 z-30 !max-h-[calc(100%-2rem)] w-72 [@media(max-height:36rem)]:fixed [@media(max-height:36rem)]:z-50 print:!hidden"
           : "hidden"
       }
       onKeyDown={
@@ -871,7 +871,7 @@ export function WriterNavigator({
         role="tree"
         aria-label={label("content", "Document content")}
         aria-multiselectable={multiple || undefined}
-        className="min-h-0 flex-1 overflow-auto p-2 text-sm"
+        className="min-h-20 flex-1 overflow-auto overscroll-contain p-2 text-sm"
         onKeyDown={handleTreeKey}
       >
         {rows.map(
