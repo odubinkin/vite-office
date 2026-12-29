@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291334-VM7QQ8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T13:38:51.894Z",
+  "verdict": "pass",
+  "summary": "Align Calc document properties and text conversion with shared dialog panels",
+  "evaluated_sha": "efb8266a3333344a821825a3e1832e404f529a18",
+  "blueprint_digest": "309dc1e62208a6983d213bf5db1f9dd1b489e108e9f72949e91ba59f31f6681b",
+  "findings": [
+    "Passed 15 targeted Calc tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291334-VM7QQ8/README.md",
+    "efb8266a3333344a821825a3e1832e404f529a18"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
