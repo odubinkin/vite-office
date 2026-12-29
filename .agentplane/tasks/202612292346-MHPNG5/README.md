@@ -1,10 +1,11 @@
 ---
 id: "202612292346-MHPNG5"
 title: "Align Writer Navigator keyboard travel and local scrolling"
-status: "DOING"
+result_summary: "Align Writer Navigator page selection and keep tree scrolling local"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a4ef51c5b88c5c81f297e8451d0663ace9e6f0f1"
   findings:
     - "Passed 18 targeted Writer unit tests, 17 Chrome Navigator scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a4ef51c5b88c5c81f297e8451d0663ace9e6f0f1"
+  message: "🐛 MHPNG5 code: Align Writer Navigator page selection and keep tree scrolling local"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Writer Navigator tree navigation and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 18 targeted Writer unit tests, 17 Chrome Navigator scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 18 targeted Writer unit tests, 17 Chrome Navigator scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:52:00.865Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 18 targeted Writer unit tests, 17 Chrome Navigator scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:50:54.935Z"
+doc_updated_at: "2026-12-29T23:52:00.866Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer Navigator document tree keyboard selection, focus and scrolling against pinned SwContentTree and VCL. Correct verified discrepancies without adding actions."
 sections:
