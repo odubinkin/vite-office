@@ -1,10 +1,11 @@
 ---
 id: "202612292116-FJW950"
 title: "Align Calc Delete Contents dialog interactions with upstream"
-status: "DOING"
+result_summary: "Honor key release and Escape cancellation in Calc Delete Contents"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6cc55bceb5216b642d84abefc58bc6de13b458f6"
   findings:
     - "Passed 25 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6cc55bceb5216b642d84abefc58bc6de13b458f6"
+  message: "🐛 FJW950 code: Honor key release and Escape cancellation in Calc Delete Contents"
 comments:
   -
     author: "CODER"
     body: "Start: align keyboard press and release behavior and selection travel with VCL in the Calc Delete Contents dialog."
+  -
+    author: "CODER"
+    body: "Verified: Passed 25 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 25 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:20:27.915Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 25 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:19:23.286Z"
+doc_updated_at: "2026-12-29T21:20:27.915Z"
 doc_updated_by: "CODER"
 description: "Audit the connected Calc Delete Contents dialog against pinned LibreOffice, correct confirmed selection, persistence or keyboard discrepancies and cover with focused regressions."
 sections:
