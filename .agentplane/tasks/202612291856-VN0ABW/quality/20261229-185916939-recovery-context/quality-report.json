@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291856-VN0ABW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:59:16.939Z",
+  "verdict": "pass",
+  "summary": "Use pinned Colibre icons for number format actions and restore comment focus",
+  "evaluated_sha": "d6b9185af15632b53076817fa8be2330eeaf93de",
+  "blueprint_digest": "909fdcb1ad78248b437ba7d01f9fe06d811799294ca3b4a0aac0c8ae6b9202a8",
+  "findings": [
+    "Passed 22 targeted tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291856-VN0ABW/README.md",
+    "d6b9185af15632b53076817fa8be2330eeaf93de"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
