@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291925-G9VBKG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:30:32.289Z",
+  "verdict": "pass",
+  "summary": "Reveal stationary Writer cells on explicit number formatting and history",
+  "evaluated_sha": "1bd68df9ad1043e4c80e8b8262d60df4218e23a6",
+  "blueprint_digest": "9b824daa04b03a23bfeee4ececdf064a0d920ea2acd9cc6859cacee7d718ce33",
+  "findings": [
+    "Passed 47 targeted tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291925-G9VBKG/README.md",
+    "1bd68df9ad1043e4c80e8b8262d60df4218e23a6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
