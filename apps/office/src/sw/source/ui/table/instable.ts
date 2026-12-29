@@ -19,7 +19,14 @@ export class SwInsTableDlg {
   public dontSplit: boolean;
   public repeatRows = 1;
   public repeatMaximum = 1;
-  public warning = false;
+  /** Reports the individual compatibility warning from ModifyRowCol. @param field - Dimension to inspect. @returns Whether the field exceeds the compatibility threshold. */
+  public HasWarning(field: "rows" | "columns"): boolean {
+    return this[field] > (field === "rows" ? 255 : 63);
+  }
+  /** Reports the combined large-table warning. @returns Whether either field exceeds its threshold. */
+  public get warning(): boolean {
+    return this.HasWarning("rows") || this.HasWarning("columns");
+  }
   private m_nEnteredValRepeatHeaderNF = -1;
 
   /** Initializes native spin and Writer module defaults. @param name - Suggested native table name. @param occupiedNames - Existing document table names. @param options - Injected module options, defaulting to pinned Writer configuration. @returns Nothing. */
@@ -75,7 +82,6 @@ export class SwInsTableDlg {
   /** Updates dimension warning and restores the manually entered repeated-row value. @param field - Edited dimension. @param value - Entry text, read before focus is lost. @returns Nothing. */
   public ModifyRowCol(field: "rows" | "columns", value: string): void {
     this[field] = Math.max(1, Math.min(2_000_000, Math.trunc(Number(value) || 0)));
-    this.warning = this.rows > 255 || this.columns > 63;
     if (field === "columns") return;
     this.repeatMaximum = this.rows === 1 ? 1 : this.rows - 1;
     if (this.repeatRows > this.repeatMaximum) this.repeatRows = this.repeatMaximum;

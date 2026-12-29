@@ -2,7 +2,8 @@
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 
-import { useState } from "react";
+import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useId, useState } from "react";
 import { SwInsTableDlg } from "../../source/ui/table/instable";
 import { SwInsertTableFlags } from "../../inc/itabenum";
 import type { WriterTableDialogValue } from "./WriterTableDialog";
@@ -25,6 +26,16 @@ export function WriterInsertTableDialog({
     /** Creates one native dialog draft. @returns Input owner. */ () =>
       new SwInsTableDlg(suggestedName, occupiedNames),
   );
+  const warningId = useId();
+  const [empty, setEmpty] = useState<"rows" | "columns" | "repeat">();
+  /** Uses current entry text for warnings before spin normalization. @param field - Dimension. @returns Linked warning ID or undefined. */
+  function warningFor(field: "rows" | "columns"): string | undefined {
+    return empty !== field && draft.HasWarning(field) ? warningId : undefined;
+  }
+  /** Restores the previous accepted count when a cleared input loses focus. @returns Nothing. */
+  function restoreCount(): void {
+    setEmpty(undefined);
+  }
   const [, refresh] = useState(0);
   const [border, setBorder] = useState("0.5pt solid #666666");
   /** Invalidates the presentation after a native control handler. @returns Nothing. */
@@ -40,12 +51,22 @@ export function WriterInsertTableDialog({
       aria-label="Insert Table"
       aria-modal="true"
       data-writer-modal="true"
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4 max-sm:p-2"
       role="dialog"
     >
       <form
         data-writer-modal-panel="true"
-        className="w-full max-w-lg bg-white"
+        className="office-dialog-panel w-full max-w-lg!"
+        onKeyDownCapture={handleDialogControls}
+        onKeyDown={
+          /** Cancels keyboard editing. @param event - Dialog key. @returns Nothing. */ (event) => {
+            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+              event.stopPropagation();
+              event.preventDefault();
+              onCancel();
+            }
+          }
+        }
         onSubmit={
           /** Accepts native values without editing the document. @param event - Submit event. @returns Nothing. */ (
             event,
@@ -77,13 +98,23 @@ export function WriterInsertTableDialog({
         }
       >
         <WriterDialogHeader title="Insert Table" onClose={onCancel} />
-        <div className="writer-dialog-content">
-          <fieldset className="grid grid-cols-2 gap-3 rounded border p-3">
+        <div className="office-dialog-content @container">
+          <fieldset className="grid @min-[18rem]:grid-cols-2 gap-3 rounded border p-3">
             <legend className="text-sm font-bold">General</legend>
-            <label className="col-span-2 grid gap-1 text-sm font-medium">
+            <label className="@min-[18rem]:col-span-2 grid gap-1 text-sm font-medium">
               Name
               <input
                 aria-label="Name"
+                autoFocus
+                aria-keyshortcuts="Alt+N"
+                onFocus={
+                  /** Selects the suggested name on dialog entry. @param event - Name focus. @returns Nothing. */ (
+                    event,
+                  ) => {
+                    if (!event.currentTarget.form?.contains(event.relatedTarget))
+                      event.currentTarget.select();
+                  }
+                }
                 className="rounded border px-2 py-1"
                 value={draft.name}
                 onChange={
@@ -110,16 +141,20 @@ export function WriterInsertTableDialog({
                   {label}
                   <input
                     aria-label={label}
-                    className="rounded border px-2 py-1"
+                    aria-describedby={warningFor(field)}
+                    className="rounded border px-2 py-1 aria-[describedby]:ring-2 aria-[describedby]:ring-amber-500"
                     max="2000000"
                     min="1"
                     type="number"
-                    value={draft[field]}
+                    aria-keyshortcuts={field === "rows" ? "Alt+R" : "Alt+C"}
+                    onBlur={restoreCount}
+                    value={empty === field ? "" : draft[field]}
                     onChange={
                       /** Updates native dimensions before blur. @param event - Entry event. @returns Nothing. */ (
                         event,
                       ) => {
-                        draft.ModifyRowCol(field, event.target.value);
+                        setEmpty(event.target.value ? undefined : field);
+                        if (event.target.value) draft.ModifyRowCol(field, event.target.value);
                         changed();
                       }
                     }
@@ -128,16 +163,17 @@ export function WriterInsertTableDialog({
               ),
             )}
           </fieldset>
-          {draft.warning ? (
-            <p role="status" className="text-sm text-amber-800">
+          {warningFor("rows") || warningFor("columns") ? (
+            <p id={warningId} role="status" className="text-sm text-amber-800">
               Warning : Large tables may adversely affect performance and compatibility
             </p>
           ) : null}
-          <fieldset className="grid gap-2 rounded border p-3 text-sm">
+          <fieldset onFocus={revealDialogOption} className="grid gap-2 rounded border p-3 text-sm">
             <legend className="px-1 font-bold">Options</legend>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                aria-keyshortcuts="Alt+D"
                 checked={draft.header}
                 onChange={
                   /** Toggles the native header flag. @param event - Toggle event. @returns Nothing. */ (
@@ -153,6 +189,7 @@ export function WriterInsertTableDialog({
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                aria-keyshortcuts="Alt+P"
                 checked={draft.repeatHeader}
                 disabled={!draft.IsRepeatHeaderSensitive()}
                 onChange={
@@ -166,7 +203,7 @@ export function WriterInsertTableDialog({
               />
               Repeat header rows on new pages
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex flex-wrap items-center gap-2">
               Header rows
               <input
                 aria-label="Header rows"
@@ -174,13 +211,17 @@ export function WriterInsertTableDialog({
                 type="number"
                 min="1"
                 max={draft.repeatMaximum}
-                value={draft.repeatRows}
+                aria-keyshortcuts="Alt+W"
+                onBlur={restoreCount}
+                value={empty === "repeat" ? "" : draft.repeatRows}
                 disabled={!draft.IsRepeatGroupSensitive()}
                 onChange={
                   /** Retains a manually entered repeated count. @param event - Count event. @returns Nothing. */ (
                     event,
                   ) => {
-                    draft.ModifyRepeatHeaderNF_Hdl(Number(event.target.value));
+                    setEmpty(event.target.value ? undefined : "repeat");
+                    if (event.target.value)
+                      draft.ModifyRepeatHeaderNF_Hdl(Number(event.target.value));
                     changed();
                   }
                 }
@@ -189,6 +230,7 @@ export function WriterInsertTableDialog({
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                aria-keyshortcuts="Alt+S"
                 checked={draft.dontSplit}
                 onChange={
                   /** Toggles the native split option. @param event - Toggle event. @returns Nothing. */ (
@@ -223,7 +265,7 @@ export function WriterInsertTableDialog({
             </label>
           </fieldset>
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button className="rounded border px-3 py-1" onClick={onCancel} type="button">
             Cancel
           </button>

@@ -325,10 +325,15 @@ export function WriterWorkbench({
       .InsertTable({ mnInsMode: SwInsertTableFlags.All, mnRowsToRepeat: 1 }, rows, columns);
     if (inserted) AutoCaption(view, "Table");
   }
+  /** Returns table dialog focus without scrolling the document. @returns Nothing. */
+  function closeTableDialog(): void {
+    setTableDialog(undefined);
+    editingHostRef.current?.focus({ preventScroll: true });
+  }
   /** Commits the accepted native table dialog and closes it. @param value - Published dialog input. @returns Nothing. */
   function submitTable(value: WriterTableDialogValue): void {
     ApplyWriterTableDialog(view, tableDialog === "insert", value);
-    setTableDialog(undefined);
+    closeTableDialog();
   }
   const [fontAvailability, setFontAvailability] = useState<{
     document: SwDoc;
@@ -895,10 +900,7 @@ export function WriterWorkbench({
             view.GetWrtShell().IsTableMode() && !view.GetWrtShell().HasWholeTabSelection()
           }
           availableWidth={availableTableWidth}
-          onCancel={
-            /** Handles the browser table interaction.  @returns Callback result. */ () =>
-              setTableDialog(undefined)
-          }
+          onCancel={closeTableDialog}
           onSubmit={submitTable}
         />
       )}
