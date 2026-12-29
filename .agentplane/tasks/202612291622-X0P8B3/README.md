@@ -1,10 +1,11 @@
 ---
 id: "202612291622-X0P8B3"
 title: "Align Calc Navigator dock and keyboard access on compact sheets"
-status: "DOING"
+result_summary: "Keep Calc Navigator and sheet accessible on compact screens and restore focus on F5"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "40aef3dfd5ea11256ee2416d60cbab6da45c9f34"
   findings:
     - "Passed 22 targeted Calc tests, six Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "40aef3dfd5ea11256ee2416d60cbab6da45c9f34"
+  message: "🐛 X0P8B3 code: Keep Calc Navigator and sheet accessible on compact screens and restore focus on F5"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc Navigator surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 22 targeted Calc tests, six Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 22 targeted Calc tests, six Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:26:54.146Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 22 targeted Calc tests, six Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:25:48.519Z"
+doc_updated_at: "2026-12-29T16:26:54.146Z"
 doc_updated_by: "CODER"
 description: "Audit connected Calc Navigator controls, compare pinned navigation, correct compact access and keyboard defects with targeted tests."
 sections:
