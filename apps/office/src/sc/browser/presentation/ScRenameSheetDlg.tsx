@@ -1,5 +1,6 @@
 /** @fileoverview Native Calc string input dialog and sheet-name warning. */
 import { useLayoutEffect, useRef, useState } from "react";
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { CalcAppendSheetDialog } from "../workflows/calc-insert-sheet-workflow";
 import type { CalcRenameSheetDialog } from "../workflows/calc-rename-sheet-workflow";
@@ -38,6 +39,7 @@ export function ScRenameSheetDlg({
   return (
     <>
       <form
+        onKeyDownCapture={handleDialogControls}
         className="office-dialog-panel fixed left-1/2 top-24 z-[60] w-[min(31rem,calc(100vw-2rem))] -translate-x-1/2"
         role="dialog"
         aria-label={title}
@@ -100,7 +102,15 @@ export function ScInvalidSheetNameWarning({
   readonly onDismiss: () => void;
 }): React.JSX.Element {
   return (
-    <div
+    <form
+      onKeyDownCapture={handleDialogControls}
+      onSubmit={
+        /** Accepts only the warning, leaving the underlying draft open. @param event - Warning response. @returns Nothing. */
+        (event) => {
+          event.preventDefault();
+          onDismiss();
+        }
+      }
       className="office-dialog-panel fixed left-1/2 top-1/3 z-[62] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
       role="alertdialog"
       aria-label="Invalid sheet name."
@@ -121,10 +131,10 @@ export function ScInvalidSheetNameWarning({
       <DialogHeader title="Invalid sheet name." onClose={onDismiss} />
       <p className="office-dialog-content whitespace-pre-wrap text-sm">{invalidName}</p>
       <div className="office-dialog-actions">
-        <button type="button" autoFocus className="office-dialog-primary" onClick={onDismiss}>
+        <button type="submit" autoFocus className="office-dialog-primary">
           OK
         </button>
       </div>
-    </div>
+    </form>
   );
 }

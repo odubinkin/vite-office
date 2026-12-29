@@ -1,12 +1,14 @@
 /** @fileoverview Browser presentation of the native Insert Sheet dialog. */
 import {
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { ValidTabName } from "../../source/core/data/document.sheet-names";
@@ -41,7 +43,18 @@ export function ScInsertSheetDlg({
   const [linked, setLinked] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [warning, setWarning] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const [validation, setValidation] = useState<"initial" | "warning" | "retry">("initial");
+  const warning = validation === "warning";
+  useLayoutEffect(
+    /** Return focus after the form is no longer inert and select the rejected draft. @returns Nothing. */
+    () => {
+      if (validation !== "retry") return;
+      nameInput.current?.focus();
+      nameInput.current?.select();
+    },
+    [validation],
+  );
   const single = Number(count) === 1;
 
   /** Opens the browser-selected workbook and follows native single-row selection. @param event - File input change. @returns Completion. */
@@ -79,7 +92,7 @@ export function ScInsertSheetDlg({
       const value = unicode(name);
       try {
         if (!ValidTabName(value)) {
-          setWarning(true);
+          setValidation("warning");
           return;
         }
       } finally {
@@ -101,6 +114,7 @@ export function ScInsertSheetDlg({
   return (
     <>
       <form
+        onKeyDownCapture={handleDialogControls}
         className="office-dialog-panel fixed left-1/2 top-24 z-[60] w-[min(31rem,calc(100vw-2rem))] -translate-x-1/2"
         role="dialog"
         aria-label="Insert Sheet"
@@ -112,13 +126,14 @@ export function ScInsertSheetDlg({
         onKeyDown={handleKey}
       >
         <DialogHeader title="Insert Sheet" onClose={onCancel} />
-        <div className="office-dialog-content space-y-4">
-          <fieldset className="grid gap-2">
+        <div className="office-dialog-content @container">
+          <fieldset onFocus={revealDialogOption} className="grid gap-2">
             <legend className="mb-2 font-medium">Position</legend>
             <label className="flex items-center gap-2">
               <input
                 type="radio"
                 name={positionName}
+                aria-keyshortcuts="Alt+E"
                 checked={before}
                 autoFocus
                 onChange={
@@ -132,6 +147,7 @@ export function ScInsertSheetDlg({
               <input
                 type="radio"
                 name={positionName}
+                aria-keyshortcuts="Alt+A"
                 checked={!before}
                 onChange={
                   /** Selects the second native insertion position. @returns Nothing. */ () =>
@@ -141,12 +157,13 @@ export function ScInsertSheetDlg({
               After current sheet
             </label>
           </fieldset>
-          <fieldset className="grid gap-2">
+          <fieldset onFocus={revealDialogOption} className="grid gap-2">
             <legend className="mb-2 font-medium">Sheet</legend>
             <label className="flex items-center gap-2">
               <input
                 type="radio"
                 name={sourceName}
+                aria-keyshortcuts="Alt+N"
                 checked={!fromFile}
                 onChange={
                   /** Enables the native blank sheet options. @returns Nothing. */ () =>
@@ -155,16 +172,17 @@ export function ScInsertSheetDlg({
               />
               New sheet
             </label>
-            <label className="ml-6 flex items-center justify-between gap-3">
+            <label className="grid gap-1 @min-[20rem]:ml-6 @min-[20rem]:flex @min-[20rem]:items-center @min-[20rem]:justify-between @min-[20rem]:gap-3">
               No. of sheets
               <input
+                aria-keyshortcuts="Alt+O"
                 type="number"
                 min={1}
                 max={request.maximum}
                 required
                 disabled={fromFile}
                 value={count}
-                className="w-24 rounded border border-slate-300 px-2 py-1"
+                className="w-full @min-[20rem]:w-24 rounded border border-slate-300 px-2 py-1"
                 onChange={
                   /** Synchronizes the name control with the native sheet count. @param event - Changed count. @returns Nothing. */ (
                     event,
@@ -176,9 +194,11 @@ export function ScInsertSheetDlg({
                 }
               />
             </label>
-            <label className="ml-6 flex items-center justify-between gap-3">
+            <label className="grid gap-1 @min-[20rem]:ml-6 @min-[20rem]:flex @min-[20rem]:items-center @min-[20rem]:justify-between @min-[20rem]:gap-3">
               Name
               <input
+                ref={nameInput}
+                aria-keyshortcuts="Alt+M"
                 disabled={fromFile || !single}
                 value={single ? name : "Sheet..."}
                 className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1"
@@ -193,6 +213,7 @@ export function ScInsertSheetDlg({
               <input
                 type="radio"
                 name={sourceName}
+                aria-keyshortcuts="Alt+F"
                 checked={fromFile}
                 onChange={
                   /** Enables the native file options. @returns Nothing. */ () => setFromFile(true)
@@ -200,7 +221,7 @@ export function ScInsertSheetDlg({
               />
               From file
             </label>
-            <div className="ml-6 flex gap-3">
+            <div className="grid gap-3 @min-[20rem]:ml-6 @min-[20rem]:flex">
               <select
                 aria-label="Tables in file"
                 multiple
@@ -233,6 +254,7 @@ export function ScInsertSheetDlg({
                   onChange={browse}
                 />
                 <button
+                  aria-keyshortcuts="Alt+B"
                   type="button"
                   className="office-dialog-secondary"
                   disabled={!fromFile}
@@ -245,6 +267,7 @@ export function ScInsertSheetDlg({
                 </button>
                 <label className="flex items-center gap-2">
                   <input
+                    aria-keyshortcuts="Alt+K"
                     type="checkbox"
                     disabled={!fromFile}
                     checked={linked}
@@ -281,7 +304,8 @@ export function ScInsertSheetDlg({
       {warning && (
         <ScInvalidSheetNameWarning
           onDismiss={
-            /** Restores the draft after the warning. @returns Nothing. */ () => setWarning(false)
+            /** Restores the draft after the warning. @returns Nothing. */ () =>
+              setValidation("retry")
           }
         />
       )}

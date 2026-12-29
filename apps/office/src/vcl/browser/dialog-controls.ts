@@ -7,6 +7,17 @@ export function revealDialogOption(event: FocusEvent<HTMLFieldSetElement>): void
     event.target.closest("label")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 }
 
+/** Selects editable text on VCL keyboard travel, preserving pointer caret placement. @param control - Next focus owner. @returns Nothing. */
+function focusDialogControl(control: HTMLElement): void {
+  control.focus();
+  if (
+    control instanceof HTMLInputElement &&
+    !control.readOnly &&
+    (control.type === "text" || control.type === "number")
+  )
+    control.select();
+}
+
 /** Keeps Tab inside the dialog, arrows within each group, and Alt letters on enabled controls. @param event - Keyboard input from the modal form. @returns Nothing. */
 export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): void {
   if (event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey)
@@ -15,7 +26,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   const target = event.target;
   const controls = Array.from(
     form.querySelectorAll<HTMLElement>(
-      "input:enabled:not([type=hidden]), select:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
+      "input:enabled:not([type=hidden], [hidden]), select:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
     ),
   ).filter(
     /** Tab enters a named radio group at its selection, while mnemonics can select any choice. @param control - Enabled widget. @returns Whether this key can reach it. */
@@ -40,8 +51,8 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
     event.preventDefault();
     event.stopPropagation();
     if (!event.repeat) {
-      match.focus();
-      match.click();
+      focusDialogControl(match);
+      if (match.matches("button, input[type=radio], input[type=checkbox]")) match.click();
     }
     return;
   }
@@ -78,5 +89,5 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   } else return;
   event.preventDefault();
   event.stopPropagation();
-  next?.focus();
+  if (next) focusDialogControl(next);
 }

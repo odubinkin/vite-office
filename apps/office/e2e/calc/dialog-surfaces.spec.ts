@@ -1997,3 +1997,101 @@ test("Calc tab color keeps keyboard travel inside a compact palette", /** Checks
   await expect(dialog.getByRole("combobox")).toBeFocused();
   await page.keyboard.press("Escape");
 });
+
+/** Opens an existing sheet command from the current worksheet tab. @param page - Calc tab. @param title - Dialog name. @returns Sheet modal. */
+async function sheetNameDialog(page: Page, title: string) {
+  await page.goto("/calc");
+  await page.getByRole("tab", { name: "Sheet1" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: title + "…", exact: true }).click();
+  return page.getByRole("dialog", { name: title });
+}
+
+test("Calc sheet name and position follow insertion shortcuts and count changes", /** Checks the native radio, spin and entry mnemonics and the resulting tab order. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await sheetNameDialog(page, "Insert Sheet");
+  const name = dialog.getByRole("textbox", { name: "Name" });
+  const count = dialog.getByRole("spinbutton");
+  await expect(dialog.getByRole("radio", { name: "Before current sheet" })).toBeFocused();
+  await page.keyboard.press("Alt+a");
+  await expect(dialog.getByRole("radio", { name: "After current sheet" })).toBeChecked({
+    timeout: 1500,
+  });
+  await page.keyboard.press("Alt+o");
+  await expect(count).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(name).toBeDisabled();
+  await page.keyboard.press("Alt+m");
+  await expect(count).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(name).toHaveValue("Sheet2");
+  await page.keyboard.press("Alt+f");
+  await expect(dialog.getByRole("listbox")).toBeEnabled();
+  await expect(count).toBeDisabled();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("listbox")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Browse…" })).toBeFocused();
+  await page.keyboard.press("Alt+k");
+  await expect(dialog.getByRole("checkbox")).toBeChecked();
+  await page.keyboard.press("Alt+n");
+  await page.keyboard.press("Alt+m");
+  await expect(name).toBeFocused();
+  await page.keyboard.type("Draft");
+  await expect(name).toHaveValue("Draft", { timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(name).toBeFocused();
+  await page.keyboard.type("After");
+  await expect(name).toHaveValue("After", { timeout: 1500 });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("tablist", { name: "Sheets" }).getByRole("tab")).toHaveText([
+    "Sheet1",
+    "After",
+  ]);
+  await expect(page.getByRole("grid")).toBeFocused();
+});
+
+for (const title of ["Insert Sheet", "Rename Sheet"]) {
+  test(`Calc sheet name retry restores the draft in ${title}`, /** Checks that warning dismissal returns keyboard ownership to the draft. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    const dialog = await sheetNameDialog(page, title);
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    await name.fill("bad/name");
+    await name.press("Enter");
+    const warning = page.getByRole("alertdialog", { name: "Invalid sheet name." });
+    const ok = warning.getByRole("button", { name: "OK" });
+    await expect(ok).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(name).toBeFocused({ timeout: 1500 });
+    await expect(name).toHaveValue("bad/name");
+    await page.keyboard.press("Enter");
+    await expect(ok).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(ok).toBeFocused({ timeout: 1500 });
+    await page.keyboard.press("Enter");
+    await expect(name).toBeFocused();
+    await page.keyboard.type("Recovered");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("tab", { name: "Recovered", exact: true })).toBeVisible();
+    await expect(page.getByRole("grid")).toBeFocused();
+  });
+}
+
+test("Calc sheet name controls stay usable in a compact insertion dialog", /** Verifies the editable name and file list fit at large font sizes. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await sheetNameDialog(page, "Insert Sheet");
+  await page.addStyleTag({ content: "html {font-size:24px}" });
+  await page.setViewportSize({ width: 320, height: 400 });
+  await checkPanel(dialog);
+  const name = dialog.getByRole("textbox", { name: "Name" });
+  expect((await name.boundingBox())?.width).toBeGreaterThan(120);
+  expect((await dialog.getByRole("listbox").boundingBox())?.width).toBeGreaterThan(120);
+  await page.keyboard.press("Alt+m");
+  await expect(name).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("grid")).toBeFocused();
+});
