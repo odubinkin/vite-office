@@ -1,4 +1,5 @@
 /** @fileoverview Adapts the browser rich comment surface to the native Writer annotation EditEngine. */
+import { ANYWORD_IGNOREWHITESPACES } from "../../../offapi/com/sun/star/i18n/WordType";
 import type { SearchEditView } from "../../../editeng/source/editeng/impedit4.search";
 import { SvxAdjust, SvxAdjustItem } from "../../../editeng/inc/adjustitem";
 import {
@@ -599,7 +600,13 @@ export class WriterCommentEditor extends SwTextAPIEditSource {
     const selection = wholeNote
       ? new EditSelection(document.GetStartPaM(), document.GetEndPaM())
       : this.selection;
-    this.QuickSetAttribs(items, engine.CreateESel(selection));
+    // EditView::SetAttribs uses WholeWord, excluding both word edges.
+    // Keep the actual caret intact for subsequent input and history.
+    const target =
+      wholeNote || selection.HasRange()
+        ? selection
+        : engine.SelectWord(selection, ANYWORD_IGNOREWHITESPACES, false);
+    this.QuickSetAttribs(items, engine.CreateESel(target));
     this.CommitEdit(before, beforeObject);
     return true;
   }

@@ -255,3 +255,27 @@ test("Writer comment selection crosses paragraphs and advances over a whole emoj
   await page.keyboard.insertText("?");
   await expect(note).toHaveJSProperty("textContent", "onea😀?b", { timeout: 1800 });
 });
+
+test("Writer formats the comment word under the caret and retains the insertion point", /** Exercises formatting and replay without selecting the word. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page
+    .getByLabel("Writer document body", { exact: true })
+    .click({ position: { x: 220, y: 130 } });
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  const note = page.locator('[data-writer-editing-host="annotation"]');
+  await expect(note).toBeFocused();
+  await page.keyboard.insertText("Start\nCheck review.");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Control+b");
+  const word = note.getByText("review", { exact: true });
+  await expect(word).toHaveCSS("font-weight", "700", { timeout: 2000 });
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveJSProperty("textContent", "StartCheck review.");
+  await expect(word).toHaveCount(0);
+  await page.keyboard.press("Control+y");
+  await expect(word).toHaveCSS("font-weight", "700");
+  await page.keyboard.insertText("X");
+  await expect(note.getByText("revXiew", { exact: true })).toHaveCSS("font-weight", "700");
+});

@@ -1082,3 +1082,42 @@ it("inserts one native tab over a note selection without leaving the annotation"
     view.Close();
   }
 });
+
+for (const offset of [4, 5, 7]) {
+  it(`applies toolbar bold to a comment word only at an interior caret (offset ${offset})`, /** Checks both word edges and the interior without selecting text. @returns Nothing. */ () => {
+    const { session } = openAnnotatedDocument("one two");
+    const workbench = render(<WriterWorkbench isActive view={session.view} />);
+    try {
+      const comment = screen.getByRole<HTMLDivElement>("textbox", { name: "Comment — Ada" });
+      const bold = within(
+        screen.getByRole("toolbar", { name: "Writer formatting toolbar" }),
+      ).getByRole("button", { name: "Bold" });
+      act(
+        /** Places the caret and transfers focus to the toolbar. @returns Nothing. */ () => {
+          comment.focus();
+          selectNote(comment, offset);
+          bold.focus();
+        },
+      );
+      fireEvent.click(bold);
+      expect(noteText(comment)).toBe("one two");
+      const formatted = Array.from(comment.querySelectorAll("span"))
+        .filter((span) => span.style.fontWeight === "bold")
+        .map((span) => span.textContent)
+        .join("");
+      expect(formatted).toBe(offset === 5 ? "two" : "");
+      expect(bold).toHaveAttribute("aria-pressed", "true");
+      act(
+        /** Resumes editing at the original point. @returns Nothing. */ () => {
+          comment.focus();
+          selectNote(comment, offset);
+        },
+      );
+      expect(noteInput(comment, "insertText", "X")).toBe(true);
+      expect(within(comment).getByText(offset === 5 ? "tXwo" : "X").style.fontWeight).toBe("bold");
+    } finally {
+      workbench.unmount();
+      session.view.Close();
+    }
+  });
+}
