@@ -1,10 +1,11 @@
 ---
 id: "202612291408-WQVZZP"
 title: "Audit Calc cursor travel across merged and hidden cells"
-status: "DOING"
+result_summary: "Honor Scroll Lock during Calc grid travel across hidden and merged cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5832db638302e9eb14332df99207db41019feaab"
   findings:
     - "Passed 75 focused Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5832db638302e9eb14332df99207db41019feaab"
+  message: "🐛 WQVZZP code: Honor Scroll Lock during Calc grid travel across hidden and merged cells"
 comments:
   -
     author: "CODER"
     body: "Start: Verify existing Calc cursor behavior around merged and hidden cells against ScTabView."
+  -
+    author: "CODER"
+    body: "Verified: Passed 75 focused Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 75 focused Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:16:25.792Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 75 focused Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:15:18.685Z"
+doc_updated_at: "2026-12-29T14:16:25.793Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc keyboard movement across merged cells and hidden rows or columns with pinned LibreOffice, correct confirmed differences and cover them with focused regressions."
 sections:
