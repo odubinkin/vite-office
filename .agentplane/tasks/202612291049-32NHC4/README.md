@@ -1,10 +1,11 @@
 ---
 id: "202612291049-32NHC4"
 title: "Audit Calc reference outline mouse interaction"
-status: "DOING"
+result_summary: "Keep Calc reference drags in the captured split pane"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "37b6e57a16b8bc0eaaaf64d28b413c2581b6fe6d"
   findings:
     - "Passed 45 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "37b6e57a16b8bc0eaaaf64d28b413c2581b6fe6d"
+  message: "🐛 32NHC4 code: Keep Calc reference drags in the captured split pane"
 comments:
   -
     author: "CODER"
     body: "Start: trace Calc table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 45 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 45 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T10:57:49.736Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 45 targeted Calc tests across 7 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T10:55:38.561Z"
+doc_updated_at: "2026-12-29T10:57:49.737Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc range finder outline hit testing and drag behavior for merged and mirrored sheets with pinned upstream. Fix confirmed discrepancies and verify through targeted tests."
 sections:
