@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292226-FMCT8C",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:31:12.002Z",
+  "verdict": "pass",
+  "summary": "Reveal the end of long Calc drafts when focusing the formula bar",
+  "evaluated_sha": "34f96a6875eb36776b2d712f49f1c46ababf7cbc",
+  "blueprint_digest": "abbd888a1967730d5f29460711fd48b15c054adc6b3aca1612f74ce5a30a6bb6",
+  "findings": [
+    "Passed 68 targeted Calc tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292226-FMCT8C/README.md",
+    "34f96a6875eb36776b2d712f49f1c46ababf7cbc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
