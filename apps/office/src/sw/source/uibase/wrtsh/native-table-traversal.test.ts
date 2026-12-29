@@ -202,6 +202,21 @@ describe("native table traversal", /** Registers actual cursor/row/history contr
       f.shell.Close();
     },
   );
+  it("skips covered cells to the first paragraph in either direction", /** Checks MovePara without changing the active point. @returns Nothing. */ () => {
+    const f = fixture();
+    required(f.boxes[0]).setRowSpan(2);
+    required(f.boxes[2]).setRowSpan(-1);
+    required(f.cells[2]).SetText("");
+    const first = required(f.cells[1]),
+      right = required(f.cells[3]);
+    const cursor = f.shell.GetCursor();
+    place(f, right);
+    expect(cursor.CoveredParagraphTarget(right.GetIndex(), false)).toBe(first.GetIndex());
+    expect(cursor.CoveredParagraphTarget(f.extra.GetIndex(), true)).toBe(right.GetIndex());
+    expect(cursor.CoveredParagraphTarget(f.extra.GetIndex(), false)).toBeUndefined();
+    point(f, right);
+    f.shell.Close();
+  });
   it("replays horizontal travel from the covered row only when leaving its master", /** Checks the model before and after moving inside text. @returns Nothing. */ () => {
     const f = fixture();
     required(f.boxes[0]).setRowSpan(2);

@@ -110,6 +110,43 @@ test("vertical travel enters and exits the nested table in text order", /** Chec
   await travel(page, "ArrowUp", "Before");
 });
 
+test("Writer paragraph arrows skip a covered box to the first paragraph of the adjacent cell", /** Checks paragraph travel and selection across a vertical merge. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("SpanParagraphs", { width: 6000 });
+  for (let col = 0; col < 3; col++) table.AddColumnWidth(2000);
+  const top = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+  top[1]?.setRowSpan(2);
+  top[1]?.GetParagraphs()[0]?.SetText("Master");
+  const [left, covered, right] = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+  if (!left || !covered || !right) throw Error("Missing table cells");
+  covered.setRowSpan(-1);
+  left.GetParagraphs()[0]?.SetText("First");
+  doc.nodes.AppendTableCellParagraph(left).SetText("Second");
+  right.GetParagraphs()[0]?.SetText("Third");
+  doc.nodes.AppendTableCellParagraph(right).SetText("Fourth");
+  await openTables(page, doc);
+  await page.getByText("Fourth", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Control+ArrowUp", "Third");
+  await travel(page, "Control+ArrowUp", "First");
+  expect(await caretIndex(page)).toBe(0);
+  await travel(page, "Control+ArrowDown", "Second");
+  await travel(page, "Control+ArrowDown", "Third");
+  await travel(page, "Control+Shift+ArrowUp", "First");
+  expect(await caretIndex(page)).toBe(0);
+  await page.keyboard.press("Escape");
+  await page.getByText("Second", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Control+Shift+ArrowDown", "Third");
+  expect(await caretIndex(page)).toBe(0);
+  await expect(page.locator('[data-writer-editor-selected="true"]')).toContainText([
+    "First",
+    "Third",
+  ]);
+});
+
 for (const empty of [false, true]) {
   test(
     "Writer word arrows retain the covered row through " +

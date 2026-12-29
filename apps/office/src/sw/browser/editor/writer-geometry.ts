@@ -548,6 +548,30 @@ interface ModifiedTravel {
   readonly text: (point: WriterCursorPosition) => string | undefined;
 }
 
+/** Finds a projected table boundary, retaining a repeated heading on the active page.
+ * @param source - Current text frame.
+ * @param index - Destination model node.
+ * @param first - Choose the first fragment for a start position.
+ * @returns Matching mounted frame.
+ */
+function tableNodeFrame(
+  source: HTMLElement,
+  index: number,
+  first: boolean,
+): HTMLElement | undefined {
+  const frames = source
+    .closest("[data-writer-editing-host]")
+    ?.querySelectorAll<HTMLElement>(
+      `[data-writer-paragraph-id][data-writer-node-index="${index}"]`,
+    );
+  const visible = Array.from(frames ?? []).filter(
+    /** Skip repeated headline copies. @param item - Mounted frame. @returns Whether original. */ (
+      item,
+    ) => !item.closest('[data-writer-repeated-headline="true"]'),
+  );
+  return headlineCopy(source, String(index)) ?? (first ? visible[0] : visible.at(-1));
+}
+
 /** Projects a horizontal step through a vertical merge for character and word travel.
  * @param source - Current painted frame.
  * @param point - Visible cursor position.
@@ -567,18 +591,7 @@ function horizontalSpanFrame(
     return;
   const span = cursor.HorizontalSpanTarget(point.nodeIndex, forward, pendingOffset);
   if (!span) return span;
-  const frames = source
-    .closest("[data-writer-editing-host]")
-    ?.querySelectorAll<HTMLElement>(
-      `[data-writer-paragraph-id][data-writer-node-index="${span.nodeIndex}"]`,
-    );
-  const visible = Array.from(frames ?? []).filter(
-    /** Skip repeated headline copies. @param item - Mounted frame. @returns Whether original. */ (
-      item,
-    ) => !item.closest('[data-writer-repeated-headline="true"]'),
-  );
-  const dest =
-    headlineCopy(source, String(span.nodeIndex)) ?? (forward ? visible[0] : visible.at(-1));
+  const dest = tableNodeFrame(source, span.nodeIndex, forward);
   if (!dest) return null;
   return { frame: dest, rowSpanOffset: span.rowSpanOffset };
 }
@@ -603,6 +616,22 @@ function modifiedTarget(
       : undefined;
   if (local !== undefined)
     return { point: { ...point, inFrontOfLabel: false, offset: local }, x: undefined };
+  if (
+    !word &&
+    cursor &&
+    point.nodeIndex !== undefined &&
+    frame.closest("[data-writer-table-box]")
+  ) {
+    const index = cursor.CoveredParagraphTarget(point.nodeIndex, forward);
+    if (index === null) return null;
+    if (index !== undefined) {
+      const destination = tableNodeFrame(frame, index, true);
+      if (!destination) return null;
+      const caret = getWriterTextCaretPoint(destination, 0);
+      const target = getWriterDomPosition(caret.node, caret.offset);
+      return target ? { point: target, x: undefined } : null;
+    }
+  }
   // NxtWrd and PrvWrd skip empty text nodes, unlike GoCurrPara and GoNextPara.
   let lastEmpty: WriterCursorPosition | undefined;
   let rowSpanOffset: number | undefined;

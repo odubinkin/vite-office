@@ -435,6 +435,36 @@ export class SwCursor extends SwPaM {
     return covered?.getRowSpan() === offset ? covered.GetStartNode() : start;
   }
 
+  /** MovePara uses IsInProtectTable to skip covered cells and enter the first content of the next available box in either direction.
+   * @param index - Visible paragraph before crossing its boundary.
+   * @param forward - Logical paragraph direction.
+   * @returns First destination node, null at a blocked edge, or undefined for ordinary paragraph travel.
+   */
+  public CoveredParagraphTarget(index: number, forward: boolean): number | null | undefined {
+    const node = this.GetPoint().GetNode().GetNodes().at(index)?.GetTextNode();
+    if (!node?.FindTableBoxStartNode()) return;
+    const step = forward ? GoNextPos : GoPreviousPos;
+    const probe = new SwPosition(node, 0);
+    try {
+      let section = step(probe, true)?.FindTableBoxStartNode();
+      if (!section || (section.GetTableBox()?.getRowSpan() ?? 1) > 0) return;
+      for (;;) {
+        probe.Assign(forward ? section.EndOfSectionNode() : section, 0);
+        const candidate = step(probe, true);
+        if (!candidate) return null;
+        section = candidate.FindTableBoxStartNode();
+        if (!section) return candidate.GetIndex();
+        const box = section.GetTableBox();
+        if (box && (box.getRowSpan() < 1 || box.GetFrameFormat().GetProtect().IsContentProtected()))
+          continue;
+        probe.Assign(section, 0);
+        return GoNextPos(probe)?.GetIndex() ?? null;
+      }
+    } finally {
+      probe.Dispose();
+    }
+  }
+
   /** Replays SwCursor::LeftRight from the logical row when a move crosses a box boundary.
    * @param index - Current text node from the visible caret.
    * @param forward - Logical text direction.
