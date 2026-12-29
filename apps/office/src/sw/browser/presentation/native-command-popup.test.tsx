@@ -270,3 +270,47 @@ it("reusing an active child retains its current selected entry", /** Prevents re
   fireEvent.mouseEnter(trigger.parentElement as HTMLElement);
   expect(entry).toHaveFocus();
 });
+
+it("cycles shared popup keys past disabled entries and dispatches only on Return", /** Verifies collisions against live binding state. @returns Nothing. */ () => {
+  const f = fixture([
+    { kind: "command", commandId: ids.bold, mnemonic: "a" },
+    { kind: "command", commandId: "missing", mnemonic: "a" },
+    { kind: "command", commandId: ids.italic, mnemonic: "a" },
+  ]);
+  const menu = screen.getByRole("menu");
+  const alpha = screen.getByRole("menuitemcheckbox", { name: "Alpha" });
+  const beta = screen.getByRole("menuitemcheckbox", { name: "Beta" });
+  fireEvent.keyDown(menu, { key: "a" });
+  expect(alpha).toHaveFocus();
+  fireEvent.keyDown(alpha, { key: "A" });
+  expect(beta).toHaveFocus();
+  fireEvent.keyDown(beta, { key: "a" });
+  expect(alpha).toHaveFocus();
+  expect(f.s.view.QueryState(ids.bold).checked).toBe(false);
+  fireEvent.keyDown(alpha, { key: "Enter" });
+  expect(f.s.view.QueryState(ids.bold).checked).toBe(true);
+  expect(f.owner).toHaveFocus();
+});
+
+it("selects local entries only within the active child and ignores modified input", /** Checks nested local handling and restoration. @returns Nothing. */ () => {
+  const activate = vi.fn();
+  const f = fixture([
+    {
+      kind: "submenu",
+      id: "child",
+      label: "Child",
+      mnemonic: "h",
+      items: [{ kind: "local", id: "local", label: "Choice", semantics: "action", activate }],
+    },
+  ]);
+  const root = screen.getByRole("menu");
+  fireEvent.keyDown(root, { key: "h" });
+  const local = screen.getByRole("menuitem", { name: "Choice" });
+  expect(local).toHaveFocus();
+  fireEvent.keyDown(local, { key: "c", ctrlKey: true });
+  fireEvent.keyDown(local, { key: "c", isComposing: true });
+  expect(activate).not.toHaveBeenCalled();
+  fireEvent.keyDown(local, { key: "c" });
+  expect(activate).toHaveBeenCalledOnce();
+  expect(f.owner).toHaveFocus();
+});

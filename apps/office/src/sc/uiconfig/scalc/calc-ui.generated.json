@@ -3363,34 +3363,70 @@
   },
   "surfaces": {
     "cell": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
       {
         "id": ".uno:PasteSpecialMenu",
         "items": [
-          { "commandUrl": ".uno:PasteUnformatted", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:PasteUnformatted",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "U"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PasteOnlyText", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:PasteOnlyValue", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:PasteOnlyFormula", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:PasteOnlyText",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "T"
+          },
+          {
+            "commandUrl": ".uno:PasteOnlyValue",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "N"
+          },
+          {
+            "commandUrl": ".uno:PasteOnlyFormula",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "F"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PasteTransposed", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:PasteTransposed",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "p"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true, "mnemonic": "S" }
         ],
         "kind": "menu",
-        "label": "Paste Special"
+        "label": "Paste Special",
+        "mnemonic": "S"
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:DataSelect", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:CurrentValidation", "kind": "command", "visible": true },
+      {
+        "commandUrl": ".uno:CurrentValidation",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "V"
+      },
       { "commandUrl": ".uno:ClearAutoFilter", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:DefineCurrentName", "kind": "command", "visible": true },
+      {
+        "commandUrl": ".uno:DefineCurrentName",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "M"
+      },
       { "kind": "separator" },
-      { "commandUrl": ".uno:InsertCell", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:DeleteCell", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertCell", "kind": "command", "visible": true, "mnemonic": "I" },
+      { "commandUrl": ".uno:DeleteCell", "kind": "command", "visible": true, "mnemonic": "l" },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true, "mnemonic": "e" },
       { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
       { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
       { "kind": "separator" },
@@ -3415,7 +3451,8 @@
           { "commandUrl": ".uno:NoteCellStyles", "kind": "command", "visible": true }
         ],
         "kind": "menu",
-        "label": "Styles"
+        "label": "Styles",
+        "mnemonic": "y"
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
@@ -3430,13 +3467,13 @@
         "kind": "command",
         "visible": true
       },
-      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true, "mnemonic": "F" }
     ],
     "celledit": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
+      { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true, "mnemonic": "A" },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertSymbol", "kind": "command", "visible": true },
       {
@@ -3454,55 +3491,106 @@
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertHyperlink", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:OpenHyperlinkOnCursor", "kind": "command", "visible": true },
+      {
+        "commandUrl": ".uno:OpenHyperlinkOnCursor",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "k"
+      },
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CopyHyperlinkLocation", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:ThesaurusFromContext", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true, "mnemonic": "R" },
+      {
+        "commandUrl": ".uno:ThesaurusFromContext",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "m"
+      },
       { "kind": "separator" },
       { "commandUrl": ".uno:ResetAttributes", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:FontDialog", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:FontDialog", "kind": "command", "visible": true, "mnemonic": "h" }
     ],
     "formulabar": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
+      { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true, "mnemonic": "A" },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertSymbol", "kind": "command", "visible": true }
     ],
     "audit": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:FillModeTracePredescessor", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:FillModeRemovePredescessor", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:FillModeTraceSuccessor", "kind": "command", "visible": true },
+      {
+        "commandUrl": ".uno:FillModeTracePredescessor",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "P"
+      },
+      {
+        "commandUrl": ".uno:FillModeRemovePredescessor",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "R"
+      },
+      {
+        "commandUrl": ".uno:FillModeTraceSuccessor",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "T"
+      },
       { "commandUrl": ".uno:FillModeRemoveSuccessor", "kind": "command", "visible": true },
       { "kind": "separator" },
-      { "commandUrl": ".uno:ClearArrows", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ClearArrows", "kind": "command", "visible": true, "mnemonic": "A" },
       { "commandUrl": ".uno:FillModeEnd", "kind": "command", "visible": true }
     ],
     "pagebreak": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
       {
         "id": ".uno:PasteSpecialMenu",
         "items": [
-          { "commandUrl": ".uno:PasteUnformatted", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:PasteUnformatted",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "U"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PasteOnlyText", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:PasteOnlyValue", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:PasteOnlyFormula", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:PasteOnlyText",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "T"
+          },
+          {
+            "commandUrl": ".uno:PasteOnlyValue",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "N"
+          },
+          {
+            "commandUrl": ".uno:PasteOnlyFormula",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "F"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PasteTransposed", "kind": "command", "visible": true },
+          {
+            "commandUrl": ".uno:PasteTransposed",
+            "kind": "command",
+            "visible": true,
+            "mnemonic": "p"
+          },
           { "kind": "separator" },
-          { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true, "mnemonic": "S" }
         ],
         "kind": "menu",
-        "label": "Paste Special"
+        "label": "Paste Special",
+        "mnemonic": "S"
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:DefinePrintArea", "kind": "command", "visible": true },
@@ -3510,9 +3598,14 @@
       { "commandUrl": ".uno:EditPrintArea", "kind": "command", "visible": true },
       { "commandUrl": ".uno:DeletePrintArea", "kind": "command", "visible": true },
       { "kind": "separator" },
-      { "commandUrl": ".uno:NormalViewMode", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:InsertRowBreak", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:InsertColumnBreak", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NormalViewMode", "kind": "command", "visible": true, "mnemonic": "N" },
+      { "commandUrl": ".uno:InsertRowBreak", "kind": "command", "visible": true, "mnemonic": "R" },
+      {
+        "commandUrl": ".uno:InsertColumnBreak",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "C"
+      },
       { "commandUrl": ".uno:DeleteAllBreaks", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ResetPrintZoom", "kind": "command", "visible": true },
       { "kind": "separator" },
@@ -3570,7 +3663,8 @@
           }
         ],
         "kind": "menu",
-        "label": "Styles"
+        "label": "Styles",
+        "mnemonic": "y"
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
@@ -3585,71 +3679,106 @@
         "kind": "command",
         "visible": true
       },
-      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:PageFormatDialog", "kind": "command", "visible": true }
+      {
+        "commandUrl": ".uno:FormatCellDialog",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "F"
+      },
+      { "commandUrl": ".uno:PageFormatDialog", "kind": "command", "visible": true, "mnemonic": "g" }
     ],
     "rowheader": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
+      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true, "mnemonic": "S" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+      {
+        "commandUrl": ".uno:InsertRowsBefore",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "A"
+      },
+      { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true, "mnemonic": "B" },
       { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true, "mnemonic": "e" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:RowHeight", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SetOptimalRowHeight", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:RowHeight", "kind": "command", "visible": true, "mnemonic": "H" },
+      {
+        "commandUrl": ".uno:SetOptimalRowHeight",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "O"
+      },
       { "kind": "separator" },
-      { "commandUrl": ".uno:HideRow", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:ShowRow", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:HideRow", "kind": "command", "visible": true, "mnemonic": "i" },
+      { "commandUrl": ".uno:ShowRow", "kind": "command", "visible": true, "mnemonic": "w" },
       { "kind": "separator" },
       { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true, "mnemonic": "S" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true, "mnemonic": "F" }
     ],
     "colheader": [
-      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true, "mnemonic": "C" },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true, "mnemonic": "y" },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true, "mnemonic": "P" },
+      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true, "mnemonic": "S" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+      {
+        "commandUrl": ".uno:InsertColumnsBefore",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "B"
+      },
+      {
+        "commandUrl": ".uno:InsertColumnsAfter",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "A"
+      },
       { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true, "mnemonic": "e" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:ColumnWidth", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SetOptimalColumnWidth", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ColumnWidth", "kind": "command", "visible": true, "mnemonic": "W" },
+      {
+        "commandUrl": ".uno:SetOptimalColumnWidth",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "O"
+      },
       { "kind": "separator" },
-      { "commandUrl": ".uno:HideColumn", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:ShowColumn", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:HideColumn", "kind": "command", "visible": true, "mnemonic": "i" },
+      { "commandUrl": ".uno:ShowColumn", "kind": "command", "visible": true, "mnemonic": "h" },
       { "kind": "separator" },
       { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true, "mnemonic": "S" },
       { "kind": "separator" },
-      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true, "mnemonic": "F" }
     ],
     "sheettab": [
-      { "commandUrl": ".uno:Insert", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Remove", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:RenameTable", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Insert", "kind": "command", "visible": true, "mnemonic": "S" },
+      { "commandUrl": ".uno:Remove", "kind": "command", "visible": true, "mnemonic": "D" },
+      { "commandUrl": ".uno:RenameTable", "kind": "command", "visible": true, "mnemonic": "h" },
       { "commandUrl": ".uno:DuplicateSheet", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Move", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Move", "kind": "command", "visible": true, "mnemonic": "M" },
       { "commandUrl": ".uno:TableSelectAll", "kind": "command", "visible": true },
       { "commandUrl": ".uno:TableDeselectAll", "kind": "command", "visible": true },
       { "kind": "separator" },
-      { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Hide", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:Show", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Protect", "kind": "command", "visible": true, "mnemonic": "S" },
+      { "commandUrl": ".uno:Hide", "kind": "command", "visible": true, "mnemonic": "H" },
+      { "commandUrl": ".uno:Show", "kind": "command", "visible": true, "mnemonic": "S" },
       { "kind": "separator" },
       { "commandUrl": ".uno:ToggleSheetGrid", "kind": "command", "visible": true },
       { "kind": "separator" },
-      { "commandUrl": ".uno:SetTabBgColor", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:SheetRightToLeft", "kind": "command", "visible": true },
-      { "commandUrl": ".uno:TableEvents", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:SetTabBgColor", "kind": "command", "visible": true, "mnemonic": "T" },
+      {
+        "commandUrl": ".uno:SheetRightToLeft",
+        "kind": "command",
+        "visible": true,
+        "mnemonic": "i"
+      },
+      { "commandUrl": ".uno:TableEvents", "kind": "command", "visible": true, "mnemonic": "E" }
     ],
     "menubar": [
       {

@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useMenuDragRelease } from "./use-menu-drag-release";
 import { shortcutLabel } from "../accelerators/keymapping";
-import { menuMnemonicMatch } from "./menu-mnemonics";
+import { isMnemonicKey, menuMnemonicMatch } from "./menu-mnemonics";
 import {
   popupEntries,
   popupKeyTarget,
@@ -935,15 +935,4 @@ function focusMenuItem(container: HTMLElement, direction: string, current?: HTML
   if (!item) return;
   markMenuItem(container, item);
   focusPopupEntry(container, item);
-}
-
-/** Excludes shortcuts and composition from character selection. @param event - Menu input. @returns Whether a letter can select an entry. */
-function isMnemonicKey(event: KeyboardEvent): boolean {
-  return (
-    event.key.length === 1 &&
-    /\S/.test(event.key) &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.isComposing
-  );
 }

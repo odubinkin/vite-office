@@ -1,4 +1,5 @@
 /** @fileoverview Presents generated popup resources through the same original bindings clients as the menubar. */
+import { isMnemonicKey, menuMnemonicMatch } from "./menu-mnemonics";
 import { useMenuDragRelease } from "./use-menu-drag-release";
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -23,12 +24,14 @@ export type PopupMenuItemPlacement =
       commandId?: string;
       id: string;
       label: string;
+      mnemonic?: string | undefined;
       items: readonly PopupMenuItemPlacement[];
     }>
   | Readonly<{
       kind: "local";
       id: string;
       label: string;
+      mnemonic?: string | undefined;
       semantics: "action" | "radio" | "check";
       checked?: boolean;
       disabled?: boolean;
@@ -280,6 +283,9 @@ export function CommandPopupMenu({
     const target = event.target as HTMLElement,
       menu = event.currentTarget,
       selected = popupKeyTarget(menu, target, highlighted.current.get(menu));
+    const match = isMnemonicKey(event.nativeEvent)
+      ? menuMnemonicMatch(popupEntries(menu), event.key, selected, event.code)
+      : undefined;
     if (event.key === "Escape" || (event.key === "F6" && event.ctrlKey)) {
       event.preventDefault();
       if (depth === 0) closeMenu();
@@ -287,21 +293,30 @@ export function CommandPopupMenu({
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       if (depth > 0) closeChild(depth, event.currentTarget.previousElementSibling as HTMLElement);
-    } else if (event.key === "ArrowRight" || event.key === "Enter") {
+    } else if (event.key === "ArrowRight" || event.key === "Enter" || match) {
       event.preventDefault();
-      const id = selected?.hasAttribute("disabled") ? undefined : selected?.dataset.popupTrigger;
+      const entry = match?.entry ?? selected;
+      const id = entry?.hasAttribute("disabled") ? undefined : entry?.dataset.popupTrigger;
+      if (match) {
+        cancelTimers(depth);
+        if (!match.unique || id !== undefined) highlight(menu, match.entry);
+        if (!match.unique && id === undefined) {
+          closePointerChild(menu, depth);
+          return;
+        }
+      }
       if (id !== undefined) {
         const item = childResource(values, id);
         if (item !== undefined)
           flushSync(
             /** Applies original child admission before its keyboard preselection. @returns Nothing. */ () =>
-              open(item, depth, selected as HTMLElement, true),
+              open(item, depth, entry as HTMLElement, true),
           );
-      } else if (event.key === "Enter") {
-        if (selected === undefined || selected.hasAttribute("disabled")) {
+      } else if (event.key === "Enter" || match) {
+        if (entry === undefined || entry.hasAttribute("disabled")) {
           if (depth === 0) closeMenu();
           else closeChild(depth, event.currentTarget.previousElementSibling as HTMLElement);
-        } else selected.click();
+        } else entry.click();
       }
     } else if (event.key === " ") {
       event.preventDefault();
@@ -363,6 +378,8 @@ export function CommandPopupMenu({
                 />
               ) : (
                 <button
+                  data-menu-label={item.label}
+                  data-mnemonic={item.mnemonic}
                   aria-checked={item.checked}
                   className="flex w-full items-center rounded-md py-2 pr-2 pl-1 text-left text-sm text-slate-700 disabled:cursor-not-allowed disabled:opacity-45"
                   disabled={item.disabled}
@@ -416,6 +433,7 @@ export function CommandPopupMenu({
               expanded={expanded}
               id={item.id}
               label={label}
+              mnemonic={item.mnemonic}
               open={
                 /** Bypasses delay and preselects the first native child. @param target - Actual parent button. @returns Nothing. */
                 (target) => open(item, depth, target, true)
@@ -507,6 +525,7 @@ interface PopupSubmenuTriggerProps {
   readonly expanded: boolean;
   readonly id: string;
   readonly label: string;
+  readonly mnemonic?: string | undefined;
   readonly open: (target: HTMLButtonElement) => void;
 }
 
@@ -533,6 +552,7 @@ function SubmenuButton({
   expanded,
   id,
   label,
+  mnemonic,
   open,
 }: PopupSubmenuTriggerProps & { readonly disabled?: boolean }): React.JSX.Element {
   return (
@@ -541,6 +561,8 @@ function SubmenuButton({
       aria-haspopup="menu"
       className="flex w-full items-center rounded-md py-2 pr-2 pl-5 text-left text-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
       data-popup-trigger={id}
+      data-menu-label={label}
+      data-mnemonic={mnemonic}
       disabled={disabled}
       role="menuitem"
       onMouseDown={

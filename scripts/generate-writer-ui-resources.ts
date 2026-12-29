@@ -773,6 +773,7 @@ const sdiTexts = remainingTexts.slice(resourcePaths.length, resourcePaths.length
 const macroTexts = remainingTexts.slice(resourcePaths.length + sdiPaths.length);
 const macros = parseMacros(macroTexts);
 const upstreamIconFiles = new Set(await readdir(`${upstreamRoot}/icon-themes/sifr_dark_svg/cmd`));
+const popupLabels = new Map<string, string>();
 const commands = Object.fromEntries(
   specs.map(
     /** Generates one supported command resource. @param spec - Supported command specification. @returns URL and resource pair. */ (
@@ -799,6 +800,7 @@ const commands = Object.fromEntries(
               ...labelCatalogs,
             )
           : undefined;
+      popupLabels.set(spec.commandUrl, popupLabel ?? label);
       const shortcuts =
         spec.browserLabel === undefined
           ? findShortcuts(sourceUrl, accelerators, "com.sun.star.text.TextDocument")
@@ -914,19 +916,22 @@ const augmentedMenu = addBrowserMenuExtensions(
     insertField,
   ),
 );
+const catalogs = [genericCommands, writerCommands];
+/** Projects access keys using the same source labels as the popup presenter. @param nodes - Original placements. @returns Annotated popup. */
+function popup(nodes: Parameters<typeof withMenuMnemonics>[0]) {
+  return withMenuMnemonics(nodes, catalogs, popupLabels);
+}
 const surfaces = {
-  menubar: withMenuMnemonics(augmentedMenu, genericCommands, writerCommands),
+  menubar: withMenuMnemonics(augmentedMenu, catalogs),
   numobjectbar: resourceGraphs[resourcePaths[3]]?.nodes ?? [],
-  popupInsertField: insertField.items,
-  popupText: resourceGraphs[resourcePaths[4]]?.nodes ?? [],
-  popupTable: resourceGraphs[resourcePaths[5]]?.nodes ?? [],
-  popupFrame: expandWriterPopupController(
-    resourceGraphs[resourcePaths[7]]?.nodes ?? [],
-    anchorPopup,
+  popupInsertField: popup(insertField.items),
+  popupText: popup(resourceGraphs[resourcePaths[4]]?.nodes ?? []),
+  popupTable: popup(resourceGraphs[resourcePaths[5]]?.nodes ?? []),
+  popupFrame: popup(
+    expandWriterPopupController(resourceGraphs[resourcePaths[7]]?.nodes ?? [], anchorPopup),
   ),
-  popupGraphic: expandWriterPopupController(
-    resourceGraphs[resourcePaths[8]]?.nodes ?? [],
-    anchorPopup,
+  popupGraphic: popup(
+    expandWriterPopupController(resourceGraphs[resourcePaths[8]]?.nodes ?? [], anchorPopup),
   ),
   standardbar: resourceGraphs[resourcePaths[1]]?.nodes ?? [],
   statusbar: resourceGraphs[resourcePaths[10]]?.nodes ?? [],

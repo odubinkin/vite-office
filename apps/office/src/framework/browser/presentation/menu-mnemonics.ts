@@ -79,3 +79,14 @@ export function menuMnemonicMatch(
     ) ?? matches[0];
   return entry && { entry, unique: matches.length === 1 };
 }
+
+/** Excludes shortcuts and composition from character selection. @param event - Menu input. @returns Whether a letter can select an entry. */
+export function isMnemonicKey(event: KeyboardEvent): boolean {
+  return (
+    event.key.length === 1 &&
+    /\S/.test(event.key) &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.isComposing
+  );
+}

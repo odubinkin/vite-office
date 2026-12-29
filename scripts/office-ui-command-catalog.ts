@@ -167,17 +167,20 @@ export function findCommandPropertyBits(
   return 0;
 }
 
-/** Retains explicit VCL access keys on menubar placements without changing visible labels. @param nodes - Filtered native menu graph. @param catalogs - Pinned command catalogs in lookup order. @returns Annotated placements. */
+/** Retains explicit VCL access keys on menu placements without changing visible labels. @param nodes - Filtered native menu graph. @param catalogs - Pinned command catalogs in lookup order. @param popupLabels - Original popup text before stripping markup. @returns Annotated placements. */
 export function withMenuMnemonics(
   nodes: readonly import("./office-ui-resource-model").ResourceNode[],
-  ...catalogs: readonly string[]
+  catalogs: readonly string[],
+  popupLabels?: ReadonlyMap<string, string>,
 ): readonly import("./office-ui-resource-model").ResourceNode[] {
   return nodes.map(
     /** Reads the original label marker for one placement. @param node - Menu entry. @returns Annotated entry. */
     (node) => {
       if (node.kind === "separator") return node;
       const id = node.kind === "command" ? node.commandUrl : node.id;
-      const title = findEnglishLabelProperty(id, "Label", ...catalogs);
+      const title =
+        (node.kind === "command" ? popupLabels?.get(id) : undefined) ??
+        findEnglishLabelProperty(id, "Label", ...catalogs);
       const text =
         "label" in node && node.label !== (title && stripMnemonic(title))
           ? findEnglishLabelProperty(id, "ContextLabel", ...catalogs)
@@ -185,7 +188,7 @@ export function withMenuMnemonics(
       const mnemonic = text?.replaceAll("~~", "").match(/~(.)/u)?.[1];
       const placement =
         node.kind === "menu"
-          ? { ...node, items: withMenuMnemonics(node.items, ...catalogs) }
+          ? { ...node, items: withMenuMnemonics(node.items, catalogs, popupLabels) }
           : node;
       return mnemonic ? { ...placement, mnemonic } : placement;
     },

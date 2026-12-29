@@ -155,3 +155,47 @@ for (const suite of ["writer", "calc"]) {
     await expect(editor).toBeFocused();
   });
 }
+
+test("Writer context access keys open Character and dispatch only its child", /** Checks the same access key on two different menu levels. @param fixtures - Browser fixtures. @param fixtures.page - Writer frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text" });
+  await editor.fill("Sample");
+  await editor.press("Shift+F10");
+  const root = page.getByRole("menu", { name: "Writer context menu" });
+  await expect(root).toBeFocused();
+  await page.keyboard.press("h");
+  const child = root.getByRole("menu", { name: "Character menu" });
+  await expect(child.getByRole("menuitem")).toBeFocused({ timeout: 3000 });
+  await page.keyboard.press("h");
+  await expect(root).toHaveCount(0);
+  const dialog = page.getByRole("dialog", { name: "Character", exact: true });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(editor).toHaveText("Sample");
+});
+
+test("Calc context access keys use sheet popup labels and preserve the sheet on cancellation", /** Verifies command routing from the real sheet tab. @param fixtures - Browser fixtures. @param fixtures.page - Calc frame. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("button", { name: "Insert Sheet" }).click();
+  await page.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Enter");
+  const cell = page.getByRole("gridcell", { name: "A1 Keep", exact: true });
+  await expect(cell).toHaveText("Keep");
+  const tab = page.getByRole("tab", { name: "Sheet2", exact: true });
+  await tab.click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "Calc sheet context menu" });
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("d");
+  const question = page.getByRole("alertdialog", { name: "Delete Sheet" });
+  await expect(question).toBeVisible({ timeout: 3000 });
+  await expect(menu).toHaveCount(0);
+  await question.getByRole("button", { name: "No", exact: true }).click();
+  await expect(tab).toBeVisible();
+  await expect(cell).toHaveText("Keep");
+});

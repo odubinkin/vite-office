@@ -4,7 +4,8 @@ import generated from "../calc-ui.generated.json" with { type: "json" };
 /** Native popup command sequence and separators,without filtering unavailable slots. */
 export const calcSheetTabItems: readonly CommandMenuItemPlacement[] = (
   generated.surfaces.sheettab as readonly (
-    Readonly<{ kind: "separator" }> | Readonly<{ kind: "command"; commandUrl: string }>
+    | Readonly<{ kind: "separator" }>
+    | Readonly<{ kind: "command"; commandUrl: string; mnemonic?: string }>
   )[]
 ).map(
   /** Projects one native placement with its exact popup dialog suffix. @param node - Source node. @returns Shared placement. */ (
@@ -19,6 +20,7 @@ export const calcSheetTabItems: readonly CommandMenuItemPlacement[] = (
     return {
       kind: "command",
       commandId: node.commandUrl,
+      mnemonic: node.mnemonic,
       showsDialog: resource.popupShowsDialog ?? resource.showsDialog,
     };
   },

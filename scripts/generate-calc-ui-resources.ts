@@ -130,6 +130,7 @@ function findDispatchTarget(url: string): string | undefined {
   }
   return undefined;
 }
+const popupLabels = new Map<string, string>();
 const commands = Object.fromEntries(
   [...urls]
     .filter(
@@ -143,6 +144,7 @@ const commands = Object.fromEntries(
       ) => {
         const label = findEnglishLabel(url, ...catalogs),
           popupLabel = findEnglishLabelProperty(url, "PopupLabel", ...catalogs);
+        popupLabels.set(url, popupLabel ?? label);
         const tooltipLabel = findEnglishLabelProperty(url, "TooltipLabel", ...catalogs);
         const targetUrl = findDispatchTarget(url);
         return [
@@ -250,8 +252,10 @@ const projected = Object.fromEntries(
       );
       const nodes =
         name === "menubar"
-          ? withMenuMnemonics(graph.nodes.map(attachCalcPopups), ...catalogs)
-          : graph.nodes;
+          ? withMenuMnemonics(graph.nodes.map(attachCalcPopups), catalogs)
+          : path.includes("/popupmenu/")
+            ? withMenuMnemonics(graph.nodes, catalogs, popupLabels)
+            : graph.nodes;
       for (const url of collectResourceCommands(nodes))
         if (commands[url] === undefined) throw new Error(`Missing Calc command resource: ${url}`);
       return [name, nodes];
