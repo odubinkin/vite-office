@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290700-ZY5XZ2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T07:06:49.576Z",
+  "verdict": "pass",
+  "summary": "preserve Writer frame-relative arrow travel across paragraph indents",
+  "evaluated_sha": "adb0a52aad424b835b62b2b768b2d96a8d289066",
+  "blueprint_digest": "f341a0dc64c991eaa06bf91739db1d8bc17c5693dc3004299b2ee73f838f2eed",
+  "findings": [
+    "36 targeted Writer unit tests and 23 browser cases passed. Production build, scoped ESLint and git diff --check passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290700-ZY5XZ2/README.md",
+    "adb0a52aad424b835b62b2b768b2d96a8d289066"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
