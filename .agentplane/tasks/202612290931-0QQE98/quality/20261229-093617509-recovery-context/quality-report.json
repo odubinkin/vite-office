@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290931-0QQE98",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T09:36:17.509Z",
+  "verdict": "pass",
+  "summary": "Merge the full Writer table across covered corners and replay the logical range",
+  "evaluated_sha": "2e18d7550d9a3dc1eb1a1c75e897596ba62c1373",
+  "blueprint_digest": "c2120de2ccc831a810f4cf98d99aa925912d573e5e30dc9f7314e226a5717793",
+  "findings": [
+    "Passed 46 targeted Writer tests, 6 Chromium scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290931-0QQE98/README.md",
+    "2e18d7550d9a3dc1eb1a1c75e897596ba62c1373"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
