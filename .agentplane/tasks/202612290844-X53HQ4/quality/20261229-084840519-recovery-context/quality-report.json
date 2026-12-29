@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290844-X53HQ4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T08:48:40.519Z",
+  "verdict": "pass",
+  "summary": "Follow explicit Writer table layout commands through grouped history",
+  "evaluated_sha": "97498e43176ba60e3a3dca129e0d5e7130c3a16e",
+  "blueprint_digest": "94c549577e910eb4b2d98c0a722ad699f15446912d3e023b3f608d3ca0d5840f",
+  "findings": [
+    "Passed 60 targeted Writer tests, 8 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290844-X53HQ4/README.md",
+    "97498e43176ba60e3a3dca129e0d5e7130c3a16e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
