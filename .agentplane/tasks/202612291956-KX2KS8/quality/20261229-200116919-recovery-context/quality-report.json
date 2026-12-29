@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291956-KX2KS8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:01:16.919Z",
+  "verdict": "pass",
+  "summary": "Align Calc multi-sheet selection shortcuts and compact list layout",
+  "evaluated_sha": "c5c8d09e8063891249d6ce330d629883421e16c2",
+  "blueprint_digest": "d78780941aa049a8ee64becb5527daed6ede3fd773d93f49926a739881976274",
+  "findings": [
+    "Passed 9 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291956-KX2KS8/README.md",
+    "c5c8d09e8063891249d6ce330d629883421e16c2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
