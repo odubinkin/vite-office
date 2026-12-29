@@ -224,7 +224,7 @@ for (const key of ["Tab", "ArrowRight", "Shift+ArrowRight"]) {
     }
     const boxes = page.locator("[data-writer-editor-selected]");
     const formatting = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
-    for (const name of ["Start", "Center", "End", "Justified"]) {
+    for (const name of ["Start", "Center", "End", "Justified", "Ordered List", "Unordered List"]) {
       await expect(formatting.getByRole("button", { name, exact: true })).toBeDisabled({
         timeout: 1800,
       });
@@ -278,3 +278,103 @@ test("Writer checks protected cells between writable selection endpoints", /** V
   await page.keyboard.type("Last");
   await expect(last).toHaveText("Last", { timeout: 1800 });
 });
+
+test("Writer keeps protected list levels and numbering across shortcuts and Tab", /** Checks protection without losing the active list state. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  const next = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+  const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+  const ordered = toolbar.getByRole("button", { name: "Ordered List", exact: true });
+  const bullet = toolbar.getByRole("button", { name: "Unordered List", exact: true });
+  await second.click();
+  await page.keyboard.type("Locked");
+  await page.keyboard.press("F12");
+  await expect(ordered).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
+  await toolbar.getByRole("button", { name: "Increase", exact: true }).click();
+  await expect(second).toHaveAttribute("data-list-level", "1", { timeout: 2000 });
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await first.click();
+  await page.keyboard.press("Tab");
+  await expect(ordered).toBeDisabled({ timeout: 1800 });
+  await expect(ordered).toHaveAttribute("aria-pressed", "true");
+  await expect(bullet).toBeDisabled();
+  await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Lists", exact: true }).click();
+  for (const name of ["Ordered List", "Unordered List", "No List"])
+    await expect(page.getByRole("menuitemradio", { name, exact: true })).toBeDisabled({
+      timeout: 1800,
+    });
+  for (const name of ["Promote Outline Level", "Demote Outline Level"])
+    await expect(page.getByRole("menuitem", { name, exact: true })).toBeDisabled({ timeout: 1800 });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await first.click();
+  await page.keyboard.press("Tab");
+  for (const shortcut of ["F12", "Shift+F12", "Control+Shift+F12"]) {
+    await page.keyboard.press(shortcut);
+    await expect(second).toHaveAttribute("data-list-kind", "numbered", { timeout: 1500 });
+  }
+  await second.evaluate((el) =>
+    el.dispatchEvent(
+      new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "insertUnorderedList",
+      }),
+    ),
+  );
+  await expect(second).toHaveAttribute("data-list-kind", "numbered", { timeout: 1500 });
+  await expect(second).toHaveAttribute("data-list-level", "1");
+  await page.keyboard.press("Tab");
+  await expect(ordered).toBeEnabled({ timeout: 1800 });
+  await page.keyboard.type("Next");
+  await page.keyboard.press("Shift+F12");
+  await expect(next).toHaveAttribute("data-list-kind", "bullet", { timeout: 1800 });
+  await expect(next).toHaveText("Next");
+  await expect(second).toHaveText("Locked");
+});
+
+for (const initial of ["plain", "bullet"]) {
+  test(`Writer restores Add to List when the ${initial} cell becomes writable`, /** Checks protection changes before joining the previous list. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    await first.fill("First");
+    await page.keyboard.press("F12");
+    await second.fill("Second");
+    if (initial === "bullet") await page.keyboard.press("Shift+F12");
+    await expect(second).toHaveAttribute(
+      "data-list-kind",
+      initial === "bullet" ? "bullet" : "none",
+      { timeout: 1800 },
+    );
+    const continuation = page.getByRole("menuitem", { name: "Add to List", exact: true });
+    for (const protect of [true, false]) {
+      await second.click();
+      await page
+        .getByRole("button", { name: protect ? "Protect Cells" : "Unprotect Cells", exact: true })
+        .click();
+      await second.click();
+      await page.keyboard.press("End");
+      await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Lists", exact: true }).click();
+      if (protect) {
+        await expect(continuation).toBeDisabled({ timeout: 1800 });
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+      } else await expect(continuation).toBeEnabled({ timeout: 1800 });
+    }
+    await continuation.click();
+    await expect(second).toBeFocused({ timeout: 2000 });
+    await page.keyboard.insertText("!");
+    await expect(second).toHaveText("Second!", { timeout: 1800 });
+    await expect(second).toHaveAttribute("data-list-kind", "numbered");
+    const id = await second.getAttribute("data-writer-paragraph-id");
+    await expect(page.locator('[data-writer-list-marker="' + id + '"]')).toHaveText("2.");
+  });
+}

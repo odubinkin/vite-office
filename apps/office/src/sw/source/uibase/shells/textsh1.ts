@@ -989,6 +989,7 @@ export class SwTextShell extends SwBaseShell {
   public SetParagraphListKind(kind: WriterParagraphListKind): boolean {
     if (!isWriterParagraphListKind(kind))
       throw new Error("Unsupported Writer paragraph list kind: " + kind);
+    if (!this.CanFormatCharacters()) return false;
     const doc = this.target.GetDoc(),
       range = this.target.GetCursor();
     if (kind === "none") {
@@ -1056,6 +1057,7 @@ export class SwTextShell extends SwBaseShell {
 
   /** Continues the nearest native list through the inherited core rule command and rule-sensitive restart actions. @returns Whether selected list state changed. */
   public ContinueNumbering(): boolean {
+    if (!this.CanFormatCharacters()) return false;
     const doc = this.target.GetDoc(),
       range = this.target.GetCursor(),
       listId = { value: "" },
@@ -1112,6 +1114,7 @@ export class SwTextShell extends SwBaseShell {
 
   /** Reports native continuation availability independently of the active paragraph's list kind. @returns Whether an earlier list was found. */
   public CanContinueNumbering(): boolean {
+    if (!this.CanFormatCharacters()) return false;
     const listId = { value: "" };
     return (
       (this.target.SearchNumRule(true, listId) ?? this.target.SearchNumRule(false, listId)) !==

@@ -8,7 +8,10 @@ import { createWriterInterface } from "../../../sdi/swriter";
 import type { SwEditShell, WriterListLevelCommand } from "../../core/edit/ednumber";
 
 /** Native editing-shell surface used directly by the list context. */
-export type SwListShellTarget = Pick<SwEditShell, "GetNumLevel" | "NumUpDown">;
+export type SwListShellTarget = Pick<
+  SwEditShell,
+  "GetNumLevel" | "NumUpDown" | "GetViewOptions" | "HasReadonlySel"
+>;
 
 /** Context-sensitive shell that owns list execution and state. */
 export class SwListShell {
@@ -24,16 +27,24 @@ export class SwListShell {
     return this.commandShell;
   }
 
+  /** Applies the protected cursor flag before checking the current level. @returns Whether the selection accepts list changes. */
+  private canEdit(): boolean {
+    return !this.wrtShell.GetViewOptions().IsReadonly() && !this.wrtShell.HasReadonlySel();
+  }
+
   /** Executes a list-level operation. @param command - Promote or demote. @returns Whether changed. */
   public Execute(command: WriterListLevelCommand): boolean {
     if (command !== "demote" && command !== "promote")
       throw new Error("Unsupported Writer list-level command: " + command);
-    return this.wrtShell.NumUpDown(command === "demote");
+    return this.canEdit() && this.wrtShell.NumUpDown(command === "demote");
   }
 
   /** Reads native current-point level state independently of range execution preflight. @param command - Level direction. @returns Whether enabled. */
   public CanExecute(command: WriterListLevelCommand): boolean {
-    return this.wrtShell.GetNumLevel() !== (command === "demote" ? WRITER_MAX_LIST_LEVEL : 0);
+    return (
+      this.canEdit() &&
+      this.wrtShell.GetNumLevel() !== (command === "demote" ? WRITER_MAX_LIST_LEVEL : 0)
+    );
   }
 }
 

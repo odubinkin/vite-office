@@ -571,6 +571,7 @@ export function createWriterTextCommandRegistry(
         }[kind];
         return {
           capabilityId: "CAP-0105" as const,
+          isEnabled: canFormat,
           execute:
             /** Applies or toggles the captured list kind. @returns Whether changed. */ (): boolean =>
               target.SetParagraphListKind(
