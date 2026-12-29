@@ -1,10 +1,11 @@
 ---
 id: "202612292125-56ERQP"
 title: "Align Calc arrow navigation across hidden and merged ranges"
-status: "DOING"
+result_summary: "Anchor Calc address jumps and subsequent arrows at merged cell origins"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5d7ba9f2e924535cad6cd5cf2ccc3ecb219f838d"
   findings:
     - "Passed 50 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5d7ba9f2e924535cad6cd5cf2ccc3ecb219f838d"
+  message: "🐛 56ERQP code: Anchor Calc address jumps and subsequent arrows at merged cell origins"
 comments:
   -
     author: "CODER"
     body: "Start: align cursor anchors and viewport following for keyboard jumps to merged cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 50 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 50 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:32:05.521Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 50 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:31:01.438Z"
+doc_updated_at: "2026-12-29T21:32:05.522Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc keyboard movement and selection across hidden and merged cells against pinned LibreOffice, correct confirmed discrepancies and cover with targeted tests."
 sections:
