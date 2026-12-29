@@ -1,10 +1,11 @@
 ---
 id: "202612292141-8VBTGZ"
 title: "Keep Calc comment captions usable at worksheet boundaries"
-status: "DOING"
+result_summary: "Fit Calc comment editors and captions inside the visible worksheet"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0bbfd83cc34368126bf54f27551c0995aa95507c"
   findings:
     - "Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0bbfd83cc34368126bf54f27551c0995aa95507c"
+  message: "🐛 8VBTGZ code: Fit Calc comment editors and captions inside the visible worksheet"
 comments:
   -
     author: "CODER"
     body: "Start: align Calc comment placement at worksheet edges."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:46:30.387Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:45:24.908Z"
+doc_updated_at: "2026-12-29T21:46:30.388Z"
 doc_updated_by: "CODER"
 description: "Audit the existing Calc comment caption and editor placement against pinned LibreOffice. Correct verified clipping and focus issues in normal and compact panes and test the connected flows."
 sections:
