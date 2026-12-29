@@ -1,10 +1,11 @@
 ---
 id: "202612291505-WZD1MA"
 title: "Align Writer section options and search format notebook interactions"
-status: "DOING"
+result_summary: "Align Writer section and search format tab navigation and scrolling"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "3241cf27da9b6011c1f9a49c1227097ecfb13cbe"
   findings:
     - "Passed 27 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "3241cf27da9b6011c1f9a49c1227097ecfb13cbe"
+  message: "🐛 WZD1MA code: Align Writer section and search format tab navigation and scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect section and search property notebooks and test nested keyboard behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 27 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 27 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T15:11:46.325Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 27 targeted Writer tests, 2 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T15:10:34.339Z"
+doc_updated_at: "2026-12-29T15:11:46.326Z"
 doc_updated_by: "CODER"
 description: "Trace and correct existing tab focus, nested font shortcuts and compact scroll handling in Writer section options and format search."
 sections:
