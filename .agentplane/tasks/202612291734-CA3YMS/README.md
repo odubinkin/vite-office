@@ -1,10 +1,11 @@
 ---
 id: "202612291734-CA3YMS"
 title: "Align Calc filter header reference selection with full worksheet ranges"
-status: "DOING"
+result_summary: "Handle full row and column references in Calc filters"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8111fb88c84e0579d542e5a23cbb2e636da2f03f"
   findings:
     - "Passed 11 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8111fb88c84e0579d542e5a23cbb2e636da2f03f"
+  message: "🐛 CA3YMS code: Handle full row and column references in Calc filters"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Calc filter reference selection on worksheet headers."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:39:50.055Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:38:44.283Z"
+doc_updated_at: "2026-12-29T17:39:50.056Z"
 doc_updated_by: "CODER"
 description: "Check existing worksheet row, column and corner gestures in Calc filter pickers against upstream. Fix incorrect range interpretation and verify criteria, destination and focus with targeted tests."
 sections:
