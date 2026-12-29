@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291649-BFK2J0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:53:52.624Z",
+  "verdict": "pass",
+  "summary": "Respect protected Writer table selections in break commands",
+  "evaluated_sha": "c1422ab3d92553d33dddb691db55ba01ddb10153",
+  "blueprint_digest": "e97558e2e9f48a1f9b719c9be126b66973176a8b661e7a869f03a9a51b230e79",
+  "findings": [
+    "Passed 52 targeted Writer tests, 17 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291649-BFK2J0/README.md",
+    "c1422ab3d92553d33dddb691db55ba01ddb10153"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
