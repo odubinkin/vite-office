@@ -2250,3 +2250,48 @@ test("Calc function wizard action mnemonics advance and cycle duplicate letters"
   await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden({ timeout: 1500 });
 });
+
+for (const control of ["OK", "Text", "Cancel"]) {
+  test(`Calc delete contents held keys on ${control} wait for release`, /** Checks VCL pressed button cancellation and group travel. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+    await page.keyboard.type("Keep");
+    await page.keyboard.press("Enter");
+    const cell = grid.getByRole("gridcell", { name: "A1 Keep", exact: true });
+    await cell.click();
+    await page.keyboard.press("Backspace");
+    const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+    const target = dialog.getByRole(control === "Text" ? "checkbox" : "button", {
+      name: control,
+      exact: true,
+    });
+    await target.focus();
+    if (control === "Text") {
+      await page.keyboard.press("Shift+ArrowDown");
+      await expect(dialog.getByRole("checkbox", { name: "Numbers" })).toBeFocused({
+        timeout: 1200,
+      });
+      await page.keyboard.press("Shift+ArrowUp");
+      await expect(target).toBeFocused();
+      await expect(target).toBeChecked();
+    }
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await expect(dialog).toBeVisible({ timeout: 1200 });
+    if (control !== "Cancel") {
+      await page.keyboard.press("Escape");
+      await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      await expect(target).toBeFocused();
+      await page.keyboard.down("Escape");
+      await expect(dialog).toBeVisible();
+      await page.keyboard.up("Escape");
+    } else await page.keyboard.up("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(grid).toBeFocused();
+    await expect(cell).toBeVisible();
+  });
+}

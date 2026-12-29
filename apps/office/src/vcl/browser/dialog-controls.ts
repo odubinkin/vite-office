@@ -96,8 +96,9 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   let next: HTMLElement | undefined;
   if (event.key === "Tab") {
     next = controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length];
-  } else if (!event.shiftKey && target instanceof HTMLElement) {
+  } else if (target instanceof HTMLElement) {
     if (
+      (event.shiftKey && !target.matches('input[type="checkbox"]')) ||
       target.matches('select, [role="listbox"], [role="radio"]') ||
       (target instanceof HTMLInputElement && target.type !== "checkbox")
     )

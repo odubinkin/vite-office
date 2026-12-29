@@ -18,10 +18,29 @@ interface Props {
 /** Renders the native Selection group and its master checkbox. @param props - Dialog model and completion. @returns Dialog. */
 export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React.JSX.Element {
   const [selection, setSelection] = useState(model.initial);
+  const [pressed, setPressed] = useState<{ key: string; cancel: boolean }>();
   const title = "Delete Contents";
   return (
     <form
-      onKeyDownCapture={handleDialogControls}
+      onKeyDownCapture={
+        /** VCL holds the default or cancel button until release. Escape can disarm a held OK. @param event - Dialog key. @returns Nothing. */
+        (event) => {
+          const key = event.key;
+          if (key !== "Enter" && key !== "Escape") return handleDialogControls(event);
+          if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.repeat) return;
+          const cancel =
+            key === "Escape" ||
+            (event.target instanceof HTMLButtonElement && event.target.type === "button");
+          setPressed(key === "Escape" && pressed && !pressed.cancel ? undefined : { key, cancel });
+        }
+      }
+      onBlur={
+        /** Losing focus releases the button without clicking. @returns Nothing. */ () =>
+          setPressed(undefined)
+      }
       role="dialog"
       aria-label={title}
       aria-modal="true"
@@ -35,14 +54,16 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
           onSubmit(selection);
         }
       }
-      onKeyDown={
-        /** Cancels the dialog from the original Escape key. @param event - Browser key event. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key !== "Escape") return;
+      onKeyUpCapture={
+        /** Activates only a matching press and release. @param event - Released key. @returns Nothing. */
+        (event) => {
+          if (event.key !== "Enter" && event.key !== "Escape") return;
           event.preventDefault();
           event.stopPropagation();
-          onCancel();
+          if (pressed?.key !== event.key) return;
+          setPressed(undefined);
+          if (pressed.cancel) onCancel();
+          else event.currentTarget.requestSubmit();
         }
       }
     >
@@ -102,10 +123,20 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
         <button type="button" className="office-dialog-secondary mr-auto" disabled>
           Help
         </button>
-        <button type="button" className="office-dialog-secondary" onClick={onCancel}>
+        <button
+          type="button"
+          className="office-dialog-secondary data-[held=true]:brightness-90"
+          data-held={pressed?.cancel}
+          onClick={onCancel}
+        >
           Cancel
         </button>
-        <button type="submit" className="office-dialog-primary" autoFocus>
+        <button
+          type="submit"
+          className="office-dialog-primary data-[held=true]:brightness-90"
+          data-held={pressed?.cancel === false}
+          autoFocus
+        >
           OK
         </button>
       </div>
