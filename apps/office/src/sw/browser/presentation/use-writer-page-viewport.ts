@@ -115,6 +115,21 @@ export function useWriterPageViewport(
       canvas?.addEventListener("wheel", wheel, { passive: false });
       view.SetNavigationViewport({
         GetVisiblePageNumbers: read,
+        GetCursorPage:
+          /** Resolves the current physical copy even after a menu takes focus. @param nodeIndex - Shell point node. @returns Page if the selection still belongs to the node. */
+          (nodeIndex) => {
+            const node = host.ownerDocument.getSelection()?.focusNode;
+            const element = node instanceof Element ? node : node?.parentElement;
+            const paragraph = element?.closest<HTMLElement>("[data-writer-paragraph-id]");
+            if (
+              !paragraph ||
+              !host.contains(paragraph) ||
+              Number(paragraph.dataset.writerNodeIndex) !== nodeIndex
+            )
+              return;
+            const page = paragraph.closest<HTMLElement>("[data-writer-page]")?.dataset.writerPage;
+            return page ? Number(page) : undefined;
+          },
         IsCursorVisible:
           /** Distinguishes a visible page from a caret scrolled outside that page's visible portion. @returns Whether the browser can see the projected caret. */ () => {
             const caret = getWriterCaretRect(host, !SwTextCursor.IsRightMargin());

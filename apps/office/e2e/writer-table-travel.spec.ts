@@ -1186,8 +1186,8 @@ test("vertical travel from a short paragraph chooses the cell at the actual care
   await travel(page, "ArrowUp", "First");
 });
 
-/** Opens a multi-page table with two repeated heading cells. @param page - Writer window. @param merge - Span the first column across pages. @returns Canvas and table fragments. */
-async function openPagedTable(page: Page, merge = false) {
+/** Opens a multi-page table with two columns and repeated headings. @param page - Writer window. @param merge - Span the first column across pages. @param headings - Repeated heading row count. @returns Canvas and table fragments. */
+async function openPagedTable(page: Page, merge = false, headings = 1) {
   await page.setViewportSize({ width: 1100, height: 660 });
   const doc = new SwDoc();
   doc.GetPageDesc().SetValue({
@@ -1204,7 +1204,7 @@ async function openPagedTable(page: Page, merge = false) {
     { width: 6600, layoutSplit: true },
     doc.paragraphs[0],
   );
-  table.SetRowsToRepeat(1);
+  table.SetRowsToRepeat(headings);
   table.AddColumnWidth(3300);
   table.AddColumnWidth(3300);
   for (let r = 0; r < 48; r++) {
@@ -1494,6 +1494,65 @@ for (const reverse of [false, true]) {
     await expect(source).toBeInViewport({ ratio: 0.9 });
   });
 }
+
+for (const column of [0, 1]) {
+  test(`Writer vertical travel at a repeated heading uses physical rows column=${column}`, /** Checks layout order and cross-cell selection restrictions. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { source, table, insert } = await focusFollowHeadline(page, column === 1);
+    const row = table.locator("tr").nth(1).locator("[data-writer-table-box]").nth(column);
+    const value = await row.innerText();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Shift+ArrowDown");
+    await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+    await expect
+      .poll(
+        () =>
+          source.evaluate(
+            /** Checks the original physical copy. @param el - Heading. @returns Whether selected. */ (
+              el,
+            ) => el.contains(getSelection()?.focusNode ?? null),
+          ),
+        { timeout: 1800 },
+      )
+      .toBe(true);
+    await travel(page, "ArrowDown", value);
+    await expect(insert).toBeEnabled();
+    await expect(row).toBeInViewport();
+    const number = Number(value.match(/^R(\d+)/u)?.[1]);
+    await travel(page, "ArrowUp", `R${number - 1}C${column}`);
+    await travel(page, "ArrowDown", value);
+  });
+}
+
+test("Writer reports the physical cursor page after Tab between two repeated heading rows", /** Checks the current frame even when the command menu owns focus. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page, false, 2);
+  const follow = tables.last();
+  await expect(follow.locator("[data-writer-repeated-headline]")).toHaveCount(2);
+  const physical = await follow.evaluate(
+    /** Gets the displayed page number. @param el - Table frame. @returns Number. */ (el) =>
+      el.closest("[data-writer-page]")?.getAttribute("data-writer-page"),
+  );
+  expect(Number(physical)).toBeGreaterThan(1);
+  const inFollow = () =>
+    follow.evaluate(
+      /** Checks the selected physical table. @param el - Table. @returns Whether selected. */ (
+        el,
+      ) => el.contains(getSelection()?.focusNode ?? null),
+    );
+  await follow.getByText("R0C1", { exact: true }).click();
+  await travel(page, "Tab", "R1C0");
+  await expect.poll(inFollow, { timeout: 1800 }).toBe(true);
+  await openBrowserMenu(page, "Edit");
+  await page.getByRole("menuitem", { name: "Go to Page…", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Go to Page", exact: true });
+  await expect(dialog.getByRole("spinbutton")).toHaveValue(String(physical), { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await travel(page, "Shift+Tab", "R0C1");
+  await expect.poll(inFollow, { timeout: 1800 }).toBe(true);
+});
 
 /** Starts a row selection on the first page of a table with repeating headings. @param page - Writer window. @returns Live canvas and selection. */
 async function startPagedRowDrag(page: Page) {

@@ -381,7 +381,14 @@ export class SwView {
     if (this.dialogController.GetSnapshot()) return false;
     const document = this.wrtShell.GetDoc();
     const { current, count } = this.navigator.GetPageState();
-    const requested = await this.dialogController.RequestGotoPage(current, count);
+    // SID_GO_TO_PAGE uses GetCurrFrame with the physical cursor position.
+    // A repeated heading shares its model node with the original row.
+    const occurrence = this.wrtShell.IsInRepeatedHeadline()
+      ? this.navigationViewport?.GetCursorPage?.(
+          this.wrtShell.GetCursor().GetPoint().GetNodeIndex(),
+        )
+      : undefined;
+    const requested = await this.dialogController.RequestGotoPage(occurrence ?? current, count);
     return (
       requested !== undefined &&
       this.wrtShell.GetDoc() === document &&

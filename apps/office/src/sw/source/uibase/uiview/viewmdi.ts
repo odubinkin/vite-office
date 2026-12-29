@@ -12,6 +12,8 @@ export interface SwVisiblePageNumbers {
 export interface SwNavigationViewport {
   readonly GetVisiblePageNumbers: () => SwVisiblePageNumbers | undefined;
   readonly GoToPage: (number: number) => void;
+  /** Physical occurrence of a model node with multiple mounted frames. */
+  readonly GetCursorPage?: (nodeIndex: number) => number | undefined;
   readonly IsCursorVisible?: () => boolean | undefined;
 }
 

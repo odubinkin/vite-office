@@ -214,6 +214,20 @@ for (const width of [1280, 390])
     await expect(copies).toHaveCount(3);
     await expect.poll(activePage, { timeout: 2000 }).toBe(3);
     await expect(final).toBeInViewport({ timeout: 1500 });
+    const activeText = () =>
+      page.evaluate(
+        /** Reads the current text node after keyboard travel. @returns Focused text. */ () =>
+          getSelection()?.focusNode?.textContent,
+      );
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(activePage, { timeout: 2000 }).toBe(3);
+    await expect.poll(activeText, { timeout: 2000 }).toBe("Body4");
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(activePage, { timeout: 2000 }).toBe(2);
+    await final.click();
+    await page.keyboard.press("Tab");
+    await expect.poll(activePage, { timeout: 2000 }).toBe(1);
+    await expect.poll(activeText, { timeout: 2000 }).toBe("Body1");
     for (let row = 2; row <= 5; row++)
       await expect(
         page.getByRole("textbox", { name: `Row ${row} column 1 paragraph 1`, exact: true }),
