@@ -1,10 +1,10 @@
 /** @fileoverview Calc RefEdit and RefButton activation for a single collapsible reference field. */
-import { useRef, type ReactElement } from "react";
+import { useRef, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 /** One labeled reference editor and its optional picker button. */
 interface Props {
-  readonly children: ReactElement;
+  readonly children: ReactNode;
   readonly collapsed: boolean;
   readonly label: string | undefined;
   readonly disabled?: boolean;
@@ -24,7 +24,7 @@ export function ScReferenceRow({ children, collapsed, label, disabled, onCollaps
   return (
     <div
       ref={row}
-      className="flex items-end gap-2"
+      className="flex items-end gap-2 has-[select]:grid has-[select]:grid-cols-[minmax(0,1fr)_auto] sm:has-[select]:grid-cols-[minmax(0,1fr)_10rem_auto]"
       onKeyDown={
         /** Completes only the collapsed picker, leaving the parent draft open. @param event - RefEdit or RefButton key. @returns Nothing. */
         (event) => {
@@ -39,7 +39,7 @@ export function ScReferenceRow({ children, collapsed, label, disabled, onCollaps
       {label && (
         <button
           type="button"
-          className="office-dialog-secondary inline-flex size-10 shrink-0 items-center justify-center !p-0"
+          className="office-dialog-secondary col-start-[-2] row-start-1 inline-flex size-10 shrink-0 items-center justify-center !p-0"
           aria-label={label}
           title={label}
           disabled={disabled}

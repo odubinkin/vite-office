@@ -1,5 +1,13 @@
 /** @fileoverview Browser presentation of the native Calc Consolidate reference dialog. */
-import { useImperativeHandle, useReducer, useRef, useState, type Ref } from "react";
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScConsolidateItem } from "../../../source/ui/app/uiitems.consolidate";
@@ -41,6 +49,11 @@ export function ScConsolidateDlg({
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const active = useRef<ConsolidateField>("source");
   const inputs = useRef<Partial<Record<ConsolidateField, HTMLInputElement | null>>>({});
+  useLayoutEffect(
+    /** Focuses the source only on opening so the destination keeps focus on expansion. @returns Nothing. */
+    () => inputs.current.source?.focus(),
+    [],
+  );
   const anchor = useRef<
     { position: ScAddress; kind: Parameters<ScPrintReferenceInput["Start"]>[1] } | undefined
   >(undefined);
@@ -96,13 +109,20 @@ export function ScConsolidateDlg({
   function reference(field: ConsolidateField): React.JSX.Element | null {
     if (collapsed && collapsed !== field) return null;
     return (
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:[&:has(select)]:grid-cols-[minmax(0,1fr)_10rem_auto]">
+      <ScReferenceRow
+        collapsed={collapsed === field}
+        label={(collapsed ? "Expand " : "Shrink ") + fields[field]}
+        onCollapse={
+          /** Keeps the original reference active while picking. @param shrink - Picker state. @returns Nothing. */ (
+            shrink,
+          ) => setCollapsed(shrink ? field : undefined)
+        }
+      >
         <label className="min-w-0">
           {fields[field]}
           <input
             className={inputClass + " block w-full"}
             value={model[field]}
-            autoFocus={field === "source"}
             ref={
               /** Captures the original referenced input. @param input - Browser element or null. @returns Nothing. */ (
                 input,
@@ -154,21 +174,7 @@ export function ScConsolidateDlg({
             )}
           </select>
         )}
-        <button
-          type="button"
-          className={buttonClass + " col-start-[-2] row-start-1"}
-          aria-label={(collapsed ? "Expand " : "Shrink ") + fields[field]}
-          onClick={
-            /** Toggles the original reference field collapse. @returns Nothing. */ () => {
-              active.current = field;
-              setCollapsed(collapsed ? undefined : field);
-              inputs.current[field]?.focus();
-            }
-          }
-        >
-          {collapsed ? "▾" : "▴"}
-        </button>
-      </div>
+      </ScReferenceRow>
     );
   }
 

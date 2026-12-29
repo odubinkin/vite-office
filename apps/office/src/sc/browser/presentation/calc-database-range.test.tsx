@@ -174,6 +174,7 @@ it("edits and removes the database draft transactionally and rebinds formula lis
 
   select("B1");
   dataCommand("Define Range…");
+  expect(define().getByRole("combobox", { name: "Name" })).toHaveFocus();
   await respond("Delete");
   const confirmation = within(screen.getByRole("alertdialog", { name: "Delete Database Range" }));
   fireEvent.click(confirmation.getByRole("button", { name: "Yes" }));

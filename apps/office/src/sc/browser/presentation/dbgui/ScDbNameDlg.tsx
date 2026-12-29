@@ -1,5 +1,15 @@
 /** @fileoverview Modeless Calc Define Database Range controls and reference field. */
-import { useId, useImperativeHandle, useReducer, useRef, useState, type Ref } from "react";
+import {
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
+import { ScSheetQuestionDlg } from "../ScSheetQuestionDlg";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScDbNameDlg as Model, ScDBNameOptions } from "../../../source/ui/dbgui/dbnamdlg";
@@ -14,7 +24,7 @@ const fields = [
 ] as const satisfies readonly (readonly [keyof ScDBNameOptions, string])[];
 
 const button = "office-dialog-secondary";
-const input = "block w-full rounded border border-slate-300 px-2 py-1";
+const input = "office-dialog-input block w-full";
 
 /** Active child model and reference-picker callbacks. */
 interface Props {
@@ -44,6 +54,17 @@ export function ScDbNameDlg({
   const [invalid, setInvalid] = useState<ReturnType<Model["Add"]>>();
   const name = useRef<HTMLInputElement>(null);
   const assignment = useRef<HTMLInputElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(
+    /** Returns to Delete on cancellation and Name after removing the definition. @returns Nothing. */
+    () => {
+      if (!confirm) {
+        if (opener.current && !opener.current.disabled) opener.current.focus();
+        else name.current?.focus();
+      }
+    },
+    [confirm],
+  );
   const list = useId();
   const anchor = useRef<
     { position: ScAddress; kind: Parameters<ScPrintReferenceInput["Start"]>[1] } | undefined
@@ -104,8 +125,9 @@ export function ScDbNameDlg({
     else name.current?.focus();
   }
 
-  return (
+  const editor = (
     <form
+      inert={confirm}
       role="dialog"
       aria-label="Define Database Range"
       className="office-dialog-panel fixed right-4 top-24 z-50 max-h-[calc(100dvh-7rem)] w-[28rem] max-w-[calc(100vw-2rem)] overflow-auto"
@@ -124,21 +146,19 @@ export function ScDbNameDlg({
           if (event.key !== "Escape") return;
           event.preventDefault();
           event.stopPropagation();
-          if (confirm) setConfirm(false);
-          else if (collapsed) setCollapsed(false);
+          if (collapsed) setCollapsed(false);
           else onCancel();
         }
       }
     >
       <DialogHeader title="Define Database Range" onClose={onCancel} />
-      <div className="space-y-3 px-4 py-3" inert={confirm}>
+      <div className="office-dialog-body space-y-3">
         {!collapsed && (
           <label className="grid gap-1">
             Name
             <input
               id="db-range-name"
               ref={name}
-              autoFocus
               list={list}
               className={input}
               value={model.name}
@@ -164,7 +184,12 @@ export function ScDbNameDlg({
             </datalist>
           </label>
         )}
-        <div className="flex items-end gap-2">
+        <ScReferenceRow
+          collapsed={collapsed}
+          label={collapsed ? "Expand" : "Select Range"}
+          disabled={!model.name}
+          onCollapse={setCollapsed}
+        >
           <label className="grid flex-1 gap-1">
             Range
             <input
@@ -185,20 +210,7 @@ export function ScDbNameDlg({
               }
             />
           </label>
-          <button
-            type="button"
-            className={button}
-            disabled={!model.name}
-            onClick={
-              /** Collapses or expands the original reference picker. @returns Nothing. */ () => {
-                setCollapsed(!collapsed);
-                assignment.current?.focus();
-              }
-            }
-          >
-            {collapsed ? "Expand" : "Select Range"}
-          </button>
-        </div>
+        </ScReferenceRow>
         {!collapsed && (
           <>
             <div className="flex justify-end gap-2">
@@ -218,8 +230,12 @@ export function ScDbNameDlg({
                 className={button}
                 disabled={!selected}
                 onClick={
-                  /** Requests the original deletion confirmation. @returns Nothing. */ () =>
-                    setConfirm(true)
+                  /** Requests the original deletion confirmation. @param event - Button activation. @returns Nothing. */ (
+                    event,
+                  ) => {
+                    opener.current = event.currentTarget;
+                    setConfirm(true);
+                  }
                 }
               >
                 Delete
@@ -273,44 +289,28 @@ export function ScDbNameDlg({
           </button>
         </div>
       )}
-      {confirm && (
-        <div
-          role="alertdialog"
-          aria-label="Delete Database Range"
-          aria-modal="true"
-          className="absolute inset-x-4 top-16 space-y-3 rounded border border-slate-300 bg-white p-4 shadow-lg"
-        >
-          <p>Do you really want to delete the entry {model.name}?</p>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              className={button}
-              onClick={
-                /** Cancels deletion of the database definition. @returns Nothing. */ () =>
-                  setConfirm(false)
-              }
-            >
-              No
-            </button>
-            <button
-              type="button"
-              className="office-dialog-primary"
-              autoFocus
-              onClick={
-                /** Deletes the current definition from the private draft. @returns Nothing. */ () => {
-                  model.Remove();
-                  setConfirm(false);
-                  onReference(undefined);
-                  redraw();
-                  name.current?.focus();
-                }
-              }
-            >
-              Yes
-            </button>
-          </div>
-        </div>
-      )}
     </form>
+  );
+  return (
+    <>
+      {editor}
+      {confirm && (
+        <ScSheetQuestionDlg
+          title="Delete Database Range"
+          message={`Do you really want to delete the entry ${model.name}?`}
+          onCancel={
+            /** Leaves the selected definition unchanged. @returns Nothing. */ () =>
+              setConfirm(false)
+          }
+          onAccept={
+            /** Removes the definition from the private draft. @returns Nothing. */ () => {
+              model.Remove();
+              setConfirm(false);
+              onReference(undefined);
+            }
+          }
+        />
+      )}
+    </>
   );
 }

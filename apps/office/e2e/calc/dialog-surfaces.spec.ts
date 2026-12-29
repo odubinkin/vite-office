@@ -817,3 +817,81 @@ test("Calc reference picker returns to name drafts on Escape and Enter", /** Che
     await expect(dialog).toBeHidden();
   }
 });
+
+test("Calc consolidation picker returns each range to its own field", /** Exercises source and destination selection. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Consolidate/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Consolidate" });
+  const source = dialog.getByRole("textbox", { name: "Source data ranges" });
+  for (const [field, key, value] of [
+    ["Source data ranges", "Enter", "$Sheet1.$B$2:$C$4"],
+    ["Copy results to", "Escape", "$Sheet1.$B$2"],
+  ] as const) {
+    const input = dialog.getByRole("textbox", { name: field });
+    const shrink = dialog.getByRole("button", { name: "Shrink " + field });
+    await shrink.click();
+    await expect(input).toBeFocused();
+    await page
+      .getByRole("gridcell", { name: /^C4(?:\s|$)/ })
+      .dragTo(page.getByRole("gridcell", { name: /^B2(?:\s|$)/ }));
+    await expect(input).toHaveValue(value, { timeout: 2000 });
+    await page.keyboard.press(key);
+    await expect(shrink).toBeVisible({ timeout: 1800 });
+    await expect(input).toBeFocused();
+    await expect(source).toHaveValue("$Sheet1.$B$2:$C$4");
+    await expect(shrink.locator("svg")).toHaveCount(1);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Calc database range picker preserves draft and compact actions", /** Checks the modeless database editor and its reference button. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Define Range…", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Define Database Range" });
+  const name = dialog.getByRole("combobox", { name: "Name", exact: true });
+  const range = dialog.getByRole("textbox", { name: "Range", exact: true });
+  const select = dialog.getByRole("button", { name: "Select Range", exact: true });
+  await name.fill("ReportData");
+  await select.click();
+  await page.getByRole("gridcell", { name: /^B2(?:\s|$)/ }).click();
+  await expect(range).toHaveValue("$Sheet1.$B$2");
+  await page.keyboard.press("Enter");
+  await expect(select).toBeVisible({ timeout: 1800 });
+  await expect(range).toBeFocused();
+  await expect(name).toHaveValue("ReportData");
+  await expect(select.locator("svg")).toHaveCount(1);
+  await select.click();
+  await dialog.getByRole("button", { name: "Expand", exact: true }).press("Escape");
+  await expect(range).toBeFocused();
+  await dialog.locator("summary").click();
+  for (const [width, height] of dialogSizes) {
+    await page.setViewportSize({ width, height });
+    await checkSettings(dialog);
+  }
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await name.fill("ReportData");
+  await page.setViewportSize({ width: 320, height: 480 });
+  const remove = dialog.getByRole("button", { name: "Delete", exact: true });
+  await remove.click();
+  const question = page.getByRole("alertdialog", { name: "Delete Database Range" });
+  await checkPanel(question);
+  await expect(question.getByRole("button", { name: "Yes" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(question.getByRole("button", { name: "No" })).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Enter");
+  await expect(remove).toBeFocused();
+  await expect(name).toHaveValue("ReportData");
+  await remove.click();
+  await page.keyboard.press("Enter");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue("");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+});
