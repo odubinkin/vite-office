@@ -1,10 +1,11 @@
 ---
 id: "202612292111-226EFA"
 title: "Align shared character dialog navigation and compact layout"
-status: "DOING"
+result_summary: "Align character picker search focus and glyph visibility"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "02f64c7609dc1f431a1a3d9f1abd6a5d2322a911"
   findings:
     - "Passed 10 targeted Calc and Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "02f64c7609dc1f431a1a3d9f1abd6a5d2322a911"
+  message: "🐛 226EFA code: Align character picker search focus and glyph visibility"
 comments:
   -
     author: "CODER"
     body: "Start: Check search focus, glyph visibility and existing fields on compact layouts in the shared picker. Correct confirmed navigation and acceptance discrepancies without adding controls and cover them with regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 10 targeted Calc and Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 10 targeted Calc and Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T21:16:15.528Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 10 targeted Calc and Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T21:15:10.639Z"
+doc_updated_at: "2026-12-29T21:16:15.529Z"
 doc_updated_by: "CODER"
 description: "Audit the existing special character dialog grid, search and field focus against pinned behavior, fixing confirmed interaction and compact layout discrepancies."
 sections:
