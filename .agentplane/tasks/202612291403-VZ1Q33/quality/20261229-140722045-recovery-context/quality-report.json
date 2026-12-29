@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291403-VZ1Q33",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T14:07:22.045Z",
+  "verdict": "pass",
+  "summary": "Separate character history preview and document activation",
+  "evaluated_sha": "97e6894dae733298ef2023ec734cbd177d43e844",
+  "blueprint_digest": "62544e5a03dfe9937d9845b6cd53071b1c08cbb1bc5c09986c3727a1e60d088f",
+  "findings": [
+    "Passed 10 targeted Calc and Writer tests, 7 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291403-VZ1Q33/README.md",
+    "97e6894dae733298ef2023ec734cbd177d43e844"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
