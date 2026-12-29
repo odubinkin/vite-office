@@ -1,10 +1,11 @@
 ---
 id: "202612291452-G0DCZZ"
 title: "Align Writer frame and wrap property dialog navigation and layout"
-status: "DOING"
+result_summary: "Align Writer frame and image dialog navigation and compact wrap and crop layouts"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c6dd89e6111fac0a355999d08f4a8a135e4eb1b1"
   findings:
     - "Passed 15 Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c6dd89e6111fac0a355999d08f4a8a135e4eb1b1"
+  message: "🐛 G0DCZZ code: Align Writer frame and image dialog navigation and compact wrap and crop layouts"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect native and browser frame property transitions and wrap controls."
+  -
+    author: "CODER"
+    body: "Verified: Passed 15 Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 15 Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:59:18.172Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 15 Writer tests, 3 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:58:06.370Z"
+doc_updated_at: "2026-12-29T14:59:18.172Z"
 doc_updated_by: "CODER"
 description: "Verify existing frame and wrap property tabs against VCL. Repair keyboard and compact layout issues and retain pending edits."
 sections:
