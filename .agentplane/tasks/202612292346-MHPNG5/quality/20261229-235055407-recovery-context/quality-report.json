@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292346-MHPNG5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T23:50:55.407Z",
+  "verdict": "pass",
+  "summary": "Align Writer Navigator page selection and keep tree scrolling local",
+  "evaluated_sha": "a4ef51c5b88c5c81f297e8451d0663ace9e6f0f1",
+  "blueprint_digest": "042af7c04f30a687b64768d9aaede2c589716b5e69f8bc70b361dc9e2e9e5f51",
+  "findings": [
+    "Passed 18 targeted Writer unit tests, 17 Chrome Navigator scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292346-MHPNG5/README.md",
+    "a4ef51c5b88c5c81f297e8451d0663ace9e6f0f1"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
