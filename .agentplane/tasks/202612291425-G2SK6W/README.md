@@ -1,10 +1,11 @@
 ---
 id: "202612291425-G2SK6W"
 title: "Align Calc and Writer character formatting dialog layouts and tab navigation"
-status: "DOING"
+result_summary: "Align Calc and Writer character dialog tab navigation and scrolling"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "82da978d6a903668f33668ed58549c6e7fb5de05"
   findings:
     - "Passed 33 targeted Calc and Writer tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "82da978d6a903668f33668ed58549c6e7fb5de05"
+  message: "🐛 G2SK6W code: Align Calc and Writer character dialog tab navigation and scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: Validate character dialog geometry and keyboard navigation on the two editor surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 33 targeted Calc and Writer tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 33 targeted Calc and Writer tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:32:40.179Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 33 targeted Calc and Writer tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:31:29.645Z"
+doc_updated_at: "2026-12-29T14:32:40.180Z"
 doc_updated_by: "CODER"
 description: "Review both connected character formatting dialogs for clipped controls, inconsistent action bars and keyboard tab behavior. Verify compact and desktop layouts without expanding the command set."
 sections:
