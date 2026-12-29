@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292047-943YS9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:51:36.225Z",
+  "verdict": "pass",
+  "summary": "Resolve Writer line starts across formatted text runs",
+  "evaluated_sha": "ebf4699cc1218a8cc997f029eb84fd03cc627295",
+  "blueprint_digest": "278dcf832c2b8dcaf09a1b1e9bbc8f2d07214dc028eed7eec204e985d01c5639",
+  "findings": [
+    "Passed 28 targeted Writer tests, 29 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292047-943YS9/README.md",
+    "ebf4699cc1218a8cc997f029eb84fd03cc627295"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
