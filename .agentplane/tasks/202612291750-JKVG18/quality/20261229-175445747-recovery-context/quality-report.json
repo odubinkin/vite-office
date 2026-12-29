@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291750-JKVG18",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:54:45.747Z",
+  "verdict": "pass",
+  "summary": "Align Calc conditional formatting and wizard reference picking",
+  "evaluated_sha": "5605d2c4c28d11193112e9e418dd6e1414bb08d6",
+  "blueprint_digest": "b7ec2c5a98790b47d83c2a15d1637e7266080e9d29d0a0e6b1f6d94dcc2125eb",
+  "findings": [
+    "Passed 21 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291750-JKVG18/README.md",
+    "5605d2c4c28d11193112e9e418dd6e1414bb08d6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
