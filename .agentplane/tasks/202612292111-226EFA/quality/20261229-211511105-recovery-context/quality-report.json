@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292111-226EFA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:15:11.105Z",
+  "verdict": "pass",
+  "summary": "Align character picker search focus and glyph visibility",
+  "evaluated_sha": "02f64c7609dc1f431a1a3d9f1abd6a5d2322a911",
+  "blueprint_digest": "6617a045e3b088db45fdd4cec51366d464dac66304f99d3ecd444e3f9d7f2315",
+  "findings": [
+    "Passed 10 targeted Calc and Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292111-226EFA/README.md",
+    "02f64c7609dc1f431a1a3d9f1abd6a5d2322a911"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
