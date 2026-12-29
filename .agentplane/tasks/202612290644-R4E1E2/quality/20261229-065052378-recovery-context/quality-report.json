@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290644-R4E1E2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T06:50:52.378Z",
+  "verdict": "pass",
+  "summary": "use pinned Colibre images for the Writer contour toolbar",
+  "evaluated_sha": "c60cf14beaf93e98fd0d7edf8c190666c1b75eb2",
+  "blueprint_digest": "302d6cbc38a2dc4696eedce4a59db9c7263cbd36f5a072779f722049cab27d25",
+  "findings": [
+    "Two mounted tests and seven browser cases passed. Production build, scoped ESLint and git diff --check passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290644-R4E1E2/README.md",
+    "c60cf14beaf93e98fd0d7edf8c190666c1b75eb2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
