@@ -141,7 +141,9 @@ function findColumn(table: ScTable, col: number, row: number, step: 1 | -1): num
   let contiguous = table.FetchColumn(col)?.HasDataAt(row) ?? false;
   let end = col;
   while (next >= 0 && next < allocated && next <= max) {
-    if (table.ColHidden(next, first, last)) next = (step > 0 ? last[0] : first[0]) + step;
+    // FindNextVisibleCol clamps a run at the sheet boundary before testing occupancy.
+    if (table.ColHidden(next, first, last))
+      next = step > 0 ? Math.min(max, last[0] + 1) : Math.max(0, first[0] - 1);
     if (next < 0 || next >= allocated || next > max) break;
     const occupied = table.FetchColumn(next)?.HasDataAt(row);
     if (occupied) {
@@ -169,7 +171,14 @@ function findRow(table: ScTable, col: number, row: number, step: 1 | -1): number
   let end = row;
   for (let next = row + step; next >= 0 && next <= max;) {
     if (table.RowHidden(next, first, last)) {
-      next = (step > 0 ? last[0] : first[0]) + step;
+      const boundary = step > 0 ? last[0] : first[0];
+      if (boundary === limit) {
+        // FindNextVisibleRow returns the edge itself. Test it once, without
+        // entering the same hidden interval again on the following step.
+        if (column.HasDataAt(limit)) return limit;
+        break;
+      }
+      next = boundary + step;
       continue;
     }
     const position = store.cposition(next);

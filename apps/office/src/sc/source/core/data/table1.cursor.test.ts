@@ -91,3 +91,31 @@ it("includes visible formatting before the native trailing-format cutoff", /** V
   expect(doc.GetPrintArea(0, col, row)).toBe(true);
   expect([col[0], row[0]]).toEqual([4, 5]);
 });
+
+it("checks the clamped cell when a hidden run reaches the sheet edge", /** Exercises all four directions with occupied and empty limits. @returns Nothing. */ () => {
+  const { doc, table } = fixture([]);
+  for (const horizontal of [true, false]) {
+    const max = horizontal ? doc.MaxCol() : doc.MaxRow();
+    for (const step of [-1, 1] as const) {
+      const edge = step < 0 ? 0 : max;
+      const inner = edge - step * 3;
+      const start = inner - step;
+      const first = Math.min(edge, edge - step);
+      const last = Math.max(edge, edge - step);
+      if (horizontal) table.SetColHidden(first, last, true);
+      else table.SetRowHidden(first, last, true);
+      /** Keeps the perpendicular coordinate outside hidden edge runs. @param index - Coordinate under test. @returns Address. */
+      function at(index: number): ScAddress {
+        return horizontal ? new ScAddress(index, 10, 0) : new ScAddress(10, index, 0);
+      }
+      /** Reads the boundary from the start of the data run. @returns Moving coordinate. */
+      function scan(): number {
+        return table.FindAreaPos(at(start).Col(), at(start).Row(), horizontal, step);
+      }
+      for (const index of [start, inner, inner + step]) doc.SetValue(at(index), 1);
+      expect(scan()).toBe(inner + step);
+      doc.SetValue(at(edge), 1);
+      expect(scan()).toBe(edge);
+    }
+  }
+});

@@ -728,3 +728,29 @@ it("moves a live formula reference to the merged screen edge without committing 
     session.Close();
   }
 });
+
+it("uses the clamped data boundary for Ctrl arrows from a reversed block", /** Keeps the cursor at the anchor while computing the jump from the selection edge. @returns Nothing. */ () => {
+  const { session, c, table, doc } = fixture(520, 280);
+  for (let index = 0; index <= 6; index++) {
+    doc.SetValue(new ScAddress(index, 6, 0), 1);
+    doc.SetValue(new ScAddress(6, index, 0), 1);
+  }
+  table.SetColHidden(0, 0, true);
+  table.SetRowHidden(0, 0, true);
+  c.Select(6, 6);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "ArrowLeft", shiftKey: true });
+  fireEvent.keyDown(grid, { key: "ArrowLeft", ctrlKey: true });
+  expect(c.Address()).toBe("B7");
+  act(
+    /** Starts the corresponding vertical selection. @returns Nothing. */ () => {
+      c.Select(6, 6);
+    },
+  );
+  fireEvent.keyDown(grid, { key: "ArrowUp", shiftKey: true });
+  fireEvent.keyDown(grid, { key: "ArrowUp", ctrlKey: true });
+  expect(c.Address()).toBe("G2");
+  cleanup();
+  session.Close();
+});
