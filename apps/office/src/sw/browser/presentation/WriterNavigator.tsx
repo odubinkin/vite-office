@@ -276,10 +276,10 @@ export function WriterNavigator({
     focusDocument();
   }
 
-  /** Shows the position the native cursor has moved to. @param number - Optional physical page. @returns Nothing. */
-  function reveal(number?: number): void {
+  /** Shows the position the native cursor has moved to. @param alignment - Align a directly activated heading at the viewport top. @returns Nothing. */
+  function reveal(alignment?: "outline"): void {
     focusDocument();
-    queueWriterCursorReveal(editingHost, number);
+    queueWriterCursorReveal(editingHost, alignment);
   }
 
   /** Expands or collapses the selected native tree row. @param row - Content heading or group. @returns Nothing. */
@@ -298,7 +298,9 @@ export function WriterNavigator({
   /** Activates a content row through the actual Writer cursor. @param row - Existing tree entry. @param selectTo - Extend from the Writer cursor. @returns Nothing. */
   function activate(row: NavigatorRow, selectTo = false): void {
     if (row.group) toggle(row);
-    else if (selectTo ? tree.SelectToContent(row.id) : tree.GotoContent(row.id)) reveal();
+    else if (selectTo ? tree.SelectToContent(row.id) : tree.GotoContent(row.id)) {
+      reveal(!selectTo && row.type === "outline" ? "outline" : undefined);
+    }
   }
 
   /** Updates the shared outline level from either native control. @param level - Selected visible depth. @returns Nothing. */

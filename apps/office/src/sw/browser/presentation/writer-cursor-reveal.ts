@@ -46,18 +46,29 @@ export function alignWriterPage(host: HTMLElement, page: number): void {
   } else target?.scrollIntoView?.({ block: "start", inline: "nearest" });
 }
 
-/** Scrolls to the projected Writer cursor or an explicitly requested physical page. @param host - Retained editing surface. @param page - Optional physical page number. @returns Pending scroll cancellation. */
+/** Scrolls to the projected Writer cursor or an explicitly requested physical page. @param host - Retained editing surface. @param target - Physical page or direct Navigator heading activation. @returns Pending scroll cancellation. */
 export function queueWriterCursorReveal(
   host: RefObject<HTMLElement | null>,
-  page?: number,
+  target?: number | "outline",
 ): () => void {
   const frame = requestAnimationFrame(
     /** Reveals the painted selection after the native cursor update is rendered. @returns Nothing. */
     () => {
       const content = host.current;
       if (!content) return;
-      if (page !== undefined) {
-        alignWriterPage(content, page);
+      if (typeof target === "number") {
+        alignWriterPage(content, target);
+        return;
+      }
+      if (target === "outline") {
+        // SwContentTree::GotoContent aligns even an already visible outline (tdf#147041).
+        const canvas = content.closest<HTMLElement>('[data-layout-mode="paged"]');
+        const caret = getWriterCaretRect(content);
+        if (canvas && caret) {
+          // Keep the first fractional pixel visible so the next caret move stays on this line.
+          const offset = caret.top - canvas.getBoundingClientRect().top - canvas.clientTop;
+          canvas.scrollTop = Math.floor(canvas.scrollTop + offset);
+        }
         return;
       }
       const object = content.querySelector("[data-writer-object-selected]");

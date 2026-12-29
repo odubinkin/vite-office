@@ -73,6 +73,43 @@ test("Writer Navigator tracks one heading while the cursor moves in the heading 
         ),
     )
     .toMatch(/^HEADING 1\s*HEADING 2$/);
+  const canvas = page.locator('[data-layout-mode="paged"]');
+  for (const action of ["enter", "double-click"]) {
+    await canvas.evaluate(
+      /** Makes the target visible away from the top edge. @param view - Writer viewport. @returns Nothing. */
+      (view) => {
+        view.scrollTop = 0;
+      },
+    );
+    if (action === "enter") await heading.press("Enter");
+    else await heading.dblclick();
+    await expect(page.locator("[data-writer-editing-host]")).toBeFocused();
+    await expect
+      .poll(
+        /** Measures the activated heading against the document viewport. @returns Vertical distance in pixels. */
+        () =>
+          canvas.evaluate(
+            /** Compares the caret and scrollport in client coordinates. @param view - Writer viewport. @returns Visible offset or infinity. */
+            (view) => {
+              const selection = getSelection();
+              const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+              if (
+                !range?.collapsed ||
+                !view
+                  .querySelectorAll("[data-writer-paragraph-id]")[2]
+                  ?.contains(range.startContainer)
+              )
+                return Infinity;
+              const offset =
+                range.getBoundingClientRect().top -
+                view.getBoundingClientRect().top -
+                view.clientTop;
+              return offset < 0 ? Infinity : offset;
+            },
+          ),
+      )
+      .toBeLessThan(2);
+  }
 });
 
 test("Writer Navigator opens the selected bookmark and deletes all marks in one undo step", /** Verifies real bookmark slot dispatch and grouped deletion in Chromium. @param fixtures - Browser test inputs. @param fixtures.page - Writer page. @returns Completion. */ async ({
