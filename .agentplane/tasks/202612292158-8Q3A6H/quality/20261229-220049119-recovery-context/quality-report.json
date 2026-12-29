@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292158-8Q3A6H",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:00:49.119Z",
+  "verdict": "pass",
+  "summary": "Apply Writer comment formatting to the word at an interior caret",
+  "evaluated_sha": "d931bb545d209893621815918024327f7e32ccec",
+  "blueprint_digest": "ff4f8730fd8f1f35752d2d86b1b2deed85d8385691edd7fa28b3707973a729c9",
+  "findings": [
+    "Passed 38 targeted Writer tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292158-8Q3A6H/README.md",
+    "d931bb545d209893621815918024327f7e32ccec"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
