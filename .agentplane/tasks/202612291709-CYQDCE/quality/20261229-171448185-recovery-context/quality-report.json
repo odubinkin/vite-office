@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291709-CYQDCE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:14:48.185Z",
+  "verdict": "pass",
+  "summary": "Align Writer arrow travel between vertical tables with mixed text directions",
+  "evaluated_sha": "5613d29f279d19c8fdcde438b55aa7420f12d58c",
+  "blueprint_digest": "32cdc6e6e1adbb2c2bb7e4c636e038ab6cbfca47317051272659fa03dfdc9012",
+  "findings": [
+    "Passed 52 targeted Writer tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291709-CYQDCE/README.md",
+    "5613d29f279d19c8fdcde438b55aa7420f12d58c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
