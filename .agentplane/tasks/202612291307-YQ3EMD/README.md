@@ -1,10 +1,11 @@
 ---
 id: "202612291307-YQ3EMD"
 title: "Audit Writer viewport and focus during editing and formatting"
-status: "DOING"
+result_summary: "Reveal the Writer caret after paragraph formatting and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "88e4f6d850d2f850abe17fc04f07e59f6984a8d7"
   findings:
     - "Passed 77 Writer tests, 23 Chrome viewport scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "88e4f6d850d2f850abe17fc04f07e59f6984a8d7"
+  message: "🐛 YQ3EMD code: Reveal the Writer caret after paragraph formatting and history"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer viewport changes during editing and formatting."
+  -
+    author: "CODER"
+    body: "Verified: Passed 77 Writer tests, 23 Chrome viewport scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 77 Writer tests, 23 Chrome viewport scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:12:48.149Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 77 Writer tests, 23 Chrome viewport scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:11:41.447Z"
+doc_updated_at: "2026-12-29T13:12:48.150Z"
 doc_updated_by: "CODER"
 description: "Trace scroll and selection restoration in existing Writer toolbar, table and document editing paths. Reproduce unexpected viewport changes in a long document, correct confirmed issues and verify with targeted tests."
 sections:
