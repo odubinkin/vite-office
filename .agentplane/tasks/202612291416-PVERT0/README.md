@@ -1,10 +1,11 @@
 ---
 id: "202612291416-PVERT0"
 title: "Audit remaining office dialog surfaces and compact layout"
-status: "DOING"
+result_summary: "Keep office confirmations and contour controls visible on compact screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "46a50e44c93aae5dc1dd077b6f91197c597077af"
   findings:
     - "Passed 13 targeted Writer and Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "46a50e44c93aae5dc1dd077b6f91197c597077af"
+  message: "🐛 PVERT0 code: Keep office confirmations and contour controls visible on compact screens"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect standalone office surfaces and fix verified dialog visibility and layout problems."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 targeted Writer and Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 targeted Writer and Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:25:09.853Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 targeted Writer and Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:23:58.111Z"
+doc_updated_at: "2026-12-29T14:25:09.854Z"
 doc_updated_by: "CODER"
 description: "Inspect connected Calc and Writer dialog surfaces against shared app styles. Repair confirmed background, clipping and action layout issues and cover the affected dialogs without altering file workflows."
 sections:
