@@ -12,6 +12,7 @@ import hyperlinkImage from "../../../icon-themes/colibre_svg/cmd/sc_inserthyperl
 import referenceImage from "../../../icon-themes/colibre_svg/cmd/sc_insertreferencefield.svg";
 import indexImage from "../../../icon-themes/colibre_svg/cmd/sc_insertindexesentry.svg";
 import commentImage from "../../../icon-themes/colibre_svg/cmd/sc_shownote.svg";
+import levelsImage from "../../../icon-themes/colibre_svg/sw/res/sc20236.svg";
 import rootImage from "../../../icon-themes/colibre_svg/sw/res/sc20234.svg";
 import promoteImage from "../../../icon-themes/colibre_svg/sw/res/sc20172.svg";
 import demoteImage from "../../../icon-themes/colibre_svg/sw/res/sc20173.svg";
@@ -32,6 +33,7 @@ export const categoryIcons = {
   index: glyph(indexImage),
   comment: glyph(commentImage),
 } satisfies Record<SwNavigatorContentType, CommandIcon>;
+export const OutlineLevelsIcon = glyph(levelsImage);
 export const RootIcon = glyph(rootImage);
 export const PromoteIcon = glyph(promoteImage);
 export const DemoteIcon = glyph(demoteImage);

@@ -304,8 +304,22 @@ test("Writer Navigator heading tools move and relevel the selected chapter", /**
   await page.keyboard.press("ControlOrMeta+z");
   await expect(paragraphs).toHaveText(["First", "Child", "Second"]);
   await tools.getByRole("button", { name: "Demote Outline Level" }).click();
-  const outlineLevel = navigator.getByRole("combobox", { name: "Show Up to Outline Level" });
-  await outlineLevel.selectOption("2");
+  const outlineLevel = navigator.getByRole("button", { name: "Show Up to Outline Level" });
+  await expect(outlineLevel).toBeVisible({ timeout: 2000 });
+  await expectCommandImages(outlineLevel);
+  await expect(outlineLevel).toHaveText("");
+  const levels = page.getByRole("menu", { name: "Show Up to Outline Level" });
+  await outlineLevel.press("ArrowDown");
+  await expect(levels.getByRole("menuitemradio")).toHaveCount(10);
+  await expect(levels.getByRole("menuitemradio", { name: "10" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await expect(levels).toHaveCount(0);
+  await expect(outlineLevel).toBeFocused();
+  await outlineLevel.click();
+  await levels.getByRole("menuitemradio", { name: "2", exact: true }).click();
   await expect(child).toBeHidden();
   await tools.getByRole("button", { name: "Promote Outline Level" }).click();
   await expect(child).toBeVisible();
@@ -410,13 +424,25 @@ test("Writer Navigator context commands share heading undo and the persistent ou
   const levelMenu = context.getByRole("menuitem", { name: "Show Up to Outline Level" });
   await levelMenu.click();
   await context.getByRole("menuitemradio", { name: "1", exact: true }).click();
-  const level = navigator.getByRole("combobox", { name: "Show Up to Outline Level" });
-  await expect(level).toHaveValue("1");
+  const level = navigator.getByRole("button", { name: "Show Up to Outline Level" });
+  await expect(level).toBeVisible({ timeout: 2000 });
+  await level.click();
+  await expect(page.getByRole("menuitemradio", { name: "1", exact: true })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.keyboard.press("Escape");
   await expect(section).toBeHidden();
   await page.reload({ waitUntil: "domcontentloaded" });
   await editor.click();
   await page.keyboard.press("F5");
-  await expect(level).toHaveValue("1");
+  await expect(level).toBeVisible({ timeout: 2000 });
+  await level.click();
+  await expect(page.getByRole("menuitemradio", { name: "1", exact: true })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.keyboard.press("Escape");
   const headings = navigator.getByRole("treeitem", { name: "Headings", exact: true });
   await headings.click({ button: "right" });
   await levelMenu.click();

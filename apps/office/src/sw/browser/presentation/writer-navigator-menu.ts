@@ -11,11 +11,37 @@ import {
 } from "../../source/uibase/utlui/navicfg";
 
 /** Original outline level choices, shared by the toolbar and context menu. */
-export const navigatorOutlineLevels = Array.from(
+const navigatorOutlineLevels = Array.from(
   { length: MAX_NAVIGATOR_OUTLINE_LEVEL },
   /** Converts a zero-based index to its visible level. @param _ - Unallocated entry. @param index - Level index. @returns Visible outline level. */
   (_, index) => index + 1,
 );
+
+/** Shares the heading depth choices of headingsmenu and the tree submenu.
+ * @param current - Maximum visible depth.
+ * @param setOutlineLevel - Shared Navigator action.
+ * @param offset - The context menu reserves ids 101 through 110.
+ * @returns Radio items in native order.
+ */
+export function outlineLevelItems(
+  current: number,
+  setOutlineLevel: (level: number) => void,
+  offset = 0,
+): PopupMenuItemPlacement[] {
+  return navigatorOutlineLevels.map(
+    /** Projects one native outline level. @param level - Visible outline level. @returns Menu item. */
+    (level) => ({
+      kind: "local",
+      id: String(offset + level),
+      label: String(level),
+      semantics: "radio",
+      checked: current === level,
+      activate:
+        /** Applies the maximum visible depth through the shared UI path. @returns Nothing. */ () =>
+          setOutlineLevel(level),
+    }),
+  );
+}
 
 /** Represented context menu placement with its native row admission. */
 interface NavigatorMenuOptions {
@@ -336,19 +362,7 @@ export function getWriterNavigatorMenuItems(
       kind: "submenu",
       id: "1",
       label: label("outline-level", "Show Up to Outline Level"),
-      items: navigatorOutlineLevels.map(
-        /** Projects one native outline level. @param level - Visible outline level. @returns Menu item. */
-        (level) => ({
-          kind: "local",
-          id: String(100 + level),
-          label: String(level),
-          semantics: "radio",
-          checked: tree.GetOutlineLevel() === level,
-          activate:
-            /** Applies the maximum visible depth through the shared UI path. @returns Nothing. */ () =>
-              setOutlineLevel(level),
-        }),
-      ),
+      items: outlineLevelItems(tree.GetOutlineLevel(), setOutlineLevel, 100),
     });
   items.push(
     { kind: "separator" },

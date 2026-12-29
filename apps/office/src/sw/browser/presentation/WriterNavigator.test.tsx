@@ -576,7 +576,7 @@ it("retains native Navigator expansion and activates live headings, tables and b
     );
     const navigator = screen.getByRole("dialog", { name: "Navigator" });
     const contents = within(navigator).getByRole("tree", { name: "Document content" });
-    const level = within(navigator).getByRole("combobox", { name: "Show Up to Outline Level" });
+    const level = within(navigator).getByRole("button", { name: "Show Up to Outline Level" });
     expect(within(contents).getByRole("treeitem", { name: "Chapter title" })).toHaveAttribute(
       "aria-level",
       "2",
@@ -585,7 +585,8 @@ it("retains native Navigator expansion and activates live headings, tables and b
       "aria-level",
       "3",
     );
-    fireEvent.change(level, { target: { value: "1" } });
+    fireEvent.click(level);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "1" }));
     expect(within(contents).queryByRole("treeitem", { name: "Chapter details" })).toBeNull();
     fireEvent.click(within(contents).getByRole("treeitem", { name: "Headings" }));
     fireEvent.click(within(navigator).getByRole("button", { name: "Close Navigator" }));
@@ -599,9 +600,13 @@ it("retains native Navigator expansion and activates live headings, tables and b
       "aria-expanded",
       "false",
     );
-    expect(level).toHaveValue("1");
+    fireEvent.click(level);
+    const checkedLevel = screen.getByRole("menuitemradio", { name: "1", checked: true });
+    fireEvent.keyDown(checkedLevel, { key: "Escape" });
+    expect(level).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(within(contents).getByRole("treeitem", { name: "Headings" }));
-    fireEvent.change(level, { target: { value: "10" } });
+    fireEvent.click(level);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "10" }));
     fireEvent.doubleClick(within(contents).getByRole("treeitem", { name: "Chapter details" }));
     expect(shell.GetCursor().GetPoint().GetNode()).toBe(second);
     fireEvent.doubleClick(within(contents).getByRole("treeitem", { name: "Summary table" }));
@@ -790,7 +795,7 @@ it("runs the native Navigator context actions for outline branches and bookmark 
     }
     const chapter = navigator.getByRole("treeitem", { name: "Chapter" });
     const headings = navigator.getByRole("treeitem", { name: "Headings" });
-    const depth = navigator.getByRole("combobox", { name: "Show Up to Outline Level" });
+    const depth = navigator.getByRole("button", { name: "Show Up to Outline Level" });
 
     fireEvent.contextMenu(chapter);
     expect(
@@ -823,9 +828,13 @@ it("runs the native Navigator context actions for outline branches and bookmark 
     const depthOne = context().getByRole("menuitemradio", { name: "1" });
     fireEvent.click(depthOne);
     expect(tree.GetOutlineLevel()).toBe(1);
-    expect(depth).toHaveValue("1");
+    fireEvent.click(depth);
+    const checkedLevel = screen.getByRole("menuitemradio", { name: "1", checked: true });
+    fireEvent.keyDown(checkedLevel, { key: "Escape" });
+    expect(depth).toHaveAttribute("aria-expanded", "false");
     expect(navigator.queryByRole("treeitem", { name: "Section" })).toBeNull();
-    fireEvent.change(depth, { target: { value: "2" } });
+    fireEvent.click(depth);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "2" }));
     expect(navigator.getByRole("treeitem", { name: "Section" })).toBeVisible();
 
     fireEvent.contextMenu(navigator.getByRole("treeitem", { name: "Reference table" }));

@@ -2,12 +2,16 @@
 import {
   categoryIcons,
   RootIcon,
+  OutlineLevelsIcon,
   RemoveIcon,
   PromoteIcon,
   DemoteIcon,
   MoveUpIcon,
   MoveDownIcon,
 } from "./writer-navigator-icons";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
+import { useToolbarMenu } from "../../../framework/browser/presentation/use-toolbar-menu";
+import { officeToolbarMenuButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
 import { SfxStringItem } from "../../../svl/source/items/stritem";
 import { getWriterSlotId } from "../../sdi/swriter";
 import { ChevronDown, ChevronRight, EyeOff, LockKeyhole, Pencil, X } from "lucide-react";
@@ -38,7 +42,7 @@ import { WriterNavigatorNavigation } from "./WriterNavigatorNavigation";
 import { getRows, expandAncestors, type NavigatorRow } from "./writer-navigator-rows";
 import { WriterNavigatorRename } from "./WriterNavigatorRename";
 import { queueWriterCursorReveal } from "./writer-cursor-reveal";
-import { getWriterNavigatorMenuItems, navigatorOutlineLevels } from "./writer-navigator-menu";
+import { getWriterNavigatorMenuItems, outlineLevelItems } from "./writer-navigator-menu";
 
 const headingKeys = new Map<string, SwNavigatorHeadingCommand>([
   ["ArrowLeft", "promote"],
@@ -91,6 +95,8 @@ export function WriterNavigator({
     /** Restores the native configuration before building the tree. @returns Initial outline depth. */
     () => tree.GetOutlineLevel(),
   );
+  const levels = useToolbarMenu();
+  if (!visible && levels.position) levels.close();
   const root = tree.GetRootType();
   const [popup, setPopup] = useState<
     | {
@@ -694,6 +700,7 @@ export function WriterNavigator({
   }
 
   const title = label("title", "Navigator");
+  const levelsTitle = label("outline-level", "Show Up to Outline Level");
   return (
     <section
       aria-label={title}
@@ -766,30 +773,49 @@ export function WriterNavigator({
         >
           <RootIcon />
         </button>
-        <select
-          value={outlineLevel}
-          aria-label={label("outline-level", "Show Up to Outline Level")}
-          title={label("outline-level", "Show Up to Outline Level")}
-          className="rounded border border-slate-300 px-1 text-sm"
-          onChange={
-            /** Sets the original maximum outline level. @param event - Level choice. @returns Nothing. */
-            (event) => changeOutlineLevel(Number(event.currentTarget.value))
+        <button
+          type="button"
+          aria-label={levelsTitle}
+          title={levelsTitle}
+          className={officeToolbarMenuButtonClassName}
+          {...levels.triggerProps}
+          onKeyDown={
+            /** Opens the native menu from a focused toolbar button. @param event - Toolbar key. @returns Nothing. */
+            (event) => {
+              if (
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.nativeEvent.isComposing ||
+                !["ArrowDown", "ArrowUp"].includes(event.key)
+              )
+                return;
+              event.preventDefault();
+              levels.open(event.currentTarget, false);
+            }
           }
         >
-          {outlineLevel === 0 && (
-            <option hidden value={0}>
-              0
-            </option>
+          <OutlineLevelsIcon />
+          <ToolboxDropdownArrow />
+        </button>
+        {visible &&
+          levels.position &&
+          createPortal(
+            <CommandPopupMenu
+              ariaLabel={levelsTitle}
+              position={levels.position}
+              commandSource={commandSource}
+              getCommandResource={
+                /** Resolves command labels for the Navigator popup. @param url - Command URL. @returns Display resource. */
+                (url) => selectWriterPopupCommandResource(localization, url)
+              }
+              items={outlineLevelItems(outlineLevel, changeOutlineLevel)}
+              onClose={levels.close}
+              resolveArguments={resolveArguments}
+            />,
+            document.body,
           )}
-          {navigatorOutlineLevels.map(
-            /** Presents one original heading depth. @param level - Maximum depth. @returns Entry. */
-            (level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ),
-          )}
-        </select>
       </div>
       {/* Keep the first click on a heading from shifting its row during double-click. */}
       <div
