@@ -1,10 +1,11 @@
 ---
 id: "202612291434-K5BDGK"
 title: "Align Calc Format Cells keyboard navigation and compact layout"
-status: "DOING"
+result_summary: "Align Calc Format Cells tab shortcuts and compact dialog scrolling"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "415be5d3799c9e83388cbbc91ef2b6ff712e738c"
   findings:
     - "Passed 20 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "415be5d3799c9e83388cbbc91ef2b6ff712e738c"
+  message: "🐛 K5BDGK code: Align Calc Format Cells tab shortcuts and compact dialog scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: Validate Calc Format Cells geometry and keyboard navigation against the native notebook."
+  -
+    author: "CODER"
+    body: "Verified: Passed 20 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 20 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T14:37:55.478Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 20 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T14:36:43.294Z"
+doc_updated_at: "2026-12-29T14:37:55.479Z"
 doc_updated_by: "CODER"
 description: "Audit connected Format Cells pages for clipped fields, unreachable actions, cross-page scroll and tab handling. Repair confirmed mismatches and verify existing formatting behavior."
 sections:
