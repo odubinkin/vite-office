@@ -289,7 +289,18 @@ export class CalcViewport {
     for (const axis of [0, 1] as const) {
       const horizontal = axis === 0;
       const freeze = horizontal ? frozenColumns : frozenRows;
-      if (freeze && target[axis] <= freeze.last) continue;
+      if (freeze && target[axis] <= freeze.last) {
+        // AlignToCursor scrolls the outgoing pane up to the freeze boundary
+        // before activating the fixed pane. Travel within it leaves the other pane alone.
+        if (horizontal && part & 1) {
+          this.horizontalAnchor = undefined;
+          x = 0;
+        } else if (!horizontal && part & 2) {
+          this.verticalAnchor = undefined;
+          y = 0;
+        }
+        continue;
+      }
       const leading = horizontal
         ? !right && this.current.splitColumns
         : !bottom && this.current.splitRows;

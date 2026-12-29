@@ -254,3 +254,23 @@ test("Calc scrolls the live editor inside frozen rows", /** Checks frozen view b
     grid.locator('[data-calc-column="5"][data-calc-row="0"]'),
   );
 });
+
+for (const horizontal of [true, false]) {
+  test(`Calc returns the moving pane to the divider when Shift+${horizontal ? "Left" : "Up"} enters frozen cells`, /** Checks alignment before the active pane changes. @param fixtures - Browser fixture. @param fixtures.page - Sheet window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { grid, corner } = await openFrozenGrid(page);
+    const start = grid.locator('[data-calc-column="5"][data-calc-row="10"]');
+    await start.click();
+    const fixed = await corner.boundingBox();
+    await grid.evaluate((element, across) => {
+      if (across) element.scrollLeft += 1000;
+      else element.scrollTop += 400;
+    }, horizontal);
+    await expect(start).toHaveCount(0);
+    await page.keyboard.press(horizontal ? "Shift+ArrowLeft" : "Shift+ArrowUp");
+    await expect(start).toBeInViewport({ timeout: 2500 });
+    await expect(start).toHaveAttribute("aria-selected", "true");
+    expect(await corner.boundingBox()).toEqual(fixed);
+  });
+}

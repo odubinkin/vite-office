@@ -874,3 +874,22 @@ it("centers position box jumps only on axes outside the pane", /** Checks exact 
   cleanup();
   session.Close();
 });
+
+it("realigns only when selection enters the frozen rows from the scrolling pane", /** Checks the outgoing pane independently of the selected endpoint. @returns Nothing. */ () => {
+  const { session, c, dispatch } = fixture(540, 342);
+  c.Select(2, 2);
+  dispatch.Execute(".uno:FreezePanes");
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  act(() => c.ScrollByCells(0, 10));
+  expect(c.viewport.firstRow).toBe(12);
+  fireEvent.keyDown(grid, { key: "ArrowUp", shiftKey: true });
+  expect(c.viewport.firstRow).toBe(2);
+  expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_TOPRIGHT);
+  act(() => c.ScrollByCells(0, 10));
+  fireEvent.keyDown(grid, { key: "ArrowUp", shiftKey: true });
+  expect(c.viewport.firstRow).toBe(12);
+  expect(c.Address()).toBe("C3");
+  cleanup();
+  session.Close();
+});
