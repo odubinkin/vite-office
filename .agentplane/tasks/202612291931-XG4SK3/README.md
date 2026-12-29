@@ -1,10 +1,11 @@
 ---
 id: "202612291931-XG4SK3"
 title: "Review Writer viewport when resizing table rows and columns"
-status: "DOING"
+result_summary: "Reveal the Writer caret at keyboard table sizing limits"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "781f17d6e479eded3a38a1a59de69358d3ed02c5"
   findings:
     - "Passed 52 targeted tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "781f17d6e479eded3a38a1a59de69358d3ed02c5"
+  message: "🐛 XG4SK3 code: Reveal the Writer caret at keyboard table sizing limits"
 comments:
   -
     author: "CODER"
     body: "Start: Reveal the active Writer table caret when a consumed keyboard size request reaches a geometry limit without a document change. Reuse existing viewport logic, preserve history and pointer drags, and verify row and column boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Passed 52 targeted tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 52 targeted tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:38:59.143Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 52 targeted tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:38:07.177Z"
+doc_updated_at: "2026-12-29T19:38:59.143Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer table size commands and history with upstream cursor reveal and view locking. Correct verified differences and protect interactive drag behavior."
 sections:
