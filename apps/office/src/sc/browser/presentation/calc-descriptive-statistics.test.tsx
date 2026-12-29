@@ -211,6 +211,7 @@ it("retains the original write order when picking a destination inside the input
   const target = screen.getByRole("gridcell", { name: /^A1(?: |$)/u });
   fireEvent.pointerDown(target, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(target, { pointerId: 1, button: 0 });
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   expect(dialog.getByRole("textbox", { name: "Results to:" })).toHaveValue("$A$1");
   expect(dialog.getByRole("textbox", { name: "Results to:" })).toHaveFocus();
   fireEvent.click(dialog.getByRole("button", { name: "OK" }));

@@ -1,5 +1,6 @@
 /** @fileoverview Shared input and output reference fields for native Calc statistics dialogs. */
 import { useRef, useState, type Ref } from "react";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { ScRange } from "../../../inc/address";
 import type {
   ScStatisticsInputOutputDialog,
@@ -35,7 +36,9 @@ export function useStatisticsReferenceFields(
   onReference: (range: ScRange | undefined) => void,
   redraw: () => void,
 ) {
-  const [collapsed, setCollapsed] = useState<ReferenceField>();
+  const [manual, setCollapsed] = useState<ReferenceField>();
+  const [temporary, setTemporary] = useState<ReferenceField>();
+  const collapsed = manual ?? temporary;
   const active = useRef<ReferenceField>("output");
   const edits = useRef<Partial<Record<ReferenceField, HTMLInputElement | null>>>({});
 
@@ -57,14 +60,15 @@ export function useStatisticsReferenceFields(
     /** Applies a native grid reference to the active edit. @param range - Picked range. @returns Nothing. */
     (range) => {
       const field = active.current;
+      if (!range.aStart.equals(range.aEnd)) setTemporary(field);
       if (model instanceof ScStatisticsTwoVariableDialog) {
         if (field !== "input") model.SetReference(field, range);
       } else if (field === "input" || field === "output") model.SetReference(field, range);
       UpdateReference(field);
     },
-    /** Reopens the original modeless window and restores field focus. @returns Nothing. */
+    /** Ends only automatic collapse, preserving explicit RefButton activation. @returns Nothing. */
     () => {
-      setCollapsed(undefined);
+      setTemporary(undefined);
       edits.current[active.current]?.focus({ preventScroll: true });
     },
   );
@@ -82,56 +86,50 @@ export function useStatisticsReferenceFields(
     return (
       <div
         hidden={!!collapsed && collapsed !== field}
-        className={collapsed && collapsed !== field ? "hidden" : "flex items-end gap-2"}
+        onFocus={
+          /** Both the edit and its reference button select the same field. @returns Nothing. */
+          () => {
+            active.current = field;
+            const edit = edits.current[field];
+            edit?.setSelectionRange(0, edit.value.length);
+          }
+        }
       >
-        <label className="grow">
-          {fields[field][0]}
-          <input
-            value={value ?? ""}
-            autoFocus={field === "output"}
-            className="office-input block w-full"
-            ref={
-              /** Retains the original reference edit. @param input - Native edit element. @returns Nothing. */
-              (input) => {
-                edits.current[field] = input;
-              }
-            }
-            onFocus={
-              /** Activates the original field and selects the existing text. @param event - Edit focus. @returns Nothing. */
-              (event) => {
-                active.current = field;
-                event.currentTarget.select();
-              }
-            }
-            onChange={
-              /** Updates the original referenced area. @param event - Range edit. @returns Nothing. */
-              (event) => {
-                active.current = field;
-                const value = event.currentTarget.value;
-                if (model instanceof ScStatisticsTwoVariableDialog) {
-                  if (field !== "input") model.SetText(field, value);
-                } else if (field === "input" || field === "output") model.SetText(field, value);
-                UpdateReference(field);
-              }
-            }
-          />
-        </label>
-        <button
-          type="button"
-          className="office-dialog-secondary"
-          aria-label={collapsed ? "Expand dialog" : fields[field][1]}
-          aria-expanded={!collapsed}
-          onClick={
-            /** Switches the original active ref edit and button state. @returns Nothing. */
-            () => {
-              active.current = field;
-              setCollapsed(collapsed ? undefined : field);
-              edits.current[field]?.focus({ preventScroll: true });
-            }
+        <ScReferenceRow
+          collapsed={collapsed === field}
+          label={collapsed ? "Expand dialog" : fields[field][1]}
+          onCollapse={
+            /** Toggles the explicit picker. @param shrink - New state. @returns Nothing. */ (
+              shrink,
+            ) => setCollapsed(shrink ? field : undefined)
           }
         >
-          {collapsed ? "↕" : "↖"}
-        </button>
+          <label className="grow">
+            {fields[field][0]}
+            <input
+              value={value ?? ""}
+              autoFocus={field === "output"}
+              className="office-input block w-full"
+              ref={
+                /** Retains the original reference edit. @param input - Native edit element. @returns Nothing. */
+                (input) => {
+                  edits.current[field] = input;
+                }
+              }
+              onChange={
+                /** Updates the original referenced area. @param event - Range edit. @returns Nothing. */
+                (event) => {
+                  active.current = field;
+                  const value = event.currentTarget.value;
+                  if (model instanceof ScStatisticsTwoVariableDialog) {
+                    if (field !== "input") model.SetText(field, value);
+                  } else if (field === "input" || field === "output") model.SetText(field, value);
+                  UpdateReference(field);
+                }
+              }
+            />
+          </label>
+        </ScReferenceRow>
       </div>
     );
   }

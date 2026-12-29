@@ -53,7 +53,7 @@ export function ScStatisticsInputOutputDialog({
       role="dialog"
       aria-label={title}
       aria-modal="false"
-      className="office-dialog-panel fixed right-6 top-36 z-[60] w-[27rem] max-w-[calc(100vw-2rem)]"
+      className="office-dialog-panel fixed right-4 top-24 z-[60] w-[27rem] max-w-[calc(100vw-2rem)]"
       onSubmit={
         /** Applies the original OK action. @param event - Native form event. @returns Nothing. */
         (event) => {

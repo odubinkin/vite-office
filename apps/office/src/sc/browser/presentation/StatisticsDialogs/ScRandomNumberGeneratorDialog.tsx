@@ -1,5 +1,6 @@
 /** @fileoverview Modeless browser presentation of the native Calc Random Number Generator. */
 import { useReducer, useRef, useState, type Ref } from "react";
+import { ScReferenceRow } from "../ScReferenceRow";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
 import {
@@ -35,20 +36,23 @@ export function ScRandomNumberGeneratorDialog({
     (sequence: number) => sequence + 1,
     0,
   );
-  const [collapsed, setCollapsed] = useState(false);
+  const [manual, setCollapsed] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const collapsed = manual || dragging;
   const edit = useRef<HTMLInputElement>(null);
   useStatisticsReferenceInput(
     referenceInput,
     model.document,
     /** Updates the original active reference with the grid gesture. @param range - Selected area. @returns Nothing. */
     (range) => {
+      if (!range.aStart.equals(range.aEnd)) setDragging(true);
       model.SetReference(range);
       onReference(range);
       redraw();
     },
     /** Reopens the original child and restores the reference edit. @returns Nothing. */
     () => {
-      setCollapsed(false);
+      setDragging(false);
       edit.current?.focus({ preventScroll: true });
     },
   );
@@ -60,7 +64,7 @@ export function ScRandomNumberGeneratorDialog({
       role="dialog"
       aria-label={title}
       aria-modal="false"
-      className="office-dialog-panel fixed right-6 top-36 z-[60] w-[32rem] max-w-[calc(100vw-2rem)]"
+      className="office-dialog-panel fixed right-4 top-24 z-[60] w-[32rem] max-w-[calc(100vw-2rem)]"
       onKeyDown={
         /** Closes the reference edit or the child when Escape is pressed. @param event - Keyboard event. @returns Nothing. */ (
           event,
@@ -84,39 +88,38 @@ export function ScRandomNumberGeneratorDialog({
       <div className="office-dialog-body flex flex-col gap-3">
         <fieldset className={groupClass}>
           <legend>Data</legend>
-          <div className="flex items-end gap-2">
-            <label className="grow">
-              Cell range:
-              <input
-                ref={edit}
-                autoFocus
-                className="office-input block w-full"
-                value={model.rangeText}
-                onChange={
-                  /** Accepts native worksheet range spelling. @param event - Range edit. @returns Nothing. */ (
-                    event,
-                  ) => {
-                    model.SetRangeText(event.currentTarget.value);
-                    onReference(model.range);
-                    redraw();
-                  }
-                }
-              />
-            </label>
-            <button
-              type="button"
-              className="office-dialog-secondary"
-              aria-label={collapsed ? "Expand dialog" : "Select cell range"}
-              aria-expanded={!collapsed}
-              onClick={
-                /** Toggles the original reference button display. @returns Nothing. */ () => {
-                  setCollapsed(!collapsed);
-                  edit.current?.focus({ preventScroll: true });
-                }
+          <div
+            onFocus={
+              /** Selects the range when its edit or button gains focus. @returns Nothing. */ () => {
+                const field = edit.current;
+                field?.setSelectionRange(0, field.value.length);
               }
+            }
+          >
+            <ScReferenceRow
+              collapsed={collapsed}
+              label={collapsed ? "Expand dialog" : "Select cell range"}
+              onCollapse={setCollapsed}
             >
-              {collapsed ? "↕" : "↖"}
-            </button>
+              <label className="grow">
+                Cell range:
+                <input
+                  ref={edit}
+                  autoFocus
+                  className="office-input block w-full"
+                  value={model.rangeText}
+                  onChange={
+                    /** Accepts native worksheet range spelling. @param event - Range edit. @returns Nothing. */ (
+                      event,
+                    ) => {
+                      model.SetRangeText(event.currentTarget.value);
+                      onReference(model.range);
+                      redraw();
+                    }
+                  }
+                />
+              </label>
+            </ScReferenceRow>
           </div>
         </fieldset>
         {!collapsed && (

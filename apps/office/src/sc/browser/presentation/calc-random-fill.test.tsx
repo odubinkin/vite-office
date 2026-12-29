@@ -144,6 +144,7 @@ it("keeps Apply modeless while validating and picking a worksheet range", /** Ch
   const target = screen.getByRole("gridcell", { name: /^B2(?: |$)/u });
   fireEvent.pointerDown(target, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(target, { pointerId: 1, button: 0 });
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   expect(range).toHaveValue("$Sheet1.$B$2");
   fireEvent.click(dialog.getByRole("checkbox", { name: "Enable custom seed" }));
   spin(dialog, "Seed:", 16);

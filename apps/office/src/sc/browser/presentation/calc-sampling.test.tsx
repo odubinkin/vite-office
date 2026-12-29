@@ -156,6 +156,7 @@ it("crops the output area, couples the random checkboxes and applies their origi
   const target = screen.getByRole("gridcell", { name: /^C2(?: |$)/u });
   fireEvent.pointerDown(target, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(target, { pointerId: 1, button: 0 });
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   expect(dialog.getByRole("textbox", { name: "Results to:" })).toHaveValue("$C$2");
   fireEvent.click(dialog.getByRole("button", { name: "OK" }));
   expect(values(doc, 2, 1, 4)).toEqual([11, 12, 13, 14]);

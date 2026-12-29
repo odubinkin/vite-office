@@ -235,6 +235,7 @@ it("commits the active second variable from the grid and cancels the original ch
   const target = screen.getByRole("gridcell", { name: /^B1(?: |$)/u });
   fireEvent.pointerDown(target, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(target, { pointerId: 1, button: 0 });
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   const variable = dialog.getByRole("textbox", { name: "Variable 2 range:" });
   expect(variable).toHaveValue("$Sheet1.$B$1");
   expect(variable).toHaveFocus();
@@ -342,6 +343,7 @@ it("ports the pinned Chi-Square Test of Independence report", /** Runs the origi
   const target = screen.getByRole("gridcell", { name: /^F1(?: |$)/u });
   fireEvent.pointerDown(target, { pointerId: 1, button: 0 });
   fireEvent.pointerUp(target, { pointerId: 1, button: 0 });
+  fireEvent.click(dialog.getByRole("button", { name: "Expand dialog" }));
   expect(dialog.getByRole("textbox", { name: "Results to:" })).toHaveValue("$F$1");
   fireEvent.click(dialog.getByRole("button", { name: "OK" }));
   checkLabels(doc, [chiSquareTitle, "Alpha", "df", "P-value", "Test Statistic", "Critical Value"]);

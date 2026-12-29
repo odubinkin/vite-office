@@ -41,6 +41,7 @@ export function ScReferenceRow({ children, collapsed, label, disabled, onCollaps
           type="button"
           className="office-dialog-secondary col-start-[-2] row-start-1 inline-flex size-10 shrink-0 items-center justify-center !p-0"
           aria-label={label}
+          aria-expanded={!collapsed}
           title={label}
           disabled={disabled}
           onClick={toggle}

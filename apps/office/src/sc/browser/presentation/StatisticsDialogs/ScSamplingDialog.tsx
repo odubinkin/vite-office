@@ -46,7 +46,7 @@ export function ScSamplingDialog({
       role="dialog"
       aria-label="Sampling"
       aria-modal="false"
-      className="office-dialog-panel fixed right-6 top-36 z-[60] w-[31rem] max-w-[calc(100vw-2rem)]"
+      className="office-dialog-panel fixed right-4 top-24 z-[60] w-[31rem] max-w-[calc(100vw-2rem)]"
       onSubmit={
         /** Accepts the original Sampling configuration. @param event - Dialog submit. @returns Nothing. */
         (event) => {

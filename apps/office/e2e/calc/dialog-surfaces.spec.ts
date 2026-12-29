@@ -1040,3 +1040,77 @@ test("Calc Goal Seek selects reference text and keeps compact fields usable", /*
   await page.keyboard.press("Escape");
   await expect(dialog.getByRole("textbox", { name: /^Target value/ })).toBeFocused();
 });
+
+for (const [title, field, picker] of [
+  ["Analysis of Variance (ANOVA)", "Input range:", "Select input range"],
+  ["Correlation", "Input range:", "Select input range"],
+  ["Covariance", "Input range:", "Select input range"],
+  ["Moving Average", "Input range:", "Select input range"],
+  ["Exponential Smoothing", "Input range:", "Select input range"],
+  ["Test of Independence (Chi-Square)", "Input range:", "Select input range"],
+  ["z-test", "Variable 2 range:", "Select Variable 2 range"],
+  ["Paired t-test", "Variable 2 range:", "Select Variable 2 range"],
+  ["Descriptive Statistics", "Input range:", "Select input range"],
+  ["F-test", "Variable 2 range:", "Select Variable 2 range"],
+  ["Sampling", "Input range:", "Select input range"],
+  ["Random Number Generator", "Cell range:", "Select cell range"],
+] as const) {
+  test(`Calc statistics picker in ${title} keeps manual and temporary selection distinct`, /** Checks the connected dialog, grid picking and compact controls. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const random = title === "Random Number Generator";
+    if (random) {
+      await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+      await page.getByRole("menuitem", { name: /^Fill Cells/ }).click({ timeout: 2000 });
+      await page.getByRole("menuitem", { name: /Random/i }).click({ timeout: 2000 });
+    } else {
+      await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Statistics", exact: true }).click();
+      await page
+        .getByRole("menuitem", {
+          name: title.includes("Chi-Square")
+            ? /chi-square test/i
+            : new RegExp(title.split(" (")[0] ?? title, "i"),
+        })
+        .click({ timeout: 2000 });
+    }
+    const dialog = page.getByRole("dialog", { name: title, exact: true });
+    const input = dialog.getByRole("textbox", { name: field, exact: true });
+    const select = dialog.getByRole("button", { name: picker });
+    const b2 = page.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+    const d4 = page.getByRole("gridcell", { name: /^D4(?:\s|$)/ });
+    await select.click({ timeout: 2200 });
+    await d4.dragTo(b2);
+    await expect(input).toHaveValue("$Sheet1.$B$2:$D$4", { timeout: 2000 });
+    const expand = dialog.getByRole("button", { name: "Expand dialog" });
+    await expect(expand).toBeVisible({ timeout: 1600 });
+    await expect(expand.locator("svg")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(input).toBeFocused();
+    await expect(select).toBeVisible();
+    if (!random) {
+      const output = dialog.getByRole("textbox", { name: "Results to:" });
+      await dialog.getByRole("button", { name: "Select output range" }).focus();
+      await d4.hover();
+      await page.mouse.down();
+      try {
+        await b2.hover();
+        await expect(expand).toBeVisible({ timeout: 1600 });
+      } finally {
+        await page.mouse.up();
+      }
+      await expect(expand).toBeHidden();
+      await expect(output).toHaveValue("$B$2", { timeout: 1800 });
+      await expect(output).toBeFocused();
+      await expect(input).toHaveValue("$Sheet1.$B$2:$D$4");
+    }
+    for (const [width, height] of dialogSizes) {
+      await page.setViewportSize({ width, height });
+      await checkSettings(dialog);
+      expect((await input.boundingBox())?.width).toBeGreaterThan(115);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+}
