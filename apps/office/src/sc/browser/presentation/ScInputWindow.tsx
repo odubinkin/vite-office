@@ -62,6 +62,16 @@ const FormulaEqual = glyph(equalImage);
 export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | null {
   const { inputWindow, lines = FORMULA_BAR_MIN_LINES } = props;
   const input = useRef<HTMLTextAreaElement>(null);
+  const active = inputWindow?.IsInputActive();
+  useLayoutEffect(
+    /** Display inactive cell text from its beginning after editing. @returns Nothing. */ () => {
+      if (!active && input.current) {
+        input.current.scrollTop = 0;
+        input.current.scrollLeft = 0;
+      }
+    },
+    [active],
+  );
   const previousLines = useRef(lines);
   useLayoutEffect(
     /** Restores the top edit view after resizing without changing the native selection. @returns Nothing. */ () => {
@@ -75,7 +85,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
   if (inputWindow && !inputWindow.IsVisible()) return null;
   const expanded = lines > FORMULA_BAR_MIN_LINES;
   // ScTextWnd sets the active EditEngine paper width to the output area even at one line.
-  const wrap = expanded || inputWindow?.IsInputActive();
+  const wrap = expanded || active;
   const overflowY = lines > 2 ? "scroll" : "hidden";
   const colored = Boolean(props.rangeFinderRuns?.length);
   const inputHeight = 32 + (lines - FORMULA_BAR_MIN_LINES) * FORMULA_BAR_LINE_HEIGHT;

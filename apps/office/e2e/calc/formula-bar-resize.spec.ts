@@ -193,3 +193,36 @@ test("Calc mirrors input line selection across colored formula references", /** 
     .poll(() => surface.evaluate(() => CSS.highlights.has("calc-input-selection")))
     .toBe(false);
 });
+
+for (const multi of [true, false]) {
+  test(`Calc input line focus follows the end of a ${multi ? "multiline" : "wrapped"} cell draft`, /** Checks switching from cell editing, returning to the grid and reopening. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 630 });
+    await page.goto("/calc");
+    const line = page.getByRole("textbox", { name: "Input line" });
+    const grid = page.getByRole("grid");
+    const text = (multi ? "one\n" : "long text ").repeat(30) + "Last";
+    await line.fill(text);
+    await line.press("Enter");
+    await page.keyboard.press("ArrowUp");
+    await expect(line).toHaveValue(text);
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused();
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press("Control+Shift+F2");
+    await expect(line).toBeFocused({ timeout: 2000 });
+    await expect(line).toHaveJSProperty("selectionStart", text.length);
+    await expect(line).toHaveJSProperty("selectionEnd", text.length);
+    const remaining = () => line.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+    await expect.poll(remaining, { timeout: 1800 }).toBeLessThanOrEqual(6);
+    await page.keyboard.type("!");
+    await expect(line).toHaveValue(text + "!");
+    await line.press("Escape");
+    await expect(grid).toBeFocused();
+    await expect(line).toHaveValue(text);
+    await expect(line).toHaveJSProperty("scrollTop", 0, { timeout: 1800 });
+    await expect(line).toHaveJSProperty("scrollLeft", 0, { timeout: 1800 });
+  });
+}

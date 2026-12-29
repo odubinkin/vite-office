@@ -185,6 +185,14 @@ export function focusCellInput(
   if (input.dataset.calcComposing) return true;
   input.focus({ preventScroll: true });
   setCellInputSelection(input, selection);
+  // preventScroll also suppresses revealing the last wrapped line on Ctrl+Shift+F2.
+  if (
+    top &&
+    input instanceof HTMLTextAreaElement &&
+    selection[0] === input.value.length &&
+    selection[1] === selection[0]
+  )
+    input.scrollTop = input.scrollHeight;
   return true;
 }
 
