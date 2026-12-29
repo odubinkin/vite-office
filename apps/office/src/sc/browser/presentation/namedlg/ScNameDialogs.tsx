@@ -11,10 +11,7 @@ import {
 import type { NamePasteResult } from "../../workflows/calc-sheet-workflows";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
-const inputClass = "block w-full rounded border border-slate-300 px-2 py-1";
-const buttonClass = "rounded border border-slate-300 px-3 py-1 disabled:opacity-50";
-const dialogClass =
-  "fixed right-4 top-24 z-50 w-[36rem] max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl";
+const inputClass = "office-dialog-input block w-full";
 
 /** Preserves native row identity across rewrites in the same scope. @param row - Source row. @returns UI key. */
 function rowId(row: Pick<ScRangeNameLine, "scope" | "index">): string {
@@ -225,7 +222,7 @@ export function ScNameManagerDlg({
       ref={panel}
       tabIndex={-1}
       aria-label="Manage Names"
-      className={dialogClass}
+      className="office-dialog-panel fixed right-4 top-24 z-50 w-[36rem]"
       onSubmit={
         /** Submits the "Manage Names" control. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -246,192 +243,198 @@ export function ScNameManagerDlg({
       }
     >
       <DialogHeader title="Manage Names" onClose={onCancel} />
-      {!collapsed && (
-        <NameTable
-          rows={rows}
-          selected={selected}
-          onSelect={
-            /** Applies single or multiple selection and refreshes the name draft. @param key - Selected row identity. @param multiple - Whether to extend selection. @returns Nothing. */ (
-              key,
-              multiple,
-            ) => {
-              const next = selectRows(selected, key, multiple);
-              setSelected(next);
-              setDraft(
-                next.size === 1
-                  ? rows.find(
-                      /** Finds the row retained in the new selection. @param row - Candidate defined-name row. @returns Whether the row is selected. */ (
-                        row,
-                      ) => next.has(rowId(row)),
-                    )
-                  : undefined,
-              );
-              setError("");
-              onReference(undefined);
-            }
-          }
-        />
-      )}
-      {!collapsed && (
-        <label className="block">
-          Name
-          <input
-            className={inputClass}
-            value={draft?.name ?? ""}
-            disabled={!draft}
-            onFocus={
-              /** Ends the active name reference interaction. @returns Nothing. */ () => {
-                rangeActive.current = false;
-              }
-            }
-            onChange={
-              /** Updates `name`. @param event - Browser event. @returns Nothing. */ (event) => {
-                if (draft) update({ ...draft, name: event.target.value });
-              }
-            }
-          />
-        </label>
-      )}
-      <div className="flex items-end gap-2">
-        <label className="min-w-0 flex-1">
-          Range or formula expression
-          <input
-            ref={rangeEdit}
-            className={inputClass}
-            value={draft?.expression ?? ""}
-            disabled={!draft}
-            onFocus={
-              /** Marks the name range editor as active. @returns Nothing. */ () => {
-                rangeActive.current = true;
-              }
-            }
-            onChange={
-              /** Updates `expression`. @param event - Browser event. @returns Nothing. */ (
-                event,
+      <div className="office-dialog-body space-y-3">
+        {!collapsed && (
+          <NameTable
+            rows={rows}
+            selected={selected}
+            onSelect={
+              /** Applies single or multiple selection and refreshes the name draft. @param key - Selected row identity. @param multiple - Whether to extend selection. @returns Nothing. */ (
+                key,
+                multiple,
               ) => {
-                if (draft) update({ ...draft, expression: event.target.value });
+                const next = selectRows(selected, key, multiple);
+                setSelected(next);
+                setDraft(
+                  next.size === 1
+                    ? rows.find(
+                        /** Finds the row retained in the new selection. @param row - Candidate defined-name row. @returns Whether the row is selected. */ (
+                          row,
+                        ) => next.has(rowId(row)),
+                      )
+                    : undefined,
+                );
+                setError("");
+                onReference(undefined);
               }
             }
           />
-        </label>
-        <button
-          type="button"
-          className={buttonClass}
-          aria-label={collapsed ? "Expand" : "Shrink"}
-          disabled={!draft}
-          onClick={
-            /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
-              setCollapsed(!collapsed);
-              rangeEdit.current?.focus();
-            }
-          }
-        >
-          {collapsed ? "▾" : "▴"}
-        </button>
-      </div>
-      {!collapsed && (
-        <>
+        )}
+        {!collapsed && (
           <label className="block">
-            Scope
-            <select
+            Name
+            <input
               className={inputClass}
+              value={draft?.name ?? ""}
               disabled={!draft}
-              value={draft?.scope ?? -1}
               onFocus={
-                /** Clears focus ownership from the name range editor. @returns Nothing. */ () => {
+                /** Ends the active name reference interaction. @returns Nothing. */ () => {
                   rangeActive.current = false;
                 }
               }
               onChange={
-                /** Updates `scope`. @param event - Browser event. @returns Nothing. */ (event) => {
-                  if (draft) update({ ...draft, scope: Number(event.target.value) });
+                /** Updates `name`. @param event - Browser event. @returns Nothing. */ (event) => {
+                  if (draft) update({ ...draft, name: event.target.value });
                 }
               }
-            >
-              {model.editor.scopes.map(
-                /** Renders the `scope` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                  scope,
-                  label,
-                ]) => (
-                  <option key={scope} value={scope}>
-                    {label}
-                  </option>
-                ),
-              )}
-            </select>
+            />
           </label>
-          {error && <p role="alert">{error}</p>}
-          <details>
-            <summary>Range Options</summary>
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              {rangeOptions.map(
-                /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                  flag,
-                  label,
-                ]) => (
-                  <label className="flex gap-2" key={flag}>
-                    <input
-                      type="checkbox"
-                      disabled={!draft}
-                      checked={Boolean((draft?.type ?? 0) & flag)}
-                      onChange={
-                        /** Updates `type`. @param event - Browser event. @returns Nothing. */ (
-                          event,
-                        ) => {
-                          if (draft)
-                            update({
-                              ...draft,
-                              type: event.target.checked ? draft.type | flag : draft.type & ~flag,
-                            });
-                        }
-                      }
-                    />
-                    {label}
-                  </label>
-                ),
-              )}
-            </div>
-          </details>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={/** Reports the dialog result. @returns Nothing. */ () => onRespond("add")}
-            >
-              Add
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!selected.size}
-              onClick={
-                /** Activates the "Delete" control. @returns Nothing. */ () => {
-                  model.Remove(
-                    rows.filter(
-                      /** Collects the selected names for the manager operation. @param row - Candidate name row. @returns Whether the row is selected. */ (
-                        row,
-                      ) => selected.has(rowId(row)),
-                    ),
-                  );
-                  const entries = model.GetRows();
-                  setRows(entries);
-                  setSelected(new Set(entries[0] ? [rowId(entries[0])] : []));
-                  setDraft(entries[0]);
-                  setError("");
-                  onReference(undefined);
+        )}
+        <div className="flex items-end gap-2">
+          <label className="min-w-0 flex-1">
+            Range or formula expression
+            <input
+              ref={rangeEdit}
+              className={inputClass}
+              value={draft?.expression ?? ""}
+              disabled={!draft}
+              onFocus={
+                /** Marks the name range editor as active. @returns Nothing. */ () => {
+                  rangeActive.current = true;
                 }
               }
-            >
-              Delete
-            </button>
-            <button type="button" className={`ml-auto ${buttonClass}`} onClick={onCancel}>
-              Cancel
-            </button>
-            <button className={buttonClass} type="submit" disabled={Boolean(error)}>
-              OK
-            </button>
-          </div>
-        </>
+              onChange={
+                /** Updates `expression`. @param event - Browser event. @returns Nothing. */ (
+                  event,
+                ) => {
+                  if (draft) update({ ...draft, expression: event.target.value });
+                }
+              }
+            />
+          </label>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            aria-label={collapsed ? "Expand" : "Shrink"}
+            disabled={!draft}
+            onClick={
+              /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
+                setCollapsed(!collapsed);
+                rangeEdit.current?.focus();
+              }
+            }
+          >
+            {collapsed ? "▾" : "▴"}
+          </button>
+        </div>
+        {!collapsed && (
+          <>
+            <label className="block">
+              Scope
+              <select
+                className={inputClass}
+                disabled={!draft}
+                value={draft?.scope ?? -1}
+                onFocus={
+                  /** Clears focus ownership from the name range editor. @returns Nothing. */ () => {
+                    rangeActive.current = false;
+                  }
+                }
+                onChange={
+                  /** Updates `scope`. @param event - Browser event. @returns Nothing. */ (
+                    event,
+                  ) => {
+                    if (draft) update({ ...draft, scope: Number(event.target.value) });
+                  }
+                }
+              >
+                {model.editor.scopes.map(
+                  /** Renders the `scope` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                    scope,
+                    label,
+                  ]) => (
+                    <option key={scope} value={scope}>
+                      {label}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+            {error && <p role="alert">{error}</p>}
+            <details>
+              <summary>Range Options</summary>
+              <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
+                {rangeOptions.map(
+                  /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                    flag,
+                    label,
+                  ]) => (
+                    <label className="flex gap-2" key={flag}>
+                      <input
+                        type="checkbox"
+                        disabled={!draft}
+                        checked={Boolean((draft?.type ?? 0) & flag)}
+                        onChange={
+                          /** Updates `type`. @param event - Browser event. @returns Nothing. */ (
+                            event,
+                          ) => {
+                            if (draft)
+                              update({
+                                ...draft,
+                                type: event.target.checked ? draft.type | flag : draft.type & ~flag,
+                              });
+                          }
+                        }
+                      />
+                      {label}
+                    </label>
+                  ),
+                )}
+              </div>
+            </details>
+          </>
+        )}
+      </div>
+      {!collapsed && (
+        <div className="office-dialog-actions">
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            onClick={/** Reports the dialog result. @returns Nothing. */ () => onRespond("add")}
+          >
+            Add
+          </button>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            disabled={!selected.size}
+            onClick={
+              /** Activates the "Delete" control. @returns Nothing. */ () => {
+                model.Remove(
+                  rows.filter(
+                    /** Collects the selected names for the manager operation. @param row - Candidate name row. @returns Whether the row is selected. */ (
+                      row,
+                    ) => selected.has(rowId(row)),
+                  ),
+                );
+                const entries = model.GetRows();
+                setRows(entries);
+                setSelected(new Set(entries[0] ? [rowId(entries[0])] : []));
+                setDraft(entries[0]);
+                setError("");
+                onReference(undefined);
+              }
+            }
+          >
+            Delete
+          </button>
+          <button type="button" className="office-dialog-secondary ml-auto" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="office-dialog-primary" type="submit" disabled={Boolean(error)}>
+            OK
+          </button>
+        </div>
       )}
     </form>
   );
@@ -456,7 +459,7 @@ export function ScNamePasteDlg({
       role="dialog"
       aria-label="Paste Names"
       aria-modal="true"
-      className={dialogClass}
+      className="office-dialog-panel fixed left-1/2 z-50 w-[36rem]"
       onKeyDown={
         /** Handles keyboard input on the "Paste Names" control. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -469,25 +472,27 @@ export function ScNamePasteDlg({
       }
     >
       <DialogHeader title="Paste Names" onClose={onCancel} />
-      <NameTable
-        rows={rows}
-        selected={selected}
-        onSelect={
-          /** Updates the Paste Names selection using the requested selection mode. @param key - Selected row identity. @param multiple - Whether to extend selection. @returns Nothing. */ (
-            key,
-            multiple,
-          ) =>
-            setSelected(
-              /** Creates the next Paste Names selection set. @param current - Previous selection set. @returns New selection set. */ (
-                current,
-              ) => selectRows(current, key, multiple),
-            )
-        }
-      />
-      <div className="flex justify-end gap-2">
+      <div className="office-dialog-body space-y-3">
+        <NameTable
+          rows={rows}
+          selected={selected}
+          onSelect={
+            /** Updates the Paste Names selection using the requested selection mode. @param key - Selected row identity. @param multiple - Whether to extend selection. @returns Nothing. */ (
+              key,
+              multiple,
+            ) =>
+              setSelected(
+                /** Creates the next Paste Names selection set. @param current - Previous selection set. @returns New selection set. */ (
+                  current,
+                ) => selectRows(current, key, multiple),
+              )
+          }
+        />
+      </div>
+      <div className="office-dialog-actions">
         <button
           type="button"
-          className={buttonClass}
+          className="office-dialog-secondary"
           disabled={!rows.length}
           onClick={
             /** Reports the dialog result. @returns Nothing. */ () => onRespond({ kind: "list" })
@@ -497,7 +502,7 @@ export function ScNamePasteDlg({
         </button>
         <button
           type="button"
-          className={buttonClass}
+          className="office-dialog-primary"
           disabled={!selected.size}
           onClick={
             /** Reports the dialog result. @returns Nothing. */ () =>
@@ -513,7 +518,7 @@ export function ScNamePasteDlg({
         >
           Paste
         </button>
-        <button type="button" className={buttonClass} onClick={onCancel}>
+        <button type="button" className="office-dialog-secondary" onClick={onCancel}>
           Close
         </button>
       </div>

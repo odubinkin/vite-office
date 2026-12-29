@@ -93,7 +93,7 @@ export function ScNameDefDlg({
     <form
       role="dialog"
       aria-label="Define Name"
-      className="fixed right-4 top-24 z-50 w-96 max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed right-4 top-24 z-50 w-96"
       onSubmit={
         /** Submits the "Define Name" control. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -115,144 +115,148 @@ export function ScNameDefDlg({
       }
     >
       <DialogHeader title="Define Name" onClose={onCancel} />
-      {!collapsed && (
-        <label className="block">
-          Name
-          <input
-            className="block w-full rounded border px-2 py-1"
-            ref={nameEdit}
-            value={name}
-            onFocus={
-              /** Records focus for the `name` control. @returns Nothing. */ () => {
-                active.current = false;
-              }
-            }
-            onChange={
-              /** Applies a change from the `name` control. @param event - Browser event. @returns Nothing. */ (
-                event,
-              ) => {
-                setName(event.target.value);
-                setError("");
-              }
-            }
-          />
-        </label>
-      )}
-      <div className="flex items-end gap-2">
-        <label className="min-w-0 flex-1">
-          Range or formula expression
-          <input
-            className="block w-full rounded border px-2 py-1"
-            ref={referenceEdit}
-            value={expression}
-            onFocus={
-              /** Records focus for the `expression` control. @returns Nothing. */ () => {
-                active.current = true;
-              }
-            }
-            onChange={
-              /** Applies a change from the `expression` control. @param event - Browser event. @returns Nothing. */ (
-                event,
-              ) => {
-                setExpression(event.target.value);
-                setError("");
-                onReference(undefined);
-              }
-            }
-          />
-        </label>
-        <button
-          type="button"
-          aria-label={collapsed ? "Expand" : "Shrink"}
-          className="rounded border px-2 py-1"
-          onClick={
-            /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
-              setCollapsed(!collapsed);
-              referenceEdit.current?.focus();
-            }
-          }
-        >
-          {collapsed ? "▾" : "▴"}
-        </button>
-      </div>
-      {!collapsed && (
-        <>
+      <div className="office-dialog-body space-y-3">
+        {!collapsed && (
           <label className="block">
-            Scope
-            <select
-              className="block w-full rounded border px-2 py-1"
-              value={scope}
+            Name
+            <input
+              className="office-dialog-input block w-full"
+              ref={nameEdit}
+              value={name}
               onFocus={
-                /** Records focus for the `scope` control. @returns Nothing. */ () => {
+                /** Records focus for the `name` control. @returns Nothing. */ () => {
                   active.current = false;
                 }
               }
               onChange={
-                /** Applies a change from the `scope` control. @param event - Browser event. @returns Nothing. */ (
+                /** Applies a change from the `name` control. @param event - Browser event. @returns Nothing. */ (
                   event,
                 ) => {
-                  setScope(Number(event.target.value));
+                  setName(event.target.value);
                   setError("");
                 }
               }
-            >
-              {model.scopes.map(
-                /** Renders the `tab` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                  tab,
-                  label,
-                ]) => (
-                  <option key={tab} value={tab}>
-                    {label}
-                  </option>
-                ),
-              )}
-            </select>
+            />
           </label>
-          {validation ? (
-            <p role="alert">{validation}</p>
-          ) : (
-            <p>Define the name and range or formula expression.</p>
-          )}
-          <details>
-            <summary>Range Options</summary>
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              {rangeOptions.map(
-                /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
-                  flag,
-                  label,
-                ]) => (
-                  <label key={flag} className="flex gap-2">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(type & flag)}
-                      onChange={
-                        /** Updates the type and updates the error. @param event - Browser event. @returns Nothing. */ (
-                          event,
-                        ) => {
-                          setType(event.target.checked ? type | flag : type & ~flag);
-                          setError("");
+        )}
+        <div className="flex items-end gap-2">
+          <label className="min-w-0 flex-1">
+            Range or formula expression
+            <input
+              className="office-dialog-input block w-full"
+              ref={referenceEdit}
+              value={expression}
+              onFocus={
+                /** Records focus for the `expression` control. @returns Nothing. */ () => {
+                  active.current = true;
+                }
+              }
+              onChange={
+                /** Applies a change from the `expression` control. @param event - Browser event. @returns Nothing. */ (
+                  event,
+                ) => {
+                  setExpression(event.target.value);
+                  setError("");
+                  onReference(undefined);
+                }
+              }
+            />
+          </label>
+          <button
+            type="button"
+            aria-label={collapsed ? "Expand" : "Shrink"}
+            className="office-dialog-secondary"
+            onClick={
+              /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
+                setCollapsed(!collapsed);
+                referenceEdit.current?.focus();
+              }
+            }
+          >
+            {collapsed ? "▾" : "▴"}
+          </button>
+        </div>
+        {!collapsed && (
+          <>
+            <label className="block">
+              Scope
+              <select
+                className="office-dialog-input block w-full"
+                value={scope}
+                onFocus={
+                  /** Records focus for the `scope` control. @returns Nothing. */ () => {
+                    active.current = false;
+                  }
+                }
+                onChange={
+                  /** Applies a change from the `scope` control. @param event - Browser event. @returns Nothing. */ (
+                    event,
+                  ) => {
+                    setScope(Number(event.target.value));
+                    setError("");
+                  }
+                }
+              >
+                {model.scopes.map(
+                  /** Renders the `tab` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                    tab,
+                    label,
+                  ]) => (
+                    <option key={tab} value={tab}>
+                      {label}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+            {validation ? (
+              <p role="alert">{validation}</p>
+            ) : (
+              <p>Define the name and range or formula expression.</p>
+            )}
+            <details>
+              <summary>Range Options</summary>
+              <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
+                {rangeOptions.map(
+                  /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
+                    flag,
+                    label,
+                  ]) => (
+                    <label key={flag} className="flex gap-2">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(type & flag)}
+                        onChange={
+                          /** Updates the type and updates the error. @param event - Browser event. @returns Nothing. */ (
+                            event,
+                          ) => {
+                            setType(event.target.checked ? type | flag : type & ~flag);
+                            setError("");
+                          }
                         }
-                      }
-                    />
-                    {label}
-                  </label>
-                ),
-              )}
-            </div>
-          </details>
-          <div className="flex justify-end gap-2">
-            <button type="button" className="rounded border px-3 py-1" onClick={onCancel}>
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded bg-blue-700 px-3 py-1 text-white disabled:opacity-50"
-              disabled={!name || Boolean(validation)}
-            >
-              Add
-            </button>
-          </div>
-        </>
+                      />
+                      {label}
+                    </label>
+                  ),
+                )}
+              </div>
+            </details>
+          </>
+        )}
+      </div>
+      {!collapsed && (
+        <div className="office-dialog-actions">
+          <button type="button" className="office-dialog-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="office-dialog-primary"
+            disabled={!name || Boolean(validation)}
+          >
+            Add
+          </button>
+        </div>
       )}
     </form>
   );

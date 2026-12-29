@@ -128,3 +128,75 @@ for (const name of ["Standard Filter", "Advanced Filter", "Zoom & View Layout"])
     await expect(panel).toBeHidden();
   });
 }
+
+test("Calc name dialogs keep actions visible and preserve grid picking", /** Exercises the Sheet submenu and its name dialogs. @param fixtures - Browser fixtures. @param fixtures.page - Calc worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+  for (const [command, title, action] of [
+    ["Define Name…", "Define Name", "Add"],
+    ["Manage Names…", "Manage Names", "OK"],
+    ["Insert…", "Paste Names", "Paste"],
+    ["Define Labels…", "Define Label Range", "OK"],
+    ["Create Names…", "Create Names", "OK"],
+  ] as const) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    if (title === "Create Names") {
+      await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+      await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).click({ modifiers: ["Shift"] });
+    }
+    await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Named Ranges and Expressions" }).click();
+    await page.getByRole("menuitem", { name: command, exact: true }).click({ timeout: 3000 });
+    const panel = page.getByRole("dialog", { name: title, exact: true });
+    if (title === "Define Name") {
+      await panel.getByRole("textbox", { name: "Name", exact: true }).fill("TotalRange");
+      await panel.getByRole("button", { name: "Shrink" }).click();
+      await grid.getByRole("gridcell", { name: /^B3(?:\s|$)/u }).click();
+      await expect(panel.getByRole("textbox", { name: "Range or formula expression" })).toHaveValue(
+        /B\$?3/u,
+      );
+      await panel.getByRole("button", { name: "Expand" }).click({ timeout: 3000 });
+    }
+    if (title === "Manage Names" || title === "Define Name")
+      await panel.getByText("Range Options").click();
+    for (const [width, height] of [
+      [640, 360],
+      [320, 600],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(panel.getByRole("button", { name: action, exact: true })).toBeInViewport({
+        ratio: 1,
+        timeout: 2000,
+      });
+      await checkPanel(panel);
+    }
+    if (title === "Define Label Range") {
+      await page.setViewportSize({ width: 640, height: 360 });
+      await panel.getByRole("textbox", { name: "Range", exact: true }).fill("A1:C1");
+      await panel.getByRole("textbox", { name: "For data range" }).fill("???");
+      await panel.getByRole("button", { name: "OK", exact: true }).click();
+      const warning = panel.getByRole("alertdialog", { name: "Invalid range" });
+      await expect(warning.getByRole("button", { name: "OK" })).toBeInViewport({
+        ratio: 1,
+        timeout: 2000,
+      });
+      await page.keyboard.press("Escape");
+      await expect(warning).toBeHidden();
+    }
+    if (title === "Paste Names") {
+      await panel.getByRole("button", { name: "Paste", exact: true }).click();
+      await expect(page.getByRole("textbox", { name: "Input line", exact: true })).toHaveValue(
+        /^=TotalRange\s*$/u,
+      );
+      await page.keyboard.press("Escape");
+    } else
+      await panel
+        .getByRole("button", { name: title === "Define Name" ? "Add" : "Cancel", exact: true })
+        .click();
+    await expect(panel).toBeHidden();
+  }
+});

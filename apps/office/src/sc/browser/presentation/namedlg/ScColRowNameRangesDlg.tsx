@@ -8,7 +8,6 @@ import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 /** Source reference edit identities. */
 type Field = "label" | "data";
 const names = { label: "Range", data: "For data range" } as const;
-const buttonClass = "rounded border border-slate-300 px-3 py-1 disabled:opacity-50";
 
 /** Browser reference and response ports. */
 interface Props {
@@ -106,7 +105,7 @@ export function ScColRowNameRangesDlg({
     <form
       role="dialog"
       aria-label="Define Label Range"
-      className="fixed right-4 top-24 z-50 w-[32rem] max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
+      className="office-dialog-panel fixed right-4 top-24 z-50 w-[32rem]"
       onSubmit={
         /** Submits the "Define Label Range" control. @param event - Browser event. @returns Nothing. */ (
           event,
@@ -129,112 +128,112 @@ export function ScColRowNameRangesDlg({
       }
     >
       <DialogHeader title="Define Label Range" onClose={onCancel} />
-      {!collapsed && (
-        <select
-          aria-label="Label ranges"
-          className="block w-full rounded border border-slate-300 px-2 py-1"
-          size={6}
-          ref={listRef}
-          value={selected < 0 ? "" : String(selected)}
-          onChange={
-            /** Applies a change from the "Label ranges" control. @param event - Browser event. @returns Nothing. */ (
-              event,
-            ) => {
-              const entry = entries[Number(event.target.value)];
-              if (entry) model.Select(entry);
-              onReference(undefined);
-              redraw();
+      <div className="office-dialog-body space-y-3">
+        {!collapsed && (
+          <select
+            aria-label="Label ranges"
+            className="office-dialog-input block w-full"
+            size={6}
+            ref={listRef}
+            value={selected < 0 ? "" : String(selected)}
+            onChange={
+              /** Applies a change from the "Label ranges" control. @param event - Browser event. @returns Nothing. */ (
+                event,
+              ) => {
+                const entry = entries[Number(event.target.value)];
+                if (entry) model.Select(entry);
+                onReference(undefined);
+                redraw();
+              }
             }
-          }
-        >
-          <option disabled value="column">
-            --- Column ---
-          </option>
-          {columns.map(
-            /** Renders the `index` option for the source entry. @param entry - Source entry. @param index - Entry index. @returns Rendered element. */ (
-              entry,
-              index,
-            ) => (
-              <option key={entry.title} value={index}>
-                {entry.title}
-              </option>
-            ),
-          )}
-          <option disabled value="row">
-            --- Row ---
-          </option>
-          {rows.map(
-            /** Renders one option for the source entry. @param entry - Source entry. @param index - Entry index. @returns Rendered element. */ (
-              entry,
-              index,
-            ) => (
-              <option key={entry.title} value={columns.length + index}>
-                {entry.title}
-              </option>
-            ),
-          )}
-        </select>
-      )}
-      {(["label", "data"] as const).map(
-        /** Renders a labeled reference control for the permitted range field. @param field - Reference field identifier. @returns Field controls or null while another field is active. */ (
-          field,
-        ) =>
-          !collapsed || collapsed === field ? (
-            <div key={field} className="flex items-end gap-2">
-              <label className="block grow">
-                {names[field]}
-                <input
-                  ref={
-                    /** Registers the input for focus restoration to this reference field. @param input - Mounted input or null on detach. @returns Nothing. */ (
-                      input,
-                    ) => {
-                      refs.current[field] = input;
+          >
+            <option disabled value="column">
+              --- Column ---
+            </option>
+            {columns.map(
+              /** Renders the `index` option for the source entry. @param entry - Source entry. @param index - Entry index. @returns Rendered element. */ (
+                entry,
+                index,
+              ) => (
+                <option key={entry.title} value={index}>
+                  {entry.title}
+                </option>
+              ),
+            )}
+            <option disabled value="row">
+              --- Row ---
+            </option>
+            {rows.map(
+              /** Renders one option for the source entry. @param entry - Source entry. @param index - Entry index. @returns Rendered element. */ (
+                entry,
+                index,
+              ) => (
+                <option key={entry.title} value={columns.length + index}>
+                  {entry.title}
+                </option>
+              ),
+            )}
+          </select>
+        )}
+        {(["label", "data"] as const).map(
+          /** Renders a labeled reference control for the permitted range field. @param field - Reference field identifier. @returns Field controls or null while another field is active. */ (
+            field,
+          ) =>
+            !collapsed || collapsed === field ? (
+              <div key={field} className="flex items-end gap-2">
+                <label className="block grow">
+                  {names[field]}
+                  <input
+                    ref={
+                      /** Registers the input for focus restoration to this reference field. @param input - Mounted input or null on detach. @returns Nothing. */ (
+                        input,
+                      ) => {
+                        refs.current[field] = input;
+                      }
                     }
-                  }
-                  value={model[field]}
-                  autoFocus={field === "label"}
+                    value={model[field]}
+                    autoFocus={field === "label"}
+                    disabled={field === "data" && !model.area}
+                    className="office-dialog-input block w-full"
+                    onFocus={
+                      /** Selects the input text. @param event - Browser event. @returns Nothing. */ (
+                        event,
+                      ) => {
+                        active.current = field;
+                        event.currentTarget.select();
+                      }
+                    }
+                    onChange={
+                      /** Refreshes the displayed values. @param event - Browser event. @returns Nothing. */ (
+                        event,
+                      ) => {
+                        if (field === "label") model.EditLabel(event.target.value);
+                        else model.EditData(event.target.value);
+                        redraw();
+                      }
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="office-dialog-secondary"
+                  aria-label={(collapsed ? "Expand " : "Shrink ") + names[field]}
                   disabled={field === "data" && !model.area}
-                  className="block w-full rounded border border-slate-300 px-2 py-1"
-                  onFocus={
-                    /** Selects the input text. @param event - Browser event. @returns Nothing. */ (
-                      event,
-                    ) => {
+                  onClick={
+                    /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
                       active.current = field;
-                      event.currentTarget.select();
+                      setCollapsed(collapsed ? undefined : field);
+                      refs.current[field]?.focus();
                     }
                   }
-                  onChange={
-                    /** Refreshes the displayed values. @param event - Browser event. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      if (field === "label") model.EditLabel(event.target.value);
-                      else model.EditData(event.target.value);
-                      redraw();
-                    }
-                  }
-                />
-              </label>
-              <button
-                type="button"
-                className={buttonClass}
-                aria-label={(collapsed ? "Expand " : "Shrink ") + names[field]}
-                disabled={field === "data" && !model.area}
-                onClick={
-                  /** Updates the collapsed and focuses the input. @returns Nothing. */ () => {
-                    active.current = field;
-                    setCollapsed(collapsed ? undefined : field);
-                    refs.current[field]?.focus();
-                  }
-                }
-              >
-                {collapsed ? "▾" : "▴"}
-              </button>
-            </div>
-          ) : null,
-      )}
-      {!collapsed && (
-        <>
-          <fieldset className="flex gap-4" disabled={!model.area}>
+                >
+                  {collapsed ? "▾" : "▴"}
+                </button>
+              </div>
+            ) : null,
+        )}
+        {!collapsed && (
+          <fieldset className="flex flex-wrap gap-4" disabled={!model.area}>
             {[true, false].map(
               /** Renders one label for the source entry. @param column - Source entry. @returns Rendered element. */ (
                 column,
@@ -256,84 +255,87 @@ export function ScColRowNameRangesDlg({
               ),
             )}
           </fieldset>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!model.CanAdd()}
-              onClick={/** Adds a column label range. @returns Nothing. */ () => add(false)}
-            >
-              Add
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={!model.selected}
-              onClick={/** Updates the confirm. @returns Nothing. */ () => setConfirm(true)}
-            >
-              Delete
-            </button>
-            <button type="button" className={"ml-auto " + buttonClass} onClick={onCancel}>
-              Cancel
-            </button>
-            <button type="submit" className={buttonClass}>
-              OK
-            </button>
+        )}
+        {confirm && (
+          <div
+            role="alertdialog"
+            aria-label="Delete label range"
+            className="rounded-lg border border-slate-200 bg-white p-3"
+          >
+            <p>Do you really want to delete the entry {model.selected?.title}?</p>
+            <div className="mt-2 flex justify-end gap-2">
+              <button
+                type="button"
+                className="office-dialog-secondary"
+                onClick={/** Updates the confirm. @returns Nothing. */ () => setConfirm(false)}
+              >
+                No
+              </button>
+              <button
+                type="button"
+                className="office-dialog-secondary"
+                autoFocus
+                onClick={
+                  /** Activates the "Yes" control. @returns Nothing. */ () => {
+                    model.Remove();
+                    setConfirm(false);
+                    onReference(undefined);
+                    listRef.current?.focus();
+                    redraw();
+                  }
+                }
+              >
+                Yes
+              </button>
+            </div>
           </div>
-        </>
-      )}
-      {confirm && (
-        <div
-          role="alertdialog"
-          aria-label="Delete label range"
-          className="rounded border border-slate-300 p-3"
-        >
-          <p>Do you really want to delete the entry {model.selected?.title}?</p>
-          <div className="mt-2 flex justify-end gap-2">
+        )}
+        {invalid && (
+          <div
+            role="alertdialog"
+            aria-label="Invalid range"
+            className="rounded-lg border border-slate-200 bg-white p-3"
+          >
+            <p>Invalid range.</p>
             <button
-              type="button"
-              className={buttonClass}
-              onClick={/** Updates the confirm. @returns Nothing. */ () => setConfirm(false)}
-            >
-              No
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
               autoFocus
+              type="button"
+              className="office-dialog-secondary"
               onClick={
-                /** Activates the "Yes" control. @returns Nothing. */ () => {
-                  model.Remove();
-                  setConfirm(false);
-                  onReference(undefined);
-                  listRef.current?.focus();
-                  redraw();
+                /** Activates the "OK" control. @returns Nothing. */ () => {
+                  if (invalid.accept) onAccept();
+                  else refs.current[invalid.field]?.focus();
+                  setInvalid(undefined);
                 }
               }
             >
-              Yes
+              OK
             </button>
           </div>
-        </div>
-      )}
-      {invalid && (
-        <div
-          role="alertdialog"
-          aria-label="Invalid range"
-          className="rounded border border-slate-300 p-3"
-        >
-          <p>Invalid range.</p>
+        )}
+      </div>
+      {!collapsed && (
+        <div className="office-dialog-actions">
           <button
             type="button"
-            className={buttonClass}
-            onClick={
-              /** Activates the "OK" control. @returns Nothing. */ () => {
-                if (invalid.accept) onAccept();
-                else refs.current[invalid.field]?.focus();
-                setInvalid(undefined);
-              }
-            }
+            className="office-dialog-secondary"
+            disabled={!model.CanAdd()}
+            onClick={/** Adds a column label range. @returns Nothing. */ () => add(false)}
           >
+            Add
+          </button>
+          <button
+            type="button"
+            className="office-dialog-secondary"
+            disabled={!model.selected}
+            onClick={/** Updates the confirm. @returns Nothing. */ () => setConfirm(true)}
+          >
+            Delete
+          </button>
+          <button type="button" className="office-dialog-secondary ml-auto" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" className="office-dialog-primary">
             OK
           </button>
         </div>
