@@ -1,10 +1,11 @@
 ---
 id: "202612291727-F32DGE"
 title: "Restore Calc filter reference input keyboard and focus behavior"
-status: "DOING"
+result_summary: "Preserve manual Calc filter range picking and restore focus on completion"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8a878a5b9bd473094db09ab732a627313823056c"
   findings:
     - "Passed 11 Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8a878a5b9bd473094db09ab732a627313823056c"
+  message: "🐛 F32DGE code: Preserve manual Calc filter range picking and restore focus on completion"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Calc filter reference picking."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:34:24.749Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:33:16.418Z"
+doc_updated_at: "2026-12-29T17:34:24.750Z"
 doc_updated_by: "CODER"
 description: "Align connected Standard Filter and Advanced Filter range picking with pinned LibreOffice, preserving drafts, selection and keyboard focus."
 sections:
