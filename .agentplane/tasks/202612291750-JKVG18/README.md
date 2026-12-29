@@ -1,10 +1,11 @@
 ---
 id: "202612291750-JKVG18"
 title: "Align remaining Calc dialog reference buttons with native controls"
-status: "DOING"
+result_summary: "Align Calc conditional formatting and wizard reference picking"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5605d2c4c28d11193112e9e418dd6e1414bb08d6"
   findings:
     - "Passed 21 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5605d2c4c28d11193112e9e418dd6e1414bb08d6"
+  message: "🐛 JKVG18 code: Align Calc conditional formatting and wizard reference picking"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct reference controls in conditional formatting and function wizard dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T17:55:51.053Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T17:54:45.280Z"
+doc_updated_at: "2026-12-29T17:55:51.053Z"
 doc_updated_by: "CODER"
 description: "Audit existing reference buttons in Calc dialogs and correct remaining text substitutes, focus and completion differences with targeted regressions."
 sections:
