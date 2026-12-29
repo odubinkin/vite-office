@@ -1,10 +1,11 @@
 ---
 id: "202612291122-EVZ9XM"
 title: "Align Writer table selection travel across page fragments"
-status: "DOING"
+result_summary: "Keep Writer selection visible across merged cell page fragments"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "10e3652bc0af6ced6b67b65dc212e472b9522ee8"
   findings:
     - "Passed 102 targeted Writer tests in 11 files, 9 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "10e3652bc0af6ced6b67b65dc212e472b9522ee8"
+  message: "🐛 EVZ9XM code: Keep Writer selection visible across merged cell page fragments"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Writer split table tracking in existing arrow navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 102 targeted Writer tests in 11 files, 9 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 102 targeted Writer tests in 11 files, 9 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T11:30:28.669Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 102 targeted Writer tests in 11 files, 9 Chrome scenarios, Vite build, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T11:28:37.071Z"
+doc_updated_at: "2026-12-29T11:30:28.670Z"
 doc_updated_by: "CODER"
 description: "Compare Shift arrow movement through continued table boxes with pinned Writer. Correct existing selection and caret behavior and verify rendered destinations."
 sections:
