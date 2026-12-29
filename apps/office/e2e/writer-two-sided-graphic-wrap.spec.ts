@@ -1,5 +1,6 @@
 /** @fileoverview Production shaping and source offsets around an interior Writer fly. */
-import { expect, test } from "@playwright/test";
+import { expectCommandImages } from "./shared/command-images";
+import { expect, test, type Page } from "@playwright/test";
 import { decodeBase64 } from "../src/comphelper/source/misc/base64";
 import { SvxBreak, SvxNumType } from "../src/editeng/inc/svxenum";
 import { HoriOrientation } from "../src/offapi/com/sun/star/text/HoriOrientation";
@@ -110,9 +111,8 @@ async function centeredContourOdt(following = false): Promise<Buffer> {
   }
 }
 
-test("flows through both sides of a native contour and edits the right span at its source offset", /** Checks visible geometry and a trusted browser edit across fly-separated portions. @param fixtures - Browser fixture. @param fixtures.page - Active Chromium page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens a Writer graphic with an editable outline. @param page - Writer window. @returns Completion. */
+async function openCenteredContour(page: Page): Promise<void> {
   await page.goto("/writer");
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page.getByRole("tab", { name: "On computer" }).click();
@@ -124,6 +124,40 @@ test("flows through both sides of a native contour and edits the right span at i
   await expect(
     page.getByRole("heading", { name: "Centered authored contour", exact: true }),
   ).toBeVisible();
+}
+
+test("Writer contour toolbar displays distinct command images for selection and point movement", /** Checks the deployed Colibre images and drawing mode. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openCenteredContour(page);
+  await page.locator("[data-writer-graphic-fly] img").first().click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "Writer context menu" });
+  await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+  await menu.getByRole("menuitemcheckbox", { name: "Edit Contour…", exact: true }).click();
+  const tools = page.getByRole("toolbar", { name: "Contour tools" });
+  const buttons = tools.getByRole("button");
+  await expect(buttons).toHaveCount(14);
+  await expectCommandImages(buttons);
+  const images = await buttons.locator("svg image").evaluateAll(
+    /** Reads the actual browser resource URLs. @param elements - Painted images. @returns Distinct source count. */
+    (elements) =>
+      new Set(
+        elements.map(
+          /** Reads a resource. @param element - SVG image. @returns Image URL. */
+          (element) => element.getAttribute("href"),
+        ),
+      ).size,
+  );
+  expect(images).toBe(14);
+  const rectangle = tools.getByRole("button", { name: "Rectangle" });
+  await rectangle.click();
+  await expect(rectangle).toHaveAttribute("aria-pressed", "true");
+});
+
+test("flows through both sides of a native contour and edits the right span at its source offset", /** Checks visible geometry and a trusted browser edit across fly-separated portions. @param fixtures - Browser fixture. @param fixtures.page - Active Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  await openCenteredContour(page);
   const paragraph = page
     .getByRole("textbox")
     .filter({ hasText: "Wrap on both sides of the centered image" })

@@ -1,20 +1,20 @@
 /** @fileoverview Modeless SVX contour toolbar, workspace, and native confirmation flows. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Check,
-  Circle,
-  Crop,
-  MousePointer2,
-  Pentagon,
-  Pencil,
-  Pipette,
-  Plus,
-  Redo2,
-  Scan,
-  Square,
-  Trash2,
-  Undo2,
-} from "lucide-react";
+import { glyph } from "../../framework/browser/presentation/colibre-icon";
+import ApplyImage from "../../icon-themes/colibre_svg/cmd/sc_ok.svg";
+import WorkspaceImage from "../../icon-themes/colibre_svg/svx/res/cd02.svg";
+import SelectImage from "../../icon-themes/colibre_svg/cmd/sc_selectobject.svg";
+import RectangleImage from "../../icon-themes/colibre_svg/cmd/sc_rect.svg";
+import EllipseImage from "../../icon-themes/colibre_svg/cmd/sc_ellipse.svg";
+import PolygonImage from "../../icon-themes/colibre_svg/cmd/sc_polygon.svg";
+import EditPointsImage from "../../icon-themes/colibre_svg/cmd/sc_toggleobjectbeziermode.svg";
+import MovePointsImage from "../../icon-themes/colibre_svg/cmd/sc_beziermove.svg";
+import InsertPointsImage from "../../icon-themes/colibre_svg/cmd/sc_bezierinsert.svg";
+import DeletePointsImage from "../../icon-themes/colibre_svg/cmd/sc_bezierdelete.svg";
+import AutoContourImage from "../../icon-themes/colibre_svg/cmd/sc_autopilotmenu.svg";
+import UndoImage from "../../icon-themes/colibre_svg/cmd/sc_undo.svg";
+import RedoImage from "../../icon-themes/colibre_svg/cmd/sc_redo.svg";
+import PipetteImage from "../../icon-themes/colibre_svg/cmd/sc_bmpmask.svg";
 import {
   maskBitmapColor,
   readBitmapColorPicker,
@@ -30,11 +30,27 @@ import type {
 import { ContourWindow, type ContourTool } from "./ContourWindow";
 import { openContourRing, replaceContourRing, type ContourMark } from "../source/dialog/contwnd";
 
+// Small toolbar images from floatingcontour.ui, resolved through Colibre links.txt.
+const ApplyIcon = glyph(ApplyImage);
+const WorkspaceIcon = glyph(WorkspaceImage);
+const SelectIcon = glyph(SelectImage);
+const RectangleIcon = glyph(RectangleImage);
+const EllipseIcon = glyph(EllipseImage);
+const PolygonIcon = glyph(PolygonImage);
+const EditPointsIcon = glyph(EditPointsImage);
+const MovePointsIcon = glyph(MovePointsImage);
+const InsertPointsIcon = glyph(InsertPointsImage);
+const DeletePointsIcon = glyph(DeletePointsImage);
+const AutoContourIcon = glyph(AutoContourImage);
+const UndoIcon = glyph(UndoImage);
+const RedoIcon = glyph(RedoImage);
+const PipetteIcon = glyph(PipetteImage);
+
 const drawTools = [
-  ["select", "Select", MousePointer2],
-  ["rectangle", "Rectangle", Square],
-  ["ellipse", "Ellipse", Circle],
-  ["polygon", "Polygon", Pentagon],
+  ["select", "Select", SelectIcon],
+  ["rectangle", "Rectangle", RectangleIcon],
+  ["ellipse", "Ellipse", EllipseIcon],
+  ["polygon", "Polygon", PolygonIcon],
 ] as const;
 
 /** One original child confirmation and its optional device result. */
@@ -253,11 +269,11 @@ export function ContourEditor<Object>({
         aria-label="Contour tools"
         className="flex flex-wrap items-center px-2 pt-2"
       >
-        {button("Apply", <Check size={17} />, onApply, enabled)}
+        {button("Apply", <ApplyIcon />, onApply, enabled)}
         {divider()}
         {button(
           "Workspace",
-          <Crop size={17} />,
+          <WorkspaceIcon />,
           toggleWorkspace,
           (active && !editingPoints) || tool === "workspace",
           tool === "workspace",
@@ -268,7 +284,7 @@ export function ContourEditor<Object>({
           ([mode, label, Icon]) =>
             button(
               label,
-              <Icon size={17} />,
+              <Icon />,
               /** Activates a drawing mode. @returns Nothing. */ () => setTool(mode),
               active && !editingPoints,
               tool === mode,
@@ -277,7 +293,7 @@ export function ContourEditor<Object>({
         {divider()}
         {button(
           "Edit Points",
-          <Pencil size={17} />,
+          <EditPointsIcon />,
           /** Toggles polygon point edit mode. @returns Nothing. */ () =>
             setTool(editingPoints ? "select" : "move"),
           active && !!mark,
@@ -285,35 +301,35 @@ export function ContourEditor<Object>({
         )}
         {button(
           "Move Points",
-          <MousePointer2 size={17} />,
+          <MovePointsIcon />,
           /** Activates native point movement. @returns Nothing. */ () => setTool("move"),
           editingPoints,
           tool === "move",
         )}
         {button(
           "Insert Points",
-          <Plus size={17} />,
+          <InsertPointsIcon />,
           /** Activates point insertion. @returns Nothing. */ () => setTool("insert"),
           editingPoints,
           tool === "insert",
         )}
         {button(
           "Delete Points",
-          <Trash2 size={17} />,
+          <DeletePointsIcon />,
           deletePoint,
           editingPoints && mark?.[1] !== undefined,
         )}
         {divider()}
         {button(
           "AutoContour",
-          <Scan size={17} />,
+          <AutoContourIcon />,
           /** Scans the current graphic. @returns Nothing. */ () => void autoContour(),
           bitmap && active && !editingPoints,
         )}
         {divider()}
         {button(
           "Undo",
-          <Undo2 size={17} />,
+          <UndoIcon />,
           /** Reverts the last graphic color operation. @returns Nothing. */ () => {
             owner.RestoreGraphic(draft, false);
           },
@@ -321,7 +337,7 @@ export function ContourEditor<Object>({
         )}
         {button(
           "Redo",
-          <Redo2 size={17} />,
+          <RedoIcon />,
           /** Reapplies the last graphic color operation. @returns Nothing. */ () => {
             owner.RestoreGraphic(draft, true);
           },
@@ -329,7 +345,7 @@ export function ContourEditor<Object>({
         )}
         {button(
           "Pipette",
-          <Pipette size={17} />,
+          <PipetteIcon />,
           /** Toggles transparent color picking. @returns Nothing. */ () =>
             setTool(tool === "pipette" ? "select" : "pipette"),
           bitmap && tool !== "workspace" && !editingPoints,
