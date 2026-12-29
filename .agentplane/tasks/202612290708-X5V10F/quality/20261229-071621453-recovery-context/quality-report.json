@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612290708-X5V10F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T07:16:21.453Z",
+  "verdict": "pass",
+  "summary": "skip covered Writer cell fragments during keyboard travel across pages",
+  "evaluated_sha": "e3a3157034f78e7bd33b2b46a39395ec197947fe",
+  "blueprint_digest": "1890baf5bafe8bc1117bbd71ff5dfef37aaff361e24632e6f79104fb4a796f98",
+  "findings": [
+    "44 focused Writer unit tests and 17 browser tests passed. Vite build, TypeScript, scoped lint and git diff --check passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612290708-X5V10F/README.md",
+    "e3a3157034f78e7bd33b2b46a39395ec197947fe"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
