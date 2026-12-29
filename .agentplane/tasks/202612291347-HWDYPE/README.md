@@ -1,10 +1,11 @@
 ---
 id: "202612291347-HWDYPE"
 title: "Audit Calc toolbar controls and popup presentation"
-status: "DOING"
+result_summary: "Align Calc symbol popup and shared character history keyboard travel with VCL"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cf458374e88d6fbe832ee7fd38fc0c2dded4c4e6"
   findings:
     - "Passed 9 targeted Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "cf458374e88d6fbe832ee7fd38fc0c2dded4c4e6"
+  message: "🐛 HWDYPE code: Align Calc symbol popup and shared character history keyboard travel with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Calc toolbar presentation and popup issues."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 targeted Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 targeted Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T13:55:06.205Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 targeted Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T13:53:57.926Z"
+doc_updated_at: "2026-12-29T13:55:06.205Z"
 doc_updated_by: "CODER"
 description: "Compare connected toolbar controls and popup behavior to pinned Calc sources, fix confirmed presentation and interaction issues and verify with targeted tests."
 sections:
