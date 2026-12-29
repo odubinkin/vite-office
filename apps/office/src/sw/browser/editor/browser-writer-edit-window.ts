@@ -387,6 +387,19 @@ export class BrowserWriterEditWindow {
         } else if (event.key === "Enter") event.preventDefault();
         return;
       }
+      // A disabled Writer command leaves the key to the browser. Native
+      // contenteditable formatting can move a protected caret into a writable cell.
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        !event.nativeEvent.isComposing &&
+        ["b", "i", "u"].includes(event.key.toLowerCase()) &&
+        shell.HasReadonlySel()
+      ) {
+        event.preventDefault();
+        return;
+      }
       // Pressing Shift between vertical moves leaves the preferred inline position intact.
       if (event.key === "Shift") return;
       if (

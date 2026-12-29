@@ -179,3 +179,102 @@ test("Writer protected comment follows its cell through undo", /** Checks input 
   await page.keyboard.insertText("!");
   await expect(note).toHaveText("Original!");
 });
+
+for (const key of ["Tab", "ArrowRight", "Shift+ArrowRight"]) {
+  test(`Writer protected travel with ${key} blocks edits until the cursor leaves`, /** Checks the live table cursor and character commands. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    const bold = page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Bold", exact: true });
+    await first.click();
+    await page.keyboard.type("Editable");
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("Locked");
+    await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+    await first.click();
+    await page.keyboard.press("End");
+    await expect(bold).toBeEnabled({ timeout: 1600 });
+    await page.keyboard.press(key);
+    await expect(bold).toBeDisabled({ timeout: 1800 });
+    for (const tools of [
+      page.getByRole("toolbar", { name: "Writer formatting toolbar" }),
+      page.getByRole("region", { name: "Character", exact: true }),
+    ]) {
+      for (const name of [
+        "Bold",
+        "Italic",
+        "Underline",
+        "Strikethrough",
+        "Superscript",
+        "Subscript",
+      ]) {
+        await expect(tools.getByRole("button", { name, exact: true })).toBeDisabled({
+          timeout: 1800,
+        });
+      }
+      for (const name of ["Font name", "Font size"]) {
+        await expect(tools.getByRole("combobox", { name, exact: true })).toBeDisabled({
+          timeout: 1800,
+        });
+      }
+    }
+    const boxes = page.locator("[data-writer-editor-selected]");
+    const formatting = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    for (const name of ["Start", "Center", "End", "Justified"]) {
+      await expect(formatting.getByRole("button", { name, exact: true })).toBeDisabled({
+        timeout: 1800,
+      });
+    }
+    const selecting = key.startsWith("Shift");
+    await expect(boxes).toHaveCount(selecting ? 2 : 0);
+    for (const shortcut of ["Control+b", "Control+i", "Control+u"]) {
+      await page.keyboard.press(shortcut);
+      await expect(boxes).toHaveCount(selecting ? 2 : 0, { timeout: 1500 });
+    }
+    await expect(bold).toBeDisabled({ timeout: 1500 });
+    await expect(bold).not.toHaveAttribute("aria-pressed", "true", { timeout: 1800 });
+    await expect(page.getByRole("table", { name: "Table1" }).locator("strong, em, u")).toHaveCount(
+      0,
+    );
+    await page.keyboard.press("Delete");
+    await page.keyboard.type("x");
+    await expect(first).toHaveText("Editable", { timeout: 1800 });
+    await expect(second).toHaveText("Locked");
+    await page.keyboard.press("Shift+Tab");
+    await expect(bold).toBeEnabled({ timeout: 1800 });
+    await expect(boxes).toHaveCount(selecting ? 1 : 0);
+    await page.keyboard.type("!");
+    await expect(first).toHaveText(selecting ? "!" : "!Editable", { timeout: 1800 });
+    await expect(second).toHaveText("Locked");
+  });
+}
+
+test("Writer checks protected cells between writable selection endpoints", /** Verifies the entire selected rectangle and re-enabling after release. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  const last = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+  await second.click();
+  await page.keyboard.type("Protected");
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await first.click();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(4, { timeout: 2000 });
+  const bold = page
+    .getByRole("toolbar", { name: "Writer formatting toolbar" })
+    .getByRole("button", { name: "Bold", exact: true });
+  await expect(bold).toBeDisabled({ timeout: 1800 });
+  await page.keyboard.press("Control+b");
+  await page.keyboard.press("Delete");
+  await expect(second).toHaveText("Protected");
+  await page.keyboard.press("Escape");
+  await expect(bold).toBeEnabled({ timeout: 1800 });
+  await page.keyboard.type("Last");
+  await expect(last).toHaveText("Last", { timeout: 1800 });
+});

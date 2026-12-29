@@ -38,6 +38,8 @@ export function createWriterEscapementCommands(
       return {
         id,
         capabilityId: "CAP-0109",
+        /** Mirrors the protected cursor flag for both script commands. @returns Whether formatting is available. */
+        isEnabled: () => target.CanFormatCharacters(),
         /** Native explicit bool uses ON/OFF; absent request toggles the sign of the complete aggregate item. @param context - Original shell. @param args - Native request items. @returns Whether selected content changed. */
         execute(context, args) {
           const requested = args.find(

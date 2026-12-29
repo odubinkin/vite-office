@@ -1,5 +1,4 @@
 /** @fileoverview Owns the supported SwTextShell execute/state handlers from textsh1.cxx. */
-import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { paragraphFormattingItemEquals } from "../../core/attr/paragraph-fill";
 import * as ParaItems from "../../../../editeng/source/items/paraitem.controls";
 import { SwBaseShell } from "./basesh";
@@ -111,6 +110,7 @@ export type { WriterParagraphFormatValue } from "./txtattr-paragraph";
 /** Cursor/model primitives consumed by the text shell without importing SwWrtShell. */
 export interface SwTextShellTarget extends Pick<
   SwEditShell,
+  | "HasReadonlySel"
   | "GetScalingOfSelectedText"
   | "SetCurNumRule"
   | "DelNumRules"
@@ -224,9 +224,9 @@ export class SwTextShell extends SwBaseShell {
     return this.target.GetCursor();
   }
 
-  /** Observes document editability for the Character dialog. @returns Whether the dialog is available. */
+  /** Checks all selected boxes and cursor ranges for character formatting. @returns Whether the dialog is available. */
   public CanFormatCharacters(): boolean {
-    return !this.target.GetViewOptions().IsReadonly() && !IsProtectedRange(this.target.GetCursor());
+    return !this.target.GetViewOptions().IsReadonly() && !this.target.HasReadonlySel();
   }
 
   /** Returns the dispatcher-facing shell. @returns Registered Sfx shell. */
@@ -282,6 +282,8 @@ export class SwTextShell extends SwBaseShell {
           new SwPosition(range.node, range.start),
         );
     }
+    // Browser beforeinput formatting can also reach this handler directly.
+    if (!this.CanFormatCharacters()) return false;
     // SfxBindings resolves an indeterminate toggle to true once. ExecTextCtrl
     // passes that same item set to every paragraph and selected table box.
     const enabled = this.GetCharacterFormatState(format) !== "on";
