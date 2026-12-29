@@ -1,10 +1,11 @@
 ---
 id: "202612291925-G9VBKG"
 title: "Audit Writer viewport and focus after table edits and dialog actions"
-status: "DOING"
+result_summary: "Reveal stationary Writer cells on explicit number formatting and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1bd68df9ad1043e4c80e8b8262d60df4218e23a6"
   findings:
     - "Passed 47 targeted tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1bd68df9ad1043e4c80e8b8262d60df4218e23a6"
+  message: "🐛 G9VBKG code: Reveal stationary Writer cells on explicit number formatting and history"
 comments:
   -
     author: "CODER"
     body: "Start: Restore the active Writer cell after explicit number formatting and history even if displayed text does not change. Preserve manual scrolling on cancellation and avoid changing passive number recognition or resize behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 47 targeted tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 47 targeted tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:31:37.577Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 47 targeted tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:30:31.825Z"
+doc_updated_at: "2026-12-29T19:31:37.577Z"
 doc_updated_by: "CODER"
 description: "Check existing Writer table editing and dialog commands for focus or scroll jumps on long documents, compare with pinned view behavior and correct verified gaps."
 sections:
