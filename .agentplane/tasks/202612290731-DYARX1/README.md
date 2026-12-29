@@ -1,10 +1,11 @@
 ---
 id: "202612290731-DYARX1"
 title: "Audit Calc dialog surfaces and viewport fit"
-status: "DOING"
+result_summary: "Keep Calc filter and zoom dialog controls visible on small screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a0cfd6358dfc1bf7da7775854a1255e536e5748c"
   findings:
     - "Passed 30 Calc unit tests and 11 Chromium dialog and zoom checks, scoped ESLint, Vite build and git diff --check."
-commit: null
+commit:
+  hash: "a0cfd6358dfc1bf7da7775854a1255e536e5748c"
+  message: "🐛 DYARX1 code: Keep Calc filter and zoom dialog controls visible on small screens"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect and correct Calc dialog backgrounds and viewport constraints."
+  -
+    author: "CODER"
+    body: "Verified: Passed 30 Calc unit tests and 11 Chromium dialog and zoom checks, scoped ESLint, Vite build and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 30 Calc unit tests and 11 Chromium dialog and zoom checks, scoped ESLint, Vite build and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T07:43:09.230Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 30 Calc unit tests and 11 Chromium dialog and zoom checks, scoped ESLint, Vite build and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T07:39:41.030Z"
+doc_updated_at: "2026-12-29T07:43:09.232Z"
 doc_updated_by: "CODER"
 description: "Check connected Calc dialogs for inconsistent backgrounds and clipping, preserving intentional workflows."
 sections:
