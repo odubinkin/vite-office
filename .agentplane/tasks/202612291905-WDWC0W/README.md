@@ -1,10 +1,11 @@
 ---
 id: "202612291905-WDWC0W"
 title: "Audit number format catalog changes on dialog cancellation and reset"
-status: "DOING"
+result_summary: "Discard pending Calc number format catalog changes on page reset"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "48286f0a8c5ca1d1fac8c98f923eb05079244a57"
   findings:
     - "Passed 23 targeted tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "48286f0a8c5ca1d1fac8c98f923eb05079244a57"
+  message: "🐛 WDWC0W code: Discard pending Calc number format catalog changes on page reset"
 comments:
   -
     author: "CODER"
     body: "Start: Recreate the Calc Numbers page shell on Reset using the document formatter and original sample. Preserve the shared native cancel rules and edits from unrelated tabs. Test catalog state and browser rendering after OK."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:08:23.013Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted tests, 6 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:07:15.787Z"
+doc_updated_at: "2026-12-29T19:08:23.014Z"
 doc_updated_by: "CODER"
 description: "Compare lifecycle of existing format controls with pinned SVX and CUI, correct unintended catalog mutations and verify format selection in Calc and Writer."
 sections:
