@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292202-XHJ8M0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T22:07:20.805Z",
+  "verdict": "pass",
+  "summary": "Realign the scrolling Calc pane when selection enters frozen cells",
+  "evaluated_sha": "be05094cff35e778547fd5a52362935c0bc01e4b",
+  "blueprint_digest": "474ae5cbf33f1776b204fefe74e6b46e16b4c18745032865f9a3ec5fe388b02d",
+  "findings": [
+    "Passed 73 targeted Calc tests, 16 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292202-XHJ8M0/README.md",
+    "be05094cff35e778547fd5a52362935c0bc01e4b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
