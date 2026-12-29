@@ -416,7 +416,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     document,
     modelRevision,
     shell.GetHistoryRevision(),
-    shell.GetCharacterFormatRevision(),
+    shell.GetFormatCommandRevision(),
     props.cursorSelection,
     activeNode,
     paragraphByNodeIndex.get(activeNode.GetIndex()),

@@ -307,13 +307,13 @@ function tableRevealState(
   };
 }
 
-/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param characterFormat - Explicit formatting command revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @param pageStyles - Model page geometry independent of provisional pagination. @returns Nothing. */
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param formatCommand - Explicit formatting command revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @param pageStyles - Model page geometry independent of provisional pagination. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
   document: SwDoc,
   revision: number,
   history: number,
-  characterFormat: number,
+  formatCommand: number,
   selection: WriterCursorSelection,
   node: SwTextNode,
   paragraph: WriterParagraphProjection | undefined,
@@ -340,7 +340,7 @@ export function useWriterEditReveal(
     document,
     revision,
     history,
-    characterFormat,
+    formatCommand,
     paragraphId,
     offset,
     text,
@@ -355,7 +355,7 @@ export function useWriterEditReveal(
         document,
         revision,
         history,
-        characterFormat,
+        formatCommand,
         paragraphId,
         offset,
         text,
@@ -365,7 +365,7 @@ export function useWriterEditReveal(
       if (last.document !== document) return;
       // SwWrtShell::Do reveals a restored selection even if its text and point
       // were unchanged. Keep a stationary caret out of table resize history.
-      if (last.characterFormat === characterFormat && (!marked || last.history === history)) {
+      if (last.formatCommand === formatCommand && (!marked || last.history === history)) {
         if (last.revision === revision) return;
         if (
           last.paragraphId === paragraphId &&
@@ -385,7 +385,7 @@ export function useWriterEditReveal(
       document,
       revision,
       history,
-      characterFormat,
+      formatCommand,
       marked,
       paragraphId,
       offset,

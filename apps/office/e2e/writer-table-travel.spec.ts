@@ -2495,14 +2495,11 @@ test("Shift travel reveals the selected cell frame horizontally on a narrow canv
   await expect(cells.nth(2)).toBeInViewport({ ratio: 0.98, timeout: 2000 });
 });
 
-test("Writer reveals the active cell after border changes and history", /** Checks table formatting without cursor movement. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens table properties after scrolling away from the active row. @param page - Writer tab. @returns Current cell and scroll helper for replay. */
+async function openDistantCellProperties(page: Page) {
   const { canvas, tables } = await openPagedTable(page);
   const text = tables.getByText("R41C0", { exact: true });
-  const cell = tables.locator("[data-writer-table-box]").filter({ hasText: "R41C0" });
   await text.click();
-  await expect(cell).toHaveCSS("border-left-style", "none", { timeout: 2000 });
   /** Scrolls independently of the retained current cell. @returns Completion. */
   async function scrollAway(): Promise<void> {
     await canvas.evaluate(
@@ -2517,6 +2514,16 @@ test("Writer reveals the active cell after border changes and history", /** Chec
     .getByRole("toolbar", { name: "Table options" })
     .getByRole("button", { name: "More Options", exact: true })
     .click();
+  await expect(text).not.toBeInViewport();
+  return { tables, text, scrollAway };
+}
+
+test("Writer reveals the active cell after border changes and history", /** Checks table formatting without cursor movement. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables, text, scrollAway } = await openDistantCellProperties(page);
+  const cell = tables.locator("[data-writer-table-box]").filter({ hasText: "R41C0" });
+  await expect(cell).toHaveCSS("border-left-style", "none", { timeout: 2000 });
   await page.getByRole("tab", { name: "Borders", exact: true }).click();
   await page.getByRole("button", { name: "Outer Border and All Inner Lines", exact: true }).click();
   await page.getByRole("button", { name: "OK", exact: true }).click();
@@ -2526,6 +2533,34 @@ test("Writer reveals the active cell after border changes and history", /** Chec
     await scrollAway();
     await page.getByRole("button", { name, exact: true }).click();
     await expect(cell).toHaveCSS("border-left-style", name === "Undo" ? "none" : "solid", {
+      timeout: 2500,
+    });
+    await expect(text).toBeInViewport({ timeout: 2500 });
+  }
+});
+
+test("Writer reveals the active cell after table alignment and history", /** Checks table formatting without cursor movement. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables, text, scrollAway } = await openDistantCellProperties(page);
+  const table = tables.filter({ hasText: "R41C0" });
+  const original = await table.evaluate(
+    /** Reads the initial print offset. @param el - Table. @returns Offset. */ (el) =>
+      getComputedStyle(el).marginLeft,
+  );
+  await page.getByRole("radio", { name: "Right", exact: true }).check();
+  await page.getByRole("spinbutton", { name: "Table width (cm)" }).fill("9");
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(table).not.toHaveCSS("margin-left", original, { timeout: 2500 });
+  const shifted = await table.evaluate(
+    /** Reads the new print offset. @param el - Table. @returns Offset. */ (el) =>
+      getComputedStyle(el).marginLeft,
+  );
+  await expect(text).toBeInViewport({ timeout: 2500 });
+  for (const name of ["Undo", "Redo"]) {
+    await scrollAway();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(table).toHaveCSS("margin-left", name === "Undo" ? original : shifted, {
       timeout: 2500,
     });
     await expect(text).toBeInViewport({ timeout: 2500 });

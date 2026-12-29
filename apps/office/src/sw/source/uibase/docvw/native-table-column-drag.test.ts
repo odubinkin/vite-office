@@ -102,6 +102,7 @@ function fixture(widths = [1500, 1500, 1500]) {
 }
 it("native border drag preserves the outside-table cursor, list and original graph through3 undo cycles", /** Checks source position-based ingress and deferred history. @returns Completion. */ async () => {
   const f = fixture(),
+    formatRevision = f.shell.GetFormatCommandRevision(),
     cursor = f.shell.CaptureCursorState(),
     before = [...f.table.GetColumnWidths()];
   expect(f.edit.MouseButtonDown({ x: 203, y: 125 })).toBe(true);
@@ -114,10 +115,13 @@ it("native border drag preserves the outside-table cursor, list and original gra
   expect(f.table.GetColumnWidths()).toEqual([1950, 1050, 1500]);
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
+  expect(f.shell.GetFormatCommandRevision()).toBe(formatRevision);
   for (let cycle = 0; cycle < 3; cycle++) {
     expect(f.shell.Undo()).toBe(true);
+    expect(f.shell.GetFormatCommandRevision()).toBe(formatRevision);
     expect(f.table.GetColumnWidths()).toEqual(before);
     expect(f.shell.Redo()).toBe(true);
+    expect(f.shell.GetFormatCommandRevision()).toBe(formatRevision);
     expect(f.table.GetColumnWidths()).toEqual([1950, 1050, 1500]);
     expect(f.table.GetTabLines()[0]).toBe(f.rows[0]);
     expect(required(f.rows[0]).GetTabBoxes()[0]).toBe(f.boxes[0]);

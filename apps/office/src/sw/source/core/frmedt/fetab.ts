@@ -1035,7 +1035,7 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Records native frame attributes and invokes the existing shell transaction. @param table - Actual table owner. @param operation - Initial mutation. @returns Whether admitted. */
   private ChangeTable(table: SwTable, operation: () => void): boolean {
-    const action = new SwUndoAttrTable(table, this.CaptureCursorState());
+    const action = new SwUndoAttrTable(table, this.CaptureCursorState(), true);
     return this.ApplyAction(
       action,
       false,

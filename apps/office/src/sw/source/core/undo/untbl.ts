@@ -359,8 +359,12 @@ export class SaveTable {
 export class SwUndoAttrTable extends SwUndo {
   private readonly m_nStartNode: number;
   private m_pSaveTable: SaveTable;
-  /** Captures native table index and independent attributes. @param table - Connected table. @param cursor - Displayed native cursor. @returns Nothing. */
-  public constructor(table: SwTable, cursor: SwUndoCursorState) {
+  /** Captures native table index and independent attributes. @param table - Connected table. @param cursor - Displayed native cursor. @param frameCommand - Explicit table frame formatting outside mouse resizing. @returns Nothing. */
+  public constructor(
+    table: SwTable,
+    cursor: SwUndoCursorState,
+    readonly frameCommand = false,
+  ) {
     super("Table Properties", cursor, cursor);
     this.m_nStartNode = table.GetTableNode().GetIndex();
     this.m_pSaveTable = new SaveTable(table);

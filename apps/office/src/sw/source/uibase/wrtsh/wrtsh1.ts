@@ -6,7 +6,7 @@ import {
   SvxFirstLineIndentItem,
   SvxTextLeftMarginItem,
 } from "../../../../editeng/inc/lrspitem";
-import type { SfxUndoAction } from "../../../../svl/source/undo/undo";
+import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { subscribeToSwModify } from "../../../inc/calbck";
@@ -75,6 +75,7 @@ import { isMoveLeftMargin, moveLeftMarginAtShell } from "../../core/edit/edattr"
 import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { setPageDescriptor } from "./wrtsh1-page";
+import { SwUndoAttrTable } from "../../core/undo/untbl";
 import { SwUndoAttr } from "../../core/undo/unattr";
 import { SwUndoNumOrNoNum } from "../../core/undo/unnum";
 import {
@@ -88,6 +89,16 @@ import type { SwRootFrame } from "../../core/layout/newfrm";
 import { SwTextCursor } from "../../core/text/itrtxt";
 import { MoveShellMargin } from "./move";
 export type { WriterParagraphIndentValue } from "./wrtsh-editing";
+/** Finds explicit frame commands inside grouped Table Properties history. Mouse drags use the same attribute storage with a locked view. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
+function formatsTableFrame(action: SfxUndoAction<SwUndoRedoContext>): boolean {
+  if (action instanceof SwUndoAttrTable) return action.frameCommand;
+  if (action instanceof SfxListUndoAction) {
+    for (let index = 0; index < action.GetActionCount(); ++index)
+      if (formatsTableFrame(action.GetUndoAction(index))) return true;
+  }
+  return false;
+}
+
 /** Shell-owned temporary extended-text-input state corresponding to LibreOffice SwExtTextInput. */
 interface WriterCompositionState {
   /** Cursor or selection replaced when the composition is committed. */
@@ -106,7 +117,7 @@ export class SwWrtShell extends SwFEShell {
   private pendingCharacterItems: SfxItemSet;
   private readonly undoContext: SwUndoRedoContext;
   private historyRevision = 0;
-  private characterFormatRevision = 0;
+  private formatCommandRevision = 0;
   /** Creates a shell at the end of the first Writer paragraph. @param docShell - Persistent owning document shell. @param dialogController - Writer dialog lifecycle controller. @param layout - Persistent view layout, or standalone shell layout. @param viewOptions - Existing view options or standalone defaults. @param m_rView - Exact native view, absent for standalone core shells. @returns Nothing. */
   public constructor(
     private readonly docShell: SwDocShell,
@@ -336,11 +347,11 @@ export class SwWrtShell extends SwFEShell {
     this.pendingCharacterItems = items.Clone();
     // Explicit character commands also end an action at a word boundary,
     // where only the next character changes. Cursor travel refreshes items separately.
-    ++this.characterFormatRevision;
+    ++this.formatCommandRevision;
   }
-  /** Tracks character formatting commands and their history independently of cursor travel. @returns Latest character command revision. */
-  public GetCharacterFormatRevision(): number {
-    return this.characterFormatRevision;
+  /** Tracks character and table frame formatting commands and their history independently of cursor travel. @returns Latest format command revision. */
+  public GetFormatCommandRevision(): number {
+    return this.formatCommandRevision;
   }
   /** Publishes a cursor/attribute state change owned by a child context shell. @returns Nothing. */
   public NotifySelectionChanged(): void {
@@ -967,6 +978,7 @@ export class SwWrtShell extends SwFEShell {
             : /** Runs initial native work with the shell-owned history context. @returns Nothing. */ () =>
                 execute(this.undoContext),
         );
+        if (formatsTableFrame(action)) ++this.formatCommandRevision;
         this.NotifySelection();
         return true;
       },
@@ -1003,7 +1015,8 @@ export class SwWrtShell extends SwFEShell {
         if (changed) {
           // SwWrtShell::Do ends the action even when replaying word formatting
           // leaves the character position unchanged and has no mark to reveal.
-          if (action instanceof SwUndoAttr) ++this.characterFormatRevision;
+          if (action instanceof SwUndoAttr || formatsTableFrame(action))
+            ++this.formatCommandRevision;
           ++this.historyRevision;
           this.NotifySelection();
         }
