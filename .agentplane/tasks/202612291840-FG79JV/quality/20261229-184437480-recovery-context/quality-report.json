@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291840-FG79JV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T18:44:37.480Z",
+  "verdict": "pass",
+  "summary": "Align New Style warnings and default overwrite to No",
+  "evaluated_sha": "33e7ed10222b2c37cad7c8a22c12c8862e0ba724",
+  "blueprint_digest": "6b486b8f65f3c5f7f11cce6c813d928362949d1157999684eb72f31054497631",
+  "findings": [
+    "Passed 12 targeted shared, Calc and Writer tests, 4 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291840-FG79JV/README.md",
+    "33e7ed10222b2c37cad7c8a22c12c8862e0ba724"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
