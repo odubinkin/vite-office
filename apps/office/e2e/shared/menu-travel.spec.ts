@@ -135,3 +135,23 @@ for (const suite of ["writer", "calc"]) {
     await expect(edit).toHaveCount(0);
   });
 }
+
+for (const suite of ["writer", "calc"]) {
+  test(`${suite} opens Format directly with Alt and restores the editing host`, /** Checks access from outside the menu bar. @param fixtures - Browser fixtures. @param fixtures.page - Office page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/" + suite);
+    const editor =
+      suite === "writer"
+        ? page.getByLabel("Writer document body", { exact: true })
+        : page.getByRole("grid");
+    await editor.focus();
+    await page.keyboard.press("Alt+o");
+    const menu = page.getByRole("menu", { name: "Format menu", exact: true });
+    await expect(menu).toBeVisible({ timeout: 3000 });
+    await expect(menu.locator('[data-popup-highlighted="true"]')).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(editor).toBeFocused();
+  });
+}

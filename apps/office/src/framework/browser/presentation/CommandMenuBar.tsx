@@ -270,21 +270,47 @@ function CommandMenuBarContent({
     [openSubmenuPath],
   );
 
+  /** Opens a mounted menu by its access key, retaining the original focus owner. @param event - Character input. @param current - Existing root highlight. @returns Whether a root accepted the key. */
+  function openRootMnemonic(event: KeyboardEvent, current?: HTMLButtonElement): boolean {
+    const entries = triggerRefs.current.filter(
+      /** Excludes the synthetic overflow button. @param entry - Mounted trigger. @param index - Menu position. @returns Whether this is a native root. */
+      (entry, index): entry is HTMLButtonElement =>
+        entry !== null && menus[index]?.id !== MENUBAR_OVERFLOW_ID,
+    );
+    const match = menuMnemonicMatch(entries, event.key, current, event.code);
+    if (!match) return false;
+    openMenu(triggerRefs.current.indexOf(match.entry as HTMLButtonElement), true);
+    return true;
+  }
+
   useEffect(
-    /** Routes an unmodified menu key only for the eligible frame. @returns Listener cleanup. */
+    /** Routes menu keys only for an eligible frame. @returns Listener cleanup. */
     function installMenuKey(): () => void {
-      /** Activates the first root or deactivates its current cycle. @param event - Browser key. @returns Nothing. */
+      /** Handles unclaimed Alt mnemonics and F10 activation. @param event - Browser key. @returns Nothing. */
       function handleMenuKey(event: KeyboardEvent): void {
         if (
           !isInputEnabled ||
           event.defaultPrevented ||
-          event.key !== "F10" ||
-          event.shiftKey ||
           event.ctrlKey ||
-          event.altKey ||
-          event.metaKey
+          event.metaKey ||
+          event.isComposing
         )
           return;
+        if (event.altKey) {
+          if (!isMnemonicKey(event) || event.getModifierState("AltGraph")) return;
+          if (
+            event.target instanceof Element &&
+            (event.target.closest('dialog,[role="dialog"],[role="alertdialog"]') ||
+              (event.target.closest('[role="menu"],[role="listbox"]') &&
+                !rootRef.current?.contains(event.target)))
+          )
+            return;
+          const current =
+            highlightedIndex === undefined ? undefined : triggerRefs.current[highlightedIndex];
+          if (openRootMnemonic(event, current ?? undefined)) event.preventDefault();
+          return;
+        }
+        if (event.key !== "F10" || event.shiftKey) return;
         const first = triggerRefs.current[0];
         if (!first) return;
         event.preventDefault();
@@ -352,16 +378,8 @@ function CommandMenuBarContent({
       event.preventDefault();
       closeMenu(true, openMenuIndex === undefined);
       if (event.key === "F6") focusDocument?.();
-    } else if (isMnemonicKey(event)) {
-      const entries = triggerRefs.current.filter(
-        /** Keeps mounted roots. @param entry - Trigger ref. @returns Whether mounted. */
-        (entry): entry is HTMLButtonElement => entry !== null,
-      );
-      const match = menuMnemonicMatch(entries, event.key, event.currentTarget);
-      if (match) {
-        event.preventDefault();
-        openMenu(triggerRefs.current.indexOf(match.entry as HTMLButtonElement), true);
-      }
+    } else if (isMnemonicKey(event.nativeEvent)) {
+      if (openRootMnemonic(event.nativeEvent, event.currentTarget)) event.preventDefault();
     }
   }
 
@@ -412,8 +430,8 @@ function CommandMenuBarContent({
       event.preventDefault();
       if (menu.dataset.submenu !== undefined) closePopup(menu);
       else openMenu((menuIndex - 1 + menus.length) % menus.length, true);
-    } else if (isMnemonicKey(event)) {
-      const match = menuMnemonicMatch(popupEntries(menu), event.key, target);
+    } else if (isMnemonicKey(event.nativeEvent)) {
+      const match = menuMnemonicMatch(popupEntries(menu), event.key, target, event.code);
       if (!match) return;
       event.preventDefault();
       const entry = match.entry;
@@ -920,12 +938,12 @@ function focusMenuItem(container: HTMLElement, direction: string, current?: HTML
 }
 
 /** Excludes shortcuts and composition from character selection. @param event - Menu input. @returns Whether a letter can select an entry. */
-function isMnemonicKey(event: React.KeyboardEvent): boolean {
+function isMnemonicKey(event: KeyboardEvent): boolean {
   return (
     event.key.length === 1 &&
     /\S/.test(event.key) &&
     !event.ctrlKey &&
     !event.metaKey &&
-    !event.nativeEvent.isComposing
+    !event.isComposing
   );
 }

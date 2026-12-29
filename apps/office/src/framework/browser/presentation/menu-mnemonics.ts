@@ -47,19 +47,31 @@ export function menuMnemonics(entries: readonly HTMLElement[]): (string | undefi
   );
 }
 
-/** Searches enabled matches after the current highlight, wrapping once. @param entries - One menu level. @param key - Input character. @param current - Highlighted entry. @returns Destination and uniqueness. */
+/** Searches enabled matches after the current highlight, wrapping once. @param entries - One menu level. @param key - Input character. @param current - Highlighted entry. @param code - Physical letter key for alternate keyboard layouts. @returns Destination and uniqueness. */
 export function menuMnemonicMatch(
   entries: readonly HTMLElement[],
   key: string,
-  current: HTMLElement,
+  current?: HTMLElement,
+  code?: string,
 ) {
   const keys = menuMnemonics(entries);
-  const matches = entries.filter(
-    /** Includes enabled matches only. @param entry - Item. @param index - Resource index. @returns Eligibility. */
-    (entry, index) =>
-      !entry.matches(":disabled,[aria-disabled=true]") && keys[index] === key.toLowerCase(),
-  );
-  const start = entries.indexOf(current);
+  /** Matches character input before trying a physical letter. @param letter - Lowercase character. @returns Enabled matches. */
+  function findMatches(letter: string) {
+    return entries.filter(
+      /** Includes enabled matches only. @param entry - Item. @param index - Resource index. @returns Eligibility. */
+      (entry, index) => !entry.matches(":disabled,[aria-disabled=true]") && keys[index] === letter,
+    );
+  }
+  let matches = findMatches(key.toLowerCase());
+  if (
+    !matches.length &&
+    code &&
+    /^Key[A-Z]$/.test(code) &&
+    /^\p{L}$/u.test(key) &&
+    !/^[a-z]$/i.test(key)
+  )
+    matches = findMatches(code.slice(3).toLowerCase());
+  const start = current ? entries.indexOf(current) : -1;
   const entry =
     matches.find(
       /** Searches forward before wrapping. @param candidate - Matching item. @returns Whether after the highlight. */

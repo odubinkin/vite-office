@@ -228,3 +228,51 @@ describe("menubar menu key", /** Groups activation and frame-routing contracts. 
     expect(editor).toHaveFocus();
   });
 });
+
+it("routes Alt through the eligible frame and restores its original owner after switching roots", /** Verifies document entry, popup selection and saved focus. @returns Nothing. */ function routesAlt(): void {
+  const fixture = mountMenuKey();
+  fixture.document.focus();
+  expect(fireEvent.keyDown(fixture.document, { altKey: true, key: "f" })).toBe(false);
+  const alpha = screen.getByRole("menuitem", { name: "Alpha" });
+  expect(alpha).toHaveFocus();
+  fireEvent.keyDown(alpha, { altKey: true, key: "s" });
+  const delta = screen.getByRole("menuitem", { name: "Delta" });
+  expect(delta).toHaveFocus();
+  fireEvent.keyDown(delta, { key: "Escape" });
+  expect(fixture.document).toHaveFocus();
+  expect(fixture.execute).not.toHaveBeenCalled();
+});
+
+it("keeps unclaimed Alt letters, dialog input and composition outside menu handling", /** Checks frame and event boundaries. @returns Nothing. */ function protectsInput(): void {
+  const fixture = mountMenuKey(false);
+  fixture.document.focus();
+  const key = { altKey: true, key: "s" };
+  expect(fireEvent.keyDown(fixture.document, key)).toBe(true);
+  fixture.setEnabled(true);
+  for (const override of [
+    { key: "z" },
+    { ctrlKey: true },
+    { metaKey: true },
+    { isComposing: true },
+    { altKey: false },
+  ]) {
+    expect(fireEvent.keyDown(fixture.document, { ...key, ...override })).toBe(true);
+  }
+  const dialog = document.createElement("dialog");
+  fixture.document.parentElement?.append(dialog);
+  expect(fireEvent.keyDown(dialog, key)).toBe(true);
+  dialog.remove();
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(fixture.document).toHaveFocus();
+});
+
+it("falls back to the physical letter when the current layout has no character match", /** Verifies non-Latin key fallback at both menu levels. @returns Nothing. */ function switchesLayout(): void {
+  const fixture = mountMenuKey();
+  fixture.document.focus();
+  fireEvent.keyDown(fixture.document, { altKey: true, key: "ы", code: "KeyS" });
+  const delta = screen.getByRole("menuitem", { name: "Delta" });
+  expect(delta).toHaveFocus();
+  fireEvent.keyDown(delta, { key: "в", code: "KeyD" });
+  expect(fixture.execute).toHaveBeenCalledExactlyOnceWith("Delta", undefined);
+  expect(fixture.document).toHaveFocus();
+});
