@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291618-F3HYA2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T16:21:34.682Z",
+  "verdict": "pass",
+  "summary": "Keep Writer Navigator above toolbars and its tree usable in compact windows",
+  "evaluated_sha": "c98a43627a3e9b7af28c320c8f3ab1bda86ff3dc",
+  "blueprint_digest": "2ef5cfd520c2f666dcf7a6efbedcc46e8139621e5cdf3a85e5476ccd31792b2a",
+  "findings": [
+    "Passed 34 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291618-F3HYA2/README.md",
+    "c98a43627a3e9b7af28c320c8f3ab1bda86ff3dc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
