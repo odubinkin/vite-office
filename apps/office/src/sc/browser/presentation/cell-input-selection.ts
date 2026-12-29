@@ -1,5 +1,5 @@
 /** @fileoverview Browser selection offsets for Calc's plain and editable cell input views. */
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { OpCode } from "../../../formula/inc/opcode";
 import type { CalcInputAction } from "./ScInputWindow";
 import type { CalcViewController } from "../controller/calc-view-controller";
@@ -216,40 +216,13 @@ export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
   return event.inputType === "insertText" ? [true] : [];
 }
 
-/** Checks for another visual line when there is no hard break in the travel direction. @param editor - Wrapped edit view. @param up - Test preceding lines. @returns Whether the browser can travel vertically. */
-function hasWrappedLine(editor: HTMLElement, up: boolean): boolean {
-  const doc = editor.ownerDocument;
-  const selection = doc.getSelection();
-  if (!selection?.focusNode || !editor.contains(selection.focusNode)) return false;
-  const range = doc.createRange();
-  range.setStart(selection.focusNode, selection.focusOffset);
-  range.collapse(true);
-  const caret = range.getBoundingClientRect?.();
-  if (!caret?.height) return false;
-  range.selectNodeContents(editor);
-  for (const rect of range.getClientRects()) {
-    if (rect.height && (up ? rect.bottom <= caret.top : rect.top >= caret.bottom)) return true;
-  }
-  return false;
-}
-
-/** Reveals a programmatically moved input-line caret without scrolling the sheet.
- * @param editor - Formula bar textarea.
- * @param focus - Moving UTF-16 endpoint.
- * @returns Nothing.
- */
-function revealInputLine(editor: HTMLTextAreaElement, focus: number): void {
-  if (!editor.clientHeight || editor.scrollHeight <= editor.clientHeight) return;
-  if (focus === 0 || focus === editor.value.length) {
-    editor.scrollTop = focus ? editor.scrollHeight : 0;
-    return;
-  }
+/** Reproduces textarea wrapping for DOM range measurements. @param editor - Input line. @returns Detached measurement surface. */
+function inputMirror(editor: HTMLTextAreaElement): HTMLDivElement {
   // The textarea has no DOM range. Measure its wrapped lines with the same text metrics.
   const doc = editor.ownerDocument;
-  const style = doc.defaultView?.getComputedStyle(editor);
-  if (!style) return;
+  const style = getComputedStyle(editor);
   const mirror = doc.createElement("div");
-  const marker = doc.createElement("span");
+
   Object.assign(mirror.style, {
     position: "fixed",
     left: "0",
@@ -268,11 +241,116 @@ function revealInputLine(editor: HTMLTextAreaElement, focus: number): void {
     tabSize: style.tabSize,
     direction: style.direction,
   });
+  return mirror;
+}
+
+const travel = new WeakMap<HTMLElement, { focus: number; text: string; x: number }>();
+
+/** Keeps EditView travel X across short and empty visual lines.
+ * @param editor - Current edit view.
+ * @param text - Displayed draft.
+ * @param focus - Moving endpoint.
+ * @param up - Travel towards the previous line.
+ * @returns Destination or null if layout is unavailable.
+ */
+function adjacentLine(
+  editor: HTMLElement,
+  text: string,
+  focus: number,
+  up: boolean,
+): number | null {
+  const mirror = editor instanceof HTMLTextAreaElement ? inputMirror(editor) : null;
+  if (mirror) {
+    mirror.textContent = text + "\u200b";
+    editor.ownerDocument.body.append(mirror);
+  }
+  const surface = mirror ?? editor;
+  try {
+    const origin = surface.getBoundingClientRect().left - surface.scrollLeft;
+    /** Uses downstream affinity at soft breaks. @param index - Display offset. @returns Caret geometry. */
+    function rect(index: number): DOMRect | undefined {
+      if (!mirror && index === text.length && text.endsWith("\n"))
+        return editor.querySelector("br[data-edit-placeholder]")?.getBoundingClientRect();
+      const boxes = cellTextRange(surface, index, index).getClientRects?.();
+      return boxes?.[boxes.length - 1];
+    }
+    const current = rect(focus);
+    if (!current?.height) return null;
+    const last = travel.get(editor);
+    if (!last) {
+      /** An independent edit or pointer action starts a new vertical run. @returns Nothing. */
+      const reset = () => {
+        travel.delete(editor);
+        for (const name of ["pointerdown", "blur", "input", "keydown"])
+          editor.removeEventListener(name, resetIfNeeded);
+      };
+      /** Retains the remembered column only for consecutive arrows. @param event - Native editor event. @returns Nothing. */
+      function resetIfNeeded(event: Event): void {
+        if (
+          event instanceof KeyboardEvent &&
+          ["Control", "Shift", "ArrowUp", "ArrowDown"].includes(event.key)
+        )
+          return;
+        reset();
+      }
+      for (const name of ["pointerdown", "blur", "input", "keydown"])
+        editor.addEventListener(name, resetIfNeeded);
+    }
+    const x = last?.focus === focus && last.text === text ? last.x : current.left - origin;
+    let target: DOMRect | undefined;
+    let best = focus;
+    let distance = Infinity;
+    const clusters = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text);
+    // An unwrapped cell can contain thousands of characters before its first break.
+    const unwrapped = !mirror && editor.style.whiteSpace !== "pre-wrap";
+    const edge = up
+      ? focus
+        ? text.lastIndexOf("\n", focus - 1) + 1
+        : 0
+      : text.indexOf("\n", focus);
+    const start = unwrapped ? (edge < 0 ? text.length : edge) : focus;
+    for (let pos = start; up ? pos > 0 : pos < text.length;) {
+      const cluster = clusters.containing(up ? pos - 1 : pos);
+      if (!cluster) break;
+      pos = up ? cluster.index : cluster.index + cluster.segment.length;
+      const box = rect(pos);
+      if (!box?.height) continue;
+      if (box.bottom > current.top && box.top < current.bottom) continue;
+      target ??= box;
+      if (box.bottom <= target.top || box.top >= target.bottom) break;
+      const delta = Math.abs(box.left - origin - x);
+      if (delta < distance) {
+        best = pos;
+        distance = delta;
+        if (delta === 0) break;
+      }
+    }
+    travel.set(editor, { focus: best, text, x });
+    return best;
+  } finally {
+    mirror?.remove();
+  }
+}
+
+/** Reveals a programmatically moved input-line caret without scrolling the sheet.
+ * @param editor - Formula bar textarea.
+ * @param focus - Moving UTF-16 endpoint.
+ * @returns Nothing.
+ */
+function revealInputLine(editor: HTMLTextAreaElement, focus: number): void {
+  if (!editor.clientHeight || editor.scrollHeight <= editor.clientHeight) return;
+  if (focus === 0 || focus === editor.value.length) {
+    editor.scrollTop = focus ? editor.scrollHeight : 0;
+    return;
+  }
+  const doc = editor.ownerDocument;
+  const mirror = inputMirror(editor);
+  const marker = doc.createElement("span");
   marker.textContent = "\u200b";
   mirror.append(editor.value.slice(0, focus), marker, editor.value.slice(focus));
   doc.body.append(mirror);
   try {
-    const lineHeight = parseFloat(style.lineHeight);
+    const lineHeight = parseFloat(mirror.style.lineHeight);
     const top = marker.offsetTop - Math.max(0, (lineHeight - marker.offsetHeight) / 2);
     const bottom = top + lineHeight;
     if (top < editor.scrollTop) editor.scrollTop = Math.floor(top);
@@ -286,7 +364,7 @@ function revealInputLine(editor: HTMLTextAreaElement, focus: number): void {
 /** Routes modified inline arrows and deletion through the active Calc EditEngine. @param controller - Draft owner. @param event - Editor key. @returns Whether the key was consumed. */
 export function handleCellWordKey(
   controller: CalcViewController,
-  event: KeyboardEvent<HTMLElement>,
+  event: ReactKeyboardEvent<HTMLElement>,
 ): boolean {
   if (
     !event.ctrlKey ||
@@ -352,10 +430,17 @@ export function handleCellWordKey(
 /** Applies EditEngine line and document boundaries to the in-cell view. @param controller - Active Calc editor. @param event - Browser key. @returns Whether the key was handled. */
 export function handleCellLineBoundary(
   controller: CalcViewController,
-  event: KeyboardEvent<HTMLElement>,
+  event: ReactKeyboardEvent<HTMLElement>,
 ): boolean {
-  if (controller.mode !== ScInputMode.SC_INPUT_TABLE || event.altKey) return false;
   const key = event.key;
+  const arrow = key === "ArrowUp" || key === "ArrowDown";
+
+  if (
+    event.altKey ||
+    (controller.mode !== ScInputMode.SC_INPUT_TABLE &&
+      !(arrow && controller.mode === ScInputMode.SC_INPUT_TOP))
+  )
+    return false;
   const vertical = event.currentTarget.style.writingMode === "vertical-rl";
   const across = vertical && (key === "ArrowLeft" || key === "ArrowRight");
   if (!across && !["Home", "End", "ArrowUp", "ArrowDown"].includes(key)) return false;
@@ -398,20 +483,19 @@ export function handleCellLineBoundary(
     const end = whole ? -1 : text.indexOf("\n", focus);
     next = end < 0 ? text.length : end;
   } else {
-    if (wrapped && hasWrappedLine(event.currentTarget, key === "ArrowUp")) return false;
-    // Let the browser retain the physical X position between adjacent lines.
-    // At the first and last lines EditEngine leaves the moving endpoint in place.
-    if (
-      key === "ArrowUp"
-        ? focus > 0 && text.lastIndexOf("\n", focus - 1) >= 0
-        : text.includes("\n", focus)
-    )
-      return false;
+    if (event.metaKey) return false;
+    if (!(event.currentTarget instanceof HTMLInputElement)) {
+      const destination = adjacentLine(event.currentTarget, text, focus, key === "ArrowUp");
+      if (destination === null) return false;
+      next = destination;
+    }
   }
   event.preventDefault();
   const fixed = event.shiftKey ? anchor : next;
   if (visualBoundary || fixed !== anchor || next !== focus) {
     setCellInputSelection(event.currentTarget, [fixed, next]);
+    if (event.currentTarget instanceof HTMLTextAreaElement)
+      revealInputLine(event.currentTarget, next);
     controller.SetInputSelection(fixed, next);
   }
   return true;
@@ -420,7 +504,7 @@ export function handleCellLineBoundary(
 /** Inserts a native edit paragraph for the modifier combination selected by the active view. @param controller - Calc edit owner. @param event - Browser editor key. @returns Whether it inserted a paragraph. */
 export function InsertCalcInputParagraph(
   controller: CalcViewController,
-  event: KeyboardEvent<HTMLElement>,
+  event: ReactKeyboardEvent<HTMLElement>,
 ): boolean {
   if (event.key !== "Enter") return false;
   const control = event.ctrlKey || event.metaKey;
@@ -447,7 +531,7 @@ export function InsertCalcInputParagraph(
 /** Applies formula tips and candidate travel before ordinary browser editing. @param controller - Active Calc controller. @param event - DOM input key. @returns Whether the key was consumed. */
 export function HandleAutoInputKey(
   controller: CalcViewController,
-  event: KeyboardEvent<HTMLElement>,
+  event: ReactKeyboardEvent<HTMLElement>,
 ): boolean {
   const control = event.ctrlKey || event.metaKey;
   if (
