@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292015-QG38TY",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:19:19.024Z",
+  "verdict": "pass",
+  "summary": "Align Calc dimension steps, bounds and keyboard focus with VCL",
+  "evaluated_sha": "b7ae31f0cd6d01a9603da99693e698dbf38bb029",
+  "blueprint_digest": "4b654655edee47e3a0624dc1ffaea406e2724fa45959cbd16debbf5228611202",
+  "findings": [
+    "Passed 16 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292015-QG38TY/README.md",
+    "b7ae31f0cd6d01a9603da99693e698dbf38bb029"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
