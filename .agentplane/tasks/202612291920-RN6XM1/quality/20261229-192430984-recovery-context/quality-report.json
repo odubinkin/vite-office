@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291920-RN6XM1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:24:30.984Z",
+  "verdict": "pass",
+  "summary": "Enter the first paragraph after skipping covered Writer table cells",
+  "evaluated_sha": "95a0ae8f46b7c1c3d6ede4d6d29e5a0c8edffdb6",
+  "blueprint_digest": "4d4686e672a71f2b56708fa4ec39719c6f96a35ba5898cc81329acf21df85d35",
+  "findings": [
+    "Passed 32 targeted tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291920-RN6XM1/README.md",
+    "95a0ae8f46b7c1c3d6ede4d6d29e5a0c8edffdb6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
