@@ -1,10 +1,11 @@
 ---
 id: "202612291920-RN6XM1"
 title: "Check Writer paragraph boundaries in vertically merged table cells"
-status: "DOING"
+result_summary: "Enter the first paragraph after skipping covered Writer table cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "95a0ae8f46b7c1c3d6ede4d6d29e5a0c8edffdb6"
   findings:
     - "Passed 32 targeted tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "95a0ae8f46b7c1c3d6ede4d6d29e5a0c8edffdb6"
+  message: "🐛 RN6XM1 code: Enter the first paragraph after skipping covered Writer table cells"
 comments:
   -
     author: "CODER"
     body: "Start: Resolve paragraph travel over covered cells at the start of the adjacent available cell. Preserve ordinary paragraph travel and the separate word and character paths. Verify keyboard movement and selection in multi-paragraph cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 32 targeted tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 32 targeted tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T19:25:37.520Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 32 targeted tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T19:24:30.497Z"
+doc_updated_at: "2026-12-29T19:25:37.521Z"
 doc_updated_by: "CODER"
 description: "Compare arrow travel through multi-paragraph merged cells with the pinned Writer cursor implementation. Address confirmed differences in existing navigation and verify them in Chrome."
 sections:
