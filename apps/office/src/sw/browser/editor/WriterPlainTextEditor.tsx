@@ -420,6 +420,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     props.cursorSelection,
     activeNode,
     paragraphByNodeIndex.get(activeNode.GetIndex()),
+    props.pageDescriptors ?? props.pageDescriptor,
   );
   const numberedFrames = layout.lineNumbers;
   const lastFrame = new Map<string, string>();

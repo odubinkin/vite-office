@@ -85,3 +85,59 @@ for (const width of [1280, 390]) {
     await expect(dialog.getByLabel("Height (cm)", { exact: true })).toHaveValue("21.00 cm");
   });
 }
+
+test("Writer keeps the editing line visible across page size changes and history", /** Checks the active point after preceding pages change height. @param fixtures - Browser. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.insertText("Earlier " + i);
+    await page.getByRole("button", { name: "Page Break", exact: true }).click();
+  }
+  await page.keyboard.insertText("Working line");
+  const current = body.getByText("Working line", { exact: true });
+  await expect(current).toBeInViewport();
+  const firstPage = body.locator("[data-writer-page]").first();
+  const originalHeight = await firstPage.evaluate(
+    /** Reads physical page height. @param element - First page. @returns Pixels. */ (element) =>
+      element.clientHeight,
+  );
+  const dialog = await style(page);
+  await dialog.getByLabel("Paper format", { exact: true }).selectOption({ label: "A3" });
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(body).toBeFocused();
+  await expect(current).toBeInViewport({ timeout: 2200 });
+  const resizedHeight = await firstPage.evaluate(
+    /** Reads the applied size. @param element - First page. @returns Pixels. */ (element) =>
+      element.clientHeight,
+  );
+  expect(resizedHeight).toBeGreaterThan(originalHeight);
+  for (const name of ["Undo", "Redo"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(firstPage).toHaveJSProperty(
+      "clientHeight",
+      name === "Undo" ? originalHeight : resizedHeight,
+    );
+    await expect(current).toBeInViewport({ timeout: 2200 });
+  }
+  await page.keyboard.insertText("!");
+  const edited = body.getByText("Working line!", { exact: true });
+  await expect(edited).toBeInViewport();
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await canvas.evaluate(
+    /** Scrolls away without moving the point. @param element - Canvas. */ (element) => {
+      element.scrollTop = 0;
+    },
+  );
+  await expect(edited).not.toBeInViewport();
+  const reopened = await style(page);
+  await expect(reopened).toBeVisible();
+  await expect(canvas).toHaveJSProperty("scrollTop", 0);
+  await reopened.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(body).toBeFocused();
+  await expect(canvas).toHaveJSProperty("scrollTop", 0);
+  await expect(edited).not.toBeInViewport();
+});

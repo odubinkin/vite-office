@@ -1,4 +1,6 @@
 /** @fileoverview Reveals Writer's projected native cursor after a browser paint. */
+import type { SwPageDescriptorLayout } from "../../source/core/layout/newfrm";
+import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { SvxBrushItem } from "../../../editeng/source/items/frmitems.brush";
 import { RES_BACKGROUND } from "../../inc/hintids";
@@ -299,7 +301,7 @@ function tableRevealState(node: SwTextNode): string | undefined {
   ]);
 }
 
-/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param characterFormat - Explicit formatting command revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @returns Nothing. */
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param characterFormat - Explicit formatting command revision. @param selection - Projected point and optional mark. @param node - Paragraph owning the current caret. @param paragraph - Active paragraph layout and numbering. @param pageStyles - Model page geometry independent of provisional pagination. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
   document: SwDoc,
@@ -309,6 +311,7 @@ export function useWriterEditReveal(
   selection: WriterCursorSelection,
   node: SwTextNode,
   paragraph: WriterParagraphProjection | undefined,
+  pageStyles: SwPageDescriptorLayout["descriptors"] | WriterPageDescriptorValue,
 ): void {
   const text = node.GetText();
   // EndAction requests SCROLLWIN for formatting too. Compare the active
@@ -323,6 +326,7 @@ export function useWriterEditReveal(
       paragraph.list,
       paragraph.listLayout,
       paragraph.uncountedListTextLeftPt,
+      pageStyles,
     ]);
   const { paragraphId, offset } = selection.point;
   const marked = selection.mark !== undefined;

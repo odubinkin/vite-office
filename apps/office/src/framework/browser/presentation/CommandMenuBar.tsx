@@ -144,7 +144,7 @@ function CommandMenuBarContent({
       const root = rootRef.current;
       return /** Restores only a connected owner while focus still belongs to this menu. @returns Nothing. */ () => {
         if (savedFocus.current?.isConnected === true && root?.contains(document.activeElement))
-          savedFocus.current.focus();
+          savedFocus.current.focus({ preventScroll: true });
       };
     },
     [],
@@ -174,7 +174,7 @@ function CommandMenuBarContent({
     setOpenMenuIndex(undefined);
     setHighlightedIndex(undefined);
     if (restoreFocus) {
-      if (previousFocus?.isConnected === true) previousFocus.focus();
+      if (previousFocus?.isConnected === true) previousFocus.focus({ preventScroll: true });
       else if (defaultToDocument && focusDocument !== undefined) focusDocument();
       else if (index !== undefined) triggerRefs.current[index]?.focus();
     }
