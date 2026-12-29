@@ -1,5 +1,6 @@
 /** @fileoverview Calc input-handler EditEngine binding for browser cell text and native character attributes. */
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { wordTarget } from "../../../../editeng/source/editeng/impedit2.word";
 import { TransliterateText } from "../../../../editeng/source/editeng/impedit4.transliteration";
 import { ChangeFontSize } from "../../../../editeng/source/editeng/editview.fontsize";
 import * as EE from "../../../../editeng/inc/eeitem";
@@ -88,6 +89,17 @@ export class ScInputEditEngine {
       return new EPaM(para, end ? low : Math.max(0, low - 1));
     }
     return new EPaM(0, 0);
+  }
+
+  /** Maps a word command through the native one-character fields and paragraph offsets. @param offset - Expanded focus. @param forward - Logical direction. @param action - Movement or deletion. @returns Expanded destination. */
+  WordTarget(offset: number, forward: boolean, action: "move" | "delete" | "paragraph"): number {
+    if (!forward && offset === 0) return 0;
+    if (this.prefix && (forward ? offset === 0 : offset === this.prefix))
+      return forward ? this.prefix : 0;
+    const position = this.Position(offset, !forward);
+    const impl = this.engine.getImpl();
+    const caret = new EditPaM(impl.GetEditDoc().GetObject(position.nPara), position.nIndex);
+    return this.ExpandedOffset(wordTarget(impl, caret, forward, action));
   }
 
   /** Converts an ordered browser range into the actual engine selection. @param start - First offset. @param end - Last offset. @returns Original selection value. */

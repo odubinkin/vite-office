@@ -233,6 +233,122 @@ function hasWrappedLine(editor: HTMLElement, up: boolean): boolean {
   return false;
 }
 
+/** Reveals a programmatically moved input-line caret without scrolling the sheet.
+ * @param editor - Formula bar textarea.
+ * @param focus - Moving UTF-16 endpoint.
+ * @returns Nothing.
+ */
+function revealInputLine(editor: HTMLTextAreaElement, focus: number): void {
+  if (!editor.clientHeight || editor.scrollHeight <= editor.clientHeight) return;
+  if (focus === 0 || focus === editor.value.length) {
+    editor.scrollTop = focus ? editor.scrollHeight : 0;
+    return;
+  }
+  // The textarea has no DOM range. Measure its wrapped lines with the same text metrics.
+  const doc = editor.ownerDocument;
+  const style = doc.defaultView?.getComputedStyle(editor);
+  if (!style) return;
+  const mirror = doc.createElement("div");
+  const marker = doc.createElement("span");
+  Object.assign(mirror.style, {
+    position: "fixed",
+    left: "0",
+    top: "0",
+    visibility: "hidden",
+    pointerEvents: "none",
+    boxSizing: "border-box",
+    width: editor.clientWidth + "px",
+    padding: style.padding,
+    font: style.font,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+    whiteSpace: style.whiteSpace,
+    overflowWrap: style.overflowWrap,
+    wordBreak: style.wordBreak,
+    tabSize: style.tabSize,
+    direction: style.direction,
+  });
+  marker.textContent = "\u200b";
+  mirror.append(editor.value.slice(0, focus), marker, editor.value.slice(focus));
+  doc.body.append(mirror);
+  try {
+    const lineHeight = parseFloat(style.lineHeight);
+    const top = marker.offsetTop - Math.max(0, (lineHeight - marker.offsetHeight) / 2);
+    const bottom = top + lineHeight;
+    if (top < editor.scrollTop) editor.scrollTop = Math.floor(top);
+    else if (bottom > editor.scrollTop + editor.clientHeight)
+      editor.scrollTop = Math.ceil(bottom - editor.clientHeight);
+  } finally {
+    mirror.remove();
+  }
+}
+
+/** Routes modified inline arrows and deletion through the active Calc EditEngine. @param controller - Draft owner. @param event - Editor key. @returns Whether the key was consumed. */
+export function handleCellWordKey(
+  controller: CalcViewController,
+  event: KeyboardEvent<HTMLElement>,
+): boolean {
+  if (
+    !event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    controller.mode === ScInputMode.SC_INPUT_NONE
+  )
+    return false;
+  const editor = event.currentTarget;
+  const key = event.key;
+  const vertical = editor.style.writingMode === "vertical-rl";
+  const deleting = key === "Backspace" || key === "Delete";
+  const whole = key === "Home" || key === "End";
+  if (
+    !deleting &&
+    !whole &&
+    !(vertical
+      ? key === "ArrowUp" || key === "ArrowDown"
+      : key === "ArrowLeft" || key === "ArrowRight")
+  )
+    return false;
+  const selection = readSelection(editor, true);
+  if (!selection) return false;
+  const [anchor, focus] = selection;
+  const text = controller.inputText;
+  event.preventDefault();
+  let next = anchor;
+  if (whole) next = key === "Home" ? 0 : text.length;
+  else if (!deleting || anchor === focus) {
+    const forward = deleting
+      ? key === "Delete"
+      : vertical
+        ? key === "ArrowDown"
+        : (key === "ArrowRight") !==
+          (editor.ownerDocument.defaultView?.getComputedStyle(editor).direction === "rtl");
+    const engine = controller.inputHandler.EnsureEditEngine(
+      controller.shell.GetDocument(),
+      controller.Position(),
+      text,
+    );
+    next = engine.WordTarget(
+      focus,
+      forward,
+      deleting ? (event.shiftKey ? "paragraph" : "delete") : "move",
+    );
+  }
+  if (deleting) {
+    // RestOfWord connects paragraphs without deleting content on either side.
+    const join = anchor === focus && !event.shiftKey && next > focus && text[next - 1] === "\n";
+    const start = join ? next - 1 : Math.min(next, focus),
+      end = Math.max(next, focus);
+    if (start !== end)
+      controller.ChangeInput(text.slice(0, start) + text.slice(end), [start, start]);
+  } else {
+    const fixed = event.shiftKey ? anchor : next;
+    setCellInputSelection(editor, [fixed, next]);
+    if (editor instanceof HTMLTextAreaElement) revealInputLine(editor, next);
+    controller.SetInputSelection(fixed, next);
+  }
+  return true;
+}
+
 /** Applies EditEngine line and document boundaries to the in-cell view. @param controller - Active Calc editor. @param event - Browser key. @returns Whether the key was handled. */
 export function handleCellLineBoundary(
   controller: CalcViewController,

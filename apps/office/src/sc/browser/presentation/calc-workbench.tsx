@@ -23,6 +23,7 @@ import {
   cellEditOffsetAtPoint,
   InsertCalcInputParagraph,
   handleCellLineBoundary,
+  handleCellWordKey,
   focusCellFormattingTarget,
   readSelection,
   setCellInputSelection,
@@ -371,7 +372,7 @@ export function CalcWorkbench({
     }
     if (event.key !== "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey)
       inputCommand(event);
-    if (handleCellLineBoundary(controller, event)) return;
+    if (handleCellWordKey(controller, event) || handleCellLineBoundary(controller, event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       controller.Cancel();

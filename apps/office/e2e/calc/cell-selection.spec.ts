@@ -1157,3 +1157,114 @@ for (const destination of ["D4", "D4:F7", "AZ500"]) {
     await expect(name).toHaveValue("C5");
   });
 }
+
+for (const top of [false, true]) {
+  test(`Calc EditEngine word selection and deletion in ${top ? "the input line" : "a cell"}`, /** Exercises directional selection, word deletion and undo through the worksheet. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const line = page.getByRole("textbox", { name: "Input line" });
+    await line.fill("alpha_beta.txt");
+    await line.press("Enter");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press(top ? "Control+Shift+F2" : "F2");
+    const editor = top ? line : page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Control+ArrowRight");
+    await page.keyboard.press("Control+ArrowRight");
+    await page.keyboard.press("Control+Shift+ArrowRight");
+    const selected = () =>
+      editor.evaluate((el) =>
+        el instanceof HTMLTextAreaElement
+          ? el.value.slice(el.selectionStart, el.selectionEnd)
+          : getSelection()?.toString(),
+      );
+    await expect.poll(selected, { timeout: 1500 }).toBe("beta");
+    await page.keyboard.press("Control+Shift+ArrowLeft");
+    await expect.poll(selected, { timeout: 1500 }).toBe("");
+    await page.keyboard.press("Control+Shift+ArrowLeft");
+    await expect.poll(selected, { timeout: 1500 }).toBe("_");
+    await page.keyboard.type("-");
+    await expect(line).toHaveValue("alpha-beta.txt");
+    await page.keyboard.press("Control+Delete");
+    await expect(line).toHaveValue("alpha-.txt", { timeout: 1500 });
+    await page.keyboard.press("Control+Backspace");
+    await expect(line).toHaveValue("alpha.txt", { timeout: 1500 });
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("gridcell", { name: "A1 alpha.txt", exact: true })).toBeVisible();
+    await page.keyboard.press("Control+z");
+    await expect(
+      page.getByRole("gridcell", { name: "A1 alpha_beta.txt", exact: true }),
+    ).toBeVisible();
+  });
+
+  test(`Calc EditEngine word travel across paragraph breaks in ${top ? "the input line" : "a cell"}`, /** Exercises the immediate forward transition, blank paragraph and reverse stop. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const line = page.getByRole("textbox", { name: "Input line" });
+    await line.fill("one two\n\nnext line");
+    await line.press("Enter");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press(top ? "Control+Shift+F2" : "F2");
+    await expect(top ? line : page.getByRole("textbox", { name: "Edit cell A1" })).toBeFocused();
+    for (const key of ["Control+Home", "Control+ArrowRight", "Control+ArrowRight"])
+      await page.keyboard.press(key);
+    await page.keyboard.type("X");
+    await expect(line).toHaveValue("one two\nX\nnext line", { timeout: 1500 });
+    await page.keyboard.press("Control+ArrowRight");
+    await page.keyboard.press("Control+ArrowLeft");
+    await page.keyboard.type("Y");
+    await expect(line).toHaveValue("one two\nXY\nnext line", { timeout: 1500 });
+    await page.keyboard.press("Control+Shift+Backspace");
+    await expect(line).toHaveValue("one two\n\nnext line", { timeout: 1500 });
+    await page.keyboard.press("Control+Shift+Delete");
+    await expect(line).toHaveValue("one two\n", { timeout: 1500 });
+    await page.keyboard.press("Escape");
+    await expect(line).toHaveValue("one two\n\nnext line");
+  });
+}
+
+test("Calc EditEngine word deletion joins paragraphs without eating the next word", /** Verifies DeleteLeftOrRight when WordRight advances beyond trailing spaces. @param fixtures - Browser fixtures. @param fixtures.page - Calc input. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const line = page.getByRole("textbox", { name: "Input line" });
+  await line.fill("one   \nnext line");
+  await line.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(3, 3));
+  await line.press("Control+Delete");
+  await expect(line).toHaveValue("one\nnext line", { timeout: 1500 });
+  await line.press("Control+Delete");
+  await expect(line).toHaveValue("onenext line", { timeout: 1500 });
+  await expect(line).toHaveJSProperty("selectionStart", 3);
+  await line.fill("   \nnext line");
+  await line.press("Control+Home");
+  await line.press("Control+Delete");
+  await expect(line).toHaveValue("   next line", { timeout: 1500 });
+  await expect(line).toHaveJSProperty("selectionStart", 3);
+  await line.press("Control+Delete");
+  await expect(line).toHaveValue("    line", { timeout: 1500 });
+});
+
+test("Calc EditEngine word movement reveals intermediate input lines", /** Checks explicit keyboard moves inside a collapsed formula bar. @param fixtures - Browser fixtures. @param fixtures.page - Calc input. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const line = page.getByRole("textbox", { name: "Input line" });
+  await line.fill("item\n".repeat(20) + "last");
+  await line.press("Control+End");
+  await expect
+    .poll(() => line.evaluate((el) => el.scrollTop), { timeout: 1500 })
+    .toBeGreaterThan(300);
+  await line.press("Control+Home");
+  await expect(line).toHaveJSProperty("scrollTop", 0, { timeout: 1500 });
+  for (let i = 0; i < 5; i++) await line.press("Control+ArrowRight");
+  await expect(line).toHaveJSProperty("selectionStart", 25);
+  await expect
+    .poll(() => line.evaluate((el) => el.scrollTop), { timeout: 1500 })
+    .toBeGreaterThan(85);
+  await line.press("Control+Shift+ArrowLeft");
+  await expect(line).toHaveJSProperty("selectionStart", 24);
+  await expect.poll(() => line.evaluate((el) => el.scrollTop), { timeout: 1500 }).toBeLessThan(90);
+});
