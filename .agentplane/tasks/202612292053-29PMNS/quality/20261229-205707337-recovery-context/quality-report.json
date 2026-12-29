@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292053-29PMNS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:57:07.337Z",
+  "verdict": "pass",
+  "summary": "Reveal the active Writer line at manual breaks and formatted wraps",
+  "evaluated_sha": "0a6ed591f7eeefcad895d569b41dbbc7ddab12e8",
+  "blueprint_digest": "3649e3038457dfa6acfbe2966290b69c47d8fe9cfca3def15796db16cb80c867",
+  "findings": [
+    "Passed 35 targeted Writer tests, 27 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292053-29PMNS/README.md",
+    "0a6ed591f7eeefcad895d569b41dbbc7ddab12e8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
