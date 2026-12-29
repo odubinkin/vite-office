@@ -2951,3 +2951,46 @@ test("Writer keeps the selection hairline on a merged table across device scales
     await session.detach();
   }
 });
+
+for (const forward of [true, false]) {
+  test(`Writer leaves a merged master for ${forward ? "nested content" : "body text"} across a table boundary`, /** Checks that covered row replay stays inside its own table. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const body = doc.paragraphs[0];
+    body?.SetText("Preceding");
+    const table = doc.nodes.MakeTableNode("SpanBoundary", { width: 6000 }, body);
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    for (const [row, span] of [2, -1].entries()) {
+      const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+      if (!first || !second) throw new Error("Missing table cells");
+      first.setRowSpan(span);
+      second.GetParagraphs()[0]?.SetText("Right" + row);
+      if (row) continue;
+      first.GetParagraphs()[0]?.SetText("Master");
+      if (forward) {
+        const nested = doc.nodes.MakeTableNodeBefore(
+          first.GetStartNode().EndOfSectionNode(),
+          "Nested",
+          { width: 2200 },
+        );
+        nested.AddColumnWidth(2200);
+        doc.nodes.AppendTableRow(nested, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Inside");
+        doc.nodes.AppendTableCellParagraph(first).SetText("After");
+      }
+    }
+    await openTables(page, doc);
+    await page.getByText(forward ? "Right0" : "Right1", { exact: true }).click();
+    const edge = forward ? "End" : "Home";
+    const arrow = forward ? "ArrowRight" : "ArrowLeft";
+    await page.keyboard.press(edge);
+    await travel(page, arrow, "Master");
+    await page.keyboard.press(edge);
+    await travel(page, arrow, forward ? "Inside" : "Preceding");
+    await page.keyboard.type("!");
+    await expect(page.getByText(forward ? "!Inside" : "Preceding!", { exact: true })).toBeVisible({
+      timeout: 2000,
+    });
+  });
+}

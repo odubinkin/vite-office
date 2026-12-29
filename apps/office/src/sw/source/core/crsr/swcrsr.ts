@@ -446,8 +446,13 @@ export class SwCursor extends SwPaM {
     const probe = new SwPosition(node, 0);
     try {
       let next = step(probe, true);
-      if (next?.FindTableBoxStartNode() === source) return;
+      const destination = next?.FindTableBoxStartNode();
+      if (destination === source) return;
+      // SwCursor::LeftRight replays a covered row only between boxes of
+      // the same table. Keep the original step into nested or body text.
       const logical =
+        destination &&
+        destination.FindTableNode() === source.FindTableNode() &&
         this.GetPoint().GetNode().FindTableBoxStartNode() === source
           ? this.GetTraversalCell()
           : source;

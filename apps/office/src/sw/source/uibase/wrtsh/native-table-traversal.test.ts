@@ -223,10 +223,8 @@ describe("native table traversal", /** Registers actual cursor/row/history contr
       nodeIndex: right.GetIndex(),
       rowSpanOffset: 0,
     });
-    expect(cursor.HorizontalSpanTarget(master.GetIndex(), false)).toEqual({
-      nodeIndex: f.extra.GetIndex(),
-      rowSpanOffset: 0,
-    });
+    // Left from the first box reaches the preceding body, outside the table.
+    expect(cursor.HorizontalSpanTarget(master.GetIndex(), false)).toBeUndefined();
     point(f, master, 2);
     place(f, right);
     expect(cursor.HorizontalSpanTarget(right.GetIndex(), false)).toEqual({
