@@ -1,10 +1,11 @@
 ---
 id: "202612290817-FQ3YG7"
 title: "Audit Calc arrow movement and selection at merged and hidden cells"
-status: "DOING"
+result_summary: "Walk Calc merge flags by attribute runs during cursor and selection travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "3dd66f347b418659e719276b010417eba19b881e"
   findings:
     - "Passed 78 focused Calc tests and three Chromium keyboard scenarios, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "3dd66f347b418659e719276b010417eba19b881e"
+  message: "🐛 FQ3YG7 code: Walk Calc merge flags by attribute runs during cursor and selection travel"
 comments:
   -
     author: "CODER"
     body: "Start: Trace merged and hidden cell travel against pinned Calc sources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 78 focused Calc tests and three Chromium keyboard scenarios, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 78 focused Calc tests and three Chromium keyboard scenarios, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T08:27:27.225Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 78 focused Calc tests and three Chromium keyboard scenarios, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T08:24:46.467Z"
+doc_updated_at: "2026-12-29T08:27:27.227Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc cursor movement with the pinned ScTabView implementation, repair confirmed discrepancies and add targeted regression coverage."
 sections:
