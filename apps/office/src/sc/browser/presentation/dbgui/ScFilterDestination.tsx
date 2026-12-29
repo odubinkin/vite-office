@@ -1,4 +1,5 @@
 /** @fileoverview Standard Filter destination list and original first-cell reference selection. */
+import { ScReferenceButton } from "../ScReferenceRow";
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from "react";
 import { ScRange } from "../../../inc/address";
 import type { ScFilterOptionsMgr, ScFilterOptions } from "../../../source/ui/dbgui/foptmgr";
@@ -144,18 +145,16 @@ export function ScFilterDestination({
             }
           }
         />
-        <button
-          type="button"
-          className="office-dialog-secondary"
+        <ScReferenceButton
+          collapsed={picking}
+          className="office-dialog-secondary inline-flex size-10 shrink-0 items-center justify-center !p-0"
           disabled={!options.copy}
           aria-label={picking ? "Stop picking destination" : "Pick destination"}
           aria-pressed={picking}
           onClick={
             /** Activates native grid reference picking. @returns Nothing. */ () => onPick(!picking)
           }
-        >
-          ↗
-        </button>
+        />
       </div>
       {invalid && (
         <p className="col-span-full text-red-700" role="alert">

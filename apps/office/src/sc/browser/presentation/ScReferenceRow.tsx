@@ -1,6 +1,23 @@
 /** @fileoverview Calc RefEdit and RefButton activation for a single collapsible reference field. */
-import { useRef, type ReactNode } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { useRef, type ReactNode, type ComponentProps } from "react";
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import shrink from "../../../icon-themes/colibre_svg/formula/res/refinp1.svg";
+import expand from "../../../icon-themes/colibre_svg/formula/res/refinp2.svg";
+
+const Shrink = glyph(shrink);
+const Expand = glyph(expand);
+
+/** Mirrors RefButton::SetStartImage and SetEndImage while keeping the field name on the button. @param props - Reference control and current picker state. @param props.collapsed - Whether only the reference field remains visible. @returns Button with its native image. */
+export function ScReferenceButton({
+  collapsed,
+  ...props
+}: Omit<ComponentProps<"button">, "children" | "type"> & { readonly collapsed: boolean }) {
+  return (
+    <button {...props} type="button" title={collapsed ? "Expand" : "Shrink"}>
+      {collapsed ? <Expand /> : <Shrink />}
+    </button>
+  );
+}
 
 /** One labeled reference editor and its optional picker button. */
 interface Props {
@@ -37,17 +54,14 @@ export function ScReferenceRow({ children, collapsed, label, disabled, onCollaps
     >
       {children}
       {label && (
-        <button
-          type="button"
+        <ScReferenceButton
+          collapsed={collapsed}
           className="office-dialog-secondary col-start-[-2] row-start-1 inline-flex size-10 shrink-0 items-center justify-center !p-0"
           aria-label={label}
           aria-expanded={!collapsed}
-          title={label}
           disabled={disabled}
           onClick={toggle}
-        >
-          {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-        </button>
+        />
       )}
     </div>
   );

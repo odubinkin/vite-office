@@ -1,4 +1,6 @@
 /** @fileoverview Browser child window for the native Standard Filter editor. */
+import { glyph } from "../../../../framework/browser/presentation/colibre-icon";
+import image from "../../../../icon-themes/colibre_svg/cmd/sc_delete.svg";
 import { useId, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
@@ -19,6 +21,8 @@ import type { CalcAutoFilterWorkflow } from "../../workflows/calc-autofilter-wor
 import { FilterColorLabel, ScFilterColor } from "../ScFilterColor";
 import { columnLabel } from "../calc-grid-axis";
 import { useCalcDialog } from "../use-calc-dialog";
+
+const RemoveIcon = glyph(image);
 
 const conditions = [
   "=",
@@ -377,9 +381,10 @@ function ScFilterDlg({
                       </datalist>
                       <button
                         type="button"
+                        title="Remove"
                         aria-label={`Remove criterion ${index + 1}`}
                         disabled={row.field === undefined}
-                        className="rounded-lg border border-slate-300 bg-white px-1 py-1 hover:bg-slate-50"
+                        className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-1 py-1 hover:bg-slate-50"
                         onClick={
                           /** Removes the selected native condition. @returns Nothing. */ () =>
                             setRows(
@@ -395,7 +400,7 @@ function ScFilterDlg({
                             )
                         }
                       >
-                        −
+                        <RemoveIcon />
                       </button>
                     </div>
                   );

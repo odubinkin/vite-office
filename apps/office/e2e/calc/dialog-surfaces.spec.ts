@@ -1,4 +1,5 @@
 /** @fileoverview Checks the actual Calc dialog surfaces above an editable worksheet. */
+import { expectCommandImages } from "../shared/command-images";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** Checks the opaque panel and its vertical layout independently of the worksheet. @param panel - Visible dialog. @returns Completion. */
@@ -80,11 +81,18 @@ test("Calc range picker keeps the worksheet visible and interactive", /** Exerci
   const panel = page.getByRole("dialog", { name: "Multiple operations" });
   await checkPanel(panel);
   await expect(panel).toHaveAttribute("aria-modal", "false");
-  await panel.getByRole("button", { name: "Select formulas" }).click();
+  const shrink = panel.getByRole("button", { name: "Select formulas" });
+  await expectCommandImages(shrink);
+  await expect(shrink).toHaveAttribute("title", "Shrink");
+  const startImage = await shrink.locator("image").getAttribute("href");
+  await shrink.click();
   await grid.getByRole("gridcell", { name: /^B5(?:\s|$)/u }).click();
   await expect(panel.getByRole("textbox").first()).toHaveValue(/B\$?5/i);
   const expand = panel.getByRole("button", { name: "Expand dialog" });
   await expect(expand).toBeVisible({ timeout: 1800 });
+  await expectCommandImages(expand);
+  await expect(expand).toHaveAttribute("title", "Expand");
+  expect(await expand.locator("image").getAttribute("href")).not.toBe(startImage);
   await page.keyboard.press("Enter");
   const formulas = panel.getByRole("textbox", { name: "Formulas:" });
   await expect(formulas).toBeFocused();
@@ -130,7 +138,18 @@ for (const name of ["Standard Filter", "Advanced Filter", "Zoom & View Layout"])
       await page
         .getByRole("menuitem", { name: new RegExp("^" + name, "u") })
         .click({ timeout: 3000 });
+      if (name === "Standard Filter") {
+        await expectCommandImages(panel.getByRole("button", { name: /^Remove criterion/ }));
+      } else {
+        const pick = panel.getByRole("button", { name: "Pick criteria range" });
+        await expectCommandImages(pick);
+        await pick.click();
+        await expect(pick).toHaveAttribute("title", "Expand");
+        await pick.click();
+        await expect(pick).toHaveAttribute("title", "Shrink");
+      }
       await panel.getByText("Options", { exact: true }).click();
+      await expectCommandImages(panel.getByRole("button", { name: "Pick destination" }));
     }
     for (const [width, height] of [
       [640, 360],
@@ -788,7 +807,9 @@ test("Calc function wizard replaces only selected argument text when picking a c
   await expect(argument).toHaveJSProperty("selectionStart", 3, { timeout: 1000 });
   await expect(argument).toHaveJSProperty("selectionEnd", 5, { timeout: 1000 });
   await page.getByRole("gridcell", { name: /^C4(?:\s|$)/ }).click();
-  await dialog.getByRole("button", { name: "Expand formula dialog" }).click();
+  const expand = dialog.getByRole("button", { name: "Expand formula dialog" });
+  await expectCommandImages(expand);
+  await expand.click();
   await expect(argument).toBeFocused();
   await expect(argument).toHaveValue("12+C4+56");
   await page.keyboard.press("Escape");

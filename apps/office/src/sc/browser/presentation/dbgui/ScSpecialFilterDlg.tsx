@@ -1,4 +1,5 @@
 /** @fileoverview Native Advanced Filter modeless reference dialog and shared options. */
+import { ScReferenceButton } from "../ScReferenceRow";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScAddress, ScRange } from "../../../inc/address";
@@ -190,18 +191,16 @@ export function ScSpecialFilterWindow({
                 }
               }
             />
-            <button
-              type="button"
-              className="office-dialog-secondary"
+            <ScReferenceButton
+              collapsed={picking && target === "criteria"}
+              className="office-dialog-secondary inline-flex size-10 shrink-0 items-center justify-center !p-0"
               aria-pressed={picking && target === "criteria"}
               aria-label="Pick criteria range"
               onClick={
                 /** Activates or closes the native source range picker. @returns Nothing. */ () =>
                   pick("criteria", !picking || target !== "criteria")
               }
-            >
-              ↗
-            </button>
+            />
           </div>
           {error === "criteria" && (
             <p className="col-span-full text-red-700" role="alert">

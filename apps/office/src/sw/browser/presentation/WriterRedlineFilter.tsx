@@ -1,4 +1,6 @@
 /** @fileoverview Filter page of the native Manage Changes notebook. */
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import image from "../../../icon-themes/colibre_svg/cmd/sc_timefield.svg";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { redlineActionFilters } from "../../source/uibase/misc/redlndlg";
 import {
@@ -6,6 +8,8 @@ import {
   redlineDateConditions,
   type WriterRedlineFilterState,
 } from "./writer-redline-filter";
+
+const TimeIcon = glyph(image);
 
 /** Renders the source Date, Author, Comment and Action filter controls. @param props - Draft values and change action. @returns Native browser input fields. */
 export function WriterRedlineFilter({
@@ -96,6 +100,8 @@ export function WriterRedlineFilter({
             />
             <button
               type="button"
+              title={text("clock", "Set current time and date")}
+              className="office-dialog-secondary inline-flex size-9 shrink-0 items-center justify-center !p-0"
               disabled={!value.date}
               aria-label={text("start-now", "Set current start date and time")}
               onClick={
@@ -103,7 +109,7 @@ export function WriterRedlineFilter({
                   update("start", currentDate())
               }
             >
-              ⏱
+              <TimeIcon />
             </button>
           </div>
         )}
@@ -135,6 +141,8 @@ export function WriterRedlineFilter({
             />
             <button
               type="button"
+              title={text("clock", "Set current time and date")}
+              className="office-dialog-secondary inline-flex size-9 shrink-0 items-center justify-center !p-0"
               disabled={!value.date}
               aria-label={text("end-now", "Set current end date and time")}
               onClick={
@@ -142,7 +150,7 @@ export function WriterRedlineFilter({
                   update("end", currentDate())
               }
             >
-              ⏱
+              <TimeIcon />
             </button>
           </label>
         )}

@@ -1,7 +1,8 @@
 /** @fileoverview Browser projection of the original modeless Calc Function Wizard. */
+import { ScReferenceButton } from "../ScReferenceRow";
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
-import { ChevronUp, ChevronDown, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import {
   officeTextInputClassName,
@@ -217,8 +218,8 @@ export function ScFormulaDialog({
             ) => changeArgument(index, event.currentTarget.value)
           }
         />
-        <button
-          type="button"
+        <ScReferenceButton
+          collapsed={collapsed}
           className={officeToolbarButtonClassName}
           aria-label={collapsed ? "Expand formula dialog" : `Select range for ${name.trim()}`}
           onClick={
@@ -226,9 +227,7 @@ export function ScFormulaDialog({
               toggleReference(index);
             }
           }
-        >
-          {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-        </button>
+        />
       </div>
     );
   }

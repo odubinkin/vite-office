@@ -1,4 +1,5 @@
 /** @fileoverview Checks modeless Writer panels over the live document at compact sizes. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test } from "@playwright/test";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
@@ -51,6 +52,11 @@ for (const title of ["Word Count", "Manage Changes"]) {
         await expect(content).toHaveJSProperty("scrollTop", filterOffset);
         await panel.getByRole("checkbox", { name: "Date", exact: true }).check();
         await panel.getByRole("combobox", { name: "Date Condition" }).selectOption("between");
+        const clocks = panel.getByRole("button", {
+          name: /^Set current (start|end) date and time$/,
+        });
+        await expect(clocks).toHaveCount(2);
+        await expectCommandImages(clocks);
         for (const field of ["Start Date", "Start Time", "End Date", "End Time", "Action type"]) {
           const control = panel.getByLabel(field, { exact: true });
           await control.scrollIntoViewIfNeeded();
