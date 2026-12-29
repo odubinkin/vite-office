@@ -1,5 +1,9 @@
 /** @fileoverview Native Numbers page controls and formatter-backed preview. */
 import { useRef, useState } from "react";
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import addImage from "../../../icon-themes/colibre_svg/cmd/sc_ok.svg";
+import commentImage from "../../../icon-themes/colibre_svg/cmd/sc_shownote.svg";
+import removeImage from "../../../icon-themes/colibre_svg/cmd/sc_cancel.svg";
 import type { Color } from "../../../tools/inc/color";
 import { NUMBERFORMAT_ENTRY_NOT_FOUND, SvNumFormatType as T } from "../../../svl/inc/zforlist";
 import {
@@ -9,6 +13,11 @@ import {
 } from "../../../svx/source/items/numfmtsh";
 import { GetCurrencySymbols } from "../../../svx/source/tbxctrls/tbcontrl.currency";
 
+const AddIcon = glyph(addImage);
+const CommentIcon = glyph(commentImage);
+const RemoveIcon = glyph(removeImage);
+const actionClass =
+  "inline-flex size-8 shrink-0 items-center justify-center rounded border border-slate-300 bg-white enabled:hover:bg-slate-100 disabled:opacity-50";
 const fieldClass = "min-w-0 rounded border border-slate-300 bg-white px-2 py-1 text-sm";
 const listClass = "h-44 w-full scroll-my-2 " + fieldClass;
 
@@ -397,7 +406,7 @@ export function NumberFormatTabPage({
           <input
             ref={formatCode}
             data-format-code=""
-            className={fieldClass + " w-full font-mono @min-[30rem]:w-auto @min-[30rem]:flex-1"}
+            className={fieldClass + " w-full font-mono @min-[20rem]:w-auto @min-[20rem]:flex-1"}
             aria-label="Format Code"
             value={code}
             aria-invalid={!!edit && !description}
@@ -407,17 +416,26 @@ export function NumberFormatTabPage({
               ) => setEdit({ language, code: event.currentTarget.value })
             }
           />
-          <button type="button" className={fieldClass} disabled={!addSensitive} onClick={addFormat}>
-            Add
+          <button
+            type="button"
+            className={actionClass}
+            title="Add"
+            aria-label="Add"
+            disabled={!addSensitive}
+            onClick={addFormat}
+          >
+            <AddIcon />
           </button>
           <button
             type="button"
-            className={fieldClass}
+            className={actionClass}
+            title="Edit Comment"
+            aria-label="Edit Comment"
             disabled={!addSensitive && !userDefined}
             onClick={
-              /** Opens the selected entry comment editor. @returns Nothing. */
+              /** Toggles the comment editor, committing on blur. @returns Nothing. */
               () => {
-                if (commentEditor) finishComment();
+                if (commentEditor) formatCode.current?.focus();
                 else setCommentEditor({ key: entry, value: comment });
               }
             }
@@ -428,15 +446,17 @@ export function NumberFormatTabPage({
               }
             }
           >
-            Edit Comment
+            <CommentIcon />
           </button>
           <button
             type="button"
-            className={fieldClass}
+            className={actionClass}
+            title="Remove"
+            aria-label="Remove"
             disabled={!userDefined}
             onClick={removeFormat}
           >
-            Remove
+            <RemoveIcon />
           </button>
         </div>
         {commentEditor ? (
@@ -463,7 +483,7 @@ export function NumberFormatTabPage({
             }
           />
         ) : (
-          comment && <p className="mt-2 text-slate-600">{comment}</p>
+          comment && <p className="mt-2 wrap-anywhere text-slate-600">{comment}</p>
         )}
       </fieldset>
     </div>

@@ -483,6 +483,37 @@ test("Writer number format gallery accepts the selected row with Enter", /** Che
   await expect(cell).toHaveText("42");
 });
 
+test("Writer number format actions restore focus and retain comments", /** Checks the format editor toggle and custom entry lifecycle. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await cell.click();
+  await page.keyboard.type("-42");
+  await openBrowserMenu(page, "Table");
+  await page.getByRole("menuitem", { name: /Number Format/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Format Number" });
+  const code = dialog.getByRole("textbox", { name: "Format Code" });
+  const add = dialog.getByRole("button", { name: "Add", exact: true });
+  const toggle = dialog.getByRole("button", { name: "Edit Comment" });
+  const remove = dialog.getByRole("button", { name: "Remove", exact: true });
+  await expect(toggle).toBeDisabled();
+  await code.fill('0.0000" custom unit"');
+  await toggle.click();
+  const comment = dialog.getByRole("textbox", { name: "Comment" });
+  await expect(comment).toBeFocused();
+  await comment.fill("Custom units");
+  await toggle.click();
+  await expect(code).toBeFocused({ timeout: 2500 });
+  await add.click();
+  await expect(add).toBeDisabled();
+  await expect(dialog.getByText("Custom units", { exact: true })).toBeVisible();
+  await remove.click();
+  await expect(remove).toBeDisabled();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(cell).toHaveText("-42");
+});
+
 test("Writer number format syntax errors select only the rejected suffix", /** Exercises Add and correction through the native table dialog. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {
