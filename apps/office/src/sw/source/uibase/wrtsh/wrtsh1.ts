@@ -254,7 +254,29 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Selects the current table through native content boundaries. @returns Whether selected. */
   public SelectTable(): boolean {
-    return this.SelTable();
+    // FN_TABLE_SELECT_ALL moves to both GotoCurrTable boundaries. Unlike
+    // contextual SelAll, it skips nested content and boxes without a frame.
+    if (!this.IsCursorInTable()?.GetTable().GetTabLines().length) return false;
+    const selection = new SwTableCursor(this.getShellCursor().GetPoint());
+    if (!selection.MoveTable(true)) {
+      selection.Dispose();
+      return false;
+    }
+    selection.SetMark();
+    if (!selection.MoveTable(false)) {
+      selection.Dispose();
+      return false;
+    }
+    if (this.tableCursor) {
+      this.tableCursor.Assign(selection.GetPoint(), selection.GetMark());
+      this.tableCursor.enhancedSelection = undefined;
+      selection.Dispose();
+    } else {
+      this.cursor.Assign(selection.GetMark());
+      this.tableCursor = selection;
+    }
+    this.UpdateTableCursor();
+    return true;
   }
   /** Implements the cell and table GoStart/GoEnd decision order from move.cxx. @param start - Beginning direction. @param select - Extend selection. @returns Native movement result. */
   private MoveSectionBoundary(start: boolean, select: boolean): boolean {

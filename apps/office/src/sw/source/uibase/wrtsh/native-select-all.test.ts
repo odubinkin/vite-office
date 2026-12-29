@@ -440,3 +440,33 @@ it.each([0, 2, 3])(
     expect(f.shell.getShellCursor().GetMark().GetNode()).toBe(f.body);
   },
 );
+
+it("keeps Select Table on the last rendered cell before a covered box", /** Checks the active endpoint independent of DOM fallback. @returns Nothing. */ () => {
+  const f = fixture();
+  const rows = f.table.GetTabLines();
+  required(required(rows[0]).GetTabBoxes()[1]).setRowSpan(2);
+  required(required(rows[1]).GetTabBoxes()[1]).setRowSpan(-1);
+  const last = required(f.cells[2]);
+  place(f, required(f.cells[0]), 1);
+  expect(f.shell.SelectTable()).toBe(true);
+  expect(f.shell.getShellCursor().GetPoint().GetNode().GetIndex()).toBe(last.GetIndex());
+  point(f, last, last.Len());
+  f.shell.Close();
+});
+
+it("keeps Select Table outside a nested table at the end of the last cell", /** Checks GotoCurrTable skips inner text. @returns Nothing. */ () => {
+  const f = fixture();
+  const box = required(required(f.table.GetTabLines()[1]).GetTabBoxes()[1]);
+  const inner = f.doc.nodes.MakeTableNodeBefore(box.GetStartNode().EndOfSectionNode(), "Nested", {
+    width: 2400,
+  });
+  inner.AddColumnWidth(2400);
+  const child = required(f.doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0]);
+  required(child.GetParagraphs()[0]).SetText("Nested text");
+  place(f, required(f.cells[0]), 1);
+  expect(f.shell.SelectTable()).toBe(true);
+  expect(f.shell.getShellCursor().GetPoint().GetNode().GetIndex()).toBe(f.lastTail.GetIndex());
+  point(f, f.lastTail, f.lastTail.Len());
+  expect(f.shell.GetTableSel()).toHaveLength(4);
+  f.shell.Close();
+});

@@ -40,6 +40,11 @@ async function openTables(page: Page, doc: SwDoc): Promise<void> {
 /** Verifies the active DOM endpoint after one physical motion. @param page - Chromium page. @param key - Keyboard input. @param text - Destination paragraph. @returns Completion. */
 async function travel(page: Page, key: string, text: string): Promise<void> {
   await page.keyboard.press(key);
+  await expectEndpoint(page, text);
+}
+
+/** Checks the moving endpoint without changing the selection. @param page - Writer tab. @param text - Expected paragraph. @returns Completion. */
+async function expectEndpoint(page: Page, text: string): Promise<void> {
   await expect
     .poll(
       /** Reads the real focused paragraph. @returns Current text. */ () =>
@@ -2328,9 +2333,8 @@ for (const start of [true, false]) {
   });
 }
 
-test("Writer Ctrl+End skips the last covered box in a vertical merge", /** Checks the last rendered cell and final text offset. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens a table whose final logical box is covered by the preceding row. @param page - Writer tab. @returns Completion. */
+async function openCoveredEnd(page: Page) {
   const doc = new SwDoc(),
     table = doc.nodes.MakeTableNode("Outer", { width: 6000 }, doc.paragraphs[0]);
   table.AddColumnWidth(3000);
@@ -2344,6 +2348,28 @@ test("Writer Ctrl+End skips the last covered box in a vertical merge", /** Check
   await openTables(page, doc);
   await expect(page.locator('[data-writer-table-box][rowspan="2"]')).toHaveCount(1);
   await page.getByText("Origin", { exact: true }).click();
+}
+
+test("Writer Select Table skips the last covered box for arrow travel", /** Checks the command point before and after leaving table mode. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await openCoveredEnd(page);
+  await openBrowserMenu(page, "Table");
+  await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
+  await page.getByRole("menuitem", { name: "Select Table", exact: true }).click();
+  const selected = page.locator('[data-writer-editor-selected="true"]');
+  await expect(selected.getByText("Destination", { exact: true })).toBeAttached({ timeout: 2500 });
+  await expectEndpoint(page, "Destination");
+  await travel(page, "ArrowLeft", "Destination");
+  await expect(selected).toHaveCount(0);
+  await page.keyboard.insertText("X");
+  await expect(page.getByText("DestinatioXn", { exact: true })).toBeVisible({ timeout: 2500 });
+});
+
+test("Writer Ctrl+End skips the last covered box in a vertical merge", /** Checks the last rendered cell and final text offset. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await openCoveredEnd(page);
   await travel(page, "End", "Origin");
   await travel(page, "Control+End", "Destination");
   await page.keyboard.type("X");
