@@ -1,10 +1,11 @@
 ---
 id: "202612291756-QMJ209"
 title: "Audit Writer viewport retention during document edits"
-status: "DOING"
+result_summary: "Keep Writer on the closest surviving table headline after repagination"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "287981fb1ee5817e6327caf64cb4ea0ccdbeca52"
   findings:
     - "Passed 44 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "287981fb1ee5817e6327caf64cb4ea0ccdbeca52"
+  message: "🐛 QMJ209 code: Keep Writer on the closest surviving table headline after repagination"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct viewport changes in existing Writer editing flows."
+  -
+    author: "CODER"
+    body: "Verified: Passed 44 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 44 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T18:03:04.067Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 44 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T18:01:56.904Z"
+doc_updated_at: "2026-12-29T18:03:04.068Z"
 doc_updated_by: "CODER"
 description: "Compare Writer scroll handling against upstream and correct remaining unexpected viewport changes in existing editing flows with focused browser evidence."
 sections:
