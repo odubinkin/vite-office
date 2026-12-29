@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291931-XG4SK3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T19:38:07.647Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer caret at keyboard table sizing limits",
+  "evaluated_sha": "781f17d6e479eded3a38a1a59de69358d3ed02c5",
+  "blueprint_digest": "1f04c4affef9aa55d98d650ad2119ce5290fa7f298d904036e0b0347e895b3f8",
+  "findings": [
+    "Passed 52 targeted tests, 13 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291931-XG4SK3/README.md",
+    "781f17d6e479eded3a38a1a59de69358d3ed02c5"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
