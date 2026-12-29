@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292141-8VBTGZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:45:25.379Z",
+  "verdict": "pass",
+  "summary": "Fit Calc comment editors and captions inside the visible worksheet",
+  "evaluated_sha": "0bbfd83cc34368126bf54f27551c0995aa95507c",
+  "blueprint_digest": "5b03e3cfa3b726c92329ebe63c6a7c4de35fa6525164d98ec2e8a50609ff5fa2",
+  "findings": [
+    "Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292141-8VBTGZ/README.md",
+    "0bbfd83cc34368126bf54f27551c0995aa95507c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
