@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292152-XQE1F3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:57:06.878Z",
+  "verdict": "pass",
+  "summary": "Preserve Writer comment selection direction and move from the active endpoint",
+  "evaluated_sha": "25e2bd3e8d20feca3b6da1de1e3e3678c48de07b",
+  "blueprint_digest": "95bc58ae1bbfa2c55121507e65aabb260e9fabc07c366eae5929de139915b85f",
+  "findings": [
+    "Passed 35 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292152-XQE1F3/README.md",
+    "25e2bd3e8d20feca3b6da1de1e3e3678c48de07b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
