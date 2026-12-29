@@ -1,10 +1,11 @@
 ---
 id: "202612292302-CBSEDF"
 title: "Audit Calc edit mode word movement and selection"
-status: "DOING"
+result_summary: "Align Calc word movement and deletion across cell and formula editors"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4af51cadf6e3128f02f2151b07be6e9574e13975"
   findings:
     - "Passed 56 targeted Calc tests, 35 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4af51cadf6e3128f02f2151b07be6e9574e13975"
+  message: "🐛 CBSEDF code: Align Calc word movement and deletion across cell and formula editors"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Calc word travel and deletion in both edit surfaces."
+  -
+    author: "CODER"
+    body: "Verified: Passed 56 targeted Calc tests, 35 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 56 targeted Calc tests, 35 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T23:11:56.492Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 56 targeted Calc tests, 35 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T23:10:50.648Z"
+doc_updated_at: "2026-12-29T23:11:56.492Z"
 doc_updated_by: "CODER"
 description: "Compare word travel and editing in the existing in-cell editor and input line against pinned EditEngine. Repair confirmed mismatches without adding UI commands and verify keyboard behavior."
 sections:
