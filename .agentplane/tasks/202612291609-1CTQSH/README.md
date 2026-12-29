@@ -1,10 +1,11 @@
 ---
 id: "202612291609-1CTQSH"
 title: "Align Calc Multiple Operations dialog and reference selection"
-status: "DOING"
+result_summary: "Align Calc Multiple Operations reference picking, focus and compact controls"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "89a586fb5d672a3efeeea732d975654390ca19f9"
   findings:
     - "Passed three targeted Calc tests, Chrome scenario at three sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "89a586fb5d672a3efeeea732d975654390ca19f9"
+  message: "🐛 1CTQSH code: Align Calc Multiple Operations reference picking, focus and compact controls"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc Multiple Operations reference picker surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed three targeted Calc tests, Chrome scenario at three sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed three targeted Calc tests, Chrome scenario at three sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:13:45.309Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed three targeted Calc tests, Chrome scenario at three sizes, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:12:36.729Z"
+doc_updated_at: "2026-12-29T16:13:45.310Z"
 doc_updated_by: "CODER"
 description: "Compare the existing Multiple Operations panel to pinned Calc, fix layout and reference interaction and cover the changes with targeted tests."
 sections:
