@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292033-70MX9F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T20:36:53.243Z",
+  "verdict": "pass",
+  "summary": "Keep Writer table dimensions visible and dismiss picker on focus exit",
+  "evaluated_sha": "a1616008dcedcd7962413844c3ceb8ed473008f6",
+  "blueprint_digest": "6122512f4983023e34e647feaa259ab65a3dde533d3164fc3f0613c0e3389f51",
+  "findings": [
+    "Passed 3 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292033-70MX9F/README.md",
+    "a1616008dcedcd7962413844c3ceb8ed473008f6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
