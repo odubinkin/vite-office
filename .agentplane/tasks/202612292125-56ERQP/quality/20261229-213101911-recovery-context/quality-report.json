@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292125-56ERQP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T21:31:01.911Z",
+  "verdict": "pass",
+  "summary": "Anchor Calc address jumps and subsequent arrows at merged cell origins",
+  "evaluated_sha": "5d7ba9f2e924535cad6cd5cf2ccc3ecb219f838d",
+  "blueprint_digest": "f1d8bd22e522ae2fbcbbd351806ecd6385ae4eb1684ce786d7c64a4f1f203240",
+  "findings": [
+    "Passed 50 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292125-56ERQP/README.md",
+    "5d7ba9f2e924535cad6cd5cf2ccc3ecb219f838d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
