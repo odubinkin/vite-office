@@ -1,10 +1,11 @@
 ---
 id: "202612291232-BWFFT2"
 title: "Route Alt mnemonics to the active Writer and Calc menu bar"
-status: "DOING"
+result_summary: "Open active frame menus with Alt mnemonics and preserve editor focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b03a0e2d143dc5354825deb122e229570e8216f4"
   findings:
     - "Passed 91 shared and 27 Writer menu tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b03a0e2d143dc5354825deb122e229570e8216f4"
+  message: "🐛 BWFFT2 code: Open active frame menus with Alt mnemonics and preserve editor focus"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce and correct Alt letter handling for existing menus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 91 shared and 27 Writer menu tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 91 shared and 27 Writer menu tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T12:39:07.482Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 91 shared and 27 Writer menu tests, 15 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T12:37:25.206Z"
+doc_updated_at: "2026-12-29T12:39:07.483Z"
 doc_updated_by: "CODER"
 description: "Compare VCL menu bar Alt routing and focus ownership, fix existing root menu keyboard activation, verify popup and dialog boundaries with targeted tests."
 sections:
