@@ -1,10 +1,11 @@
 ---
 id: "202612291018-YNC347"
 title: "Keep trailing Writer tables intact on HTML clipboard transfer"
-status: "DOING"
+result_summary: "Retain trailing Writer tables in HTML after Select All"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "dfe7fa35e781858dc480f4bdb5ea1eae71bcf630"
   findings:
     - "Passed 80 targeted Writer tests across 7 files, scoped ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "dfe7fa35e781858dc480f4bdb5ea1eae71bcf630"
+  message: "🐛 YNC347 code: Retain trailing Writer tables in HTML after Select All"
 comments:
   -
     author: "CODER"
     body: "Start: trace Writer table command selection boundaries using pinned sources and targeted regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 80 targeted Writer tests across 7 files, scoped ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 80 targeted Writer tests across 7 files, scoped ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T10:29:45.278Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 80 targeted Writer tests across 7 files, scoped ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T10:23:53.348Z"
+doc_updated_at: "2026-12-29T10:29:45.280Z"
 doc_updated_by: "CODER"
 description: "Compare Writer HTML clipboard boundaries with pinned Select All behavior. Correct loss of structure at document edges and verify copy and paste without changing UI scope."
 sections:
