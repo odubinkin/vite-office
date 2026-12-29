@@ -246,18 +246,18 @@ function inputMirror(editor: HTMLTextAreaElement): HTMLDivElement {
 
 const travel = new WeakMap<HTMLElement, { focus: number; text: string; x: number }>();
 
-/** Keeps EditView travel X across short and empty visual lines.
+/** Finds visual line boundaries and keeps EditView travel X across short and empty lines.
  * @param editor - Current edit view.
  * @param text - Displayed draft.
  * @param focus - Moving endpoint.
- * @param up - Travel towards the previous line.
+ * @param key - Visual line command.
  * @returns Destination or null if layout is unavailable.
  */
-function adjacentLine(
+function visualLineTarget(
   editor: HTMLElement,
   text: string,
   focus: number,
-  up: boolean,
+  key: "ArrowUp" | "ArrowDown" | "Home" | "End",
 ): number | null {
   const mirror = editor instanceof HTMLTextAreaElement ? inputMirror(editor) : null;
   if (mirror) {
@@ -276,6 +276,25 @@ function adjacentLine(
     }
     const current = rect(focus);
     if (!current?.height) return null;
+    if (key === "Home" || key === "End") {
+      // All text in the formula bar uses the same line height. Locate the first
+      // offset on this or the next line without scanning a long draft.
+      const end = key === "End";
+      const limit = end ? text.indexOf("\n", focus) : focus;
+      let high = limit < 0 ? text.length : limit;
+      let low = end ? focus : focus ? text.lastIndexOf("\n", focus - 1) + 1 : 0;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        const box = rect(mid);
+        if (!box?.height) return null;
+        if (end ? box.top < current.bottom : box.bottom <= current.top) low = mid + 1;
+        else high = mid;
+      }
+      return end && low < text.length && text[low] !== "\n" && text[low - 1] === " "
+        ? low - 1
+        : low;
+    }
+    const up = key === "ArrowUp";
     const last = travel.get(editor);
     if (!last) {
       /** An independent edit or pointer action starts a new vertical run. @returns Nothing. */
@@ -438,8 +457,7 @@ export function handleCellLineBoundary(
 
   if (
     event.altKey ||
-    (controller.mode !== ScInputMode.SC_INPUT_TABLE &&
-      !((arrow || horizontal) && controller.mode === ScInputMode.SC_INPUT_TOP))
+    (controller.mode !== ScInputMode.SC_INPUT_TABLE && controller.mode !== ScInputMode.SC_INPUT_TOP)
   )
     return false;
   const vertical = event.currentTarget.style.writingMode === "vertical-rl";
@@ -454,7 +472,7 @@ export function handleCellLineBoundary(
     }
     return false;
   }
-  if (!across && !["Home", "End", "ArrowUp", "ArrowDown"].includes(key)) return false;
+  if (!across && !arrow && key !== "Home" && key !== "End") return false;
   const selection = readSelection(event.currentTarget, true);
   if (!selection) return false;
   const [anchor, focus] = selection;
@@ -482,6 +500,16 @@ export function handleCellLineBoundary(
       );
       next = readSelection(event.currentTarget, true)?.[1] ?? focus;
     }
+  } else if (
+    arrow ||
+    ((key === "Home" || key === "End") && event.currentTarget instanceof HTMLTextAreaElement)
+  ) {
+    if (event.metaKey) return false;
+    if (!(event.currentTarget instanceof HTMLInputElement)) {
+      const destination = visualLineTarget(event.currentTarget, text, focus, key);
+      if (destination === null) return false;
+      next = destination;
+    }
   } else if (visualBoundary) {
     const native = event.currentTarget.ownerDocument.getSelection();
     if (!native?.modify) return false;
@@ -495,13 +523,6 @@ export function handleCellLineBoundary(
   else if (key === "End") {
     const end = whole ? -1 : text.indexOf("\n", focus);
     next = end < 0 ? text.length : end;
-  } else {
-    if (event.metaKey) return false;
-    if (!(event.currentTarget instanceof HTMLInputElement)) {
-      const destination = adjacentLine(event.currentTarget, text, focus, key === "ArrowUp");
-      if (destination === null) return false;
-      next = destination;
-    }
   }
   event.preventDefault();
   const fixed = event.shiftKey ? anchor : next;

@@ -233,3 +233,59 @@ for (const multi of [true, false]) {
     await expect(line).toHaveJSProperty("scrollLeft", 0, { timeout: 1800 });
   });
 }
+
+for (const expanded of [false, true])
+  test(`Calc input line boundaries with wrapping expanded=${expanded}`, /** Compares visual End against the following line start and checks explicit paragraph spaces. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 780, height: 620 });
+    await page.goto("/calc");
+    const line = page.getByRole("textbox", { name: "Input line" });
+    const draft = "alpha ".repeat(40) + "omega\nlast  \n";
+    await line.fill(draft);
+    if (expanded) await page.getByRole("button", { name: "Expand formula bar" }).click();
+    await line.press("Control+Home");
+    await line.press("ArrowDown");
+    const second = await line.evaluate((el: HTMLTextAreaElement) => el.selectionStart);
+    expect(second).toBeGreaterThan(6);
+    expect(second % 6).toBe(0);
+    await line.press("Control+Home");
+    await line.press("Shift+End");
+    await expect(line).toHaveJSProperty("selectionEnd", second - 1, { timeout: 1500 });
+    await line.press("ArrowRight");
+    await line.press("ArrowRight");
+    await line.press("Shift+Home");
+    await expect(line).toHaveJSProperty("selectionStart", second, { timeout: 1500 });
+    await expect(line).toHaveJSProperty("selectionDirection", "backward");
+    await line.press("Control+End");
+    await line.press("ArrowLeft");
+    await line.press("Home");
+    await line.press("Shift+End");
+    await expect(line).toHaveJSProperty("selectionStart", draft.indexOf("last"));
+    await expect(line).toHaveJSProperty("selectionEnd", draft.length - 1);
+  });
+
+test("Calc input line boundaries keep an unspaced emoji run intact", /** Exercises a shared wrap offset and the empty final paragraph. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 780, height: 620 });
+  await page.goto("/calc");
+  const line = page.getByRole("textbox", { name: "Input line" });
+  const draft = "😀".repeat(120) + "\n";
+  await line.fill(draft);
+  await line.press("Control+Home");
+  await line.press("ArrowDown");
+  const second = await line.evaluate((el: HTMLTextAreaElement) => el.selectionStart);
+  expect(second).toBeGreaterThan(2);
+  expect(second % 2).toBe(0);
+  await line.press("Control+Home");
+  await line.press("End");
+  await expect(line).toHaveJSProperty("selectionStart", second, { timeout: 1500 });
+  await line.press("Home");
+  await expect(line).toHaveJSProperty("selectionStart", second, { timeout: 1500 });
+  await line.press("Control+End");
+  await line.press("Shift+Home");
+  await expect(line).toHaveJSProperty("selectionStart", draft.length);
+  await line.press("Shift+End");
+  await expect(line).toHaveJSProperty("selectionEnd", draft.length);
+});
