@@ -27,6 +27,8 @@ export interface MetricSpinButtonProps extends Omit<
   /** Native page Reset/assignment identity;ordinary twip notifications do not reset normalized input. */
   readonly resetKey?: unknown;
   readonly sidebar?: boolean;
+  /** Use VCL FormattedField stepping and SpinField pointer controls. */
+  readonly formatted?: boolean;
 }
 
 /** Presents native unit suffix entry without rounding untouched physical values back into the document. @param props - Twip binding,display unit and native bounds. @returns Metric entry. */
@@ -37,6 +39,7 @@ export function MetricSpinButton({
   minimum = 0,
   maximum = 2147483647,
   sidebar = false,
+  formatted = sidebar,
   resetKey,
   disabled = false,
   onBlur,
@@ -98,7 +101,12 @@ export function MetricSpinButton({
             onKeyDown?.(event);
             if (
               event.defaultPrevented ||
-              (sidebar && (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey))
+              (formatted &&
+                (event.nativeEvent.isComposing ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.metaKey))
             )
               return;
             const key = event.key;
@@ -108,13 +116,13 @@ export function MetricSpinButton({
               binding.Step(
                 key === "ArrowDown" || key === "PageDown" ? -1 : 1,
                 key === "PageUp" || key === "PageDown",
-                sidebar,
+                formatted,
               ),
             );
           }
         }
       />
-      {sidebar ? (
+      {formatted ? (
         <SpinArrows
           input={input}
           label={attributes["aria-label"] ?? "value"}

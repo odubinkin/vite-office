@@ -539,15 +539,20 @@ export function WriterWorkbench({
         );
       },
   });
+  /** Restores input ownership while leaving viewport changes to accepted table commands. @returns Nothing. */
+  function closeTableSizeDialog(): void {
+    setTableSizeRequest(undefined);
+    editingHostRef.current?.focus({ preventScroll: true });
+  }
   const sizingDialogProps = {
     unit: snapshot.metricUnit,
     /** Discards either unaccepted native size draft. @returns Nothing. */
-    onCancel: () => setTableSizeRequest(undefined),
+    onCancel: closeTableSizeDialog,
     /** Applies only to the document that owns the captured draft. @returns Nothing. */
     onSubmit: () => {
       if (tableSizeRequest?.document === view.GetDocShell().GetDoc())
         tableSizeRequest.draft.Apply();
-      setTableSizeRequest(undefined);
+      closeTableSizeDialog();
     },
   };
   useWriterSearchCursorReveal(searchFeedback, editingHostRef);

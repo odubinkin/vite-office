@@ -1129,3 +1129,114 @@ for (const [picture, retained] of [
       await dialog.getByRole("button", { name: "Cancel" }).click();
     }
   });
+
+/** Opens one Writer dimension dialog through Table > Size. @param page - Writer window. @param title - Native command title. @returns Dialog. */
+async function openTableDimension(page: Page, title: string) {
+  await openBrowserMenu(page, "Table");
+  await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Size", exact: true }));
+  await page.getByRole("menuitem", { name: title + "…", exact: true }).click();
+  return page.getByRole("dialog", { name: title, exact: true });
+}
+
+for (const title of ["Column Width", "Row Height"]) {
+  test(`Writer table metric viewport after ${title} changes and history`, /** Checks cancellation and accepted size changes away from the caret. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor } = await laterTable(page);
+    for (const action of ["Cancel", "OK", "Undo", "Redo"]) {
+      await canvas.evaluate(
+        /** Scrolls without moving the table cursor. @param el - Writer canvas. @returns Nothing. */ (
+          el,
+        ) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(anchor).not.toBeInViewport();
+      if (action === "OK" || action === "Cancel") {
+        const dialog = await openTableDimension(page, title);
+        await dialog.getByRole("spinbutton", { name: /^(Width|Height)/u }).fill("2 cm");
+        await dialog.getByRole("button", { name: action, exact: true }).click();
+      } else await page.getByRole("button", { name: action, exact: true }).click();
+      await expect(body).toBeFocused({ timeout: 2500 });
+      if (action === "Cancel") await expect(anchor).not.toBeInViewport();
+      else await expect(anchor, action).toBeInViewport({ timeout: 2500 });
+    }
+  });
+
+  test(`Writer table metric keys in ${title} on a compact screen`, /** Checks spin boundaries, keyboard toggles and compact geometry. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    const dialog = await openTableDimension(page, title);
+    const field = dialog.getByRole("spinbutton", { name: /^(Width|Height)/u });
+    const first = dialog.getByRole("spinbutton").first();
+    await expect(first).toBeFocused();
+    await field.fill("1.06 cm");
+    await page.keyboard.press("ArrowUp");
+    await expect(field).toHaveValue("1.10 cm", { timeout: 1500 });
+    await page.keyboard.press("Shift+ArrowDown");
+    await expect(field).toHaveValue("1.10 cm");
+    await page.keyboard.press("PageUp");
+    await expect(field).toHaveAttribute(
+      "aria-valuenow",
+      String(await field.getAttribute("aria-valuemax")),
+    );
+    await page.keyboard.press("PageDown");
+    await expect(field).toHaveAttribute(
+      "aria-valuenow",
+      String(await field.getAttribute("aria-valuemin")),
+    );
+    if (title === "Column Width") {
+      await page.keyboard.press("Shift+Tab");
+      await expect(first).toBeFocused();
+      await page.keyboard.press("PageUp");
+      await expect(first).toHaveValue("2");
+      await expect(field).toHaveValue("7.62 cm");
+      await page.keyboard.press("PageDown");
+      await expect(first).toHaveValue("1");
+    } else {
+      const fit = dialog.getByRole("checkbox");
+      const before = await fit.isChecked();
+      await page.keyboard.press("Alt+f");
+      await expect(fit).toBeFocused();
+      await expect(fit).toBeChecked({ checked: !before });
+      await page.keyboard.press("Shift+Tab");
+    }
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(first).toBeFocused();
+    await page.addStyleTag({ content: "html {font-size:24px}" });
+    await page.setViewportSize({ width: 320, height: 400 });
+    await field.focus();
+    await expect(field).toBeInViewport({ ratio: 1 });
+    expect((await field.boundingBox())?.width).toBeGreaterThan(120);
+    await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  });
+}
+
+test("Writer table metric column entry accepts replacement typing and resets unapplied width", /** Checks initial selection, empty edits and subsequent column synchronization. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "4 columns, 2 rows", exact: true }).click();
+  const dialog = await openTableDimension(page, "Column Width");
+  const column = dialog.getByRole("spinbutton", { name: "Column", exact: true });
+  const width = dialog.getByRole("spinbutton", { name: "Width", exact: true });
+  const initial = await width.inputValue();
+  await page.keyboard.type("2");
+  await expect(column).toHaveValue("2", { timeout: 1500 });
+  await width.fill("1.06 cm");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Backspace");
+  await expect(column).toHaveValue("", { timeout: 1500 });
+  await page.keyboard.type("3");
+  await expect(column).toHaveValue("3");
+  await expect(width).toHaveValue(initial);
+  await page.keyboard.press("Escape");
+});

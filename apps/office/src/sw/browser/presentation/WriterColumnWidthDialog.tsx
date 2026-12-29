@@ -1,5 +1,6 @@
 /** @fileoverview Presents native columnwidth.ui controls over the original SwTableWidthDlg draft. */
 import { useId, useState } from "react";
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import type { SwTableWidthDlg } from "../../source/ui/table/colwd";
@@ -20,6 +21,7 @@ export function WriterColumnWidthDialog({
   const columnId = useId(),
     widthId = useId();
   const [, refresh] = useState(0),
+    [empty, setEmpty] = useState(false),
     [help, setHelp] = useState(false);
   /** Presents edited native draft values. @returns Nothing. */
   function changed(): void {
@@ -35,7 +37,7 @@ export function WriterColumnWidthDialog({
       aria-label="Column Width"
       aria-modal="true"
       data-writer-modal="true"
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4 max-sm:p-2"
       onKeyDown={
         /** Cancels through the owning modal port. @param event - Dialog key. @returns Nothing. */ (
           event,
@@ -49,8 +51,9 @@ export function WriterColumnWidthDialog({
       }
     >
       <form
+        onKeyDownCapture={handleDialogControls}
         data-writer-modal-panel="true"
-        className="w-full max-w-sm bg-white"
+        className="office-dialog-panel w-full max-w-sm!"
         onSubmit={
           /** Accepts the original native draft. @param event - Submit event. @returns Nothing. */ (
             event,
@@ -61,8 +64,8 @@ export function WriterColumnWidthDialog({
         }
       >
         <WriterDialogHeader title="Column Width" onClose={onCancel} />
-        <div className="writer-dialog-content">
-          <fieldset className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded border p-3">
+        <div className="office-dialog-content @container">
+          <fieldset className="grid @min-[16rem]:grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded border p-3">
             <legend className="px-1 font-bold">Width</legend>
             <label htmlFor={columnId} className="text-sm">
               Column:
@@ -70,20 +73,53 @@ export function WriterColumnWidthDialog({
             <input
               id={columnId}
               autoFocus
+              onFocus={
+                /** Selects text on initial dialog focus. @param event - Entry focus. @returns Nothing. */
+                (event) => {
+                  if (!event.currentTarget.form?.contains(event.relatedTarget))
+                    event.currentTarget.select();
+                }
+              }
               type="number"
               aria-label="Column"
               min={1}
               max={draft.columnCount}
               step={1}
-              value={draft.column}
+              value={empty ? "" : draft.column}
+              onBlur={
+                /** Reverts an unfinished edit to the last valid column. @returns Nothing. */ () =>
+                  setEmpty(false)
+              }
               title="Enter the column number of the column you want to change the width of."
               className="min-w-0 rounded border border-slate-300 px-2 py-1"
+              onKeyDown={
+                /** VCL SpinField goes to the last or first column on page keys. @param event - Column selector key. @returns Nothing. */
+                (event) => {
+                  if (
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.altKey ||
+                    event.shiftKey ||
+                    event.nativeEvent.isComposing
+                  )
+                    return;
+                  if (event.key !== "PageUp" && event.key !== "PageDown") return;
+                  event.preventDefault();
+                  setEmpty(false);
+                  const column = event.key === "PageUp" ? draft.columnCount : 1;
+                  if (column !== draft.column) {
+                    draft.LoseFocusHdl(column);
+                    changed();
+                  }
+                }
+              }
               onChange={
                 /** Invokes the source column-value handler. @param event - Numeric selector. @returns Nothing. */ (
                   event,
                 ) => {
                   const value = event.currentTarget.valueAsNumber;
-                  if (Number.isFinite(value)) {
+                  setEmpty(!Number.isFinite(value));
+                  if (Number.isFinite(value) && value !== draft.column) {
                     draft.LoseFocusHdl(value);
                     changed();
                   }
@@ -94,7 +130,9 @@ export function WriterColumnWidthDialog({
               Width:
             </label>
             <MetricSpinButton
+              formatted
               id={widthId}
+              resetKey={draft.column}
               aria-label="Width"
               unit={unit}
               value={draft.width}
@@ -119,7 +157,7 @@ export function WriterColumnWidthDialog({
             </p>
           )}
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button
             type="button"
             className="mr-auto rounded border px-3 py-1"

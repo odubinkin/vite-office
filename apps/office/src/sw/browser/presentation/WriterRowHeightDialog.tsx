@@ -1,4 +1,5 @@
 /** @fileoverview Presents the native SwTableHeightDlg controls from Writer rowheight.ui. */
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterDialogHeader } from "./WriterDialogHeader";
@@ -25,7 +26,7 @@ export function WriterRowHeightDialog({
       aria-label="Row Height"
       aria-modal="true"
       data-writer-modal="true"
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4 max-sm:p-2"
       onKeyDown={
         /** Cancels the unaccepted draft with Escape. @param event - Dialog key event. @returns Nothing. */
         (event) => {
@@ -38,8 +39,9 @@ export function WriterRowHeightDialog({
       }
     >
       <form
+        onKeyDownCapture={handleDialogControls}
         data-writer-modal-panel="true"
-        className="w-full max-w-sm bg-white"
+        className="office-dialog-panel w-full max-w-sm!"
         onSubmit={
           /** Accepts the native draft through its owner. @param event - Form event. @returns Nothing. */
           (event) => {
@@ -49,15 +51,23 @@ export function WriterRowHeightDialog({
         }
       >
         <WriterDialogHeader title="Row Height" onClose={onCancel} />
-        <div className="writer-dialog-content">
+        <div className="office-dialog-content @container">
           <fieldset className="grid gap-3 rounded border p-3">
             <legend className="px-1 font-bold">Height</legend>
             <MetricSpinButton
+              formatted
               autoFocus
+              onFocus={
+                /** Selects text on initial dialog focus. @param event - Entry focus. @returns Nothing. */
+                (event) => {
+                  if (!event.currentTarget.form?.contains(event.relatedTarget))
+                    event.currentTarget.select();
+                }
+              }
               unit={unit}
               aria-label={`Height (${unit === FieldUnit.INCH ? "in" : "cm"})`}
               title="Enter the height that you want for the selected row(s)."
-              className="w-28 rounded border px-2 py-1"
+              className="min-w-0 flex-1 rounded border px-2 py-1"
               minimum={SwTableHeightDlg.MINLAY}
               maximum={SwTableHeightDlg.MAX_HEIGHT}
               value={draft.height}
@@ -77,6 +87,7 @@ export function WriterRowHeightDialog({
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                aria-keyshortcuts="Alt+F"
                 checked={draft.fit}
                 title="Automatically adjusts the row height to match the contents of the cells."
                 onChange={
@@ -101,7 +112,7 @@ export function WriterRowHeightDialog({
             </p>
           ) : null}
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button
             type="button"
             className="mr-auto rounded border px-3 py-1"
