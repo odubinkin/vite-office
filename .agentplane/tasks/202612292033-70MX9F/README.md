@@ -1,10 +1,11 @@
 ---
 id: "202612292033-70MX9F"
 title: "Align Writer toolbar table picker with native travel and insertion"
-status: "DOING"
+result_summary: "Keep Writer table dimensions visible and dismiss picker on focus exit"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a1616008dcedcd7962413844c3ceb8ed473008f6"
   findings:
     - "Passed 3 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a1616008dcedcd7962413844c3ceb8ed473008f6"
+  message: "🐛 70MX9F code: Keep Writer table dimensions visible and dismiss picker on focus exit"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce missing size preview or editor input on picker navigation. Correct placement and focus for existing quick insertion controls. Cover keyboard and pointer behavior without adding commands."
+  -
+    author: "CODER"
+    body: "Verified: Passed 3 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 3 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T20:37:58.116Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 3 targeted Writer tests, 10 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T20:36:52.778Z"
+doc_updated_at: "2026-12-29T20:37:58.117Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer table picker with pinned LibreOffice. Correct keyboard and pointer selection, focus and placement gaps with targeted regression coverage."
 sections:
