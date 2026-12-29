@@ -1,10 +1,11 @@
 ---
 id: "202612290922-4XHBWR"
 title: "Check whole Writer table selection membership and history across merged boundaries"
-status: "DOING"
+result_summary: "Retain merged cells in whole Writer table selection and formatting history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c4f2964b420b74cc0755d17cd33476ff4a453d6a"
   findings:
     - "Passed 61 targeted Writer tests and 6 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
-commit: null
+commit:
+  hash: "c4f2964b420b74cc0755d17cd33476ff4a453d6a"
+  message: "🐛 4XHBWR code: Retain merged cells in whole Writer table selection and formatting history"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer table selection and history across merged boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Passed 61 targeted Writer tests and 6 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 61 targeted Writer tests and 6 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T09:30:58.509Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 61 targeted Writer tests and 6 Chromium scenarios, Vite build, scoped ESLint and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T09:28:01.907Z"
+doc_updated_at: "2026-12-29T09:30:58.510Z"
 doc_updated_by: "CODER"
 description: "Audit visible and logical selection membership during table formatting and replay against pinned Writer. Fix verified omissions in existing commands."
 sections:
