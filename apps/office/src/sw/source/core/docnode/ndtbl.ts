@@ -61,9 +61,14 @@ import {
 
 /** Original document merge boundary for a rectangular new-model selection. @param doc - Native document. @param pam - Actual cell selection. @param before - Optional editing-shell cursor. @returns Native merge result. */
 export function MergeTable(doc: SwDoc, pam: SwPaM, before?: SwUndoCursorState): TableMergeErr {
-  const start = pam.Start().GetNode().GetTableBox(),
-    end = pam.End().GetNode().GetTableBox(),
-    table = pam.GetPoint().GetNode().FindTableNode()?.GetTable();
+  // Select Table places the caret on visible text, which can precede a
+  // covered final box. Only that explicit command spans the full grid.
+  const table = pam.GetPoint().GetNode().FindTableNode()?.GetTable(),
+    whole = pam instanceof SwTableCursor && pam.wholeTableSelection,
+    start = whole ? table?.GetTabLines()[0]?.GetTabBoxes()[0] : pam.Start().GetNode().GetTableBox(),
+    end = whole
+      ? table?.GetTabLines().at(-1)?.GetTabBoxes().at(-1)
+      : pam.End().GetNode().GetTableBox();
   if (!start || !end || !table?.IsNewModel() || table.GetFrameFormat().GetDoc() !== doc)
     return TableMergeErr.NoSelection;
   const selection = CollectBoxSelection(table, start, end);
@@ -81,7 +86,10 @@ export function MergeTable(doc: SwDoc, pam: SwPaM, before?: SwUndoCursorState): 
         if (!merge) return TableMergeErr.NoSelection;
         pam.DeleteMark();
         pam.GetPoint().Assign(merge.master.GetParagraphs()[0] as SwTextNode, 0);
-        if (pam instanceof SwTableCursor) pam.NewTableSelection();
+        if (pam instanceof SwTableCursor) {
+          pam.IsCursorMovedUpdate();
+          pam.NewTableSelection();
+        }
         action?.SetSelBoxes(table, merge.removed);
         NewMerge(table, merge);
         if (action) {

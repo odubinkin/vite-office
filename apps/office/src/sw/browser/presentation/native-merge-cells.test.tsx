@@ -287,3 +287,60 @@ it("allows a complete merged selection while retaining protection on the master"
     session.Close();
   }
 });
+
+it("merges the whole table when its last box is a covered continuation", /** Verifies the logical merge rectangle, content identity and replay. @returns Completion. */ () => {
+  const { session, view, shell, table, originals, mounted } = mountTable(2, 2);
+  try {
+    const a = originals[0]?.[0],
+      b = originals[0]?.[1],
+      c = originals[1]?.[0],
+      d = originals[1]?.[1];
+    assert(a && b && c && d);
+    act(
+      /** Creates a partial vertical selection in the right column. @returns Nothing. */ () => {
+        a.SetText("A");
+        b.SetText("B");
+        c.SetText("C");
+        d.SetText("D");
+        selectRange(shell, b, d);
+      },
+    );
+    mergeFromMenu();
+    expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.GetParagraphs()).toEqual([b, d]);
+    act(
+      /** Selects all four logical boxes through the existing menu slot. @returns Nothing. */ () => {
+        shell.FocusNode(a);
+        expect(view.Execute(Commands.selectTable).status).toBe("executed");
+      },
+    );
+    expect(shell.GetTableSel()).toHaveLength(4);
+    expect(shell.getShellCursor().GetPoint().GetNode()).toBe(c);
+    mergeFromMenu();
+    for (let i = 0; i < 2; i++) {
+      expect(table.GetTabLines()).toHaveLength(1);
+      expect(table.GetTabLines()[0]?.GetTabBoxes()).toHaveLength(1);
+      expect(table.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()).toEqual([a, b, d, c]);
+      expect(shell.IsTableMode()).toBe(false);
+      act(
+        /** Restores both the master and covered continuation. @returns Nothing. */ () => {
+          expect(shell.Undo()).toBe(true);
+        },
+      );
+      expect(table.GetTabLines()).toHaveLength(2);
+      expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.getRowSpan()).toBe(2);
+      expect(table.GetTabLines()[1]?.GetTabBoxes()[1]?.getRowSpan()).toBe(-1);
+      expect(table.GetTabLines()[0]?.GetTabBoxes()[1]?.GetParagraphs()).toEqual([b, d]);
+      expect(shell.GetTableSel()).toHaveLength(4);
+      expect(shell.getShellCursor().GetPoint().GetNode()).toBe(c);
+      act(
+        /** Reapplies the original logical rectangle. @returns Nothing. */ () => {
+          expect(shell.Redo()).toBe(true);
+        },
+      );
+    }
+    expect(table.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()).toEqual([a, b, d, c]);
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});

@@ -2350,13 +2350,46 @@ async function openCoveredEnd(page: Page) {
   await page.getByText("Origin", { exact: true }).click();
 }
 
-test("Writer Select Table skips the last covered box for arrow travel", /** Checks the command point before and after leaving table mode. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
-  page,
-}) => {
+/** Selects the whole table with a covered bottom-right box. @param page - Writer tab. @returns Completion. */
+async function selectCoveredTable(page: Page) {
   await openCoveredEnd(page);
   await openBrowserMenu(page, "Table");
   await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
   await page.getByRole("menuitem", { name: "Select Table", exact: true }).click();
+}
+
+test("Writer merges the entire table across a covered corner and replays it", /** Verifies menu commands and actual text after history. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await selectCoveredTable(page);
+  const table = page.getByRole("table", { name: "Outer", exact: true });
+  const cells = table.locator("[data-writer-table-box]");
+  await expect(cells).toHaveCount(3);
+  await openBrowserMenu(page, "Table");
+  await page.getByRole("menuitem", { name: "Merge Cells", exact: true }).click();
+  /** Checks that all three visible paragraphs reside in one cell in row order. @returns Completion. */
+  async function checkMerged(): Promise<void> {
+    await expect(cells).toHaveCount(1, { timeout: 3000 });
+    await expect(cells.locator("[data-writer-paragraph-id]")).toHaveText([
+      "Origin",
+      "Merged",
+      "Destination",
+    ]);
+  }
+  await checkMerged();
+  await page.keyboard.press("Control+z");
+  await expect(cells).toHaveCount(3);
+  await expect(table.locator('[data-writer-editor-selected="true"]')).toHaveCount(3);
+  await expect(table.locator('[rowspan="2"]')).toHaveText("Merged");
+  await expectEndpoint(page, "Destination");
+  await page.keyboard.press("Control+y");
+  await checkMerged();
+});
+
+test("Writer Select Table skips the last covered box for arrow travel", /** Checks the command point before and after leaving table mode. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await selectCoveredTable(page);
   const selected = page.locator('[data-writer-editor-selected="true"]');
   await expect(selected.getByText("Destination", { exact: true })).toBeAttached({ timeout: 2500 });
   await expectEndpoint(page, "Destination");

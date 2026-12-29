@@ -21,6 +21,7 @@ import type { SwInsertTableOptions } from "../../../inc/itabenum";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwNodeRange } from "../../../inc/ndindex";
 import { TableMergeErr } from "../../../inc/tblenum";
+import { SwTableCursor } from "../crsr/swcrsr";
 import { SwPosition, SwNodeIndex, SwPaM } from "../crsr/pam";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import {
@@ -573,6 +574,7 @@ export class SwUndoTableNdsChg extends SwUndo {
 export class SwUndoTableMerge extends SwUndo {
   private readonly tableIndex: number;
   private readonly selection: SwUndRng;
+  private readonly wholeTable: boolean;
   private readonly saved: SaveTable;
   private readonly moves: { row: number; column: number; start: number; count: number }[] = [];
   private removed: readonly (readonly number[])[] = [];
@@ -583,6 +585,7 @@ export class SwUndoTableMerge extends SwUndo {
     super("Merge Cells", before);
     this.tableIndex = table.GetTableNode().GetIndex();
     this.selection = new SwUndRng(range);
+    this.wholeTable = range instanceof SwTableCursor && range.wholeTableSelection;
     this.saved = new SaveTable(table);
   }
 
@@ -719,9 +722,10 @@ export class SwUndoTableMerge extends SwUndo {
   protected override RedoImpl(context: SwUndoRedoContext): void {
     const doc = context.GetDoc();
     const position = new SwPosition(doc.GetNodes().at(this.selection.m_nSttNode));
-    const range = new SwPaM(position);
+    const range = this.wholeTable ? new SwTableCursor(position) : new SwPaM(position);
     try {
       this.selection.SetPaM(range);
+      if (range instanceof SwTableCursor) range.wholeTableSelection = true;
       if (doc.MergeTable(range) !== TableMergeErr.Ok)
         throw new Error("Writer merge redo could not reapply its original selection.");
     } finally {
