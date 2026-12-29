@@ -1,10 +1,11 @@
 ---
 id: "202612291603-948E95"
 title: "Align Calc statistical dialog reference fields and compact layout"
-status: "DOING"
+result_summary: "Align Calc statistics dialog reference activation, icons and compact layout"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "de9122f3c7ee09e60fa72174b213cf006dcdfab6"
   findings:
     - "Passed 36 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "de9122f3c7ee09e60fa72174b213cf006dcdfab6"
+  message: "🐛 948E95 code: Align Calc statistics dialog reference activation, icons and compact layout"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Calc statistical dialog reference picker surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 36 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 36 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:09:26.683Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 36 targeted Calc tests, 12 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:08:12.533Z"
+doc_updated_at: "2026-12-29T16:09:26.684Z"
 doc_updated_by: "CODER"
 description: "Audit existing statistical tools against pinned Calc. Repair confirmed discrepancies in field ownership, picker activation, dialog layout and keyboard behavior. Validate on targeted tests and Chrome."
 sections:
