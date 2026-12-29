@@ -1,5 +1,6 @@
 /** @fileoverview Browser presentation of showsheetdialog.ui and tabcolordialog.ui. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { ScGroupDlg } from "./ScGroupDlg";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import palettes from "../../../svx/browser/tbxctrls/color-palettes.json" with { type: "json" };
@@ -58,7 +59,7 @@ function ScSheetChooser({
       aria-label={title}
       aria-modal="true"
       data-office-modal="true"
-      className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4 max-sm:p-2 backdrop-blur-[2px]"
       onKeyDown={
         /** Cancels from any dialog widget. @param event - Browser key event. @returns Nothing. */
         (event) => {
@@ -70,8 +71,13 @@ function ScSheetChooser({
       }
     >
       <form
+        onKeyDownCapture={model.kind === "color" ? undefined : handleDialogControls}
         data-office-modal-panel="true"
-        className="office-dialog-form w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className={
+          model.kind === "color"
+            ? "office-dialog-form w-full max-w-md"
+            : "office-dialog-form office-dialog-panel w-full max-w-md!"
+        }
         onSubmit={
           /** Accepts the current widget selection. @param event - Native form submit. @returns Nothing. */
           (event) => {
@@ -81,7 +87,13 @@ function ScSheetChooser({
         }
       >
         <DialogHeader title={title} onClose={onCancel} />
-        <div className="office-dialog-content">
+        <div
+          className={
+            model.kind === "color"
+              ? "office-dialog-content"
+              : "office-dialog-content grid-rows-[minmax(4rem,1fr)]"
+          }
+        >
           {model.kind === "color" ? (
             <>
               <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
@@ -150,22 +162,37 @@ function ScSheetChooser({
               </fieldset>
             </>
           ) : (
-            <label className="grid gap-1 text-sm font-semibold text-slate-700">
+            <label className="grid grid-rows-[auto_minmax(0,1fr)] gap-1 text-sm font-semibold text-slate-700">
               {model.kind === "show" ? "Hidden Sheets" : "Selected sheets"}
               <select
                 ref={list}
+                aria-keyshortcuts={model.kind === "select" ? "Alt+S" : undefined}
                 multiple
                 size={10}
-                className="w-full rounded-md border border-slate-300 p-1 font-normal"
+                className="min-h-0 w-full max-h-full rounded-md border border-slate-300 p-1 font-normal"
                 defaultValue={model.selected.map(String)}
                 onDoubleClick={
                   /** Activates the current list selection. @returns Nothing. */ () =>
                     onSubmit(selectedRows())
                 }
                 onKeyDown={
-                  /** Mirrors native activation by Enter. @param event - Widget key. @returns Nothing. */
+                  /** Applies SvImpLBox group shortcuts and activates selected rows with Enter. @param event - Widget key. @returns Nothing. */
                   (event) => {
-                    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                    if (event.nativeEvent.isComposing || event.altKey) return;
+                    if (event.ctrlKey || event.metaKey) {
+                      const clear = event.key === ",";
+                      if (
+                        !clear &&
+                        event.key.toLowerCase() !== "a" &&
+                        event.code !== "NumpadDivide"
+                      )
+                        return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      for (const option of event.currentTarget.options) option.selected = !clear;
+                      return;
+                    }
+                    if (event.key !== "Enter") return;
                     event.preventDefault();
                     onSubmit(selectedRows());
                   }

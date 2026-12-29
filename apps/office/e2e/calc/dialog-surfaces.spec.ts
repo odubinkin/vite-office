@@ -1817,3 +1817,94 @@ test("Calc sheet navigation cycles within the dialog and returns to the grid on 
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("textbox", { name: "Name Box", exact: true })).toHaveValue("A2");
 });
+
+/** Opens the multi-sheet chooser with three visible sheets. @param page - Calc tab. @returns Dialog. */
+async function selectSheetsDialog(page: Page) {
+  await page.goto("/calc");
+  const insert = page.getByRole("button", { name: "Insert Sheet", exact: true });
+  await insert.click();
+  await insert.click();
+  for (const name of ["Edit", "Select", "Select Sheets…"])
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  return page.getByRole("dialog", { name: "Select Sheets" });
+}
+
+test("Calc sheet chooser cycles focus and applies a keyboard range", /** Checks the native list mnemonic and the selected tab group. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await selectSheetsDialog(page);
+  await checkPanel(dialog.locator("form"));
+  expect((await dialog.locator("form").boundingBox())?.width).toBeLessThanOrEqual(448);
+  const list = dialog.getByRole("listbox");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Alt+s");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(list.getByRole("option", { selected: true })).toHaveText(["Sheet1", "Sheet2"]);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("grid")).toBeFocused();
+  await expect(page.getByRole("tab", { selected: true })).toHaveText(["Sheet1", "Sheet2"]);
+  await expect(page.getByRole("tab", { name: "Sheet1" })).toHaveAttribute("aria-current", "page");
+});
+
+test("Calc sheet chooser keeps all visible rows inside a compact dialog", /** Checks native select-all and cancellation after resizing. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await selectSheetsDialog(page);
+  await page.setViewportSize({ width: 390, height: 400 });
+  await checkPanel(dialog.locator("form"));
+  const list = dialog.getByRole("listbox");
+  await expect(list).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.addStyleTag({ content: "html { font-size: 24px }" });
+  await page.setViewportSize({ width: 320, height: 360 });
+  await checkPanel(dialog.locator("form"));
+  await expect(list).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Control+a");
+  await expect(list.getByRole("option", { selected: true })).toHaveCount(3);
+  await page.keyboard.press("Control+,");
+  await expect(list.getByRole("option", { selected: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("grid")).toBeFocused();
+  await expect(page.getByRole("tab", { selected: true })).toHaveText(["Sheet3"]);
+});
+
+test("Calc sheet chooser selects multiple hidden sheets and restores them together", /** Checks native divide shortcut, action travel and sheet visibility. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const insert = page.getByRole("button", { name: "Insert Sheet", exact: true });
+  await insert.click();
+  await insert.click();
+  const sheet = page.getByRole("menuitem", { name: "Sheet", exact: true });
+  for (const name of ["Sheet1", "Sheet2"]) {
+    await page.getByRole("tab", { name, exact: true }).click();
+    await sheet.click();
+    await page.getByRole("menuitem", { name: "Hide Sheet", exact: true }).click();
+  }
+  await sheet.click();
+  await page.getByRole("menuitem", { name: "Show Sheet…", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Show Sheet" });
+  const list = dialog.getByRole("listbox");
+  await expect(list.getByRole("option", { selected: true })).toHaveText(["Sheet1"]);
+  await page.keyboard.press("Control+NumpadDivide");
+  await expect(list.getByRole("option", { selected: true })).toHaveText(["Sheet1", "Sheet2"], {
+    timeout: 1500,
+  });
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("tablist", { name: "Sheets" }).getByRole("tab")).toHaveText([
+    "Sheet1",
+    "Sheet2",
+    "Sheet3",
+  ]);
+  await expect(page.getByRole("grid")).toBeFocused();
+});
