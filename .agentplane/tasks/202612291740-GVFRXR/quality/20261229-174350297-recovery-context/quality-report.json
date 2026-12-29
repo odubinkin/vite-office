@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612291740-GVFRXR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-29T17:43:50.297Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc dialog references at the sheet corner and expand header ranges",
+  "evaluated_sha": "5b4d406168db51467aa0ecde15010d66140367b4",
+  "blueprint_digest": "d08216250fe031f6eb711de543df767fe60c5146919af7504d96b8fd59485ec1",
+  "findings": [
+    "Passed 30 targeted Calc tests, 8 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612291740-GVFRXR/README.md",
+    "5b4d406168db51467aa0ecde15010d66140367b4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
