@@ -1,10 +1,11 @@
 ---
 id: "202612291618-F3HYA2"
 title: "Keep Writer Navigator controls and keyboard selection accessible"
-status: "DOING"
+result_summary: "Keep Writer Navigator above toolbars and its tree usable in compact windows"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c98a43627a3e9b7af28c320c8f3ab1bda86ff3dc"
   findings:
     - "Passed 34 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c98a43627a3e9b7af28c320c8f3ab1bda86ff3dc"
+  message: "🐛 F3HYA2 code: Keep Writer Navigator above toolbars and its tree usable in compact windows"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing Writer Navigator surfaces, compact layout and keyboard navigation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 34 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 34 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-29T16:22:03.793Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 34 targeted Writer tests, 14 Chrome scenarios, Vite build, scoped TypeScript diagnostics, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-29T16:21:34.219Z"
+doc_updated_at: "2026-12-29T16:22:03.794Z"
 doc_updated_by: "CODER"
 description: "Audit current modeless Navigator against pinned Writer and shared dialog styles. Fix visible layout and keyboard travel defects with targeted coverage."
 sections:
