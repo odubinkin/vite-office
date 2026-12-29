@@ -1,5 +1,6 @@
 /** @fileoverview Checks native table Tab traversal,append and UndoRedo in real Chromium. */
 import { expect, test, type Page } from "@playwright/test";
+import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 /** Creates a default table using the connected picker. @param page - Writer page. @returns Completion. */
 async function insertTable(page: Page): Promise<void> {
   await page.goto("/writer");
@@ -231,7 +232,13 @@ for (const key of ["Tab", "ArrowRight", "Shift+ArrowRight"]) {
     }
     const selecting = key.startsWith("Shift");
     await expect(boxes).toHaveCount(selecting ? 2 : 0);
-    for (const shortcut of ["Control+b", "Control+i", "Control+u"]) {
+    for (const shortcut of [
+      "Control+b",
+      "Control+i",
+      "Control+u",
+      "Shift+Enter",
+      "Control+Enter",
+    ]) {
       await page.keyboard.press(shortcut);
       await expect(boxes).toHaveCount(selecting ? 2 : 0, { timeout: 1500 });
     }
@@ -378,3 +385,41 @@ for (const initial of ["plain", "bullet"]) {
     await expect(page.locator('[data-writer-list-marker="' + id + '"]')).toHaveText("2.");
   });
 }
+
+test("Writer protected break commands follow table travel", /** Checks break controls and browser defaults across a cell boundary. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  const button = page.getByRole("button", { name: "Page Break", exact: true });
+  await first.click();
+  await page.keyboard.type("Editable");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Locked");
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await first.click();
+  await expect(button).toBeEnabled();
+  await page.keyboard.press("Tab");
+  await expect(button).toBeDisabled({ timeout: 1800 });
+  for (const shortcut of ["Shift+Enter", "Control+Enter"]) {
+    await page.keyboard.press(shortcut);
+    await expect(button).toBeDisabled({ timeout: 1800 });
+  }
+  await page.keyboard.type("x");
+  await expect(first).toHaveText("Editable");
+  await expect(second).toHaveText("Locked");
+  await openBrowserMenu(page, "Insert");
+  await expect(page.getByRole("menuitem", { name: /^Page Break/ })).toBeDisabled({ timeout: 1800 });
+  await hoverBrowserMenuItem(
+    page,
+    page.getByRole("menuitem", { name: "More Breaks", exact: true }),
+  );
+  for (const name of [/^Manual Break/, /^Insert Manual Row Break/]) {
+    await expect(page.getByRole("menuitem", { name })).toBeDisabled({ timeout: 1800 });
+  }
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await first.click();
+  await expect(button).toBeEnabled();
+});

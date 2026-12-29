@@ -322,13 +322,13 @@ export function createWriterTextCommandRegistry(
     /** Reads the currently targeted paragraph. @returns Active paragraph projection. */ (): ReturnType<
       SwTextShell["GetActiveParagraph"]
     > => target.GetActiveParagraph();
-  /** Mirrors SwOnProtectedCursor for formatting slots in _textsh.sdi. @returns Whether formatting is available. */
-  const canFormat = () => target.CanFormatCharacters();
+  /** Mirrors SwOnProtectedCursor for text slots in _textsh.sdi. @returns Whether editing is available. */
+  const canEditText = () => target.CanFormatCharacters();
   const characterCommand =
     /** Creates one direct-character command descriptor. @param id - Stable ID. @param format - Character attribute. @returns Command descriptor. */
     (id: string, format: WriterCharacterFormat) => ({
       capabilityId: "CAP-0109" as const,
-      isEnabled: canFormat,
+      isEnabled: canEditText,
       /** Toggles direct formatting through the editing shell. @returns Whether content changed. */
       execute: (): boolean => target.ToggleCharacterFormat(format),
       id,
@@ -527,7 +527,7 @@ export function createWriterTextCommandRegistry(
           return openCharacterDialog(id, fixedPage ?? page?.GetValue());
         },
         /** Observes native text editability. @returns Whether enabled. */
-        isEnabled: canFormat,
+        isEnabled: canEditText,
       }),
     ),
     ...([true, false] as const).map(
@@ -539,7 +539,7 @@ export function createWriterTextCommandRegistry(
         /** Executes actual shell range processing. @returns Whether changed. */ execute: () =>
           target.ChangeFontSize(grow),
         /** Retains native exact-bound disabling. @returns Enabled. */ isEnabled: () =>
-          canFormat() && target.CanChangeFontSize(grow),
+          canEditText() && target.CanChangeFontSize(grow),
       }),
     ),
     {
@@ -571,7 +571,7 @@ export function createWriterTextCommandRegistry(
         }[kind];
         return {
           capabilityId: "CAP-0105" as const,
-          isEnabled: canFormat,
+          isEnabled: canEditText,
           execute:
             /** Applies or toggles the captured list kind. @returns Whether changed. */ (): boolean =>
               target.SetParagraphListKind(
@@ -690,7 +690,7 @@ export function createWriterTextCommandRegistry(
     {
       id: WRITER_COMMAND_IDS.strikeout,
       capabilityId: "CAP-0109",
-      isEnabled: canFormat,
+      isEnabled: canEditText,
       /** Uses the original enum-bool toggle preparation and complete typed request. @param context - Native shell. @param args - Request items. @returns Whether selected text changed. */
       execute: (context, args) => {
         const supplied = args.find(
@@ -814,7 +814,7 @@ export function createWriterTextCommandRegistry(
           .then(
             /** Applies the accepted break to the same document. @param result - Dialog result. @returns Whether changed. */
             (result) => {
-              if (!result || editShell.GetDoc() !== document) return false;
+              if (!result || editShell.GetDoc() !== document || !canEditText()) return false;
               return result.breakKind === "line"
                 ? editShell.InsertLineBreak()
                 : target.InsertHardPageBreak(result);
@@ -822,12 +822,14 @@ export function createWriterTextCommandRegistry(
           );
       },
       id: WRITER_COMMAND_IDS.insertBreak,
+      isEnabled: canEditText,
     },
     {
       capabilityId: "CAP-0112",
       /** Inserts a line break directly from More Breaks. @returns Whether inserted. */
       execute: (): boolean => editShell.InsertLineBreak(),
       id: WRITER_COMMAND_IDS.insertLineBreak,
+      isEnabled: canEditText,
     },
     createInsertFrameSlot(editShell, dialogController),
     createInsertFrameInteractSlot(editShell),
@@ -836,6 +838,7 @@ export function createWriterTextCommandRegistry(
       /** Inserts the upstream direct page break without opening the break dialog. @returns Whether inserted. */
       execute: (): boolean => target.InsertHardPageBreak(),
       id: WRITER_COMMAND_IDS.insertPageBreak,
+      isEnabled: canEditText,
     },
     {
       capabilityId: "CAP-0135",
@@ -854,7 +857,7 @@ export function createWriterTextCommandRegistry(
       },
       /** Reads the uniform selection value. @returns Display value or undefined for mixed formatting. */
       getStateValue: () => target.GetTextFontCtrlState(SID_ATTR_CHAR_FONT),
-      isEnabled: canFormat,
+      isEnabled: canEditText,
       id: WRITER_COMMAND_IDS.fontName,
     },
     {
@@ -866,7 +869,7 @@ export function createWriterTextCommandRegistry(
       },
       /** Reads the uniform selection value. @returns Display value or undefined for mixed formatting. */
       getStateValue: () => target.GetTextFontCtrlState(SID_ATTR_CHAR_FONTHEIGHT),
-      isEnabled: canFormat,
+      isEnabled: canEditText,
       id: WRITER_COMMAND_IDS.fontHeight,
     },
     ...(["color", "highlight"] as const).map(
@@ -880,7 +883,7 @@ export function createWriterTextCommandRegistry(
         },
         /** Reads the current color slot value. @returns Color or automatic marker. */
         getStateValue: (): string => target.GetCharacterColor(property),
-        isEnabled: canFormat,
+        isEnabled: canEditText,
         id: property === "color" ? WRITER_COMMAND_IDS.color : WRITER_COMMAND_IDS.charBackColor,
       }),
     ),
@@ -903,7 +906,7 @@ export function createWriterTextCommandRegistry(
       getStateValue: () => target.GetLineSpacing(),
       /** Original invalid aggregate has no uniform item. @returns Whether mixed. */
       isMixed: () => target.GetLineSpacing() === undefined,
-      isEnabled: canFormat,
+      isEnabled: canEditText,
       id: WRITER_COMMAND_IDS.lineSpacing,
     },
     {
@@ -912,14 +915,14 @@ export function createWriterTextCommandRegistry(
       execute: () => openParagraphDialog(WRITER_COMMAND_IDS.paragraphDialog),
       /** Exposes current paragraph values to bindings. @returns Current format. */
       getStateValue: (): WriterParagraphFormatValue => target.GetParagraphFormat(),
-      isEnabled: canFormat,
+      isEnabled: canEditText,
       id: WRITER_COMMAND_IDS.paragraphDialog,
     },
     ...(["left", "center", "right", "justify"] as const).map(
       /** Creates one paragraph-alignment descriptor. @param alignment - Supported alignment. @returns Command descriptor. */
       (alignment) => ({
         capabilityId: "CAP-0112" as const,
-        isEnabled: canFormat,
+        isEnabled: canEditText,
         /** Applies the captured alignment. @returns Whether content changed. */
         execute: (): boolean => target.SetParagraphAlignment(alignment),
         id: {
@@ -943,7 +946,7 @@ export function createWriterTextCommandRegistry(
         execute: (): boolean => target.ChangeParagraphIndent(increase),
         id: increase ? WRITER_COMMAND_IDS.increaseIndent : WRITER_COMMAND_IDS.decreaseIndent,
         /** Mirrors the upstream text-shell availability query for the active paragraph context. @returns Whether enabled. */
-        isEnabled: (): boolean => canFormat() && target.CanChangeParagraphIndent(increase),
+        isEnabled: (): boolean => canEditText() && target.CanChangeParagraphIndent(increase),
       }),
     ),
   ]);
