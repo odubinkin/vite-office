@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300231-EC8CM8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:36:27.662Z",
+  "verdict": "pass",
+  "summary": "Verify Writer and Calc resume selected text editing after Character dialogs",
+  "evaluated_sha": "1dd88b7d63f9ef30fc4a797a0e91da984e1e9f22",
+  "blueprint_digest": "8bc80896804f1909ae0db47d2e2eb29fedb2916176e62f2fa95a97edf9e7224e",
+  "findings": [
+    "Passed 11 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300231-EC8CM8/README.md",
+    "1dd88b7d63f9ef30fc4a797a0e91da984e1e9f22"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
