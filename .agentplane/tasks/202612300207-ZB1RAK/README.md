@@ -1,10 +1,11 @@
 ---
 id: "202612300207-ZB1RAK"
 title: "Preserve Writer merged cell traversal across text edits"
-status: "DOING"
+result_summary: "Keep Writer merged cell traversal on the same row through text edits and replay"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cc1e47c1e837c4820cf8bc94864f9ef52da647a8"
   findings:
     - "Passed 2535 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "cc1e47c1e837c4820cf8bc94864f9ef52da647a8"
+  message: "🐛 ZB1RAK code: Keep Writer merged cell traversal on the same row through text edits and replay"
 comments:
   -
     author: "CODER"
     body: "Start: Audit keyboard travel after editing merged Writer cells and replaying text history."
+  -
+    author: "CODER"
+    body: "Verified: Passed 2535 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 2535 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:10:55.771Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 2535 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:10:03.856Z"
+doc_updated_at: "2026-12-30T02:10:55.772Z"
 doc_updated_by: "CODER"
 description: "Audit connected Writer text insertion and deletion and subsequent keyboard navigation and history in merged cells, compare upstream and correct confirmed discrepancies."
 sections:
