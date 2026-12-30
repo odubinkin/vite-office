@@ -141,6 +141,7 @@ export function FontNameSelect({
   return (
     <span className="contents">
       <ComboBox
+        completeEntry
         commandImage={commandImage}
         {...(unknown
           ? {

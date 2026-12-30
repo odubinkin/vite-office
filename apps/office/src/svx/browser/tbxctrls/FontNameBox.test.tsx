@@ -233,3 +233,33 @@ it("marks missing families and restores normal text for a known family with feat
   expect(input).not.toHaveStyle({ fontStyle: "italic" });
   expect(input).not.toHaveAttribute("aria-description");
 });
+
+it("completes successive prefixes without committing or changing composition and mid-entry edits", /** Exercises insertion events separately from list travel. @returns Completion. */ async () => {
+  const { box, trace } = await fixture();
+  const field = box as HTMLInputElement;
+  field.focus();
+  fireEvent.input(field, { target: { value: "b" }, inputType: "insertText" });
+  expect(field.value).toBe("Beta");
+  expect([field.selectionStart, field.selectionEnd]).toEqual([1, 4]);
+  fireEvent.input(field, { target: { value: "Be" }, inputType: "insertText" });
+  expect([field.selectionStart, field.selectionEnd]).toEqual([2, 4]);
+  fireEvent.input(field, {
+    target: { value: "Bet", selectionStart: 1, selectionEnd: 1 },
+    inputType: "insertText",
+  });
+  expect(field.value).toBe("Bet");
+  fireEvent.input(field, {
+    target: { value: "Al" },
+    inputType: "insertCompositionText",
+    isComposing: true,
+  });
+  expect(field.value).toBe("Al");
+  fireEvent.keyDown(field, { key: "ArrowDown", altKey: true });
+  fireEvent.input(field, { target: { value: "Alp" }, inputType: "insertText" });
+  expect(field.value).toBe("Alp");
+  fireEvent.keyDown(field, { key: "ArrowUp", altKey: true });
+  expect(trace).toEqual([]);
+  fireEvent.input(field, { target: { value: "be" }, inputType: "insertText" });
+  fireEvent.keyDown(field, { key: "Tab" });
+  expect(trace).toEqual(["Beta"]);
+});

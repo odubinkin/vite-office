@@ -614,3 +614,51 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " completes font names only at the end and keeps the suggestion tentative",
+    /** Checks real insertion, replacement and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Office workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/" + suite.toLowerCase());
+      const font = page
+        .getByRole("toolbar", { name: suite + " formatting toolbar" })
+        .getByRole("combobox", { name: /^Font name$/i });
+      const saved = await font.inputValue();
+      await font.press("Alt+ArrowDown");
+      const list = page.locator("id=" + (await font.getAttribute("aria-controls")));
+      const names = await list.getByRole("option").allInnerTexts();
+      const name = names.find(
+        /** Picks a family that is the first match for its prefix. @param text - Font name. @returns Whether usable. */
+        (text) =>
+          text !== saved &&
+          /^[A-Z][a-zA-Z]{4,}$/.test(text) &&
+          names.find(
+            /** Resolves the first displayed match. @param candidate - Listed name. @returns Whether matching. */
+            (candidate) => candidate.toLowerCase().startsWith(text.slice(0, -1).toLowerCase()),
+          ) === text,
+      );
+      if (!name) throw new Error("Expected a font family suitable for prefix completion");
+      await font.press("Alt+ArrowUp");
+      const prefix = name.slice(0, -1).toLowerCase();
+      await page.keyboard.insertText(prefix);
+      await expect(font).toHaveValue(name, { timeout: 1800 });
+      await expect(font).toHaveJSProperty("selectionStart", prefix.length);
+      await expect(font).toHaveJSProperty("selectionEnd", name.length);
+      await page.keyboard.press("Backspace");
+      await expect(font).toHaveValue(name.slice(0, -1));
+      await page.keyboard.insertText("~");
+      await expect(font).toHaveValue(name.slice(0, -1) + "~");
+      await page.keyboard.press("Escape");
+      await expect(font).toHaveValue(saved);
+      await font.focus();
+      await font.selectText();
+      await font.pressSequentially(prefix);
+      await expect(font).toHaveValue(name);
+      await expect(font).toHaveJSProperty("selectionStart", prefix.length);
+      await page.keyboard.press("Enter");
+      await expect(font).toHaveValue(name);
+    },
+  );
+}

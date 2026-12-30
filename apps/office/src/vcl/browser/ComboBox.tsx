@@ -17,6 +17,7 @@ import { ChevronDown } from "lucide-react";
 export interface ComboBoxProps<T> {
   /** The command image used when this editable selector is clipped into a toolbar menu. */
   readonly commandImage?: string;
+  readonly completeEntry?: boolean;
   readonly savedWarning?: string;
   readonly popupWidth?: number;
   readonly options: readonly T[];
@@ -38,8 +39,15 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
   const { options, value: saved, enabled, label, getText: getLabel } = props;
   const listId = useId(),
     input = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] =
-    useState<Readonly<{ bound: string; text: string; owner: unknown; rowKey?: string }>>();
+  const [draft, setDraft] = useState<
+    Readonly<{
+      bound: string;
+      text: string;
+      owner: unknown;
+      rowKey?: string;
+      prefixLength?: number;
+    }>
+  >();
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null),
     popup = useRef<HTMLDivElement>(null);
@@ -80,10 +88,14 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
     [open, activeId],
   );
   useLayoutEffect(
-    /** Selects the tentative entry so typing replaces it. @returns Nothing. */ () => {
-      if (travelIndex >= 0 && input.current === document.activeElement) input.current?.select();
+    /** Selects only the suggested suffix on insertion and the full name on list travel. @returns Nothing. */ () => {
+      const field = input.current;
+      if (!field || field !== document.activeElement || travelIndex < 0) return;
+      if (currentDraft?.prefixLength !== undefined)
+        field.setSelectionRange(currentDraft.prefixLength, field.value.length, "backward");
+      else field.select();
     },
-    [travelIndex],
+    [travelIndex, currentDraft],
   );
   /** Releases focus before dispatch, preserving the exact raw typed name. @param text - Accepted entry text. @param release - Whether Tab suppresses explicit document focus. @param entry - Explicitly chosen row, distinct from a typed name. @returns Nothing. */
   function accept(text: string, release: boolean, entry = rows[travelIndex]): void {
@@ -115,7 +127,7 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
         aria-label={label}
         aria-expanded={open}
         aria-controls={listId}
-        aria-autocomplete="list"
+        aria-autocomplete={props.completeEntry ? "both" : "list"}
         aria-activedescendant={open ? activeId : undefined}
         disabled={!enabled}
         value={selected}
@@ -129,7 +141,37 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
         }
         onChange={
           /** Typing retains a tentative draft only. @param event - Entry change. @returns Nothing. */
-          (event) => setDraft({ owner: props.resetKey, bound: saved, text: event.target.value })
+          (event) => {
+            const field = event.currentTarget;
+            const text = field.value;
+            const edit = event.nativeEvent as InputEvent;
+            const typed = { owner: props.resetKey, bound: saved, text };
+            if (
+              props.completeEntry &&
+              !open &&
+              text &&
+              !edit.isComposing &&
+              edit.inputType?.startsWith("insert") &&
+              field.selectionEnd === text.length
+            ) {
+              const prefix = text.toLowerCase();
+              const index = rows.findIndex(
+                /** Searches recent and installed names in displayed order. @param row - Available entry. @returns Prefix match. */
+                (row) => getLabel(row).toLowerCase().startsWith(prefix),
+              );
+              const match = rows[index];
+              if (match !== undefined) {
+                setDraft({
+                  ...typed,
+                  text: getLabel(match),
+                  rowKey: rowKey(match, index),
+                  prefixLength: text.length,
+                });
+                return;
+              }
+            }
+            setDraft(typed);
+          }
         }
         onKeyDown={
           /** Routes original Enter, Tab, Escape and nondispatching travel. @param event - Actual key. @returns Nothing. */
