@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300138-E6TT2V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:42:19.808Z",
+  "verdict": "pass",
+  "summary": "Align Calc validity button geometry and activation and restore date tree icons",
+  "evaluated_sha": "13adab16c084910e864bb3cf404619f61a8fa89f",
+  "blueprint_digest": "0f18790fc68a1dd0f02d835457d734e32b845151c046208599d05d6039074165",
+  "findings": [
+    "Passed 30 targeted Calc tests, six Chrome scenarios, pinned Colibre comparisons, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300138-E6TT2V/README.md",
+    "13adab16c084910e864bb3cf404619f61a8fa89f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
