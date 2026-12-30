@@ -1,10 +1,11 @@
 ---
 id: "202612300004-H9BNQ8"
 title: "Audit Writer table cursor travel with selections"
-status: "DOING"
+result_summary: "Continue Writer backward word travel across leading whitespace in table cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5ccbc569144052aab6956f8833e329e6ba502b0c"
   findings:
     - "Passed 16 Writer geometry unit tests, 12 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5ccbc569144052aab6956f8833e329e6ba502b0c"
+  message: "🐛 H9BNQ8 code: Continue Writer backward word travel across leading whitespace in table cells"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Writer table word travel and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 16 Writer geometry unit tests, 12 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 16 Writer geometry unit tests, 12 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:11:39.447Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 16 Writer geometry unit tests, 12 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:10:34.014Z"
+doc_updated_at: "2026-12-30T00:11:39.448Z"
 doc_updated_by: "CODER"
 description: "Check connected arrow and selection handling for Writer table text against pinned Writer sources. Correct confirmed mismatches, including direction changes and cell boundaries, and cover with targeted tests."
 sections:
