@@ -1,10 +1,11 @@
 ---
 id: "202612300858-AM1R6M"
 title: "Audit Calc cursor travel across hidden and merged cells"
-status: "DOING"
+result_summary: "Keep Calc cursor and Shift anchor on repeated range jumps"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "7a0521323e29124a5136ee5d5dcdd6b0195e5b32"
   findings:
     - "Passed 43 targeted Calc tests and 13 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "7a0521323e29124a5136ee5d5dcdd6b0195e5b32"
+  message: "🐛 AM1R6M code: Keep Calc cursor and Shift anchor on repeated range jumps"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc navigation through merged and hidden cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 43 targeted Calc tests and 13 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 43 targeted Calc tests and 13 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:05:07.180Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 43 targeted Calc tests and 13 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:04:00.746Z"
+doc_updated_at: "2026-12-30T09:05:07.181Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc grid keyboard navigation and selection with pinned upstream. Correct confirmed differences and cover affected travel in focused tests."
 sections:
