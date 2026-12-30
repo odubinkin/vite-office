@@ -1,10 +1,11 @@
 ---
 id: "202612300549-839VAC"
 title: "Audit Calc sheet deletion confirmation and native response feedback"
-status: "DOING"
+result_summary: "Align Calc question highlighting with the focused response and restore native cues"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "72fcb9136897f1eac604f633201a8d2e32468079"
   findings:
     - "Passed Colibre comparison, 45 targeted Calc tests, 25 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "72fcb9136897f1eac604f633201a8d2e32468079"
+  message: "🐛 839VAC code: Align Calc question highlighting with the focused response and restore native cues"
 comments:
   -
     author: "CODER"
     body: "Start: synchronize shared Calc question visuals with the actual focused answer and restore the VCL query image and accelerator hints."
+  -
+    author: "CODER"
+    body: "Verified: Passed Colibre comparison, 45 targeted Calc tests, 25 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed Colibre comparison, 45 targeted Calc tests, 25 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:59:38.328Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed Colibre comparison, 45 targeted Calc tests, 25 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:58:27.507Z"
+doc_updated_at: "2026-12-30T05:59:38.328Z"
 doc_updated_by: "CODER"
 description: "Compare connected sheet deletion with upstream question behavior, keyboard response and return to the worksheet. Fix confirmed differences only."
 sections:
