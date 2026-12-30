@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300512-0DRM29",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:14:55.757Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc date tree disclosure across AutoFilter searches",
+  "evaluated_sha": "6b1e7969dfe6e6e6aae620b7cf88a6003d92bfbf",
+  "blueprint_digest": "452e4139d364f0d9e5f6693ad57bb2a22ea59488e89777f81fec95d79588a2db",
+  "findings": [
+    "Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300512-0DRM29/README.md",
+    "6b1e7969dfe6e6e6aae620b7cf88a6003d92bfbf"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
