@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300620-WZF2WF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:28:01.247Z",
+  "verdict": "pass",
+  "summary": "Restore Writer split and insertion controls, direction icons and compact layout",
+  "evaluated_sha": "644ecd2f395977d3ea737d9abb649eb92b8b884c",
+  "blueprint_digest": "4cc9661b8019b5acb4ded7b22a4fdd0fc1a4e7f98ccacd2a37a2e50798bd9a92",
+  "findings": [
+    "Passed 17 targeted Writer tests, three Writer and three Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG cmp and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300620-WZF2WF/README.md",
+    "644ecd2f395977d3ea737d9abb649eb92b8b884c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
