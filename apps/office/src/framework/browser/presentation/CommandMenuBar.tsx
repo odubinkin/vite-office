@@ -891,7 +891,7 @@ export function BindingsMenuCommand({
         ? "menuitemcheckbox"
         : "menuitem";
   const isCheckable = role !== "menuitem";
-  const isChecked = presentation.checked;
+  const isChecked = presentation.enabled && presentation.checked;
   const label = `${presentation.label ?? item.label ?? resource.label}${item.showsDialog === true ? "…" : ""}`;
   return (
     <button

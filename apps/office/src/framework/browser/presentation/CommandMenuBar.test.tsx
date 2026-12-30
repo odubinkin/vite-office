@@ -266,11 +266,12 @@ describe("CommandMenuBar", /** Groups generic menubar behavior. @returns Nothing
   it("renders checkmarks for checked menu commands", /** Verifies the checkmark gutter follows command state. @returns Nothing. */ function rendersCheckmarks(): void {
     const commandId = "view-sidebar";
     let isChecked = true;
+    let enabled = false;
     const commandSource: BrowserCommandSource = {
       CreateControllerItem: createControllerItem(
-        /** Returns current check state. @returns Enabled checked state. */ () => ({
+        /** Returns current check state. @returns Current menu availability and check state. */ () => ({
           checked: isChecked,
-          enabled: true,
+          enabled,
         }),
       ),
       Execute: vi.fn(
@@ -315,6 +316,14 @@ describe("CommandMenuBar", /** Groups generic menubar behavior. @returns Nothing
         resolveArguments={/** Resolves no arguments. @returns Undefined. */ () => undefined}
       />,
     );
+    const view = screen.getByRole("menuitem", { name: "View" });
+    fireEvent.click(view);
+    const disabled = screen.getByRole("menuitemcheckbox", { name: "Sidebar" });
+    expect(disabled).toBeDisabled();
+    expect(disabled).toHaveAttribute("aria-checked", "false");
+    expect(disabled.querySelector("[data-menu-checkmark]")).toHaveTextContent(/^$/);
+    fireEvent.click(view);
+    enabled = true;
     fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
     const menuItem = screen.getByRole("menuitemcheckbox", { name: "Sidebar" });
     expect(menuItem).toHaveAttribute("aria-checked", "true");

@@ -1,5 +1,6 @@
 /** @fileoverview Exercises actual table toolbar/menu/sidebar commands and exported ODT on desktop and mobile. */
 import { expect, test } from "@playwright/test";
+import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 import { readFile } from "node:fs/promises";
 import { readOdtDocument } from "../src/sw/source/filter/xml/swxml";
 import { VertOrientation } from "../src/offapi/com/sun/star/text/VertOrientation";
@@ -83,3 +84,42 @@ for (const width of [1280, 390]) {
     }
   });
 }
+
+test("Writer clears disabled row split menu checks and restores them on Undo", /** Checks the live table split gate without changing the stored row preference. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  const row = page.getByRole("menuitemcheckbox", {
+    name: "Row to Break Across Pages",
+    exact: true,
+  });
+  for (const step of ["Initial", "Disable", "Undo", "Redo"]) {
+    if (step === "Disable") {
+      await page
+        .getByRole("toolbar", { name: "Table options" })
+        .getByRole("button", { name: "More Options", exact: true })
+        .click();
+      await page.getByRole("tab", { name: "Text Flow", exact: true }).click();
+      await page
+        .getByRole("checkbox", {
+          name: "Allow table to split across pages and columns",
+          exact: true,
+        })
+        .uncheck();
+      await page.getByRole("button", { name: "OK", exact: true }).click();
+    } else if (step !== "Initial")
+      await page.getByRole("button", { name: step, exact: true }).click();
+    await openBrowserMenu(page, "Table");
+    const enabled = step === "Initial" || step === "Undo";
+    await expect(row).toBeEnabled({ enabled, timeout: 2000 });
+    await expect
+      .soft(row, step)
+      .toHaveAttribute("aria-checked", String(enabled), { timeout: 1200 });
+    await expect
+      .soft(row.locator("[data-menu-checkmark]"), step)
+      .toHaveText(enabled ? "✓" : "", { timeout: 1000 });
+    await page.keyboard.press("Escape");
+  }
+});
