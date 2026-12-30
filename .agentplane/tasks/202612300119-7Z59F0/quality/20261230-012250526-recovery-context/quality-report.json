@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300119-7Z59F0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:22:50.526Z",
+  "verdict": "pass",
+  "summary": "Keep Calc import focus inside the dialog and preserve CSV cursor keys",
+  "evaluated_sha": "f34bb8554019cd7b7dabc02e1138653628a92629",
+  "blueprint_digest": "3bfb99265595afe183f00c4a223134178b24ecdaaaa3c7a3136853d28cf2d9ee",
+  "findings": [
+    "Passed 35 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300119-7Z59F0/README.md",
+    "f34bb8554019cd7b7dabc02e1138653628a92629"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
