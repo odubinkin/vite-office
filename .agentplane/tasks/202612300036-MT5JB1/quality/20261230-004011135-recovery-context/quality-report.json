@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300036-MT5JB1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:40:11.135Z",
+  "verdict": "pass",
+  "summary": "Honor modified arrows within dialog checkbox and response groups",
+  "evaluated_sha": "cc802248fe4626d42f695f202167240f5e48d1f8",
+  "blueprint_digest": "460647b1b694ef70dece2e184d599084b32743cdbbe807269a86b7080a773674",
+  "findings": [
+    "Passed 23 Calc unit tests, 21 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300036-MT5JB1/README.md",
+    "cc802248fe4626d42f695f202167240f5e48d1f8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
