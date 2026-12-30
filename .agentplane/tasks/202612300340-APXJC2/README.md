@@ -1,10 +1,11 @@
 ---
 id: "202612300340-APXJC2"
 title: "Align Calc validation controls at merged cells and grid boundaries"
-status: "DOING"
+result_summary: "Keep Calc validation buttons anchored to the original merged row and column"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ff974e36ab4523e6a739169ad132bf43f62a6a69"
   findings:
     - "Passed 11 targeted Chrome scenarios, 9 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ff974e36ab4523e6a739169ad132bf43f62a6a69"
+  message: "🐛 APXJC2 code: Keep Calc validation buttons anchored to the original merged row and column"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc validity controls at merged cells and viewport edges."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 targeted Chrome scenarios, 9 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 targeted Chrome scenarios, 9 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:47:29.203Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 targeted Chrome scenarios, 9 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:46:22.374Z"
+doc_updated_at: "2026-12-30T03:47:29.204Z"
 doc_updated_by: "CODER"
 description: "Audit connected list button and popup placement against pinned Calc for merged cells and constrained grid bounds. Correct verified discrepancies and validate keyboard and pointer selection."
 sections:
