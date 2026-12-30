@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300435-CM02S4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:37:22.061Z",
+  "verdict": "pass",
+  "summary": "Clear disabled menu checkmarks without changing command preferences",
+  "evaluated_sha": "89e53e2cda2ea17cada8ffcdee7c295216f6f513",
+  "blueprint_digest": "7976c72893d660a4c3b2e9b66ea157940209b9d1931fc82d142c4bc3af11c50b",
+  "findings": [
+    "Passed 98 shared tests, 29 Writer tests, 3 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300435-CM02S4/README.md",
+    "89e53e2cda2ea17cada8ffcdee7c295216f6f513"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
