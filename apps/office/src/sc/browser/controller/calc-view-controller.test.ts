@@ -537,3 +537,24 @@ it("recognizes signed numbers, formulas, and text-format literals at normal entr
     controller.Close();
   }
 });
+
+it("keeps the moving end of a reversed selection when the Name Box repeats its range", /** Checks the original Shift anchor and subsequent row traversal. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  try {
+    c.Select(3, 3);
+    c.Navigate(-1, 0, true);
+    c.Navigate(0, -1, true);
+    expect(c.addressText).toBe("C3:D4");
+    c.ChangeAddress("$C$3:$D$4");
+    expect(c.GoToAddress()).toBe(true);
+    expect(c.Address()).toBe("D4");
+    c.Navigate(-1, 0, true);
+    expect(c.addressText).toBe("B3:D4");
+    c.ChangeAddress("B3:C4");
+    expect(c.GoToAddress()).toBe(true);
+    expect(c.Address()).toBe("B3");
+    expect(c.addressText).toBe("B3:C4");
+  } finally {
+    c.Close();
+  }
+});

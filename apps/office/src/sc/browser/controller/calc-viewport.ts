@@ -238,8 +238,12 @@ export class CalcViewport {
     return true;
   }
 
-  /** Aligns SID_CURRENTCELL even on a repeated address. @param view - Destination worksheet view. @param origin - Cursor before the jump. @returns Whether the pane origin or active part changed. */
-  FollowAddress(view: ScViewData, origin: ScAddress): boolean {
+  /** Aligns SID_CURRENTCELL even on a repeated address. @param view - Destination worksheet view. @param origin - Cursor before the jump. @param target - Address to reveal independently of the active cell. @returns Whether the pane origin or active part changed. */
+  FollowAddress(
+    view: ScViewData,
+    origin: ScAddress,
+    target: readonly [number, number] = [view.GetCurX(), view.GetCurY()],
+  ): boolean {
     if (!this.client) return false;
     if (origin.Tab() !== view.GetTabNumber()) {
       // The sheet attachment effect has not yet restored this tab. Measure
@@ -249,12 +253,7 @@ export class CalcViewport {
       this.Measure(left, top, width, height);
       this.Update(view);
     }
-    return this.FollowCursor(
-      view,
-      [origin.Col(), origin.Row()],
-      [view.GetCurX(), view.GetCurY()],
-      "jump",
-    );
+    return this.FollowCursor(view, [origin.Col(), origin.Row()], target, "jump");
   }
 
   /** Aligns the viewport using the native cursor follow policy. @param mode - Command follow mode. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @returns Whether scroll or pane state changed. */

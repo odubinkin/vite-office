@@ -519,6 +519,12 @@ test("Calc cycles a marked merge past hidden rows and columns in both directions
         const col = address.charCodeAt(0) - 65;
         const row = Number(address.slice(1)) - 1;
         await page.keyboard.press((reverse ? "Shift+" : "") + key);
+        if (address === "F4") {
+          await expect(grid).toHaveAttribute("aria-activedescendant", /-0-5-3$/);
+          await name.fill("$B$3:$F$13");
+          await name.press("Enter");
+          await expect(grid).toBeFocused();
+        }
         await expect(grid, key + " to " + address).toHaveAttribute(
           "aria-activedescendant",
           new RegExp("-0-" + col + "-" + row + "$"),
@@ -813,6 +819,13 @@ test("Calc wraps marked travel across the viewport past a merged corner and hidd
       timeout: 2000,
     });
     await expect(name).toHaveValue("B2:AB100");
+    if (key.startsWith("Shift+")) {
+      await select("B2:AB100");
+      await expect(grid.getByRole("gridcell", { name: "B2", exact: true })).toBeInViewport({
+        ratio: 0.99,
+      });
+      // The next Tab or Enter must still wrap from the distant cell.
+    }
   }
 });
 

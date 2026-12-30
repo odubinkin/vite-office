@@ -63,11 +63,28 @@ export function GoToAddress(this: CalcViewController): boolean {
   // SID_CURRENTCELL resolves the cursor to the merge origin independently
   // of the requested rectangle. Arrow travel starts at that origin.
   const [column, row] = doc.SkipOverlapped(start.Col(), start.Row(), start.Tab());
-  if (!this.Select(column, row)) return false;
-  if (action.kind === "name" || action.kind === "database" || action.kind === "range")
-    this.GetViewShell().MarkRange(range, false);
-  this.SyncSheetView();
-  if (this["gridViewport"].FollowAddress(this.viewData, origin)) this["PublishView"](true);
+  const mark = action.kind === "name" || action.kind === "database" || action.kind === "range";
+  const marks = this.viewData.GetMarkData();
+  // SID_CURRENTCELL compares ordered ranges before replacing the block.
+  // A repeated jump reveals its start but keeps the active cell and Shift anchor.
+  let repeated = false;
+  if (mark && marks.IsMarked()) {
+    const previous = new ScRange(marks.GetMarkArea());
+    const requested = new ScRange(range);
+    previous.PutInOrder();
+    requested.PutInOrder();
+    repeated = previous.equals(requested);
+  }
+  if (!repeated) {
+    if (!this.Select(column, row)) return false;
+    if (mark) this.GetViewShell().MarkRange(range, false);
+    this.SyncSheetView();
+  } else {
+    this.error = "";
+    this.SelectionChanged();
+  }
+  if (this["gridViewport"].FollowAddress(this.viewData, origin, [column, row]))
+    this["PublishView"](true);
   return true;
 }
 
