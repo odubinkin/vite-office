@@ -1,10 +1,11 @@
 ---
 id: "202612300249-7W82Q6"
 title: "Keep toolbar combo editing intact through responsive reflow"
-status: "DOING"
+result_summary: "Keep active toolbar font and size fields visible during resize"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "43141e914ac97cf9a3832d0780988693f423892e"
   findings:
     - "Passed 27 Chrome toolbar scenarios, 28 targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "43141e914ac97cf9a3832d0780988693f423892e"
+  message: "🐛 7W82Q6 code: Keep active toolbar font and size fields visible during resize"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect font and size editing during toolbar resize in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 27 Chrome toolbar scenarios, 28 targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 27 Chrome toolbar scenarios, 28 targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:54:23.815Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 27 Chrome toolbar scenarios, 28 targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:53:06.404Z"
+doc_updated_at: "2026-12-30T02:54:23.815Z"
 doc_updated_by: "CODER"
 description: "Audit active font and size controls in Writer and Calc during width changes. Preserve editing, selection, popup and explicit accept or cancel behavior where currently lost."
 sections:
