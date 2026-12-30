@@ -729,3 +729,34 @@ test("Calc border preview separates inner lines and cell diagonals", /** Exercis
     }
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
 });
+
+test("Calc custom border thickness uses point increments and persists applied widths", /** Checks physical spin controls and round-trip through Format Cells. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/calc");
+  const dialog = await alignment(page);
+  const borders = dialog.getByRole("tab", { name: "Borders", exact: true });
+  await borders.click();
+  await dialog.getByRole("button", { name: "All Four Borders", exact: true }).click();
+  const choices = dialog.getByRole("combobox", { name: "Border thickness" });
+  await choices.selectOption("-1");
+  const field = dialog.getByRole("spinbutton", { name: "Border thickness (pt)" });
+  await field.press("ArrowUp");
+  await expect(field).toHaveValue("1.00 pt", { timeout: 1500 });
+  await field.press("PageUp");
+  await expect(field).toHaveValue("2.00 pt");
+  await dialog.getByRole("button", { name: "Decrease Border thickness (pt)" }).click();
+  await expect(field).toHaveValue("1.75 pt");
+  await field.fill("0.01");
+  await field.press("Tab");
+  await expect(field).toHaveValue("0.05 pt");
+  await dialog.getByRole("combobox", { name: "Border line style" }).selectOption("15");
+  await expect(field).toHaveAttribute("aria-valuemin", "1.1");
+  await field.fill("1.25 pt");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await alignment(page);
+  await borders.click();
+  await expect(field).toHaveValue("1.25 pt");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+});

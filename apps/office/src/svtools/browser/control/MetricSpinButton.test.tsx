@@ -306,3 +306,33 @@ it("reserves wheel steps for a focused editable dialog metric", /** Verifies poi
   expect(screen.getByRole("button", { name: "Increase Length" })).toBeDisabled();
   expect(screen.getByTestId("physical")).toHaveTextContent("1469");
 });
+
+it("keeps localized point adjustments in hundredths across parent feedback and range changes", /** Checks native border width editing independently of physical twip conversion. @returns Nothing. */ () => {
+  setConfiguredSystemLanguage(1031);
+  try {
+    const props = {
+      initial: 75,
+      unit: U.POINT,
+      adjustment: { digits: 2, step: 25n, page: 100n },
+      minimum: 5,
+      maximum: 900,
+    };
+    const view = render(<Binding {...props} />);
+    const field = screen.getByRole("spinbutton");
+    expect(field).toHaveValue("0,75 pt");
+    fireEvent.change(field, { target: { value: "1,03 pt" } });
+    expect(screen.getByTestId("physical")).toHaveTextContent("103");
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(field).toHaveValue("0,78 pt");
+    view.rerender(<Binding {...props} minimum={110} />);
+    expect(field).toHaveValue("1,10 pt");
+    fireEvent.keyDown(field, { key: "PageUp" });
+    expect(field).toHaveValue("2,10 pt");
+    fireEvent.change(field, { target: { value: "10" } });
+    fireEvent.blur(field);
+    expect(field).toHaveValue("9,00 pt");
+    expect(screen.getByTestId("physical")).toHaveTextContent("900");
+  } finally {
+    setConfiguredSystemLanguage(0);
+  }
+});

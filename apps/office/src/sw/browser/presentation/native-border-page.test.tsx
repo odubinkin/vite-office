@@ -173,7 +173,7 @@ it("native preset and selected style/color/thickness changes retain independent 
     target: { value: Style.DOUBLE_THIN },
   });
   expect(screen.getByRole("combobox", { name: "Border thickness" })).toHaveValue("-1");
-  expect(screen.getByRole("spinbutton", { name: "Border thickness (pt)" })).toHaveValue(1.1);
+  expect(screen.getByRole("spinbutton", { name: "Border thickness (pt)" })).toHaveValue("1.10 pt");
   fireEvent.change(screen.getByRole("combobox", { name: "Border thickness" }), {
     target: { value: "-1" },
   });

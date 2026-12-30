@@ -89,9 +89,23 @@ for (const width of [1280, 390])
         "data-writer-border-state",
         "0",
       );
-      await expect(
-        page.getByRole("spinbutton", { name: "Border thickness (pt)", exact: true }),
-      ).toHaveValue("2");
+      const thickness = page.getByRole("spinbutton", {
+        name: "Border thickness (pt)",
+        exact: true,
+      });
+      await thickness.press("ArrowUp");
+      await expect(thickness).toHaveValue("2.25 pt", { timeout: 1500 });
+      await thickness.press("PageDown");
+      await expect(thickness).toHaveValue("1.25 pt");
+      await thickness.fill("2.03 pt");
+      await thickness.press("ArrowDown");
+      await expect(thickness).toHaveValue("1.78 pt");
+      await thickness.fill("");
+      await thickness.press("Tab");
+      await expect(thickness).toHaveValue("1.78 pt");
+      await thickness.fill("2");
+      await thickness.press("Tab");
+      await expect(thickness).toHaveValue("2.00 pt");
       await expect(page.getByLabel("Border line color", { exact: true })).toHaveValue("#654321");
       await page.getByRole("button", { name: "No Borders", exact: true }).click();
       await page.getByRole("button", { name: "OK", exact: true }).click();

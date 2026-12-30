@@ -7,7 +7,7 @@ import {
   type InputHTMLAttributes,
 } from "react";
 import { SpinArrows } from "./SpinArrows";
-import { MetricSpinBinding } from "./metric-spin-binding";
+import { MetricSpinBinding, type MetricSpinConfiguration } from "./metric-spin-binding";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import {
   getSystemDecimalSeparator,
@@ -20,7 +20,9 @@ export interface MetricSpinButtonProps extends Omit<
   "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > {
   readonly value: number | undefined;
-  readonly onValueChange: (twips: number) => void;
+  readonly onValueChange: (value: number) => void;
+  /** With a UI adjustment, bounds and values use the scaled display unit. */
+  readonly adjustment?: MetricSpinConfiguration["adjustment"];
   readonly unit?: FieldUnit;
   readonly minimum?: number;
   readonly maximum?: number;
@@ -41,6 +43,7 @@ export function MetricSpinButton({
   sidebar = false,
   formatted = sidebar,
   resetKey,
+  adjustment,
   disabled = false,
   onBlur,
   onKeyDown,
@@ -51,13 +54,22 @@ export function MetricSpinButton({
   const input = useRef<HTMLInputElement>(null);
   const [binding] = useState(
     /** Creates the native owner once for this mounted entry. @returns Binding. */ () =>
-      new MetricSpinBinding({ value, unit, minimum, maximum, decimal, alternate, resetKey }),
+      new MetricSpinBinding({
+        value,
+        unit,
+        minimum,
+        maximum,
+        decimal,
+        alternate,
+        resetKey,
+        adjustment,
+      }),
   );
   useLayoutEffect(
     /** Applies genuine native parent assignments before paint;feedback keeps normalized precision. @returns Nothing. */ () => {
-      binding.Update({ value, unit, minimum, maximum, decimal, alternate, resetKey });
+      binding.Update({ value, unit, minimum, maximum, decimal, alternate, resetKey, adjustment });
     },
-    [binding, value, unit, minimum, maximum, decimal, alternate, resetKey],
+    [binding, value, unit, minimum, maximum, decimal, alternate, resetKey, adjustment],
   );
   const inactive = disabled || Boolean(attributes.readOnly);
   const snapshot = useSyncExternalStore(

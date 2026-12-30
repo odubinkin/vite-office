@@ -1,5 +1,6 @@
 /** @fileoverview Presents native border-page widgets without owning their draft or item deltas. */
 import { SvxShadowLocation as Shadow } from "../../../editeng/inc/svxenum";
+import type { MetricSpinButtonProps } from "../../../svtools/browser/control/MetricSpinButton";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { Color } from "../../../tools/inc/color";
 import { useState, type ComponentType } from "react";
@@ -7,6 +8,9 @@ import type { SvxBorderTabPage } from "../../source/tabpages/border";
 import { FrameSelectorView } from "../../../svx/browser/dialog/FrameSelectorView";
 import type { SvxBorderLine } from "../../../editeng/source/items/borderline";
 import { SvxBorderLineStyle as Style } from "../../../editeng/source/items/borderline";
+
+// borderpage.ui adjustment1 stores hundredths of a point.
+const widthAdjustment = { digits: 2, step: 25n, page: 100n } as const;
 
 /** Native source line-style names in numeric identity order. */
 const styleNames: Readonly<Record<Style, string>> = {
@@ -242,16 +246,7 @@ export function BorderTabPage({
   onMergeChange?: () => void;
   shadowControls?: React.ReactNode;
   formatLine: (line: SvxBorderLine | undefined) => string;
-  MetricSpinButton: ComponentType<{
-    "aria-label": string;
-    className: string;
-    unit: FieldUnit;
-    resetKey: unknown;
-    minimum: number;
-    maximum: number;
-    value: number | undefined;
-    onValueChange: (twips: number) => void;
-  }>;
+  MetricSpinButton: ComponentType<MetricSpinButtonProps>;
 }>): React.JSX.Element {
   const displayUnit = unit === FieldUnit.M || unit === FieldUnit.KM ? FieldUnit.MM : unit;
   const unitLabel = displayUnit === FieldUnit.INCH ? "in" : FieldUnit[displayUnit].toLowerCase();
@@ -363,19 +358,20 @@ export function BorderTabPage({
         {page.IsCustomWidth() ? (
           <label className="grid gap-1 text-sm">
             Thickness (pt)
-            <input
+            <MetricSpinButton
               aria-label="Border thickness (pt)"
-              className="rounded border px-2 py-1"
-              type="number"
-              min={page.GetLineStyle() === Style.DOUBLE_THIN ? 1.1 : 0.05}
-              max={9}
-              step={0.01}
-              value={page.GetLineWidth() / 100}
-              onChange={
-                /** Dispatches native custom width. @param event - Point metric. @returns Nothing. */ (
-                  event,
+              className="min-w-0 rounded border px-2 py-1"
+              unit={FieldUnit.POINT}
+              adjustment={widthAdjustment}
+              resetKey={resetKey}
+              minimum={page.GetLineStyle() === Style.DOUBLE_THIN ? 110 : 5}
+              maximum={900}
+              value={page.GetLineWidth()}
+              onValueChange={
+                /** Applies normalized width to selected borders. @param value - Hundredths of a point. @returns Nothing. */ (
+                  value,
                 ) => {
-                  page.ModifyWidthMFHdl_Impl(Number(event.target.value) * 100);
+                  page.ModifyWidthMFHdl_Impl(value);
                   onChange();
                 }
               }
