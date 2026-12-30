@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612301011-CDX1G7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T10:19:11.491Z",
+  "verdict": "pass",
+  "summary": "Restore native line style samples in Writer and Calc border dialogs",
+  "evaluated_sha": "6d7f84f3754bb106a7273e72e8934fbe5cb0d5a2",
+  "blueprint_digest": "8bbcbdc84380d358e2115f89831310f64197a135cfde495fc6aed3de5362d86a",
+  "findings": [
+    "Passed 111 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612301011-CDX1G7/README.md",
+    "6d7f84f3754bb106a7273e72e8934fbe5cb0d5a2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
