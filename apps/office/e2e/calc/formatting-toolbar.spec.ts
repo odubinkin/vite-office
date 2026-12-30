@@ -272,3 +272,44 @@ for (const layout of ["single", "multiple", "wrapped"])
     await expect(run).toBeVisible({ timeout: 2000 });
     expect((await cell.boundingBox())?.height).toBe(height);
   });
+
+for (const accept of [false, true]) {
+  test(`Calc resumes cell editing after Character accept=${accept}`, /** Checks live selection across a context menu and formatting dialog. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const input = page.getByRole("textbox", { name: "Edit cell A1" });
+    await page.getByRole("grid").press("F2");
+    await page.keyboard.type("abcdef");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Shift+Home");
+    await expect(input).toHaveJSProperty("selectionStart", 0);
+    await expect(input).toHaveJSProperty("selectionEnd", 5);
+    await input.click({ button: "right", position: { x: 12, y: 10 } });
+    await page.getByRole("menuitem", { name: /^Character/ }).click({ timeout: 2000 });
+    const dialog = page.getByRole("dialog", { name: "Character", exact: true });
+    await dialog
+      .getByRole("spinbutton", { name: "Size", exact: true })
+      .first()
+      .fill("18", { timeout: 2000 });
+    if (accept) await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    else await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(input).toBeFocused({ timeout: 1800 });
+    if (accept) {
+      await expect(input).toHaveAttribute("contenteditable", "plaintext-only", { timeout: 1800 });
+      await input.click({ button: "right", position: { x: 12, y: 10 } });
+      await page.getByRole("menuitem", { name: /^Character/ }).click({ timeout: 2000 });
+      await expect(
+        dialog.getByRole("spinbutton", { name: "Size", exact: true }).first(),
+      ).toHaveValue("18", { timeout: 1800 });
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(input).toBeFocused({ timeout: 1800 });
+    }
+    await page.keyboard.type("Z");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveText("Zf", {
+      timeout: 1800,
+    });
+  });
+}

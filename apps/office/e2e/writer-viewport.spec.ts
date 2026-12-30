@@ -519,6 +519,40 @@ for (const target of ["body", "table"] as const) {
     return { body, line, scrollAway };
   }
 
+  test(`Writer resumes ${target} editing after Character on a later page`, /** Checks both dismissal paths and the original selected range. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    await page.keyboard.press("Shift+ArrowLeft");
+    const before = await canvas.evaluate((el) => el.scrollTop);
+    expect(before).toBeGreaterThan(1000);
+    for (const accept of [false, true]) {
+      if (accept) await scrollAway();
+      await openBrowserMenu(page, "Format");
+      await page.getByRole("menuitem", { name: "Character…", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Character", exact: true });
+      await dialog.getByRole("spinbutton", { name: "Size", exact: true }).fill("18");
+      if (accept) await dialog.getByRole("button", { name: "OK", exact: true }).click();
+      else await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(body).toBeFocused({ timeout: 1800 });
+      await expect(line).toBeInViewport({ timeout: 1800 });
+      if (!accept) expect(await canvas.evaluate((el) => el.scrollTop)).toBe(before);
+    }
+    const formatted = line.getByText("e", { exact: true });
+    await expect(formatted).toHaveCSS("font-size", "24px", { timeout: 1800 });
+    for (const key of ["Control+z", "Control+y"]) {
+      await scrollAway();
+      await page.keyboard.press(key);
+      await expect(line).toBeInViewport({ timeout: 2000 });
+      if (key === "Control+z") await expect(formatted).toHaveCount(0, { timeout: 1800 });
+      else await expect(formatted).toHaveCSS("font-size", "24px", { timeout: 1800 });
+    }
+    await page.keyboard.type("Z");
+    await expect(line).toHaveText("Last linZ", { timeout: 1800 });
+  });
+
   for (const tab of ["Borders", "Tabs"]) {
     test(`Writer reveals the ${target} caret after paragraph ${tab} and history`, /** Checks paragraph-only geometry changes without moving the point. @param fixtures - Playwright fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
       page,
