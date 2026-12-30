@@ -1,10 +1,11 @@
 ---
 id: "202612300244-N31841"
 title: "Audit toolbar overflow indicators and focus during resize"
-status: "DOING"
+result_summary: "Preserve keyboard focus when Writer and Calc toolbar overflow changes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6cdee65cb8178a1a777fde1f663e4ba6320a3082"
   findings:
     - "Passed 23 Chrome toolbar scenarios, five targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6cdee65cb8178a1a777fde1f663e4ba6320a3082"
+  message: "🐛 N31841 code: Preserve keyboard focus when Writer and Calc toolbar overflow changes"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect toolbar overflow focus in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 Chrome toolbar scenarios, five targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 Chrome toolbar scenarios, five targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:49:01.410Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 Chrome toolbar scenarios, five targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:47:56.027Z"
+doc_updated_at: "2026-12-30T02:49:01.411Z"
 doc_updated_by: "CODER"
 description: "Compare Writer and Calc toolbar overflow against pinned VCL. Correct confirmed indicator, clipping and keyboard focus issues as available width changes."
 sections:
