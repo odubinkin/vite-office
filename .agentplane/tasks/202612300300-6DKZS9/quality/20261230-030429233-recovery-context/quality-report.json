@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300300-6DKZS9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:04:29.233Z",
+  "verdict": "pass",
+  "summary": "Complete Writer paragraph style names in both style selectors",
+  "evaluated_sha": "724c1ac116f58b4c7fff123c81154d7a8986608a",
+  "blueprint_digest": "80ef4ed2892ad39918329a25dfa312e0f634f2f42f3620a08c7350d6a831a4bd",
+  "findings": [
+    "Passed 12 Chrome Writer style scenarios, 33 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300300-6DKZS9/README.md",
+    "724c1ac116f58b4c7fff123c81154d7a8986608a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
