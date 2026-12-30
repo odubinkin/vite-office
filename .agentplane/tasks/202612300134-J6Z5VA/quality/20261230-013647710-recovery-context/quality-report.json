@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300134-J6Z5VA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:36:47.710Z",
+  "verdict": "pass",
+  "summary": "Restore native Writer table column paging arrows and descriptions",
+  "evaluated_sha": "c846bbea34fc7d1a2fb1a2290b55a4037cacef89",
+  "blueprint_digest": "286fecdc81c1d77c8b32b91f69dfc814abcfe42c4a3e59afa00f580a19d4ddeb",
+  "findings": [
+    "Passed 75 targeted Writer unit tests, six Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300134-J6Z5VA/README.md",
+    "c846bbea34fc7d1a2fb1a2290b55a4037cacef89"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
