@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300911-ZXHQXS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T09:16:06.338Z",
+  "verdict": "pass",
+  "summary": "Reveal Writer bookmark destinations while retaining dialog focus",
+  "evaluated_sha": "e94ad66277ffc45a10a96fc075e5199b171fb196",
+  "blueprint_digest": "2394e9efb47999e72a59f5a7126a111de43cbbd2e03a7e89bdf8c2d9e1a77750",
+  "findings": [
+    "Passed 41 targeted Writer tests and 7 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300911-ZXHQXS/README.md",
+    "e94ad66277ffc45a10a96fc075e5199b171fb196"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
