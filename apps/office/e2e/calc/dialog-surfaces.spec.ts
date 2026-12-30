@@ -3441,3 +3441,62 @@ for (const goal of [true, false]) {
     },
   );
 }
+
+test("Calc sort range warning isolates selection choices and cancels a held sort", /** Checks a partial column sort against adjacent data. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  for (const [name, value] of [
+    ["A1", "3"],
+    ["A2", "1"],
+    ["A3", "2"],
+    ["B1", "31"],
+    ["B2", "11"],
+    ["B3", "21"],
+  ] as const) {
+    await grid.getByRole("gridcell", { name, exact: true }).click();
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  const panel = page.getByRole("alertdialog", { name: "Sort Range" });
+  const extend = panel.getByRole("button", { name: "Extend selection" });
+  const current = panel.getByRole("button", { name: "Current selection" });
+  const box = page.getByRole("textbox", { name: "Name Box", exact: true });
+  /** Requests sorting only the first column. @returns Warning display. */
+  async function requestSort() {
+    await box.fill("A1:A3");
+    await box.press("Enter");
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Sort Ascending", exact: true }).click();
+    await expect(extend).toBeFocused({ timeout: 2000 });
+  }
+  await requestSort();
+  await expect(panel).toContainText(/A1:B3.*A1:A3/u);
+  await page.setViewportSize({ width: 320, height: 260 });
+  await checkPanel(panel);
+  for (const button of [extend, current, panel.getByRole("button", { name: "Cancel" })])
+    await expect(button).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.down("Alt");
+  await expect(panel.locator(".office-dialog-actions u")).toHaveText(["E", "C"], { timeout: 1500 });
+  await page.keyboard.up("Alt");
+  await page.keyboard.press("ArrowRight");
+  await expect(current).toBeFocused({ timeout: 1500 });
+  await expect(current).toHaveClass(/office-dialog-primary/);
+  await page.keyboard.down("Enter");
+  await expect(current).toHaveAttribute("data-held", "true");
+  await expect(extend).toHaveAttribute("data-held", "false");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(current).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  await expect(panel).toBeHidden({ timeout: 2000 });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(grid.getByRole("gridcell", { name: "A1 3", exact: true })).toBeVisible();
+  await requestSort();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(panel).toBeHidden();
+  await expect(grid.getByRole("gridcell", { name: "A1 1", exact: true })).toBeVisible();
+  await expect(grid.getByRole("gridcell", { name: "B1 31", exact: true })).toBeVisible();
+});

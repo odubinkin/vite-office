@@ -517,7 +517,22 @@ it("routes overlapping conditional formats to edit, create or manage the live ru
   open(".uno:DataBarFormatDialog");
   const firstQuestion = screen.getByRole("alertdialog", { name: "Conditional Formatting" });
   expect(within(firstQuestion).getByRole("button", { name: "Yes" })).toHaveFocus();
-  await respond(firstQuestion, "Yes");
+  const yes = within(firstQuestion).getByRole("button", { name: "Yes" });
+  fireEvent.keyDown(yes, { key: "Enter" });
+  expect(yes).toHaveAttribute("data-held", "true");
+  fireEvent.keyDown(yes, { key: "Escape" });
+  fireEvent.keyUp(yes, { key: "Escape" });
+  fireEvent.keyUp(yes, { key: "Enter" });
+  expect(firstQuestion).toBeVisible();
+  fireEvent.keyDown(yes, { key: "ArrowLeft" });
+  const no = within(firstQuestion).getByRole("button", { name: "No" });
+  expect(no).toHaveFocus();
+  expect(no).toHaveClass("office-dialog-primary");
+  await act(
+    /** Activates the edit mnemonic while No has focus. @returns Completion. */ async () => {
+      fireEvent.keyDown(no, { key: "y", altKey: true });
+    },
+  );
   const edit = screen.getByRole("dialog", { name: /^Conditional Formatting for/ });
   expect(within(edit).getByLabelText("Range")).toHaveValue("A1:A3");
   expect(within(edit).getByLabelText("Color format")).toHaveValue("scale3");

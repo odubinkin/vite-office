@@ -1,17 +1,41 @@
 /** @fileoverview Calc message responses follow the focused VCL push button. */
-import { useState, type FocusEvent } from "react";
+import { useState, type FocusEvent, type KeyboardEvent } from "react";
 import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 
-/** Tracks the highlighted answer independently of the caller's default. @param cancel - Dismissal callback. @param defaultCancel - Whether rejection is the default. @returns Form and action bindings. */
-export function useMessageActions(cancel: () => void, defaultCancel: boolean) {
+/** Tracks the highlighted answer independently of the caller's default. @param cancel - Dismissal callback. @param defaultCancel - Whether rejection is the default. @param hasCancelButton - Whether Escape presses a native Cancel button. @returns Form and action bindings. */
+export function useMessageActions(
+  cancel: () => void,
+  defaultCancel: boolean,
+  hasCancelButton = true,
+) {
   const [highlightCancel, setHighlightCancel] = useState(defaultCancel);
   const { caption, onKeyDown, onKeyUp } = useDialogMnemonics();
   const { handlers, heldCancel } = useDialogButtonKeys(cancel);
   return {
     caption,
     heldCancel,
-    handlers: { ...handlers, onKeyDown, onKeyUp },
+    handlers: {
+      ...handlers,
+      onKeyDown,
+      onKeyUp,
+      /** Without a Cancel button VCL closes on Escape press unless disarming a held response. @param event - Dialog key. @returns Nothing. */
+      onKeyDownCapture(event: KeyboardEvent<HTMLFormElement>) {
+        if (
+          !hasCancelButton &&
+          heldCancel === undefined &&
+          event.key === "Escape" &&
+          !event.nativeEvent.isComposing &&
+          !event.defaultPrevented
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat) cancel();
+          return;
+        }
+        handlers.onKeyDownCapture(event);
+      },
+    },
     actions: {
       /** Highlight the focused response. @param event - Focused button. @returns Nothing. */
       onFocus(event: FocusEvent<HTMLDivElement>) {

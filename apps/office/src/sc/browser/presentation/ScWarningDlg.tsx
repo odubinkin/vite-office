@@ -27,28 +27,11 @@ export function ScWarningDlg({
   const { handlers, heldCancel, caption, buttonClass, actions } = useMessageActions(
     onDismiss,
     showCancel,
+    showCancel,
   );
   return (
     <form
       {...handlers}
-      onKeyDownCapture={
-        /** Without a Cancel button VCL closes on Escape press unless disarming a held response. @param event - Dialog key. @returns Nothing. */
-        (event) => {
-          if (
-            !showCancel &&
-            heldCancel === undefined &&
-            event.key === "Escape" &&
-            !event.nativeEvent.isComposing &&
-            !event.defaultPrevented
-          ) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (!event.repeat) onDismiss();
-            return;
-          }
-          handlers.onKeyDownCapture(event);
-        }
-      }
       onSubmit={
         /** Returns control to the caller of the warning. @param event - Warning response. @returns Nothing. */
         (event) => {

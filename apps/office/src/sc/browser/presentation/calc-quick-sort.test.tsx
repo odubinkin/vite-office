@@ -313,7 +313,11 @@ it("extends a whole-column selection from the first occupied row", /** Verifies 
   expect(warning.getByText(/A2:B6/u)).toBeVisible();
   await act(
     /** Accepts the source expanded range. @returns Completion. */ async () => {
-      fireEvent.click(warning.getByRole("button", { name: "Extend selection" }));
+      const extend = warning.getByRole("button", { name: "Extend selection" });
+      fireEvent.keyDown(extend, { key: "ArrowRight" });
+      const current = warning.getByRole("button", { name: "Current selection" });
+      expect(current).toHaveFocus();
+      fireEvent.keyDown(current, { key: "e", altKey: true });
     },
   );
   expect(column(doc, 0, 6)).toEqual(["", "Number", "2", "3", "4", "6"]);

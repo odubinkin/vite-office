@@ -24,6 +24,7 @@ export function ScSheetQuestionDlg({
   const { actions, handlers, heldCancel, buttonClass, caption } = useMessageActions(
     onCancel,
     defaultNo,
+    false,
   );
   return (
     <form
