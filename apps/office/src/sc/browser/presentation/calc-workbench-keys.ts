@@ -224,10 +224,11 @@ const editSelectionShortcuts = new Set([
   unicodeNotationCommand,
 ]);
 
-/** Temporarily borrows ADD mode for ScTabViewShell::TabKeyInput cursor movement. @param event - Grid key. @param frame - Active Calc dispatcher. @returns Whether the shortcut was handled. */
+/** Temporarily borrows ADD mode for ScTabViewShell::TabKeyInput cursor movement. @param event - Grid key. @param frame - Active Calc dispatcher. @param dispatchGridKey - Grid command dispatcher with the keyboard indicator. @returns Whether the shortcut was handled. */
 export function HandleKeepSelectionKey(
   event: KeyboardEvent,
   frame: SfxViewFrame<CalcViewController>,
+  dispatchGridKey: (command: string, scrollLock: boolean) => void,
 ): boolean {
   if (
     !event.ctrlKey ||
@@ -252,7 +253,7 @@ export function HandleKeepSelectionKey(
   const lock = view.GetLockedModifiers();
   view.LockModifiers(KEY_MOD1);
   try {
-    dispatcher.Execute(command.command.id);
+    dispatchGridKey(command.command.id, event.getModifierState("ScrollLock"));
   } finally {
     view.LockModifiers(lock);
   }

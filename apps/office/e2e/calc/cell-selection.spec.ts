@@ -1090,28 +1090,42 @@ for (const columns of [false, true]) {
   });
 }
 
-test("Calc Scroll Lock moves the viewport independently of the cell cursor", /** Checks the browser key indicator, visible cell geometry and normal travel on release. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
-  page,
-}) => {
-  await page.goto("/calc");
-  const grid = page.getByRole("grid", { name: "Spreadsheet" });
-  const cell = grid.getByRole("gridcell", { name: "C7", exact: true });
-  await cell.click();
-  const before = await cell.boundingBox();
-  if (!before) throw new Error("Missing C7");
-  for (const key of ["ArrowDown", "ArrowRight"]) {
-    await grid.dispatchEvent("keydown", { key, modifierScrollLock: true });
-  }
-  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-6$/);
-  await expect
-    .poll(async () => Math.round((await cell.boundingBox())?.y ?? -1))
-    .toBe(Math.round(before.y - before.height));
-  await expect
-    .poll(async () => Math.round((await cell.boundingBox())?.x ?? -1))
-    .toBe(Math.round(before.x - before.width));
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("D7");
-});
+for (const keep of [false, true]) {
+  test(`Calc Scroll Lock moves the viewport independently of the cell cursor (keep selection: ${keep})`, /** Checks the browser key indicator, visible cell geometry and normal travel on release. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid", { name: "Spreadsheet" });
+    const cell = grid.getByRole("gridcell", { name: "C7", exact: true });
+    await cell.click();
+    if (keep) await page.keyboard.press("Shift+ArrowRight");
+    const before = await cell.boundingBox();
+    if (!before) throw new Error("Missing C7");
+    for (const key of ["ArrowDown", "ArrowRight"]) {
+      await grid.dispatchEvent("keydown", {
+        key,
+        modifierScrollLock: true,
+        ctrlKey: keep,
+        shiftKey: keep,
+        altKey: keep,
+      });
+    }
+    await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-6$/);
+    await expect
+      .poll(async () => Math.round((await cell.boundingBox())?.y ?? -1))
+      .toBe(Math.round(before.y - before.height));
+    await expect
+      .poll(async () => Math.round((await cell.boundingBox())?.x ?? -1))
+      .toBe(Math.round(before.x - before.width));
+    if (keep)
+      await expect(grid.getByRole("gridcell", { name: "D7", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("D7");
+  });
+}
 
 test("Calc traversal distinguishes input line paragraphs from reverse cell travel", /** Checks marked travel across input modes. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
   page,

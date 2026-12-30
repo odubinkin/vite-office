@@ -790,6 +790,41 @@ function scrollLockedKey(key: string, options: KeyboardEventInit = {}): void {
   expect(event.defaultPrevented).toBe(true);
 }
 
+it("keeps Scroll Lock active during temporary ADD navigation", /** Checks arrows, pages, retained marks and restoration of EXT mode. @returns Nothing. */ () => {
+  const { session, c } = fixture(300, 122);
+  c.Select(1, 1);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "ArrowRight", shiftKey: true });
+  const view = c.GetViewShell();
+  view.LockModifiers(KEY_SHIFT);
+  const marks = c.viewData.GetMarkData();
+  const modifiers = { ctrlKey: true, altKey: true, shiftKey: true };
+  for (const [key, column, row] of [
+    ["ArrowRight", 1, 0],
+    ["ArrowLeft", 0, 0],
+    ["PageDown", 0, 5],
+    ["PageUp", 0, 0],
+    ["ArrowDown", 0, 1],
+    ["ArrowUp", 0, 0],
+  ] as const) {
+    scrollLockedKey(key, modifiers);
+    expect(c.Address()).toBe("B2");
+    expect(c.viewport.firstColumn).toBe(column);
+    expect(c.viewport.firstRow).toBe(row);
+    expect(view.GetLockedModifiers()).toBe(KEY_SHIFT);
+    expect(c.IsScrollLocked()).toBe(false);
+    expect(marks.IsCellMarked(1, 1)).toBe(true);
+    expect(marks.IsCellMarked(2, 1)).toBe(true);
+    expect(marks.IsCellMarked(1, 2)).toBe(false);
+  }
+  fireEvent.keyDown(grid, { key: "ArrowDown", ...modifiers });
+  expect(c.Address()).toBe("B3");
+  expect(marks.IsCellMarked(1, 2)).toBe(false);
+  cleanup();
+  session.Close();
+});
+
 it("scrolls visible rows and columns without leaving a merge under Scroll Lock", /** Verifies hidden spans, opposing arrows and release of the indicator. @returns Nothing. */ () => {
   const { session, c, table } = fixture(420, 222);
   table.SetRowHidden(1, 2, true);

@@ -418,7 +418,7 @@ export function CalcWorkbench({
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
-    if (HandleKeepSelectionKey(event, frame)) return;
+    if (HandleKeepSelectionKey(event, frame, dispatchGridKey)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
       event.preventDefault();
       return;
