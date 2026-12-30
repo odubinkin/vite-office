@@ -121,7 +121,7 @@ export function writerWordStop(
 ): number | undefined {
   if (forward ? offset >= text.length : offset <= 0) return;
   const stop = editWord(text, offset, forward ? "next" : "previous", node).startPos;
-  return stop < 0 ? 0 : stop;
+  return stop < 0 ? undefined : stop;
 }
 
 /** DelNxtWord advances once from a word end, then checks the next word start. @param text - Visible paragraph. @param offset - Initial caret. @param forward - Delete direction. @param node - Paragraph providing language runs. @returns Local stop or undefined for a paragraph break. */
@@ -131,7 +131,8 @@ export function deleteWordStop(
   forward: boolean,
   node?: SwTextNode,
 ): number | undefined {
-  if (!forward) return writerWordStop(text, offset, false, node);
+  // PrvWrdForDelete stops at paragraph start when GoPrevWord fails.
+  if (!forward) return offset === 0 ? undefined : (writerWordStop(text, offset, false, node) ?? 0);
   if (offset === text.length) return;
   if (!wordSpace.test(text.charAt(offset))) {
     const part = editWord(text, offset, "current", node);

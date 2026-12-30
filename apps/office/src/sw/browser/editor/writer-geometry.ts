@@ -654,12 +654,17 @@ function modifiedTarget(
     }
   }
   // NxtWrd and PrvWrd skip empty text nodes, unlike GoCurrPara and GoNextPara.
-  let lastEmpty: WriterCursorPosition | undefined;
+  // PrvWrd_ stops at the preceding paragraph end only if the cursor
+  // started at offset zero. After leading whitespace, keep looking for a word.
+  const seekPrevious = word && !forward && point.offset > 0;
+  let boundary: WriterCursorPosition | undefined = seekPrevious
+    ? { ...point, offset: 0, inFrontOfLabel: false }
+    : undefined;
   let rowSpanOffset: number | undefined;
   let frames = logicalTextFrames(frame, forward);
   const visited = new Set<string>();
   for (;;) {
-    const current = lastEmpty ?? point;
+    const current = boundary ?? point;
     const span = word
       ? horizontalSpanFrame(frame, current, forward, cursor, rowSpanOffset)
       : undefined;
@@ -685,23 +690,26 @@ function modifiedTarget(
     if (!target) return null;
     const value = travel.text(target);
     if (value === undefined) return null;
-    if (word && !value.length) {
+    const previous = seekPrevious
+      ? writerWordStop(value, value.length, false, travelNode(target, cursor))
+      : undefined;
+    if (word && (!value.length || (seekPrevious && previous === undefined))) {
       const id = target.paragraphId + ":" + (rowSpanOffset ?? 0);
       if (visited.has(id)) break;
       visited.add(id);
       frame = adjacent;
-      lastEmpty = target;
+      boundary = { ...target, offset: 0 };
       continue;
     }
     let offset = 0;
     if (word) {
       if (forward) while (offset < value.length && wordSpace.test(value.charAt(offset))) offset++;
-      else offset = value.length;
+      else offset = previous ?? value.length;
     } else if (forward && travel.extend) offset = value.length;
     return { point: { ...target, offset }, x: undefined, rowSpanOffset };
   }
-  // Right/Left has already reached the last empty node when the story ends.
-  return lastEmpty ? { point: lastEmpty, x: undefined, rowSpanOffset } : null;
+  // At a story edge keep the last paragraph boundary reached by the search.
+  return boundary ? { point: boundary, x: undefined, rowSpanOffset } : null;
 }
 
 /** Maps physical arrow directions to the active writing mode for travel and resizing. @param source - Text frame. @param key - Physical key. @param selecting - Table selection. @returns Rotated arrow. */

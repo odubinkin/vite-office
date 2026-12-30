@@ -9,7 +9,7 @@ import { SwPosition } from "../../source/core/crsr/pam";
 import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import { SwDoc } from "../../source/core/doc/doc";
-import { writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
+import { deleteWordStop, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -391,4 +391,60 @@ it("uses projected sentence offsets across a hidden paragraph deletion", /** Ver
   } finally {
     doc.Dispose();
   }
+});
+
+it("keeps paragraph-start travel distinct from searching backward through leading spaces", /** Checks first-story fallback, deletion and previous-word selection. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  host.innerHTML =
+    '<p data-writer-paragraph-id="first">  one two</p><p data-writer-paragraph-id="last">  next</p>';
+  const [first, last] = host.querySelectorAll("p");
+  if (!first || !last) throw Error("Missing paragraphs");
+  const movement = {
+    extend: true,
+    text: (p: { paragraphId: string }) => (p.paragraphId === "first" ? "  one two" : "  next"),
+  };
+  for (const [offset, expected] of [
+    [0, 9],
+    [1, 6],
+    [2, 6],
+  ] as const) {
+    expect(
+      writerArrowTarget(
+        last,
+        { paragraphId: "last", offset },
+        "ArrowLeft",
+        undefined,
+        "extendText",
+        movement,
+      ),
+    ).toMatchObject({ point: { paragraphId: "first", offset: expected } });
+  }
+  expect(
+    writerArrowTarget(
+      first,
+      { paragraphId: "first", offset: 2 },
+      "ArrowLeft",
+      undefined,
+      "extendText",
+      movement,
+    ),
+  ).toMatchObject({ point: { paragraphId: "first", offset: 0 } });
+  expect(deleteWordStop("  next", 2, false)).toBe(0);
+  expect(deleteWordStop("  next", 0, false)).toBeUndefined();
+});
+
+it("reaches the first page of a split whitespace paragraph when no earlier word exists", /** Checks the model offset at the story boundary. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  host.innerHTML =
+    '<p data-writer-paragraph-id="blank">  </p><p data-writer-paragraph-id="blank" data-writer-fragment-start="2">  </p><p data-writer-paragraph-id="end"> text</p>';
+  const source = host.querySelector<HTMLElement>('[data-writer-paragraph-id="end"]');
+  if (!source) throw Error("Missing final paragraph");
+  expect(
+    writerArrowTarget(source, { paragraphId: "end", offset: 1 }, "ArrowLeft", undefined, false, {
+      extend: false,
+      text: (p) => (p.paragraphId === "blank" ? "    " : " text"),
+    }),
+  ).toMatchObject({ point: { paragraphId: "blank", offset: 0 } });
 });

@@ -3394,3 +3394,31 @@ test("Writer Navigator Shift activation cannot select across a leading table", /
   await expect(page.getByText("XCell", { exact: true })).toBeVisible();
   await expect(page.getByText("After", { exact: true })).toBeVisible();
 });
+
+for (const extend of [false, true])
+  test(`Writer word travel crosses leading spaces to the preceding cell Shift=${extend}`, /** Checks insertion and box selection after skipping an all-space paragraph. @param fixtures - Browser inputs. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const table = doc.nodes.MakeTableNode("Leading", { width: 6000 });
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    const [left, right] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    if (!left || !right) throw Error("Missing table boxes");
+    left.GetParagraphs()[0]?.SetText("One two");
+    right.GetParagraphs()[0]?.SetText("\u00a0");
+    doc.nodes.AppendTableCellParagraph(right).SetText("\u00a0Next");
+    await openTables(page, doc);
+    await page.getByText("Next", { exact: true }).click();
+    await page.keyboard.press("End");
+    await travel(page, "Control+ArrowLeft", "\u00a0Next");
+    expect(await caretIndex(page)).toBe(1);
+    await travel(page, extend ? "Control+Shift+ArrowLeft" : "Control+ArrowLeft", "One two");
+    if (extend) {
+      await expect(page.locator('[data-writer-editor-selected="true"]')).toHaveCount(2);
+    } else {
+      expect(await caretIndex(page)).toBe(4);
+      await page.keyboard.type("X");
+      await expect(page.getByText("One Xtwo", { exact: true })).toBeVisible();
+    }
+  });
