@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300211-9J4H00",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:15:02.914Z",
+  "verdict": "pass",
+  "summary": "Preserve Writer traversal row through selected paragraph deletion and replay",
+  "evaluated_sha": "c6807268e1c88ccf4ec3bafbf392e0e62d59ffa7",
+  "blueprint_digest": "3e5fa1b893a735ebc065c27d8d2425da4a11e5030d1a73cd5c0b8523b047bb66",
+  "findings": [
+    "Passed 2593 targeted tests, five focused cases including cross-cell deletion, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300211-9J4H00/README.md",
+    "c6807268e1c88ccf4ec3bafbf392e0e62d59ffa7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
