@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300249-7W82Q6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:53:06.910Z",
+  "verdict": "pass",
+  "summary": "Keep active toolbar font and size fields visible during resize",
+  "evaluated_sha": "43141e914ac97cf9a3832d0780988693f423892e",
+  "blueprint_digest": "8f61f50a44e3a477bcda8c36038d3fabdf5b6c3e0a318ee4439898f5d682013a",
+  "findings": [
+    "Passed 27 Chrome toolbar scenarios, 28 targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300249-7W82Q6/README.md",
+    "43141e914ac97cf9a3832d0780988693f423892e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
