@@ -1,5 +1,6 @@
 /** @fileoverview Verifies the live AutoFilter grid button against ScDPFieldButton geometry and query state. */
 import { expect, test } from "@playwright/test";
+import { expectCommandImages } from "../shared/command-images";
 
 test("Calc AutoFilter marks the filtered header and scales the popup button", /** Uses the existing toolbar and in-cell popup. @param fixtures - Browser fixtures. @param fixtures.page - Calc workspace. @returns Completion. */ async ({
   page,
@@ -39,6 +40,20 @@ test("Calc AutoFilter marks the filtered header and scales the popup button", /*
   }
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await expect(button).not.toHaveCSS("background-color", normal);
+  const show = popup.getByRole("button", { name: "Show only the current item" });
+  const hide = popup.getByRole("button", { name: "Hide only the current item" });
+  await expect(show.or(hide).locator("svg image")).toHaveCount(2, { timeout: 2000 });
+  await expectCommandImages(show.or(hide));
+  expect(await show.locator("image").getAttribute("href")).not.toEqual(
+    await hide.locator("image").getAttribute("href"),
+  );
+  for (const action of [show, hide]) {
+    await action.hover();
+    await expect(page.getByRole("tooltip")).toHaveText(
+      (await action.getAttribute("aria-label")) + ".",
+      { timeout: 2500 },
+    );
+  }
   await popup.getByRole("checkbox", { name: "5", exact: true }).click();
   await popup.getByRole("button", { name: "OK", exact: true }).click();
   await expect(marker).toBeVisible({ timeout: 2500 });

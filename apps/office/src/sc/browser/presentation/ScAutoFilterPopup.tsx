@@ -1,5 +1,9 @@
 /** @fileoverview Browser presentation of the native Calc AutoFilter checklist. */
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
+import selectCurrent from "../../../icon-themes/colibre_svg/sc/res/popup_select_current.svg";
+import unselectCurrent from "../../../icon-themes/colibre_svg/sc/res/popup_unselect_current.svg";
 import { EDIT_UPDATEDATA_TIMEOUT } from "../../../vcl/inc/timer";
 import { createPortal } from "react-dom";
 import { FilterMemberMatches, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
@@ -19,6 +23,8 @@ interface Props {
   readonly onAccept: (result: CalcAutoFilterResult) => void;
 }
 
+const SelectCurrentIcon = glyph(selectCurrent);
+const UnselectCurrentIcon = glyph(unselectCurrent);
 const itemClass = "block w-full px-2 py-1 text-left hover:bg-slate-100 disabled:opacity-40";
 
 /** Projects search, checklist and native filter actions for the clicked worksheet column. @param props - Anchored field and result callbacks. @returns AutoFilter popover. */
@@ -500,9 +506,10 @@ export function ScAutoFilterPopup({
           </label>
           <button
             type="button"
-            className="office-dialog-secondary"
+            className={officeToolbarButtonClassName}
             disabled={!currentMembers.length}
             aria-label="Show only the current item"
+            data-office-tooltip="Show only the current item."
             onClick={
               /** Keeps the current choice and all locked values. @returns Nothing. */ () => {
                 const next = new Set(locked);
@@ -511,13 +518,14 @@ export function ScAutoFilterPopup({
               }
             }
           >
-            Only
+            <SelectCurrentIcon />
           </button>
           <button
             type="button"
-            className="office-dialog-secondary"
+            className={officeToolbarButtonClassName}
             disabled={!currentMembers.length}
             aria-label="Hide only the current item"
+            data-office-tooltip="Hide only the current item."
             onClick={
               /** Selects all available options except the current one. @returns Nothing. */ () => {
                 const next = new Set(locked);
@@ -527,7 +535,7 @@ export function ScAutoFilterPopup({
               }
             }
           >
-            Hide
+            <UnselectCurrentIcon />
           </button>
         </div>
         <fieldset
