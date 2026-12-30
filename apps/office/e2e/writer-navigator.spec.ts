@@ -1234,3 +1234,57 @@ test("Writer Navigator pages through headings without moving the document", /** 
     await expect(canvas).toHaveJSProperty("scrollTop", before);
   }
 });
+
+test("Writer Navigator selection can be cleared without activating the focused heading", /** Exercises keyboard selection from a nested outline. @param fixtures - Browser inputs. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const paragraphs = await openHeadingBranch(page);
+  const tree = page.getByRole("dialog", { name: "Navigator", exact: true }).getByRole("tree");
+  const first = tree.getByRole("treeitem", { name: "First", exact: true });
+  const selected = tree.getByRole("treeitem", { selected: true });
+  await first.click();
+  await first.press("Control+Enter");
+  await page.keyboard.press("Control+Space");
+  await expect(selected).toHaveCount(0);
+  for (const key of [
+    "Control+NumpadMultiply",
+    "Enter",
+    "Shift+Enter",
+    "Control+Enter",
+    "Shift+Space",
+    "Control+Shift+Space",
+  ]) {
+    await page.keyboard.press(key);
+    await expect(first).toBeFocused({ timeout: 1500 });
+    await expect(first).toHaveAttribute("aria-expanded", "true", { timeout: 1500 });
+    await expect(tree).toHaveAttribute("aria-multiselectable", "true");
+    await expect(selected).toHaveCount(0, { timeout: 1500 });
+  }
+  await page.keyboard.press("Control+NumpadDivide");
+  await expect(selected).toHaveCount(4, { timeout: 1500 });
+  await page.keyboard.press("Control+,");
+  await expect(selected).toHaveCount(0);
+  await expect(paragraphs).toHaveText(["First", "Child", "Second"]);
+});
+
+test("Writer Navigator selection determines which branch collapses", /** Keeps a peer focused until its parent closes. @param fixtures - Browser inputs. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await openHeadingBranch(page);
+  const tree = page.getByRole("dialog", { name: "Navigator", exact: true }).getByRole("tree");
+  const first = tree.getByRole("treeitem", { name: "First", exact: true });
+  const second = tree.getByRole("treeitem", { name: "Second", exact: true });
+  await first.click();
+  await first.press("Control+Enter");
+  await second.click({ modifiers: ["ControlOrMeta"] });
+  await expect(tree.getByRole("treeitem", { selected: true })).toHaveCount(2);
+  await page.keyboard.press("Control+NumpadMultiply");
+  await expect(first).toHaveAttribute("aria-expanded", "false", { timeout: 1500 });
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAttribute("aria-selected", "true");
+  await expect(first).toHaveAttribute("aria-selected", "false");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Enter");
+  await expect(tree.getByRole("treeitem")).toHaveCount(1, { timeout: 1500 });
+  await expect(tree.getByRole("treeitem")).toBeFocused();
+});

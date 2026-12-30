@@ -1006,6 +1006,14 @@ it("uses the active heading for root, subtree and chapter keyboard commands", /*
     expect(row).toHaveAttribute("aria-selected", "true");
     expect(row).toHaveAttribute("tabindex", "0");
     expect(nav.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
+    fireEvent.keyDown(row, { key: " ", ctrlKey: true });
+    fireEvent.keyDown(row, { key: " ", shiftKey: true });
+    fireEvent.keyDown(row, { key: "*", code: "NumpadMultiply", ctrlKey: true });
+    fireEvent.keyDown(row, { key: "Enter", ctrlKey: true });
+    expect(row).toHaveAttribute("aria-selected", "false");
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(nav.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
+    fireEvent.keyDown(row, { key: " ", ctrlKey: true });
     fireEvent.keyDown(row, { key: "*", code: "NumpadMultiply", ctrlKey: true });
     expect(row).toHaveAttribute("aria-expanded", "false");
     expect(row).toBeVisible();

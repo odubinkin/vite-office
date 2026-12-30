@@ -495,10 +495,16 @@ export function WriterNavigator({
     }
     if (!selectedRow) return;
     const primary = event.ctrlKey || event.metaKey;
+    // SwContentTree dispatches from FirstSelected, while activation uses GetCurEntry.
+    const firstSelected = rows.find(
+      /** Finds the first selection in tree order. @param row - Visible entry. @returns Selection state. */
+      (row) => selectedIds.has(row.id),
+    );
     if (primary && (event.code === "NumpadMultiply" || event.key === "*")) {
       event.preventDefault();
       event.stopPropagation();
-      toggleBranch(selectedRow, expandableBranch(selectedRow));
+      if (firstSelected)
+        toggleBranch(firstSelected, expandableBranch(firstSelected), undefined, selectedRow);
       return;
     }
     if (primary && !selectedRow.group && selectedRow.type === "outline") {
@@ -515,15 +521,18 @@ export function WriterNavigator({
       primary &&
       !event.altKey &&
       !event.shiftKey &&
-      event.key.toLowerCase() === "a"
+      (event.key.toLowerCase() === "a" || event.code === "NumpadDivide" || event.key === ",")
     ) {
       event.preventDefault();
       event.stopPropagation();
+      selectionAnchor.current = selectedRow.id;
       setExtended(
-        rows.map(
-          /** Selects all visible rows in the heading root. @param row - Mounted outline tree entry. @returns Row identity. */
-          (row) => row.id,
-        ),
+        event.key === ","
+          ? []
+          : rows.map(
+              /** Selects all visible rows in the heading root. @param row - Mounted outline tree entry. @returns Row identity. */
+              (row) => row.id,
+            ),
       );
       return;
     }
@@ -595,24 +604,28 @@ export function WriterNavigator({
           );
         break;
       case " ":
-        if (multiple && (primary || event.shiftKey)) {
-          select(selectedRow, event.shiftKey, primary);
-          break;
-        }
-        // Space is reserved for drawing-object selection, not opening a text target.
+        if (multiple && primary && !event.shiftKey && !event.altKey)
+          select(selectedRow, false, true);
         break;
       case "Enter":
-        if (!event.altKey) {
+        if (firstSelected && !event.altKey) {
           if (primary && !event.shiftKey) toggleRoot();
-          else if (!primary && (!selectedRow.group || !event.shiftKey))
-            activate(selectedRow, event.shiftKey);
+          else if (!primary && !event.shiftKey && firstSelected.group && firstSelected.children)
+            toggleBranch(firstSelected, [firstSelected.id], undefined, selectedRow);
+          else if (!primary && !selectedRow.group) activate(selectedRow, event.shiftKey);
         }
         break;
       case "Delete":
         // SwContentTree::KeyInputHdl never routes these category rows to Delete All.
-        if (!primary && !event.shiftKey && !event.altKey && canDeleteEntry(selectedRow)) {
-          if (selectedRow.type === "bookmark") removeBookmarks(selectedRow);
-          else deleteContent(selectedRow);
+        if (
+          firstSelected &&
+          !primary &&
+          !event.shiftKey &&
+          !event.altKey &&
+          canDeleteEntry(firstSelected)
+        ) {
+          if (firstSelected.type === "bookmark") removeBookmarks(firstSelected);
+          else deleteContent(firstSelected);
         }
         break;
       default:
@@ -645,9 +658,15 @@ export function WriterNavigator({
    * @param row - Root of the affected branch.
    * @param branch - Expandable identities in document order.
    * @param close - Explicit keypad direction, or toggle based on expansion.
+   * @param cursor - Keyboard cursor to retain when outside the collapsed subtree.
    * @returns Nothing.
    */
-  function toggleBranch(row: NavigatorRow, branch: readonly string[], close?: boolean): void {
+  function toggleBranch(
+    row: NavigatorRow,
+    branch: readonly string[],
+    close?: boolean,
+    cursor = row,
+  ): void {
     if (!branch.length) return;
     const next = new Set(collapsed);
     const collapse =
@@ -658,7 +677,23 @@ export function WriterNavigator({
       );
     // CollapsingEntry clears the range anchor. EntryCollapsed reselects
     // the surviving cursor so hidden headings cannot rejoin later commands.
-    if (collapse) select(row);
+    if (collapse) {
+      let survivor = cursor;
+      if (cursor !== row) {
+        const cursorIndex = rows.indexOf(cursor);
+        for (let i = rows.indexOf(row) + 1; i <= cursorIndex; i++) {
+          const entry = rows[i];
+          if (!entry || entry.level <= row.level) break;
+          if (entry === cursor) survivor = row;
+        }
+      }
+      select(survivor);
+      if (cursor !== survivor) {
+        const entry = rowRefs.current.get(survivor.id);
+        entry?.focus({ preventScroll: true });
+        if (entry) revealTreeRow(entry);
+      }
+    }
     for (const id of branch)
       if (collapse) next.add(id);
       else next.delete(id);
