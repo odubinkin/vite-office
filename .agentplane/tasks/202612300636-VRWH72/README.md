@@ -1,10 +1,11 @@
 ---
 id: "202612300636-VRWH72"
 title: "Align Writer table sizing dialogs with native controls"
-status: "DOING"
+result_summary: "Align Writer table size dialog controls and keyboard responses"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6b9a2556990fd4f78708a6aa475c8d669db8bed1"
   findings:
     - "Passed 31 targeted Writer tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6b9a2556990fd4f78708a6aa475c8d669db8bed1"
+  message: "🐛 VRWH72 code: Align Writer table size dialog controls and keyboard responses"
 comments:
   -
     author: "CODER"
     body: "Start: match native sizing dialog responses and check modal focus, geometry and edits."
+  -
+    author: "CODER"
+    body: "Verified: Passed 31 targeted Writer tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 31 targeted Writer tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:45:20.763Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 31 targeted Writer tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:43:53.825Z"
+doc_updated_at: "2026-12-30T06:45:20.764Z"
 doc_updated_by: "CODER"
 description: "Compare existing Row Height and Column Width dialogs against pinned Writer sources and repair keyboard, size entry and layout discrepancies with targeted regression coverage."
 sections:
