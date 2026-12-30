@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300440-46VFX0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:47:49.479Z",
+  "verdict": "pass",
+  "summary": "Respect selected scripts and retain Calc text selection across toolbar focus",
+  "evaluated_sha": "abfc394c8452ffa4ec04f7436a8f570eda40cedd",
+  "blueprint_digest": "d7f702b4a67b227af4523b1d2fa87c75ab42d685117a04f169592fd3ee3c085d",
+  "findings": [
+    "Passed 21 targeted Calc tests, 12 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300440-46VFX0/README.md",
+    "abfc394c8452ffa4ec04f7436a8f570eda40cedd"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
