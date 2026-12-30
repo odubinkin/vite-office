@@ -1,10 +1,11 @@
 ---
 id: "202612300917-YE64EH"
 title: "Align Writer bookmark selection and action state"
-status: "DOING"
+result_summary: "Clear retired Writer bookmark names and respect list order"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6abbc70245552eec859f9d33143ee0cfd5dedb50"
   findings:
     - "Passed 31 targeted Writer tests and 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6abbc70245552eec859f9d33143ee0cfd5dedb50"
+  message: "🐛 YE64EH code: Clear retired Writer bookmark names and respect list order"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer bookmark selection and action handling."
+  -
+    author: "CODER"
+    body: "Verified: Passed 31 targeted Writer tests and 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 31 targeted Writer tests and 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:23:00.904Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 31 targeted Writer tests and 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:21:55.240Z"
+doc_updated_at: "2026-12-30T09:23:00.905Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer bookmark selection, rename and removal behavior with native dialog sources and repair confirmed discrepancies, including focus and layout."
 sections:
