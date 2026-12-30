@@ -485,17 +485,22 @@ export function CalcWorkbench({
       )}
       ref={root}
       onBlurCapture={
-        /** Capture the final rich selection before the queued selectionchange loses its active editor. @param event - Departing edit view. @returns Nothing. */
+        /** Capture the active edit view selection before the queued selectionchange loses its active editor. @param event - Departing edit view. @returns Nothing. */
         (event) => {
           const editor = event.target;
           if (
-            !editor.matches("[contenteditable][data-office-retain-editor-focus]") ||
+            !editor.matches(
+              ":is(input, textarea, [contenteditable])[data-office-retain-editor-focus]",
+            ) ||
             editor.dataset.calcComposing ||
-            !controller.inputHandler.IsInputMode() ||
-            controller.inputHandler.IsTopMode() ||
-            editor.textContent !== controller.Input()
+            !controller.inputHandler.IsInputMode()
           )
             return;
+          const top = editor instanceof HTMLTextAreaElement;
+          if (top !== controller.inputHandler.IsTopMode()) return;
+          const text =
+            top || editor instanceof HTMLInputElement ? editor.value : editor.textContent;
+          if (text !== controller.Input()) return;
           const range = readSelection(editor, true);
           if (
             !range ||

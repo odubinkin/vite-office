@@ -314,36 +314,67 @@ for (const accept of [false, true]) {
   });
 }
 
-test("Calc retains the last rich selection when focus moves immediately to Font Size", /** Moves focus before the browser delivers selectionchange. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
-  page,
-}) => {
-  await page.goto("/calc");
-  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
-  await cell.click();
-  await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
-  await page.keyboard.press("F2");
-  await page.keyboard.type("abc def ghi Z");
-  const editor = page.getByRole("textbox", { name: "Edit cell A1" });
-  const size = page.getByRole("combobox", { name: "Font Size", exact: true });
-  await editor.evaluate(
-    /** Changes selection and focus in the same browser task. @param el - Rich editor. @returns Nothing. */ (
-      el,
-    ) => {
-      const selection = window.getSelection();
-      const field = document.querySelector<HTMLInputElement>('input[aria-label="Font Size"]');
-      if (!selection || !field) throw Error("Missing selection or font size");
-      selection.selectAllChildren(el);
-      selection.collapseToEnd();
-      selection.modify("extend", "backward", "character");
-      field.focus();
-    },
-  );
-  await expect(size).toBeFocused();
-  await size.fill("32");
-  await size.press("Enter");
-  await expect(editor).toBeFocused();
-  await page.keyboard.press("Enter");
-  const glyph = cell.getByText("Z", { exact: true });
-  await expect(glyph).toBeVisible({ timeout: 2000 });
-  expect((await glyph.boundingBox())?.height).toBeGreaterThan(32);
-});
+for (const surface of ["rich", "plain", "input line"])
+  test(`Calc retains the last ${surface} selection when focus moves immediately to Font Size`, /** Moves focus before the browser delivers selectionchange. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+    const editor = page.getByRole("textbox", {
+      name: surface === "input line" ? "Input line" : "Edit cell A1",
+      exact: true,
+    });
+    if (surface === "input line") await editor.click();
+    else {
+      await cell.click();
+      if (surface === "rich")
+        await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+      await page.keyboard.press("F2");
+    }
+    await page.keyboard.type("abc def ghi Z");
+    await expect(editor).toBeFocused();
+    const size = page.getByRole("combobox", { name: "Font Size", exact: true });
+    await editor.evaluate(
+      /** Changes selection and focus in the same browser task. @param el - Active edit view. @returns Nothing. */ (
+        el,
+      ) => {
+        const selection = window.getSelection();
+        const field = document.querySelector<HTMLInputElement>('input[aria-label="Font Size"]');
+        if (!selection || !field) throw Error("Missing selection or font size");
+        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+          el.setSelectionRange(el.value.length - 1, el.value.length, "backward");
+        } else {
+          selection.selectAllChildren(el);
+          selection.collapseToEnd();
+          selection.modify("extend", "backward", "character");
+        }
+        field.focus();
+      },
+    );
+    await expect(size).toBeFocused();
+    await size.fill("48");
+    await size.press("Escape");
+    await expect(editor).toBeFocused();
+    const selected = await editor.evaluate(
+      /** Reads the selected text after cancelling the pending size. @param el - Active edit view. @returns Selected text. */ (
+        el,
+      ) =>
+        el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+          ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0)
+          : window.getSelection()?.toString(),
+    );
+    expect(selected).toBe("Z");
+    await expect(size).not.toHaveValue(/48/);
+    await size.fill("32");
+    await size.press("Enter");
+    await expect(editor).toBeFocused();
+    await page.keyboard.press("Enter");
+    const glyph = cell.getByText("Z", { exact: true });
+    await expect(glyph).toBeVisible({ timeout: 2000 });
+    expect((await glyph.boundingBox())?.height).toBeGreaterThan(32);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(cell).toHaveText("", { timeout: 2000 });
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    await expect(glyph).toBeVisible({ timeout: 2000 });
+    expect((await glyph.boundingBox())?.height).toBeGreaterThan(32);
+  });
