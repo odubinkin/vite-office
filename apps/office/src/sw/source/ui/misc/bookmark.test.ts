@@ -36,6 +36,16 @@ it("keeps typed token counts distinct from selected rows and preserves temporary
       navigate: false,
     });
   expect(modify("A;B", ["A", "B"])).toMatchObject({ selected: ["A", "B"], remove: true });
+  expect(modify("B;A;B", ["A", "B"])).toMatchObject({
+    selected: ["A", "B"],
+    remove: true,
+    navigate: false,
+    rename: false,
+  });
+  expect(modify("B;unknown;A", ["A", "B"])).toMatchObject({
+    selected: ["A", "B"],
+    remove: false,
+  });
   expect(modify("A/B", ["AB"])).toMatchObject({
     selected: ["AB"],
     forbidden: true,

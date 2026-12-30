@@ -56,9 +56,10 @@ export function WriterBookmarkDialog({
       (value) => !names.includes(value),
     )
   )
-    setState({ ...bookmarkSelectionState([]), insert: false });
+    clearSelection();
   /** Keeps source post-delete/rename controls disabled until the next actual user selection/name event. @returns Nothing. */
   function clearSelection(): void {
+    setName("");
     setState({ ...bookmarkSelectionState([]), insert: false });
   }
   /** Native row activation navigates to the first selected mark. @returns Nothing. */
@@ -181,6 +182,7 @@ export function WriterBookmarkDialog({
               /** Deletes original selected marks immediately and keeps this request open. @returns Nothing. */ () => {
                 for (const value of state.selected) onOperation({ action: "remove", name: value });
                 clearSelection();
+                input.current?.focus();
               }
             }
           >

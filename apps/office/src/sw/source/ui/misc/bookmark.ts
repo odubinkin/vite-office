@@ -22,13 +22,17 @@ export function bookmarkModifyState(
     temporary = temporary.replaceAll(character, "");
   const forbidden = temporary.length !== raw.length,
     tokens = temporary.length === 0 ? [] : temporary.split(";"),
-    selected: string[] = [];
+    requested = new Set(tokens);
+  // VCL visits selected rows in table order, even for out-of-order or
+  // repeated tokens. Button admission still counts every matching token.
+  const selected = names.filter(
+    /** Matches one displayed row. @param name - Document bookmark. @returns Whether selected. */ (
+      name,
+    ) => requested.has(name),
+  );
+  const recognizedNames = new Set(selected);
   let recognized = 0;
-  for (const token of tokens)
-    if (names.includes(token)) {
-      recognized++;
-      if (!selected.includes(token)) selected.push(token);
-    }
+  for (const token of tokens) if (recognizedNames.has(token)) recognized++;
   return {
     selected,
     forbidden,

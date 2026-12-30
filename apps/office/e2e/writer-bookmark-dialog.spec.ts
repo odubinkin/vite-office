@@ -102,3 +102,63 @@ for (const width of [1280, 390])
     await expect(dialog).toBeHidden();
     expect(errors).toEqual([]);
   });
+
+test("Writer clears retired bookmark names and deletes typed names in list order", /** Checks compact rename and deletion plus undo order. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await editor.fill("First and last");
+  const dialog = page.getByRole("dialog", { name: "Bookmark", exact: true });
+  const field = dialog.getByLabel("Name", { exact: true });
+  const list = dialog.getByRole("listbox", { name: "Existing bookmarks" });
+  const open = page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: /Bookmark/ });
+  const longName = "Last".repeat(30);
+  for (const [key, name] of [
+    ["End", longName],
+    ["Home", "First"],
+  ] as const) {
+    await editor.press(key);
+    await open.click();
+    await field.fill(name);
+    await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+  await open.click();
+  await list.selectOption(longName);
+  await dialog.getByRole("button", { name: "Rename", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: /^Rename object:/ });
+  const panel = rename.locator("form");
+  await expect(panel).toBeInViewport({ ratio: 1, timeout: 1300 });
+  await expect(rename.getByRole("button", { name: "Close", exact: true })).toBeInViewport({
+    ratio: 1,
+    timeout: 1300,
+  });
+  const title = rename.getByRole("heading");
+  expect(
+    await title.evaluate(
+      /** Checks clipped title text. @param el - Heading. @returns Horizontal overflow. */ (el) =>
+        el.scrollWidth - el.clientWidth,
+    ),
+  ).toBe(0);
+  await rename.getByLabel("New name").fill("Last");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(field).toHaveValue("", { timeout: 1200 });
+  await expect(field).toBeFocused();
+  await expect(list.locator("option")).toHaveText(["First", "Last"]);
+  await field.fill("Last;First;Last");
+  await expect(list.locator("option:checked")).toHaveCount(2);
+  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(list.locator("option")).toHaveCount(0);
+  await expect(field).toHaveValue("", { timeout: 1200 });
+  await expect(field).toBeFocused({ timeout: 1200 });
+  await expect(dialog.getByRole("button", { name: "Insert", exact: true })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden({ timeout: 2000 });
+  await editor.press("Control+z");
+  await open.click();
+  await expect(list.locator("option")).toHaveText(["Last"], { timeout: 1800 });
+});

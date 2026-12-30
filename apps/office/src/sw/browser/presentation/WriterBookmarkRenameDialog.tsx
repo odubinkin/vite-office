@@ -87,7 +87,14 @@ export function WriterBookmarkRenameDialog({
           }
         }
       >
-        <WriterDialogHeader title={`Rename object: ${name}`} onClose={onCancel} />
+        <WriterDialogHeader
+          title={
+            <span title={name} className="line-clamp-2 [overflow-wrap:anywhere]">
+              Rename object: {name}
+            </span>
+          }
+          onClose={onCancel}
+        />
         <label className="writer-dialog-content grid gap-1">
           New name
           <input
