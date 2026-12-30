@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300244-N31841",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:47:56.499Z",
+  "verdict": "pass",
+  "summary": "Preserve keyboard focus when Writer and Calc toolbar overflow changes",
+  "evaluated_sha": "6cdee65cb8178a1a777fde1f663e4ba6320a3082",
+  "blueprint_digest": "7a72fd04e1bd814f1049641a2c14289843939f113d7f9d939fc5ddc58304128b",
+  "findings": [
+    "Passed 23 Chrome toolbar scenarios, five targeted unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300244-N31841/README.md",
+    "6cdee65cb8178a1a777fde1f663e4ba6320a3082"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
