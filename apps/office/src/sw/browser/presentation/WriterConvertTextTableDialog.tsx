@@ -6,6 +6,8 @@ import {
   type SwConvertTableResult,
   type SwTableTextSeparator,
 } from "../../source/ui/table/convert";
+import { revealDialogOption, useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 
 const choices: readonly (readonly [SwTableTextSeparator, string])[] = [
@@ -27,7 +29,7 @@ export function WriterConvertTextTableDialog({
   const initial = GetConvertTableSeparatorState();
   const group = useId();
   const [separator, setSeparator] = useState(initial.separator);
-  const [other, setOther] = useState(initial.other || ",");
+  const [other, setOther] = useState(initial.other);
   const [equalColumnWidths, setEqualColumnWidths] = useState(initial.equalColumnWidths);
   const [header, setHeader] = useState(false);
   const [repeatHeader, setRepeatHeader] = useState(true);
@@ -47,6 +49,8 @@ export function WriterConvertTextTableDialog({
   function cancel(): void {
     onClose();
   }
+  const { handlers, heldCancel, heldButtonValue } = useDialogButtonKeys(cancel);
+  const { caption, onKeyDown, onKeyUp } = useDialogMnemonics();
   return (
     <div
       role="dialog"
@@ -54,20 +58,13 @@ export function WriterConvertTextTableDialog({
       aria-modal="true"
       data-writer-modal="true"
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
-      onKeyDown={
-        /** Runs the native Cancel response on Escape. @param event - Local key event. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          event.stopPropagation();
-          cancel();
-        }
-      }
     >
       <form
+        {...handlers}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
         data-writer-modal-panel="true"
-        className="w-full max-w-xl overflow-auto bg-white"
+        className="office-dialog-panel writer-table-operation w-full max-w-xl!"
         onSubmit={
           /** Returns accepted native separator and insertion flags. @param event - Form event. @returns Nothing. */ (
             event,
@@ -88,9 +85,12 @@ export function WriterConvertTextTableDialog({
         }
       >
         <WriterDialogHeader title={title} onClose={cancel} />
-        <div className="writer-dialog-content">
-          <div className={toTable ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
-            <fieldset className="grid gap-2 rounded border p-3">
+        <div className="office-dialog-content @container">
+          <div className={toTable ? "grid gap-3 @md:grid-cols-2" : "grid gap-3"}>
+            <fieldset
+              onFocus={revealDialogOption}
+              className="grid min-w-0 gap-2 rounded border p-3"
+            >
               <legend className="px-1 font-bold">Separate Text At</legend>
               {choices.map(
                 /** Binds one of the original delimiter choices. @param choice - Control identity and label. @returns Radio control. */ ([
@@ -116,7 +116,7 @@ export function WriterConvertTextTableDialog({
                         aria-label="Symbol"
                         maxLength={1}
                         value={other}
-                        className="w-12 rounded border px-2 py-1"
+                        className="w-12 scroll-my-2 rounded border px-2 py-1"
                         disabled={separator !== "other"}
                         onChange={
                           /** Edits the custom UTF-16 delimiter. @param event - Field event. @returns Nothing. */ (
@@ -145,7 +145,10 @@ export function WriterConvertTextTableDialog({
               )}
             </fieldset>
             {toTable && (
-              <fieldset className="grid content-start gap-2 rounded border p-3 text-sm">
+              <fieldset
+                onFocus={revealDialogOption}
+                className="grid min-w-0 content-start gap-2 rounded border p-3 text-sm"
+              >
                 <legend className="px-1 font-bold">Options</legend>
                 <label className="flex items-center gap-2">
                   <input
@@ -181,7 +184,7 @@ export function WriterConvertTextTableDialog({
                     max={1000}
                     step={1}
                     value={repeatRows}
-                    className="w-20 rounded border px-2 py-1"
+                    className="min-w-0 w-20 rounded border px-2 py-1"
                     disabled={!header || !repeatHeader}
                     onChange={
                       /** Edits the native repeat-header spin value. @param event - Count event. @returns Nothing. */ (
@@ -206,40 +209,48 @@ export function WriterConvertTextTableDialog({
               </fieldset>
             )}
           </div>
-          <fieldset className="grid gap-2 rounded border p-3 text-sm">
-            <legend className="px-1 font-bold">Format</legend>
-            <label className="grid gap-1">
-              Table style
-              <select
-                className="rounded border px-2 py-1"
-                value={style}
-                onChange={
-                  /** Chooses a represented style. @param event - Selection event. @returns Nothing. */ (
-                    event,
-                  ) => setStyle(event.currentTarget.value)
-                }
-              >
-                <option value="default">Default Style</option>
-                <option value="none">None</option>
-              </select>
-            </label>
-          </fieldset>
-          <fieldset className="grid gap-2 rounded border p-3 text-sm">
-            <legend className="px-1 font-bold">Formatting</legend>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={useBorder}
-                disabled={style !== "default"}
-                onChange={
-                  /** Toggles the represented border format. @param event - Checkbox event. @returns Nothing. */ (
-                    event,
-                  ) => setBorder(event.currentTarget.checked)
-                }
-              />
-              Borders
-            </label>
-          </fieldset>
+          <div className="grid gap-3 @md:grid-cols-2">
+            <fieldset
+              onFocus={revealDialogOption}
+              className="grid min-w-0 gap-2 rounded border p-3 text-sm"
+            >
+              <legend className="px-1 font-bold">Format</legend>
+              <label className="grid gap-1">
+                Table style
+                <select
+                  className="rounded border px-2 py-1"
+                  value={style}
+                  onChange={
+                    /** Chooses a represented style. @param event - Selection event. @returns Nothing. */ (
+                      event,
+                    ) => setStyle(event.currentTarget.value)
+                  }
+                >
+                  <option value="default">Default Style</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+            </fieldset>
+            <fieldset
+              onFocus={revealDialogOption}
+              className="grid min-w-0 gap-2 rounded border p-3 text-sm"
+            >
+              <legend className="px-1 font-bold">Formatting</legend>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={useBorder}
+                  disabled={style !== "default"}
+                  onChange={
+                    /** Toggles the represented border format. @param event - Checkbox event. @returns Nothing. */ (
+                      event,
+                    ) => setBorder(event.currentTarget.checked)
+                  }
+                />
+                Borders
+              </label>
+            </fieldset>
+          </div>
           {help && (
             <p role="note" className="text-sm">
               {toTable
@@ -248,19 +259,38 @@ export function WriterConvertTextTableDialog({
             </p>
           )}
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button
             type="button"
-            className="mr-auto rounded border px-3 py-1"
+            value="help"
+            className="mr-auto data-[held=true]:brightness-90"
+            data-held={heldButtonValue === "help"}
+            aria-label="Help"
+            aria-keyshortcuts="Alt+H"
             onClick={/** Shows dialog help. @returns Nothing. */ () => setHelp(true)}
           >
-            Help
+            {caption("Help", "H")}
           </button>
-          <button type="button" className="rounded border px-3 py-1" onClick={cancel}>
-            Cancel
+          <button
+            type="button"
+            className="data-[held=true]:brightness-90"
+            data-held={heldCancel && heldButtonValue !== "help"}
+            aria-label="Cancel"
+            aria-keyshortcuts="Alt+C"
+            onClick={cancel}
+          >
+            {caption("Cancel", "C")}
           </button>
-          <button type="submit" className="writer-dialog-primary" disabled={!valid}>
-            OK
+          <button
+            type="submit"
+            value="accept"
+            aria-label="OK"
+            aria-keyshortcuts="Alt+O"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            data-held={heldCancel === false}
+            disabled={!valid}
+          >
+            {caption("OK", "O")}
           </button>
         </div>
       </form>

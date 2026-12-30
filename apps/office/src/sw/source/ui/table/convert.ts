@@ -16,11 +16,13 @@ export interface SwConvertTableResult {
   readonly options: SwInsertTableOptions;
 }
 
-let separatorState: SwConvertTableSeparatorState = {
+const defaults: SwConvertTableSeparatorState = {
   separator: "tabs",
   equalColumnWidths: true,
   other: ",",
 };
+
+let separatorState = defaults;
 
 /** Loads the original session-wide delimiter controls. @returns Current saved control values. */
 export function GetConvertTableSeparatorState(): SwConvertTableSeparatorState {
@@ -38,11 +40,11 @@ export function GetConvertTableValues(
 ): SwConvertTableResult {
   const other = state.other.charAt(0);
   const equalColumnWidths = !toTable || state.equalColumnWidths;
+  // SwConvertTableDlg restores only the controls for the last accepted radio button.
   separatorState = {
     separator: state.separator,
-    equalColumnWidths:
-      state.separator === "tabs" ? equalColumnWidths : separatorState.equalColumnWidths,
-    other: state.separator === "other" ? other : separatorState.other,
+    equalColumnWidths: state.separator === "tabs" ? equalColumnWidths : defaults.equalColumnWidths,
+    other: state.separator === "other" && other ? other : defaults.other,
   };
   const delimiters = {
     tabs: equalColumnWidths ? "\t" : "\v",

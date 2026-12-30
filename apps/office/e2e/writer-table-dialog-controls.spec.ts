@@ -91,3 +91,91 @@ for (const mode of ["Split Cells", "Insert Rows", "Insert Columns"] as const) {
     await expect(cells).toHaveCount(4, { timeout: 2000 });
   });
 }
+
+test("Writer converts text and table with keyboard choices and restores the last accepted separator", /** Verifies real content, compact modal layout, cancellation and undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await editor.fill("red|blue");
+  await page.keyboard.press("Control+a");
+  /** Opens one of the existing Table menu conversion commands. @param name - Source command label. @returns Active modal. */
+  async function open(name: string) {
+    await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Convert", exact: true }).click();
+    await page.getByRole("menuitem", { name: name + "…", exact: true }).click();
+    const panel = page.getByRole("dialog", { name: "Convert " + name });
+    await expectDialogPanel(panel.locator("[data-writer-modal-panel]"));
+    return panel;
+  }
+  const forward = await open("Text to Table");
+  const widths = forward.getByRole("checkbox", { name: "Equal width for all columns" });
+  await expect(forward.getByRole("radio", { name: "Tabs" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(widths).toBeFocused();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Control+ArrowUp");
+  const other = forward.getByRole("radio", { name: "Other:" });
+  await expect(other).toBeChecked({ timeout: 1500 });
+  await expect(widths).toBeDisabled();
+  await expect(widths).toBeChecked();
+  await page.keyboard.press("ArrowDown");
+  await expect(widths).not.toBeChecked();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Tab");
+  const symbol = forward.getByRole("textbox", { name: "Symbol" });
+  await expect(symbol).toBeFocused();
+  await page.keyboard.type("|");
+  await expect(symbol).toHaveValue("|");
+  await page.setViewportSize({ width: 320, height: 260 });
+  const ok = forward.getByRole("button", { name: "OK" });
+  await expect(ok).toBeInViewport({ ratio: 1 });
+  await expect(symbol).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.press("Tab");
+  const header = forward.getByRole("checkbox", { name: "Header", exact: true });
+  await expect(header).toBeFocused();
+  await expect(header).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const repeat = forward.getByRole("spinbutton", { name: "Header rows" });
+  await expect(repeat).toBeFocused();
+  await expect(repeat).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Space");
+  await expect(repeat).toBeDisabled();
+  await page.keyboard.press("Shift+Tab");
+  await expect(symbol).toBeFocused();
+  await expect(symbol).toBeInViewport({ ratio: 1 });
+  await page.keyboard.down("Enter");
+  await expect(ok).toHaveAttribute("data-held", "true");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(forward).toBeVisible();
+  await page.keyboard.press("Enter");
+  const cells = page.getByRole("table").locator("td,th");
+  await expect(cells).toHaveText(["red", "blue"]);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await cells.first().click();
+  const reverse = await open("Table to Text");
+  await expect(reverse.getByRole("radio", { name: "Other:" })).toBeFocused();
+  await expect(reverse.getByRole("textbox", { name: "Symbol" })).toHaveValue("|");
+  await expect(reverse.getByRole("group", { name: "Options" })).toHaveCount(0);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Alt+c");
+  await expect(reverse).toBeHidden();
+  await expect(cells).toHaveCount(2);
+  await open("Table to Text");
+  await expect(reverse.getByRole("radio", { name: "Other:" })).toBeChecked();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(reverse.getByRole("radio", { name: "Semicolons" })).toBeChecked();
+  await page.keyboard.press("Alt+o");
+  await expect(editor).toHaveText("red;blue");
+  await page.keyboard.press("Control+z");
+  await expect(cells).toHaveText(["red", "blue"]);
+  await page.keyboard.press("Control+z");
+  await expect(editor).toHaveText("red|blue");
+});
