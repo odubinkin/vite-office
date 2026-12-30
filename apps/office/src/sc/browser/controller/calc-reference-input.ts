@@ -103,7 +103,6 @@ export function NavigateReference(
       dy,
       this.scModule.GetInputOptions().GetLegacyCellSelection(),
     );
-    if (!dx && !dy) return;
   }
   const jump =
     area && !(dx && old[0] + dx === doc.MaxCol()) && !(dy && old[1] + dy === doc.MaxRow());

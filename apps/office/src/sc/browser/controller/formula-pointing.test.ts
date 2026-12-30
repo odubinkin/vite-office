@@ -136,3 +136,27 @@ for (const extend of [false, true]) {
     c.Close();
   });
 }
+
+it("resets a reference to its endpoint on a repeated area move without Shift", /** Checks both sheet limits and the original edit address. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  const doc = c.shell.GetDocument();
+  try {
+    c.Select(2, 2);
+    c.StartInput(ScInputMode.SC_INPUT_TYPE, "=");
+    c.NavigateReference(0, -1, false);
+    c.NavigateReference(0, -1, true, true);
+    expect(c.Input()).toBe("=C1:C2");
+    c.NavigateReference(0, -1, true, true);
+    expect(c.Input()).toBe("=C1:C2");
+    c.NavigateReference(0, -1, false, true);
+    expect(c.Input()).toBe("=C1");
+    c.NavigateReference(1, 0, true, true);
+    expect(c.Input()).toBe("=C1:XFD1");
+    c.NavigateReference(1, 0, false, true);
+    expect(c.Input()).toBe("=XFD1");
+    expect(c.ReferenceRange()?.aStart.Col()).toBe(doc.MaxCol());
+    expect(c.Address()).toBe("C3");
+  } finally {
+    c.Close();
+  }
+});

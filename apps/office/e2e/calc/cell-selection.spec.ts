@@ -1,5 +1,5 @@
 /** @fileoverview Actual Calc shared menu and native grid accelerator selection over canonical row/column marks. */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 for (const width of [1280, 390]) {
   test(`Calc row and column selection at ${width}px`, /** Checks visible range expansion,cursor retention,shared menu routing and real platform keys. @param fixtures - Browser fixtures. @returns Completion. */ async ({
     page,
@@ -114,9 +114,8 @@ test("Calc keeps the moving Shift endpoint visible and reveals the anchor again 
   await expect(anchor).toHaveAttribute("aria-selected", "false");
 });
 
-test("Calc restores the incoming axis through a merge and skips hidden neighbors", /** Verifies actual sheet commands and keyboard paths in both directions. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
-  page,
-}) => {
+/** Creates a merge with hidden neighbors on both axes. @param page - Calc window. @returns Completion. */
+async function prepareMergedGrid(page: Page) {
   await page.goto("/calc");
   const grid = page.getByRole("grid");
   const name = page.getByRole("textbox", { name: "Name Box", exact: true });
@@ -132,6 +131,39 @@ test("Calc restores the incoming axis through a merge and skips hidden neighbors
   await grid.getByRole("gridcell", { name: /^B5(?:\s|$)/ }).click();
   for (const command of ["Format", "Rows", "Hide Rows"])
     await page.getByRole("menuitem", { name: command, exact: true }).click();
+}
+
+test("Calc collapses a formula reference at the sheet edge after crossing hidden and merged cells", /** Checks area movement with and without Shift. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await prepareMergedGrid(page);
+  const grid = page.getByRole("grid");
+  const line = page.getByRole("textbox", { name: "Input line" });
+  for (const [origin, arrow, range, end] of [
+    ["C7", "ArrowUp", "C1:C6", "C1"],
+    ["G3", "ArrowLeft", "A3:F3", "A3"],
+  ] as const) {
+    await grid.getByRole("gridcell", { name: new RegExp(`^${origin}\\b`) }).click();
+    await page.keyboard.press("=");
+    await page.keyboard.press(arrow);
+    await page.keyboard.press(`Shift+${arrow}`);
+    await page.keyboard.press(`Control+Shift+${arrow}`);
+    await expect(line).toHaveValue(`=${range}`, { timeout: 2000 });
+    await page.keyboard.press(`Control+Shift+${arrow}`);
+    await expect(line).toHaveValue(`=${range}`);
+    await page.keyboard.press(`Control+${arrow}`);
+    await expect(line).toHaveValue(`=${end}`, { timeout: 2000 });
+    await page.keyboard.press("Escape");
+    await expect(grid).toBeFocused();
+  }
+});
+
+test("Calc restores the incoming axis through a merge and skips hidden neighbors", /** Verifies actual sheet commands and keyboard paths in both directions. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await prepareMergedGrid(page);
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const grid = page.getByRole("grid");
   await grid.getByRole("gridcell", { name: /^B4(?:\s|$)/ }).click();
   for (const [key, address] of [
     ["ArrowRight", "C3:D4"],

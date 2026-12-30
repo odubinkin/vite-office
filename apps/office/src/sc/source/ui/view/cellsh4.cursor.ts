@@ -76,7 +76,9 @@ export function ExecuteCursorBoundary(
   function move(dx: number, dy: number, mode: ScFollowMode): boolean {
     if (!reference)
       return target.Navigate(dx, dy, extend && !motion.kind ? "endpoint" : extend, lock, mode);
-    if (dx || dy || motion.kind !== "area") target.NavigateReference(dx, dy, extend, false, mode);
+    // MoveCursorArea still calls MoveCursorRel at a sheet edge. A plain
+    // move replaces the reference while ExpandBlock ignores zero travel.
+    target.NavigateReference(dx, dy, extend, false, mode);
     return true;
   }
   const scroll = target.IsScrollLocked() && !extend && !reference;
