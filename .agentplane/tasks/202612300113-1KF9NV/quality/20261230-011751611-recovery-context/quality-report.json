@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300113-1KF9NV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:17:51.611Z",
+  "verdict": "pass",
+  "summary": "Preserve fixed-width Calc preview types and selection during ruler edits",
+  "evaluated_sha": "a4ebf6ab6be9d9da072a369de23c7dc5fc2be446",
+  "blueprint_digest": "dcb5b0601883d3564eec5c94b68ca1d8e7908b5709548dbda06c23a267c598b7",
+  "findings": [
+    "Passed 35 targeted Calc unit tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300113-1KF9NV/README.md",
+    "a4ebf6ab6be9d9da072a369de23c7dc5fc2be446"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
