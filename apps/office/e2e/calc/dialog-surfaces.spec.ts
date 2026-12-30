@@ -2872,3 +2872,71 @@ test("Calc paste confirmation defaults to No for a larger copied range", /** Che
   await expect(panel).toHaveCount(0);
   await expect(grid.getByRole("gridcell", { name: "C1", exact: true })).toBeVisible();
 });
+
+test("Calc text import preview assigns types to ranges and disjoint columns", /** Checks preview selection, type shortcuts and the resulting pasted cells. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await grid.evaluate(
+    /** Supplies a page-local tabular clipboard. @param el - Grid. @returns Nothing. */ (el) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", "001\t002\t003\t004\n005\t006\t007\t008");
+      el.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+      );
+    },
+  );
+  const dialog = page.getByRole("dialog", { name: "Text Import" });
+  const preview = dialog.getByRole("table", { name: "Import preview" });
+  const type = dialog.getByRole("combobox", { name: "Column type" });
+  const selected = preview.getByRole("button", { pressed: true });
+  await expect(type).toBeDisabled({ timeout: 1500 });
+  await page.keyboard.press("Alt+s");
+  await expect(dialog.getByRole("radio", { name: "Separated by" })).toBeChecked();
+  const other = dialog.getByRole("checkbox", { name: "Other", exact: true });
+  const custom = dialog.getByRole("textbox", { name: "Other separators" });
+  await custom.fill("|");
+  await expect(other).toBeChecked();
+  await custom.fill("");
+  await expect(other).not.toBeChecked();
+  await page.keyboard.press("Alt+r");
+  await expect(custom).toBeFocused();
+  await page.keyboard.press("Alt+r");
+  const tab = dialog.getByRole("checkbox", { name: "Tab", exact: true });
+  if (!(await tab.isChecked())) await page.keyboard.press("Alt+t");
+  await preview.getByText("001", { exact: true }).click();
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Control+2");
+  await expect(type.locator("option:checked")).toHaveText("Text");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Control+Space");
+  await expect(selected).toHaveCount(3);
+  await expect(type).toHaveValue("");
+  await page.keyboard.press("Control+Space");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Control+a");
+  await expect(selected).toHaveCount(4);
+  await page.keyboard.press("Control+1");
+  await preview.getByText("005", { exact: true }).click();
+  await preview.getByText("007", { exact: true }).click({ modifiers: ["ControlOrMeta"] });
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Alt+y");
+  await expect(type).toBeFocused();
+  await type.selectOption({ label: "Text" });
+  await preview.getByText("002", { exact: true }).click();
+  await page.keyboard.press("Control+7");
+  await expect(preview.getByRole("button")).toHaveText(["Text", "Hide", "Text", "Standard"]);
+  await expect(preview.getByRole("button", { name: "Column 2: Hide" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  for (const name of ["A1 001", "B1 003", "C1 4", "A2 005", "B2 007", "C2 8"])
+    await expect(grid.getByRole("gridcell", { name, exact: true })).toBeVisible({ timeout: 2000 });
+  await page.keyboard.press("Control+z");
+  await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
+});

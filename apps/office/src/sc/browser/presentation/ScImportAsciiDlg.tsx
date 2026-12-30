@@ -1,5 +1,7 @@
 /** @fileoverview Browser rendering of the Calc paste-text import controls and native field preview. */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useCsvSelection } from "./use-csv-selection";
+import { handleDialogMnemonic } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { LANGUAGE_SYSTEM } from "../../../i18nlangtag/inc/lang";
@@ -30,17 +32,17 @@ import type {
 } from "../workflows/calc-clipboard-workflow";
 
 const separators = [
-  ["\t", "Tab"],
-  [";", "Semicolon"],
-  [",", "Comma"],
-  [" ", "Space"],
+  ["\t", "Tab", "Alt+T"],
+  [";", "Semicolon", "Alt+E"],
+  [",", "Comma", "Alt+C"],
+  [" ", "Space", "Alt+P"],
 ] as const;
 const optionControls = [
-  ["bQuotedFieldAsText", "Format quoted field as text"],
-  ["bDetectSpecialNumber", "Detect special numbers"],
-  ["bDetectScientificNumber", "Detect scientific notation"],
-  ["bEvaluateFormulas", "Evaluate formulas"],
-  ["bSkipEmptyCells", "Skip empty cells"],
+  ["bQuotedFieldAsText", "Format quoted field as text", "Alt+Q"],
+  ["bDetectSpecialNumber", "Detect special numbers", "Alt+N"],
+  ["bDetectScientificNumber", "Detect scientific notation", "Alt+O"],
+  ["bEvaluateFormulas", "Evaluate formulas", "Alt+V"],
+  ["bSkipEmptyCells", "Skip empty cells", "Alt+K"],
 ] as const;
 const columnTypes = [
   [SC_COL_STANDARD, "Standard"],
@@ -51,6 +53,7 @@ const columnTypes = [
   [SC_COL_ENGLISH, "US English"],
   [SC_COL_SKIP, "Hide"],
 ] as const;
+const typeLabels = new Map<number, string>(columnTypes);
 const controlClass = "min-w-0 max-w-full rounded border border-slate-300 px-2 py-1";
 
 /** A pending native text import request and its completion port. */
@@ -153,7 +156,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
     /** Creates the initial separator-delimited column format assignments. @returns Empty column-format map. */ () =>
       new Map(),
   );
-  const [column, setColumn] = useState(1);
+  const otherInput = useRef<HTMLInputElement>(null);
   const languages = useMemo(
     /** Loads sorted language choices for a regular text import. @returns Available locales or an empty list in Text to Columns. */ () =>
       textToColumns
@@ -228,9 +231,20 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
           ) => row.length,
         ),
       );
-  const currentColumn = Math.min(column, width);
-  const sourceColumn = fixed ? (fixedStarts[currentColumn - 1] ?? 0) : currentColumn;
-  const type = (fixed ? fixedTypes : separatedTypes).get(sourceColumn) ?? SC_COL_STANDARD;
+  const preview = useCsvSelection(width, columnTypes, setType);
+  /** Resolves the native format key for a preview column. @param column - One-based column. @returns Fixed offset or separated column number. */
+  function sourceKey(column: number): number {
+    return fixed ? (fixedStarts[column - 1] ?? 0) : column;
+  }
+  const sources = Array.from(preview.selected, sourceKey);
+  const formats = fixed ? fixedTypes : separatedTypes;
+  const selectedTypes = new Set(
+    sources.map(
+      /** Reads the format of a selected column. @param source - Source position. @returns Column type. */
+      (source) => formats.get(source) ?? SC_COL_STANDARD,
+    ),
+  );
+  const type = selectedTypes.size === 1 ? selectedTypes.values().next().value : "";
 
   /** Applies one native option to an independent dialog draft. @param next - Changed options. @returns Nothing. */
   function update(next: Partial<ScAsciiOptions>): void {
@@ -241,13 +255,18 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
     );
   }
 
-  /** Associates the original typed column information with one preview column. @param value - Native column type. @returns Nothing. */
+  /** Associates the original typed column information with all selected preview columns. @param value - Native column type. @returns Nothing. */
   function setType(value: number): void {
+    if (!sources.length) return;
     const updateTypes = fixed ? setFixedTypes : setSeparatedTypes;
     updateTypes(
       /** Changes the format assignment for the chosen source column. @param previous - Previous column assignments. @returns Updated column type map. */ (
         previous,
-      ) => new Map(previous).set(sourceColumn, value),
+      ) => {
+        const next = new Map(previous);
+        for (const source of sources) next.set(source, value);
+        return next;
+      },
     );
   }
 
@@ -293,12 +312,13 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
 
   /** Switches the source separator mode and grid column cursor. @param next - Mode. @returns Nothing. */
   function selectMode(next: TextImportSeparatorMode): void {
-    if (fixed !== (next === "fixed")) setColumn(1);
+    if (fixed !== (next === "fixed")) preview.reset();
     setMode(next);
   }
 
   return (
     <form
+      onKeyDownCapture={handleDialogMnemonic}
       role="dialog"
       aria-label={title}
       aria-modal="true"
@@ -337,6 +357,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               Locale
               <select
                 className={controlClass}
+                aria-keyshortcuts="Alt+L"
                 value={options.eLang}
                 onChange={
                   /** Selects the locale used to interpret pasted values. @param event - Import control change event. @returns Nothing. */ (
@@ -363,6 +384,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                 type="number"
                 min={1}
                 className={controlClass + " w-20"}
+                aria-keyshortcuts="Alt+W"
                 value={options.nStartRow}
                 onChange={
                   /** Sets the first import row with a lower bound of one. @param event - Import control change event. @returns Nothing. */ (
@@ -393,6 +415,9 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                       autoFocus={value === mode}
                       type="radio"
                       name="separator-mode"
+                      aria-keyshortcuts={
+                        value === "fixed" ? "Alt+F" : value === "separated" ? "Alt+S" : undefined
+                      }
                       checked={mode === value}
                       onChange={
                         /** Changes the active mode. @returns Nothing. */ () => selectMode(value)
@@ -408,11 +433,13 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                 /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
                   key,
                   label,
+                  shortcut,
                 ]) => (
                   <label key={key} className="flex items-center gap-1">
                     <input
                       type="checkbox"
                       disabled={mode !== "separated"}
+                      aria-keyshortcuts={shortcut}
                       checked={options.aFieldSeps.includes(key)}
                       onChange={
                         /** Updates `aFieldSeps`. @param event - Control change event. @returns Nothing. */ (
@@ -434,12 +461,16 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               <label className="flex items-center gap-1">
                 <input
                   type="checkbox"
+                  aria-keyshortcuts="Alt+R"
                   checked={otherEnabled}
                   disabled={mode !== "separated"}
                   onChange={
                     /** Updates the other enabled. @param event - Control change event. @returns Nothing. */ (
                       event,
-                    ) => setOtherEnabled(event.currentTarget.checked)
+                    ) => {
+                      setOtherEnabled(event.currentTarget.checked);
+                      if (event.currentTarget.checked) otherInput.current?.focus();
+                    }
                   }
                 />
                 Other
@@ -447,15 +478,16 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               <input
                 aria-label="Other separators"
                 className={controlClass + " w-14"}
-                disabled={mode !== "separated" || !otherEnabled}
+                ref={otherInput}
+                disabled={mode !== "separated"}
                 value={otherSeparators}
                 onChange={
                   /** Updates `aFieldSeps`. @param event - Control change event. @returns Nothing. */ (
                     event,
-                  ) =>
-                    update({
-                      aFieldSeps: selectedSeparators.join("") + event.currentTarget.value,
-                    })
+                  ) => {
+                    setOtherEnabled(Boolean(event.currentTarget.value));
+                    update({ aFieldSeps: selectedSeparators.join("") + event.currentTarget.value });
+                  }
                 }
               />
             </div>
@@ -464,6 +496,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               <input
                 className={controlClass + " w-14"}
                 disabled={fixed}
+                aria-keyshortcuts="Alt+G"
                 maxLength={1}
                 value={options.cTextSep === "\0" ? "" : options.cTextSep}
                 onChange={
@@ -477,6 +510,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               <input
                 type="checkbox"
                 disabled={fixed}
+                aria-keyshortcuts="Alt+D"
                 checked={options.bMergeFieldSeps}
                 onChange={
                   /** Enables or disables merging adjacent separators. @param event - Import control change event. @returns Nothing. */ (
@@ -490,6 +524,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               <input
                 type="checkbox"
                 disabled={fixed}
+                aria-keyshortcuts="Alt+I"
                 checked={options.bRemoveSpace}
                 onChange={
                   /** Updates trimming of leading and trailing spaces. @param event - Import control change event. @returns Nothing. */ (
@@ -506,6 +541,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
                 key,
                 label,
+                shortcut,
               ]) => (
                 <label key={key} className="flex items-center gap-2">
                   <input
@@ -515,6 +551,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                       (textToColumns &&
                         (key === "bDetectSpecialNumber" || key === "bQuotedFieldAsText"))
                     }
+                    aria-keyshortcuts={shortcut}
                     checked={options[key]}
                     onChange={
                       /** Applies a CSV detection checkbox and its dependency on special-number detection. @param event - Checkbox change event. @returns Nothing. */ (
@@ -541,6 +578,8 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
             Column type
             <select
               className={controlClass}
+              aria-keyshortcuts="Alt+Y"
+              disabled={!sources.length}
               value={type}
               onChange={
                 /** Updates the type. @param event - Control change event. @returns Nothing. */ (
@@ -548,6 +587,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                 ) => setType(Number(event.currentTarget.value))
               }
             >
+              {type === "" && <option value="" hidden />}
               {columnTypes.map(
                 /** Renders the `value` option for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
                   value,
@@ -564,6 +604,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
             {fixed && <ScCsvRuler width={rulerWidth} splits={splits} onChange={setSplits} />}
             <table
               aria-label="Import preview"
+              {...preview.handlers}
               className={`border-collapse text-left ${fixed ? "table-fixed font-mono" : "w-full"}`}
               style={fixed ? { width: `${rulerWidth}ch` } : undefined}
             >
@@ -591,20 +632,24 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                     /** Renders one th for the source entry. @param _ - Source entry. @param index - Entry index. @returns Rendered element. */ (
                       _,
                       index,
-                    ) => (
-                      <th key={index} className="border border-slate-200 bg-slate-50">
-                        <button
-                          type="button"
-                          className="w-full overflow-hidden px-1 py-1 text-left aria-pressed:bg-sky-100"
-                          aria-pressed={currentColumn === index + 1}
-                          onClick={
-                            /** Updates the column. @returns Nothing. */ () => setColumn(index + 1)
-                          }
-                        >
-                          {index + 1}
-                        </button>
-                      </th>
-                    ),
+                    ) => {
+                      const label = typeLabels.get(
+                        formats.get(sourceKey(index + 1)) ?? SC_COL_STANDARD,
+                      );
+                      return (
+                        <th key={index} className="border border-slate-200 bg-slate-50">
+                          <button
+                            type="button"
+                            className="block w-full truncate px-1 py-1 text-left aria-pressed:bg-sky-100"
+                            aria-label={`Column ${index + 1}: ${label}`}
+                            tabIndex={preview.current === index + 1 ? 0 : -1}
+                            aria-pressed={preview.selected.has(index + 1)}
+                          >
+                            {label}
+                          </button>
+                        </th>
+                      );
+                    },
                   )}
                 </tr>
               </thead>
@@ -623,7 +668,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
                         ) => (
                           <td
                             key={field}
-                            className={`border border-slate-200 py-1 ${fixed ? "overflow-hidden whitespace-pre font-mono" : "px-2"}`}
+                            className={`border border-slate-200 py-1 ${preview.selected.has(field + 1) ? "bg-sky-100" : ""} ${fixed ? "overflow-hidden whitespace-pre font-mono" : "px-2"}`}
                           >
                             {row[field] ?? ""}
                           </td>

@@ -168,6 +168,7 @@ it("ports tdf92503 fixed-width DMY timestamps through the clipboard column type"
   fireEvent.click(fixed);
   expect(fixed).toBeChecked();
   expect(dialog.getByRole("textbox", { name: "String delimiter" })).toBeDisabled();
+  fireEvent.click(dialog.getByRole("button", { name: "Column 1: Standard" }));
   fireEvent.change(dialog.getByRole("combobox", { name: "Column type" }), {
     target: { value: "4" },
   });

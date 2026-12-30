@@ -560,6 +560,7 @@ it("asks for Text Import settings, preserves leading zeroes and skips empty cell
   fireEvent.change(within(dialog).getByRole("spinbutton", { name: "From row" }), {
     target: { value: "2" },
   });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Column 1: Standard" }));
   fireEvent.change(within(dialog).getByRole("combobox", { name: "Column type" }), {
     target: { value: "2" },
   });
