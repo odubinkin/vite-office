@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300842-STJ5F2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:47:03.057Z",
+  "verdict": "pass",
+  "summary": "Restore Calc hyperlink query preference and keyboard travel",
+  "evaluated_sha": "796a03a6a79fd8ede6e0f1db253819216fbd9d30",
+  "blueprint_digest": "44a9098219829e71a37efe678f05e6905d4e3973eb492edfb54e61daaa1bb4a0",
+  "findings": [
+    "Passed eight Calc tests, seven targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300842-STJ5F2/README.md",
+    "796a03a6a79fd8ede6e0f1db253819216fbd9d30"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
