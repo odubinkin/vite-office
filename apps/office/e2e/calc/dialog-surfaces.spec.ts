@@ -2548,3 +2548,87 @@ test("Calc radio response waits for Enter release and Escape disarms the default
   await page.keyboard.press("Control+z");
   await expect(first).toBeVisible();
 });
+
+test("Calc series keyboard skips disabled groups and retries a numeric warning", /** Fills a single column using the native series mnemonics. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("A1:A3");
+  await name.press("Enter");
+  for (const command of [/^Sheet$/, /^Fill Cells$/, /Fill Series/])
+    await page.getByRole("menuitem", { name: command }).click({ timeout: 3000 });
+  const dialog = page.getByRole("dialog", { name: "Fill Series" });
+  await page.setViewportSize({ width: 320, height: 420 });
+  await checkPanel(dialog);
+  await expect(
+    dialog.locator(".office-dialog-body").evaluate(
+      /** Checks that the radio groups fit the narrow body. @param body - Scrollable fields. @returns Whether the fields fit. */
+      (body) => body.scrollWidth <= body.clientWidth,
+    ),
+  ).resolves.toBe(true);
+  const radio = /** Looks up one native choice. @param name - Label. @returns Radio input. */ (
+    name: string,
+  ) => dialog.getByRole("radio", { name, exact: true });
+  await expect(radio("Down")).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(radio("Up")).toBeChecked();
+  await page.keyboard.press("Alt+d");
+  await page.keyboard.press("Tab");
+  await expect(radio("Linear")).toBeFocused();
+  await page.keyboard.press("Alt+t");
+  await page.keyboard.press("Alt+m");
+  await expect(radio("Month")).toBeChecked();
+  await page.keyboard.press("Alt+n");
+  await expect(radio("Month")).toBeDisabled();
+  await page.keyboard.press("Tab");
+  const start = dialog.getByRole("textbox", { name: "Start value" });
+  await expect(start).toBeFocused();
+  await page.keyboard.type("3");
+  await page.keyboard.press("Alt+c");
+  const increment = dialog.getByRole("textbox", { name: "Increment" });
+  await expect(increment).toBeFocused();
+  await page.keyboard.type("bad");
+  await page.keyboard.press("Enter");
+  const ok = page.getByRole("alertdialog").getByRole("button", { name: "OK" });
+  await expect(ok).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Alt+t");
+  await expect(ok).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(increment).toBeFocused();
+  await increment.fill("2");
+  await page.keyboard.press("Alt+n");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const name of ["A1 3", "A2 5", "A3 7"])
+    await expect(page.getByRole("gridcell", { name, exact: true })).toBeVisible();
+});
+
+test("Calc zoom keyboard cycles factors and returns from custom to 100%", /** Verifies the spin field, focus cycle and default response. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const normal = page.getByRole("button", { name: "Zoom: 100%" });
+  await normal.click();
+  const dialog = page.getByRole("dialog", { name: "Zoom & View Layout" });
+  await expect(dialog.getByRole("radio", { name: "100%" })).toBeFocused();
+  await page.keyboard.press("Control+ArrowDown");
+  const spin = dialog.getByRole("spinbutton");
+  await expect(spin).toBeFocused({ timeout: 1500 });
+  await spin.fill("135");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Zoom: 135%" }).click({ timeout: 2500 });
+  await expect(spin).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("radio", { name: "Custom:" })).toBeFocused();
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(spin).toBeDisabled();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("radio", { name: "100%" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(normal).toBeVisible();
+});

@@ -1,5 +1,6 @@
 /** @fileoverview Calc projection of the native Zoom & View Layout dialog. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { SvxZoomEnableFlags, SvxZoomItem, SvxZoomType } from "../../../sfx2/inc/zoomitem";
 import { MAXZOOM, MINZOOM } from "../../source/ui/view/tabview2.zoom";
@@ -24,6 +25,7 @@ export function ScZoomDlg({
   readonly onAccept: (result: CalcZoomResult) => void;
   readonly onCancel: () => void;
 }) {
+  const { handlers, heldCancel } = useDialogButtonKeys();
   const name = useId();
   const type =
     item.GetType() === SvxZoomType.PAGEWIDTH_NOBORDER ? SvxZoomType.PERCENT : item.GetType();
@@ -70,6 +72,7 @@ export function ScZoomDlg({
 
   return (
     <form
+      {...handlers}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -94,7 +97,10 @@ export function ScZoomDlg({
     >
       <DialogHeader title={title} onClose={onCancel} />
       <div className="office-dialog-body">
-        <fieldset className="space-y-2 rounded border border-slate-200 px-3 pb-3">
+        <fieldset
+          onFocus={revealDialogOption}
+          className="space-y-2 rounded border border-slate-200 px-3 pb-3"
+        >
           <legend className="font-medium">Zoom Factor</legend>
           {choices.map(
             /** Projects an available native factor radio button. @param choice - Mode, source flag and label. @returns Radio choice. */
@@ -153,7 +159,11 @@ export function ScZoomDlg({
         <button type="button" className="office-dialog-secondary" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className="office-dialog-primary">
+        <button
+          type="submit"
+          className="office-dialog-primary data-[held=true]:brightness-90"
+          data-held={heldCancel === false}
+        >
           OK
         </button>
       </div>
