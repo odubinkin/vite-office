@@ -1,10 +1,11 @@
 ---
 id: "202612300357-BNDHGK"
 title: "Align Calc formula reference feedback across merged cells"
-status: "DOING"
+result_summary: "Clip Calc formula reference outlines to the selected portion of merged cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "90e33da410c6c410b924c93125140384ecd5fbfc"
   findings:
     - "Passed 11 targeted Chrome scenarios, 61 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "90e33da410c6c410b924c93125140384ecd5fbfc"
+  message: "🐛 BNDHGK code: Clip Calc formula reference outlines to the selected portion of merged cells"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc formula reference feedback across merged cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 targeted Chrome scenarios, 61 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 targeted Chrome scenarios, 61 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:02:28.316Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 targeted Chrome scenarios, 61 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:01:20.785Z"
+doc_updated_at: "2026-12-30T04:02:28.316Z"
 doc_updated_by: "CODER"
 description: "Compare reference selection geometry and formula input while pointing and extending across merges in either direction. Fix confirmed differences in existing UI."
 sections:
