@@ -1,10 +1,11 @@
 ---
 id: "202612300440-46VFX0"
 title: "Use selection scripts for Calc Bold and Italic toolbar state"
-status: "DOING"
+result_summary: "Respect selected scripts and retain Calc text selection across toolbar focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "abfc394c8452ffa4ec04f7436a8f570eda40cedd"
   findings:
     - "Passed 21 targeted Calc tests, 12 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "abfc394c8452ffa4ec04f7436a8f570eda40cedd"
+  message: "🐛 46VFX0 code: Respect selected scripts and retain Calc text selection across toolbar focus"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc script-specific Bold and Italic states."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 targeted Calc tests, 12 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 targeted Calc tests, 12 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:49:00.978Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 targeted Calc tests, 12 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:47:48.994Z"
+doc_updated_at: "2026-12-30T04:49:00.978Z"
 doc_updated_by: "CODER"
 description: "Align connected Calc whole-cell emphasis state with pinned ScFormatShell for Latin, Asian, complex and mixed selections. Preserve the native all-script toggle and separate edit shell."
 sections:
