@@ -1,4 +1,5 @@
 /** @fileoverview Browser presentation of the native Calc Consolidate reference dialog. */
+import { ScWarningDlg } from "../ScWarningDlg";
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -47,6 +48,7 @@ export function ScConsolidateDlg({
   const [collapsed, setCollapsed] = useState<ConsolidateField>();
   const [warning, setWarning] = useState<{ field: ConsolidateField; message: string }>();
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
+  const restore = useRef<ConsolidateField | undefined>(undefined);
   const active = useRef<ConsolidateField>("source");
   const inputs = useRef<Partial<Record<ConsolidateField, HTMLInputElement | null>>>({});
   useLayoutEffect(
@@ -98,10 +100,19 @@ export function ScConsolidateDlg({
     }),
   );
 
+  useLayoutEffect(
+    /** Restore focus after the reference form becomes interactive. @returns Nothing. */ () => {
+      if (!warning && restore.current) {
+        inputs.current[restore.current]?.focus();
+        restore.current = undefined;
+      }
+    },
+    [warning],
+  );
   /** Dismisses the native information dialog and returns to the relevant edit. @returns Nothing. */
   function dismissWarning(): void {
     if (!warning) return;
-    inputs.current[warning.field]?.focus();
+    restore.current = warning.field;
     setWarning(undefined);
   }
 
@@ -179,213 +190,208 @@ export function ScConsolidateDlg({
   }
 
   return (
-    <form
-      role="dialog"
-      aria-label="Consolidate"
-      className="office-dialog-panel fixed right-4 top-24 z-[60] w-[34rem]"
-      onKeyDown={
-        /** Routes Escape to the active source surface. @param event - Keyboard event. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key !== "Escape") return;
-          event.stopPropagation();
-          if (warning) dismissWarning();
-          else if (collapsed) setCollapsed(undefined);
-          else onCancel();
+    <>
+      <form
+        inert={!!warning}
+        aria-hidden={warning ? true : undefined}
+        role="dialog"
+        aria-label="Consolidate"
+        className="office-dialog-panel fixed right-4 top-24 z-[60] w-[34rem]"
+        onKeyDown={
+          /** Routes Escape to the active source surface. @param event - Keyboard event. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.key !== "Escape") return;
+            event.stopPropagation();
+            if (collapsed) setCollapsed(undefined);
+            else onCancel();
+          }
         }
-      }
-      onSubmit={
-        /** Returns the original typed consolidation request. @param event - Browser form event. @returns Nothing. */ (
-          event,
-        ) => {
-          event.preventDefault();
-          if (warning || collapsed) return;
-          const item = model.Accept();
-          if (item === "invalid")
-            setWarning({ field: "destination", message: "Invalid sheet reference." });
-          else if (item) onAccept(item);
-          else onCancel();
+        onSubmit={
+          /** Returns the original typed consolidation request. @param event - Browser form event. @returns Nothing. */ (
+            event,
+          ) => {
+            event.preventDefault();
+            if (warning || collapsed) return;
+            const item = model.Accept();
+            if (item === "invalid")
+              setWarning({ field: "destination", message: "Invalid sheet reference." });
+            else if (item) onAccept(item);
+            else onCancel();
+          }
         }
-      }
-    >
-      <DialogHeader title="Consolidate" onClose={onCancel} />
-      <div className="office-dialog-body space-y-3">
-        {!collapsed && (
-          <>
-            <label className="flex items-center gap-2">
-              Function
-              <select
-                className={inputClass + " min-w-0 grow"}
-                value={model.options.eFunction}
-                onChange={
-                  /** Chooses the native function. @param event - Browser select event. @returns Nothing. */ (
-                    event,
-                  ) => {
-                    model.SetFunction(Number(event.currentTarget.value));
-                    redraw();
-                  }
-                }
-              >
-                {consolidateFunctions.map(
-                  /** Lists the native function entry. @param entry - Function and label. @returns Option. */
-                  ([func, label]) => (
-                    <option key={func} value={func}>
-                      {label}
-                    </option>
-                  ),
-                )}
-              </select>
-            </label>
-            <div className="flex items-end gap-2">
-              <label className="min-w-0 grow">
-                Consolidation ranges
+      >
+        <DialogHeader title="Consolidate" onClose={onCancel} />
+        <div className="office-dialog-body space-y-3">
+          {!collapsed && (
+            <>
+              <label className="flex items-center gap-2">
+                Function
                 <select
-                  className={inputClass + " block w-full"}
-                  multiple
-                  size={5}
-                  value={[...selected].map(String)}
+                  className={inputClass + " min-w-0 grow"}
+                  value={model.options.eFunction}
                   onChange={
-                    /** Mirrors the native multiple-selection range list. @param event - Browser select event. @returns Nothing. */ (
+                    /** Chooses the native function. @param event - Browser select event. @returns Nothing. */ (
                       event,
                     ) => {
-                      setSelected(
-                        new Set(
-                          Array.from(
-                            event.currentTarget.selectedOptions,
-                            /** Reads the original selected range position. @param option - Selected option. @returns Index. */
-                            (option) => Number(option.value),
-                          ),
-                        ),
-                      );
+                      model.SetFunction(Number(event.currentTarget.value));
+                      redraw();
                     }
                   }
                 >
-                  {model.ranges.map(
-                    /** Shows one consolidated range. @param entry - Source text. @param index - Native list index. @returns Option. */
-                    (entry, index) => (
-                      <option key={entry} value={index}>
-                        {entry}
+                  {consolidateFunctions.map(
+                    /** Lists the native function entry. @param entry - Function and label. @returns Option. */
+                    ([func, label]) => (
+                      <option key={func} value={func}>
+                        {label}
                       </option>
                     ),
                   )}
                 </select>
               </label>
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  className={buttonClass}
-                  disabled={!model.source}
-                  onClick={
-                    /** Adds the current source reference. @returns Nothing. */ () => {
-                      const message = model.Add();
-                      if (message) setWarning({ field: "source", message });
-                      redraw();
-                    }
-                  }
-                >
-                  Add
-                </button>
-                <button
-                  type="button"
-                  className={buttonClass}
-                  disabled={!selected.size}
-                  onClick={
-                    /** Removes the selected consolidation ranges. @returns Nothing. */ () => {
-                      model.Remove(selected);
-                      setSelected(new Set());
-                      redraw();
-                    }
-                  }
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-        {reference("source")}
-        {reference("destination")}
-        {!collapsed && (
-          <details>
-            <summary className="cursor-pointer">Options</summary>
-            <div className="mt-2 flex flex-wrap gap-4">
-              <fieldset className="grid gap-1 rounded border border-slate-300 p-2">
-                <legend>Consolidate by</legend>
-                {(
-                  [
-                    ["bByRow", "Row labels"],
-                    ["bByCol", "Column labels"],
-                  ] as const
-                ).map(
-                  /** Shows one source label matching option. @param entry - Native option and text. @returns Checkbox. */
-                  ([option, label]) => (
-                    <label className="flex gap-2" key={option}>
-                      <input
-                        type="checkbox"
-                        checked={model.options[option]}
-                        onChange={
-                          /** Updates the native label option. @param event - Browser input event. @returns Nothing. */ (
-                            event,
-                          ) => {
-                            model.SetOption(option, event.currentTarget.checked);
-                            redraw();
-                          }
-                        }
-                      />
-                      {label}
-                    </label>
-                  ),
-                )}
-              </fieldset>
-              <fieldset className="rounded border border-slate-300 p-2">
-                <legend>Options</legend>
-                <label className="flex gap-2">
-                  <input
-                    type="checkbox"
-                    checked={model.options.bReferenceData}
+              <div className="flex items-end gap-2">
+                <label className="min-w-0 grow">
+                  Consolidation ranges
+                  <select
+                    className={inputClass + " block w-full"}
+                    multiple
+                    size={5}
+                    value={[...selected].map(String)}
                     onChange={
-                      /** Keeps source cells linked to the individual detail rows. @param event - Browser input event. @returns Nothing. */ (
+                      /** Mirrors the native multiple-selection range list. @param event - Browser select event. @returns Nothing. */ (
                         event,
                       ) => {
-                        model.SetOption("bReferenceData", event.currentTarget.checked);
+                        setSelected(
+                          new Set(
+                            Array.from(
+                              event.currentTarget.selectedOptions,
+                              /** Reads the original selected range position. @param option - Selected option. @returns Index. */
+                              (option) => Number(option.value),
+                            ),
+                          ),
+                        );
+                      }
+                    }
+                  >
+                    {model.ranges.map(
+                      /** Shows one consolidated range. @param entry - Source text. @param index - Native list index. @returns Option. */
+                      (entry, index) => (
+                        <option key={entry} value={index}>
+                          {entry}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={!model.source}
+                    onClick={
+                      /** Adds the current source reference. @returns Nothing. */ () => {
+                        const message = model.Add();
+                        if (message) setWarning({ field: "source", message });
                         redraw();
                       }
                     }
-                  />
-                  Link to source data
-                </label>
-              </fieldset>
-            </div>
-          </details>
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={!selected.size}
+                    onClick={
+                      /** Removes the selected consolidation ranges. @returns Nothing. */ () => {
+                        model.Remove(selected);
+                        setSelected(new Set());
+                        redraw();
+                      }
+                    }
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+          {reference("source")}
+          {reference("destination")}
+          {!collapsed && (
+            <details>
+              <summary className="cursor-pointer">Options</summary>
+              <div className="mt-2 flex flex-wrap gap-4">
+                <fieldset className="grid gap-1 rounded border border-slate-300 p-2">
+                  <legend>Consolidate by</legend>
+                  {(
+                    [
+                      ["bByRow", "Row labels"],
+                      ["bByCol", "Column labels"],
+                    ] as const
+                  ).map(
+                    /** Shows one source label matching option. @param entry - Native option and text. @returns Checkbox. */
+                    ([option, label]) => (
+                      <label className="flex gap-2" key={option}>
+                        <input
+                          type="checkbox"
+                          checked={model.options[option]}
+                          onChange={
+                            /** Updates the native label option. @param event - Browser input event. @returns Nothing. */ (
+                              event,
+                            ) => {
+                              model.SetOption(option, event.currentTarget.checked);
+                              redraw();
+                            }
+                          }
+                        />
+                        {label}
+                      </label>
+                    ),
+                  )}
+                </fieldset>
+                <fieldset className="rounded border border-slate-300 p-2">
+                  <legend>Options</legend>
+                  <label className="flex gap-2">
+                    <input
+                      type="checkbox"
+                      checked={model.options.bReferenceData}
+                      onChange={
+                        /** Keeps source cells linked to the individual detail rows. @param event - Browser input event. @returns Nothing. */ (
+                          event,
+                        ) => {
+                          model.SetOption("bReferenceData", event.currentTarget.checked);
+                          redraw();
+                        }
+                      }
+                    />
+                    Link to source data
+                  </label>
+                </fieldset>
+              </div>
+            </details>
+          )}
+        </div>
+        {!collapsed && (
+          <div className="office-dialog-actions">
+            <button type="submit" className="office-dialog-primary">
+              OK
+            </button>
+            <button type="button" onClick={onCancel}>
+              Cancel
+            </button>
+          </div>
         )}
-      </div>
-      {!collapsed && !warning && (
-        <div className="office-dialog-actions">
-          <button type="submit" className="office-dialog-primary">
-            OK
-          </button>
-          <button type="button" onClick={onCancel}>
-            Cancel
-          </button>
-        </div>
-      )}
+      </form>
       {warning && (
-        <div
-          role="alertdialog"
-          aria-label={warning.message}
-          className="office-dialog-actions items-center"
-        >
-          <p>{warning.message}</p>
-          <button
-            type="button"
-            autoFocus
-            className="office-dialog-primary"
-            onClick={dismissWarning}
-          >
-            OK
-          </button>
-        </div>
+        <ScWarningDlg
+          kind="info"
+          title="Consolidate"
+          label={warning.message}
+          message={warning.message}
+          onDismiss={dismissWarning}
+        />
       )}
-    </form>
+    </>
   );
 }

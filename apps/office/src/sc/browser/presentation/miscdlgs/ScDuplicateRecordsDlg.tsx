@@ -1,4 +1,5 @@
 /** @fileoverview Browser presentation of original Calc Handle Duplicate Records. */
+import { ScWarningDlg } from "../ScWarningDlg";
 import { useReducer } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type {
@@ -23,31 +24,7 @@ export function ScDuplicateRecordsDialogHost({
   }
   if (!model)
     return (
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        data-office-modal="true"
-        aria-label="Warning!"
-        className="office-dialog-panel fixed left-1/2 top-1/2 z-[60] w-[26rem] -translate-x-1/2 -translate-y-1/2"
-        onKeyDown={
-          /** Closes the original warning on Escape. @param event - Browser key event. @returns Nothing. */ (
-            event,
-          ) => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            event.stopPropagation();
-            cancel();
-          }
-        }
-      >
-        <DialogHeader title="Warning!" onClose={cancel} />
-        <p className="px-6 py-4">No data found to operate on.</p>
-        <div className="office-dialog-actions">
-          <button type="button" className="office-dialog-primary" autoFocus onClick={cancel}>
-            OK
-          </button>
-        </div>
-      </div>
+      <ScWarningDlg title="Warning!" message="No data found to operate on." onDismiss={cancel} />
     );
   return (
     <ScDuplicateRecordsDlg

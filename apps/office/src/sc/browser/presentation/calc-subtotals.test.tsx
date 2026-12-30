@@ -192,7 +192,19 @@ it("sorts groups, restores worksheet references through Undo and Redo, and asks 
   expect(display(doc, 0, 7)).toBe("Grand Sum");
   doc.SetValue(new ScAddress(3, 3, 0), 42);
   await answer(await open(), "Remove");
-  await answer(within(screen.getByRole("alertdialog", { name: "Delete data?" })), "No");
+  const question = screen.getByRole("alertdialog", { name: "Delete data?" });
+  expect(question).toHaveTextContent("Vite Office Calc");
+  const no = within(question).getByRole("button", { name: "No" });
+  expect(no).toHaveFocus();
+  expect(no).toHaveClass("office-dialog-primary");
+  fireEvent.keyDown(no, { key: "Enter" });
+  expect(question).toBeVisible();
+  await act(
+    /** Release the native default response. @returns Completion. */ async () => {
+      fireEvent.keyUp(no, { key: "Enter" });
+    },
+  );
+  expect(question).not.toBeInTheDocument();
   expect(display(doc, 0, 3)).toBe("A Sum");
   expect(doc.GetValue(new ScAddress(3, 3, 0))).toBe(42);
 

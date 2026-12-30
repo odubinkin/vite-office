@@ -129,6 +129,7 @@ it("picks a formula range and single input, validates in source order and protec
   const dialog = open();
   await respond(dialog, "OK");
   let warning = within(screen.getByRole("alertdialog", { name: "Multiple operations" }));
+  expect(warning.getByRole("button", { name: "Cancel" })).toHaveFocus();
   expect(warning.getByText("No formula specified.")).toBeInTheDocument();
   await respond(warning, "OK");
   expect(dialog.getByLabelText("Formulas:")).toHaveFocus();

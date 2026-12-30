@@ -1,4 +1,5 @@
 /** @fileoverview Browser controls for the original databaroptions.ui dialog. */
+import { ScWarningDlg } from "../ScWarningDlg";
 import { useLayoutEffect, useRef, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScAxisPosition, ScColorScaleEntryType } from "../../../inc/colorscale";
@@ -279,35 +280,11 @@ export function ScDataBarSettingsDlg({ model, onAccept, onCancel }: Props): Reac
         </div>
       </form>
       {warning && (
-        <div
-          role="alertdialog"
-          aria-modal="true"
-          aria-label="Data Bar"
-          className="office-dialog-panel absolute max-w-[calc(100vw-2rem)]"
-          onKeyDown={
-            /** Dismisses the warning without closing settings. @param event - Keyboard event. @returns Nothing. */ (
-              event,
-            ) => {
-              if (event.key !== "Escape") return;
-              event.preventDefault();
-              event.stopPropagation();
-              dismissWarning();
-            }
-          }
-        >
-          <DialogHeader title="Data Bar" onClose={dismissWarning} />
-          <p className="px-4 py-3">The minimum value must be less than the maximum value.</p>
-          <div className="office-dialog-actions">
-            <button
-              type="button"
-              className="office-dialog-primary"
-              autoFocus
-              onClick={dismissWarning}
-            >
-              OK
-            </button>
-          </div>
-        </div>
+        <ScWarningDlg
+          title="Data Bar"
+          message="The minimum value must be less than the maximum value."
+          onDismiss={dismissWarning}
+        />
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 /** @fileoverview Browser implementation of the original Create Scenario dialog. */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ScWarningDlg } from "../ScWarningDlg";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ScSheetQuestionDlg } from "../ScSheetQuestionDlg";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { Color } from "../../../../tools/inc/color";
@@ -28,7 +29,6 @@ export function ScNewScenarioDlg({
   const nameInput = useRef<HTMLInputElement>(null);
   const framed = !!(draft.flags & ScScenarioFlags.ShowFrame);
 
-  const messageId = useId();
   const restoreName = useRef(false);
   /** Dismisses the name warning and returns focus to its original input. @returns Nothing. */
   function dismissWarning(): void {
@@ -183,41 +183,12 @@ export function ScNewScenarioDlg({
     <>
       {editor}
       {error && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-black/25">
-          <div
-            role="alertdialog"
-            aria-label="Scenario name"
-            aria-describedby={messageId}
-            aria-modal="true"
-            className="office-dialog-panel min-w-64"
-            onKeyDown={
-              /** Keeps Escape in the native name warning. @param event - Keyboard event. @returns Nothing. */ (
-                event,
-              ) => {
-                event.stopPropagation();
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  dismissWarning();
-                }
-              }
-            }
-          >
-            <DialogHeader title="Scenario name" onClose={dismissWarning} />
-            <p className="office-dialog-content text-sm" id={messageId}>
-              {error}
-            </p>
-            <div className="office-dialog-actions">
-              <button
-                type="button"
-                autoFocus
-                className="office-dialog-primary"
-                onClick={dismissWarning}
-              >
-                OK
-              </button>
-            </div>
-          </div>
-        </div>
+        <ScWarningDlg
+          kind="info"
+          title="Scenario name"
+          message={error}
+          onDismiss={dismissWarning}
+        />
       )}
     </>
   );

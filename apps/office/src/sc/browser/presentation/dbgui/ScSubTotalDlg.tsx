@@ -1,4 +1,5 @@
 /** @fileoverview Browser tabs for the original Calc Subtotals dialog and delete question. */
+import { ScSheetQuestionDlg } from "../ScSheetQuestionDlg";
 import { useDialogTabs } from "../../../../vcl/browser/tab-control";
 import { useLayoutEffect, useReducer, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
@@ -31,41 +32,17 @@ export function ScSubTotalDialogHost({
 
   if (request.kind === "confirm") {
     return (
-      <div
-        role="alertdialog"
-        aria-label="Delete data?"
-        aria-modal="true"
-        data-office-modal="true"
-        className="office-dialog-panel fixed left-1/2 top-1/2 z-[60] w-[24rem] -translate-x-1/2 -translate-y-1/2"
-        onKeyDown={
-          /** Treats Escape as the original negative response. @param event - Keyboard event. @returns Nothing. */
-          (event) => {
-            if (event.key !== "Escape") return;
-            event.stopPropagation();
-            event.preventDefault();
-            cancel();
-          }
+      <ScSheetQuestionDlg
+        title="Vite Office Calc"
+        label="Delete data?"
+        message="Delete data?"
+        defaultNo
+        onCancel={cancel}
+        onAccept={
+          /** Confirms deletion of extra cell data. @returns Nothing. */ () =>
+            workflow.dialogs.Complete(id, true)
         }
-      >
-        <DialogHeader title="Calc" onClose={cancel} />
-        <p className="px-6 py-4">Delete data?</p>
-        <div className="office-dialog-actions">
-          <button type="button" className="office-dialog-secondary" onClick={cancel}>
-            No
-          </button>
-          <button
-            type="button"
-            className="office-dialog-primary"
-            autoFocus
-            onClick={
-              /** Accepts the original data removal. @returns Nothing. */ () =>
-                workflow.dialogs.Complete(id, true)
-            }
-          >
-            Yes
-          </button>
-        </div>
-      </div>
+      />
     );
   }
 

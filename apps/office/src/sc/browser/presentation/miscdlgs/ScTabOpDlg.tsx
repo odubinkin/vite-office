@@ -197,6 +197,7 @@ export function ScTabOpDlg({
       </form>
       {warning && (
         <ScWarningDlg
+          kind="error"
           title={title}
           message={warning.message}
           showCancel

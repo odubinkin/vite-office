@@ -254,7 +254,7 @@ it("validates an invalid reference and keeps rejected link parameters as in Libr
   const doc = session.controller.shell.GetDocument();
   const dialog = open(session);
   add(dialog, "$Unknown.$A$1:$A$2");
-  const warning = within(dialog.getByRole("alertdialog", { name: "Invalid sheet reference." }));
+  const warning = within(screen.getByRole("alertdialog", { name: "Invalid sheet reference." }));
   fireEvent.click(warning.getByRole("button", { name: "OK" }));
   add(dialog, "$Sheet1.$A$1:$A$2");
   options(dialog, "Link to source data");

@@ -8,11 +8,13 @@ import { DialogHeader } from "../../../framework/browser/presentation/DialogHead
 export function ScSheetQuestionDlg({
   title,
   message,
+  label = title,
   defaultNo = false,
   onAccept,
   onCancel,
 }: {
   readonly title: string;
+  readonly label?: string;
   readonly message: string;
   readonly defaultNo?: boolean;
   readonly onAccept: () => void;
@@ -28,7 +30,7 @@ export function ScSheetQuestionDlg({
       {...handlers}
       className="office-dialog-panel office-sheet-question fixed left-1/2 z-[60] w-[26rem]"
       role="alertdialog"
-      aria-label={title}
+      aria-label={label}
       aria-describedby={messageId}
       aria-modal="true"
       data-office-modal-panel="true"

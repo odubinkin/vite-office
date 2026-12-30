@@ -1,25 +1,54 @@
 /** @fileoverview Calc validation warning shared by sheet and reference editors. */
 import { useId } from "react";
-import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import { useMessageActions } from "./useMessageActions";
+import warningImage from "../../../icon-themes/colibre_svg/vcl/res/warningbox.svg";
+import errorImage from "../../../icon-themes/colibre_svg/vcl/res/errorbox.svg";
+import infoImage from "../../../icon-themes/colibre_svg/vcl/res/infobox.svg";
+const images = { warning: warningImage, error: errorImage, info: infoImage };
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Displays a modal VCL warning. @param props - Caption, message and continuation. @returns Warning dialog. */
 export function ScWarningDlg({
   title,
   message,
+  kind = "warning",
+  label = title,
   onDismiss,
   showCancel = false,
 }: {
   readonly title: string;
+  readonly kind?: keyof typeof images;
+  readonly label?: string;
   readonly message: string;
   readonly showCancel?: boolean;
   readonly onDismiss: () => void;
 }): React.JSX.Element {
   const description = useId();
-  const { handlers, heldCancel } = useDialogButtonKeys(onDismiss);
+  const { handlers, heldCancel, caption, buttonClass, actions } = useMessageActions(
+    onDismiss,
+    showCancel,
+  );
   return (
     <form
       {...handlers}
+      onKeyDownCapture={
+        /** Without a Cancel button VCL closes on Escape press unless disarming a held response. @param event - Dialog key. @returns Nothing. */
+        (event) => {
+          if (
+            !showCancel &&
+            heldCancel === undefined &&
+            event.key === "Escape" &&
+            !event.nativeEvent.isComposing &&
+            !event.defaultPrevented
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) onDismiss();
+            return;
+          }
+          handlers.onKeyDownCapture(event);
+        }
+      }
       onSubmit={
         /** Returns control to the caller of the warning. @param event - Warning response. @returns Nothing. */
         (event) => {
@@ -27,9 +56,9 @@ export function ScWarningDlg({
           onDismiss();
         }
       }
-      className="office-dialog-panel fixed left-1/2 top-1/3 z-[62] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
+      className="office-dialog-panel office-sheet-question fixed left-1/2 z-[72] w-[26rem]"
       role="alertdialog"
-      aria-label={title}
+      aria-label={label}
       aria-describedby={description}
       aria-modal="true"
       data-office-modal-panel="true"
@@ -37,28 +66,35 @@ export function ScWarningDlg({
       <DialogHeader title={title} onClose={onDismiss} />
       <p
         id={description}
-        className="office-dialog-content whitespace-pre-wrap text-sm [overflow-wrap:anywhere]"
+        style={{ columnGap: 12 }}
+        className="office-dialog-content grid-cols-[auto_minmax(0,1fr)] whitespace-pre-wrap text-sm [overflow-wrap:anywhere]"
       >
-        {message}
+        <img src={images[kind]} width={32} height={32} alt="" />
+        <span>{message}</span>
       </p>
-      <div className="office-dialog-actions">
+      <div className="office-dialog-actions" {...actions}>
         <button
-          type="submit"
+          type={showCancel ? "button" : "submit"}
+          onClick={showCancel ? onDismiss : undefined}
           value="accept"
-          autoFocus
-          className="office-dialog-primary data-[held=true]:brightness-90"
+          autoFocus={!showCancel}
+          aria-label="OK"
+          aria-keyshortcuts="Alt+O"
+          className={buttonClass(false)}
           data-held={heldCancel === false}
         >
-          OK
+          {caption("OK", "O")}
         </button>
         {showCancel && (
           <button
-            type="button"
-            className="office-dialog-secondary data-[held=true]:brightness-90"
+            type="submit"
+            autoFocus
+            aria-label="Cancel"
+            aria-keyshortcuts="Alt+C"
+            className={buttonClass(true)}
             data-held={heldCancel}
-            onClick={onDismiss}
           >
-            Cancel
+            {caption("Cancel", "C")}
           </button>
         )}
       </div>
