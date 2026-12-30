@@ -3512,3 +3512,95 @@ test("Calc sort range warning isolates selection choices and cancels a held sort
   await expect(grid.getByRole("gridcell", { name: "A1 1", exact: true })).toBeVisible();
   await expect(grid.getByRole("gridcell", { name: "B1 31", exact: true })).toBeVisible();
 });
+
+test("Calc Hyperlink keeps the query preference visible after cancellation", /** Checks the module preference against actual URL changes and committed text. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const dialog = page.getByRole("dialog", { name: "Hyperlink" });
+  const remove = dialog.getByRole("checkbox", { name: "Remove query string" });
+  const link = dialog.getByRole("textbox", { name: "Link", exact: true });
+  await grid.press("Control+k");
+  await remove.check();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await grid.press("Control+k");
+  await expect(remove).toBeChecked({ timeout: 1500 });
+  await link.fill("https://example.test/path?x#mark");
+  await expect(link).toHaveValue("https://example.test/path#mark");
+  await page.keyboard.press("Alt+q");
+  await expect(remove).not.toBeChecked();
+  await page.keyboard.press("Alt+x");
+  const text = dialog.getByRole("textbox", { name: "Text", exact: true });
+  await expect(text).toBeFocused();
+  await text.fill("Example");
+  await page.keyboard.down("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Alt+o");
+  await expect(dialog).toBeHidden();
+  const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(grid.getByRole("gridcell", { name: "A1 Example", exact: true })).toHaveText(
+    "Example",
+  );
+});
+
+test("Calc Hyperlink keeps page drafts and controls accessible on short screens", /** Exercises the real page rail, response keys and scrollable settings. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 390 });
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Hyperlink" });
+  const link = dialog.getByRole("textbox", { name: "Link", exact: true });
+  await expect(link).toBeFocused();
+  await link.fill("https://example.test/");
+  const frame = dialog.getByLabel("Frame", { exact: true });
+  await frame.focus();
+  await expect(frame).toBeInViewport({ timeout: 1500 });
+  await page.keyboard.press("Control+PageDown");
+  const mail = dialog.getByRole("tab", { name: "Mail" });
+  await expect(mail).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  const recipient = dialog.getByLabel("Recipient");
+  await expect(recipient).toBeFocused();
+  await recipient.fill("calc@example.test");
+  await page.keyboard.press("Alt+s");
+  await expect(dialog.getByLabel("Subject")).toBeFocused();
+  await page.keyboard.press("Control+Tab");
+  const doc = dialog.getByRole("tab", { name: "Document" });
+  await expect(doc).toBeFocused();
+  await page.keyboard.press("Alt+e");
+  await expect(dialog.getByLabel("Target", { exact: true })).toBeFocused();
+  await page.keyboard.press("Control+Shift+Tab");
+  await expect(recipient).toHaveValue("calc@example.test");
+  await page.keyboard.press("ArrowLeft");
+  const internet = dialog.getByRole("tab", { name: "Internet" });
+  await expect(internet).toBeFocused();
+  await expect(link).toHaveValue("https://example.test/");
+  await page.keyboard.press("Shift+Tab");
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await expect(ok).toBeFocused();
+  await expect(ok).toBeInViewport();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  await expect(internet).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(dialog.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+  await page.keyboard.press("ArrowDown");
+  await expect(mail).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(internet).toBeFocused();
+  await page.keyboard.down("Escape");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.up("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(grid).toBeFocused();
+});

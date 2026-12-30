@@ -228,7 +228,7 @@ async function clickPopup(name: string): Promise<void> {
 it("follows the clicked worksheet field only with the hyperlink modifier", /** Exercises current-document target resolution and native grid mouse behavior. @returns Completion. */ async () => {
   const controller = mount();
   openDialog();
-  fireEvent.click(dialog().getByRole("button", { name: "Document" }));
+  fireEvent.click(dialog().getByRole("tab", { name: "Document" }));
   fireEvent.change(dialog().getByRole("textbox", { name: "Target" }), { target: { value: "C3" } });
   fireEvent.change(dialog().getByRole("textbox", { name: "Text" }), { target: { value: "Jump" } });
   await act(
@@ -265,7 +265,7 @@ it("keeps the displayed draft in sync when a browser caret falls inside a native
 it("creates a Mail destination and restores its recipient and subject", /** Exercises the native mail-page URL and reopen behavior. @returns Completion. */ async () => {
   mount();
   openDialog();
-  fireEvent.click(dialog().getByRole("button", { name: "Mail" }));
+  fireEvent.click(dialog().getByRole("tab", { name: "Mail" }));
   fireEvent.change(dialog().getByRole("textbox", { name: "Recipient" }), {
     target: { value: "calc@example.test" },
   });
@@ -280,7 +280,8 @@ it("creates a Mail destination and restores its recipient and subject", /** Exer
   select("A2");
   select("A1");
   openDialog();
-  expect(dialog().getByRole("button", { name: "Mail" })).toHaveAttribute("aria-pressed", "true");
+  expect(dialog().getByRole("tab", { name: "Mail" })).toHaveAttribute("aria-selected", "true");
+  expect(dialog().getByRole("textbox", { name: "Recipient" })).toHaveFocus();
   expect(dialog().getByRole("textbox", { name: "Recipient" })).toHaveValue("calc@example.test");
   expect(dialog().getByRole("textbox", { name: "Subject" })).toHaveValue("Cell link");
   fireEvent.click(dialog().getByRole("button", { name: "Cancel" }));
