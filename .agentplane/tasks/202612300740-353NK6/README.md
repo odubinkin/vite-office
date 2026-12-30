@@ -1,10 +1,11 @@
 ---
 id: "202612300740-353NK6"
 title: "Audit Writer table dialog focus and viewport restoration on later pages"
-status: "DOING"
+result_summary: "Preserve Writer table drafts and restore dialog keyboard focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "60eccfb4a50effbc86c284d2878d18bc9175cecf"
   findings:
     - "Passed 31 Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "60eccfb4a50effbc86c284d2878d18bc9175cecf"
+  message: "🐛 353NK6 code: Preserve Writer table drafts and restore dialog keyboard focus"
 comments:
   -
     author: "CODER"
     body: "Start: Verify table properties focus, page resets and return to the Writer canvas."
+  -
+    author: "CODER"
+    body: "Verified: Passed 31 Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 31 Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T07:56:31.419Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 31 Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T07:51:46.502Z"
+doc_updated_at: "2026-12-30T07:56:31.421Z"
 doc_updated_by: "CODER"
 description: "Trace existing table dialog cancellation, execution and subsequent editing on scrolled pages. Compare with Writer and VCL and fix confirmed focus or scroll mismatches."
 sections:
