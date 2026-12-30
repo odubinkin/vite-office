@@ -2050,6 +2050,11 @@ test("Calc sheet name and position follow insertion shortcuts and count changes"
   await expect(dialog.getByRole("radio", { name: "After current sheet" })).toBeChecked({
     timeout: 1500,
   });
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(dialog.getByRole("radio", { name: "Before current sheet" })).toBeChecked();
+  await expect(dialog.getByRole("radio", { name: "New sheet" })).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.getByRole("radio", { name: "After current sheet" })).toBeChecked();
   await page.keyboard.press("Alt+o");
   await expect(count).toBeFocused();
   await page.keyboard.press("ArrowUp");
@@ -2437,6 +2442,68 @@ test("Calc delete contents modified group arrows reveal options without toggling
   await expect(all).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+});
+
+test("Calc radio travel wraps across the insertion choices and applies the selected column count", /** Checks modified arrows and keyboard acceptance through a reversible sheet edit. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1\b/ }).click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Enter");
+  const first = grid.getByRole("gridcell", { name: "A1 Keep", exact: true });
+  await first.click();
+  await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Insert Cells/u }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Cells" });
+  const down = dialog.getByRole("radio", { name: "Shift cells down" });
+  const columns = dialog.getByRole("radio", { name: "Entire column" });
+  await page.keyboard.press("Alt+d");
+  await expect(down).toBeFocused();
+  await page.keyboard.press("Control+ArrowUp");
+  await expect(columns).toBeChecked({ timeout: 1200 });
+  await expect(columns).toBeFocused();
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(down).toBeChecked({ timeout: 1200 });
+  await page.keyboard.press("Control+Shift+ArrowLeft");
+  await expect(columns).toBeChecked({ timeout: 1200 });
+  await page.keyboard.press("Tab");
+  const count = dialog.getByRole("spinbutton", { name: "Number of columns" });
+  await expect(count).toBeFocused();
+  await count.fill("2");
+  await count.press("Enter");
+  await expect(grid.getByRole("gridcell", { name: "C1 Keep", exact: true })).toBeVisible({
+    timeout: 2000,
+  });
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("Control+z");
+  await expect(first).toBeVisible();
+});
+
+test("Calc radio travel skips disabled directions during disjoint cell deletion", /** Checks wraparound between the remaining choices and cancellation. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A2\b/ }).click();
+  const other = grid.getByRole("gridcell", { name: /^A4\b/ });
+  await other.click({ modifiers: ["ControlOrMeta"] });
+  await other.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Delete…", exact: true }).click({ timeout: 2000 });
+  const dialog = page.getByRole("dialog", { name: "Delete Cells" });
+  const choices = dialog.getByRole("radio");
+  await expect(choices.nth(0)).toBeDisabled({ timeout: 1400 });
+  await expect(choices.nth(1)).toBeDisabled();
+  await page.keyboard.press("Alt+c");
+  await expect(choices.nth(3)).toBeFocused();
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(choices.nth(2)).toBeChecked({ timeout: 1200 });
+  await expect(choices.nth(2)).toBeFocused();
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(choices.nth(3)).toBeChecked({ timeout: 1200 });
   await page.keyboard.press("Escape");
   await expect(grid).toBeFocused();
 });

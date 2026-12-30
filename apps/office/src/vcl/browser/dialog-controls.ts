@@ -71,7 +71,7 @@ export function handleDialogMnemonic(event: KeyboardEvent<HTMLElement>): void {
 export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): void {
   if (event.defaultPrevented || event.nativeEvent.isComposing) return;
   // ImplDlgCtrl checks the arrow code before mnemonic dispatch. Keep
-  // modified navigation in checkbox and response groups, leaving editing
+  // modified navigation in radio, checkbox and response groups, leaving editing
   // shortcuts to controls that own their own cursor.
   if (!event.key.startsWith("Arrow")) {
     if (event.altKey) return handleDialogMnemonic(event);
@@ -79,7 +79,37 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   }
   const form = event.currentTarget;
   const target = event.target;
-  const controls = dialogControls(form).filter(
+  const step =
+    event.key === "ArrowLeft" || event.key === "ArrowUp"
+      ? -1
+      : event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : 0;
+  const enabled = dialogControls(form);
+  // VCL nextInGroup wraps radio travel before Tab collapses the group to one stop.
+  if (step && target instanceof HTMLInputElement && target.type === "radio" && target.name) {
+    const group = enabled.filter(
+      /** Finds visible options owned by this radio group. @param control - Enabled widget. @returns Whether arrows can select it. */
+      (control): control is HTMLInputElement =>
+        control instanceof HTMLInputElement &&
+        control.type === "radio" &&
+        control.name === target.name &&
+        control.form === target.form &&
+        !control.closest("[hidden], [inert]") &&
+        control.checkVisibility?.({ visibilityProperty: true }) !== false,
+    );
+    const current = group.indexOf(target);
+    if (current < 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const option = group[(current + step + group.length) % group.length];
+    if (option) {
+      focusDialogControl(option);
+      if (!option.checked) option.click();
+    }
+    return;
+  }
+  const controls = enabled.filter(
     /** Tab enters a named radio group at its selection, while mnemonics can select any choice. @param control - Enabled widget. @returns Whether this key can reach it. */
     (control) =>
       !(control instanceof HTMLInputElement) ||
@@ -109,12 +139,6 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
       (target instanceof HTMLInputElement && target.type !== "checkbox")
     )
       return;
-    const step =
-      event.key === "ArrowLeft" || event.key === "ArrowUp"
-        ? -1
-        : event.key === "ArrowRight" || event.key === "ArrowDown"
-          ? 1
-          : 0;
     if (!step) return;
     const sibling = controls[index + step];
     const group = 'fieldset, [role="group"], .office-dialog-actions';
