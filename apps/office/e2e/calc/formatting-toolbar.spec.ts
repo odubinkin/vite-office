@@ -313,3 +313,37 @@ for (const accept of [false, true]) {
     });
   });
 }
+
+test("Calc retains the last rich selection when focus moves immediately to Font Size", /** Moves focus before the browser delivers selectionchange. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await cell.click();
+  await page.getByRole("button", { name: "Wrap Text", exact: true }).click();
+  await page.keyboard.press("F2");
+  await page.keyboard.type("abc def ghi Z");
+  const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+  const size = page.getByRole("combobox", { name: "Font Size", exact: true });
+  await editor.evaluate(
+    /** Changes selection and focus in the same browser task. @param el - Rich editor. @returns Nothing. */ (
+      el,
+    ) => {
+      const selection = window.getSelection();
+      const field = document.querySelector<HTMLInputElement>('input[aria-label="Font Size"]');
+      if (!selection || !field) throw Error("Missing selection or font size");
+      selection.selectAllChildren(el);
+      selection.collapseToEnd();
+      selection.modify("extend", "backward", "character");
+      field.focus();
+    },
+  );
+  await expect(size).toBeFocused();
+  await size.fill("32");
+  await size.press("Enter");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("Enter");
+  const glyph = cell.getByText("Z", { exact: true });
+  await expect(glyph).toBeVisible({ timeout: 2000 });
+  expect((await glyph.boundingBox())?.height).toBeGreaterThan(32);
+});

@@ -177,7 +177,7 @@ export function CalcWorkbench({
     validityAlert !== undefined;
   const root = useRef<HTMLElement>(null),
     previousModal = useRef(modal || referenceOpen),
-    browserTopFocus = useRef(false),
+    preserveInputFocus = useRef(false),
     editPoint = useRef<readonly [number, number] | null>(null),
     restoredViewport = useRef(false);
   const view = controller.viewData,
@@ -245,8 +245,8 @@ export function CalcWorkbench({
   );
   useLayoutEffect(
     /** Projects native selection requests after controlled text renders. Actual browser focus owns its initial caret/selection,as ScTextWnd GetFocus delegates to the edit view without moving it. @returns Nothing. */ () => {
-      const preserveBrowserSelection = browserTopFocus.current;
-      browserTopFocus.current = false;
+      const preserveBrowserSelection = preserveInputFocus.current;
+      preserveInputFocus.current = false;
       const point = editPoint.current;
       editPoint.current = null;
       if (controller.mode !== ScInputMode.SC_INPUT_NONE && !preserveBrowserSelection) {
@@ -484,6 +484,28 @@ export function CalcWorkbench({
         modal || referenceOpen,
       )}
       ref={root}
+      onBlurCapture={
+        /** Capture the final rich selection before the queued selectionchange loses its active editor. @param event - Departing edit view. @returns Nothing. */
+        (event) => {
+          const editor = event.target;
+          if (
+            !editor.matches("[contenteditable][data-office-retain-editor-focus]") ||
+            editor.dataset.calcComposing ||
+            !controller.inputHandler.IsInputMode() ||
+            controller.inputHandler.IsTopMode() ||
+            editor.textContent !== controller.Input()
+          )
+            return;
+          const range = readSelection(editor, true);
+          if (
+            !range ||
+            (range[0] === controller.inputSelection[0] && range[1] === controller.inputSelection[1])
+          )
+            return;
+          preserveInputFocus.current = true;
+          controller.SetInputSelection(...range);
+        }
+      }
       aria-label="Calc workspace"
       className="flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden bg-slate-100"
     >
@@ -592,7 +614,7 @@ export function CalcWorkbench({
                 event,
               ) => {
                 if (controller.mode !== ScInputMode.SC_INPUT_TOP) {
-                  browserTopFocus.current =
+                  preserveInputFocus.current =
                     event.currentTarget === event.currentTarget.ownerDocument.activeElement;
                   controller.StartInput(ScInputMode.SC_INPUT_TOP);
                 }

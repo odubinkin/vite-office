@@ -37,7 +37,11 @@ export function GetCharacterState(
   format: CalcCharacterFormat,
 ): boolean | undefined {
   const edit = GetEditSelection.call(this);
-  if (!edit) return new ScFormatShell(this.viewData, this.shell).GetCharacterState(format);
+  if (!edit)
+    return new ScFormatShell(this.viewData, this.shell).GetCharacterState(
+      format,
+      format === "underline" ? undefined : getCalcSelectionScriptType(this.viewData),
+    );
   const script =
     format !== "underline" && !edit.input.GetEditEngine() ? getCalcEditScriptType(edit) : undefined;
   return GetEditEmphasis(edit, format, script);

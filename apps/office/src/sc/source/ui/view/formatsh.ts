@@ -1,4 +1,5 @@
 /** @fileoverview Consumed ScFormatShell font/color/alignment operations through native script sets,merged selection patterns and attribute history;rich-edit,dialog and device layout services remain unported. */
+import { SID_ATTR_CHAR_POSTURE, SID_ATTR_CHAR_WEIGHT } from "../../../../editeng/inc/editids";
 import { ExecuteNumFormat, GetNumFormatState } from "./formatsh.numformat";
 import type { ScDocumentPool } from "../../core/data/docpool";
 import { SvxShadowedItem, SvxCharReliefItem } from "../../../../editeng/source/items/textitem";
@@ -470,9 +471,19 @@ export class ScFormatShell {
       ? set.Get(which)
       : undefined;
   }
-  /** Reads source Latin attribute state used by the current plain-cell toolbar; script-aware rich input remains unported. @param format - Character slot. @returns Boolean state or mixed. */
-  GetCharacterState(format: CalcCharacterFormat): boolean | undefined {
-    const item = this.SelectionItem(format === "bold" ? 102 : format === "italic" ? 103 : 104);
+  /** Reads weight and posture for the selection scripts and the shared underline item. @param format - Character slot. @param script - Selected scripts for weight and posture. @returns Boolean state or mixed. */
+  GetCharacterState(
+    format: CalcCharacterFormat,
+    script: SvtScriptType = SvtScriptType.LATIN,
+  ): boolean | undefined {
+    const item =
+      format === "underline"
+        ? this.SelectionItem(104)
+        : SvxScriptSetItem.GetItemOfScript(
+            format === "bold" ? SID_ATTR_CHAR_WEIGHT : SID_ATTR_CHAR_POSTURE,
+            this.SelectionPattern().GetItemSet(),
+            script,
+          );
     if (!item) return undefined;
     if (format === "bold") return (item as SvxWeightItem).GetBoolValue();
     if (format === "italic")
@@ -567,7 +578,7 @@ export class ScFormatShell {
     const doc = this.shell.GetDocument(),
       delta = new ScPatternAttr(doc.getCellAttributeHelper());
     if (format === "bold" || format === "italic") {
-      const slot = format === "bold" ? 10009 : 10008,
+      const slot = format === "bold" ? SID_ATTR_CHAR_WEIGHT : SID_ATTR_CHAR_POSTURE,
         scripts = SvtScriptType.LATIN | SvtScriptType.ASIAN | SvtScriptType.COMPLEX,
         old = SvxScriptSetItem.GetItemOfScript(slot, this.SelectionPattern().GetItemSet(), scripts),
         set = new SvxScriptSetItem(slot, doc.GetPool() as ScDocumentPool);
