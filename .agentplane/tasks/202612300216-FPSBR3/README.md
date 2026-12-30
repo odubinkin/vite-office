@@ -1,10 +1,11 @@
 ---
 id: "202612300216-FPSBR3"
 title: "Audit remaining Office dialog surfaces and action layouts"
-status: "DOING"
+result_summary: "Keep Calc and Writer dialog controls visible with enlarged text"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "174b1e6a202a068c5e45060ba56cf576e56c1d63"
   findings:
     - "Passed 13 targeted Chrome layout scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "174b1e6a202a068c5e45060ba56cf576e56c1d63"
+  message: "🐛 FPSBR3 code: Keep Calc and Writer dialog controls visible with enlarged text"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect existing dialog surfaces and actions in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 targeted Chrome layout scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 targeted Chrome layout scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:22:05.408Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 targeted Chrome layout scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:21:12.873Z"
+doc_updated_at: "2026-12-30T02:22:05.409Z"
 doc_updated_by: "CODER"
 description: "Recheck connected Calc and Writer dialog backgrounds and controls against shared application styles, correct confirmed layout regressions and guard them in Chrome. Exclude open and save."
 sections:
