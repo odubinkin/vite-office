@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300237-HN4YV0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:42:37.593Z",
+  "verdict": "pass",
+  "summary": "Draw the VCL More indicator consistently in Writer and Calc menu bars",
+  "evaluated_sha": "82790023cbf98a5e6cc1d6bf4dc991c40123ede4",
+  "blueprint_digest": "c54c320235e2cbe2278785d183b96eedf52a9f024ec8054cac293351703b61ed",
+  "findings": [
+    "Passed 95 targeted unit tests, 30 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300237-HN4YV0/README.md",
+    "82790023cbf98a5e6cc1d6bf4dc991c40123ede4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
