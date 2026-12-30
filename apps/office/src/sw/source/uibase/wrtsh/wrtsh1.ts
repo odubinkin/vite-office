@@ -92,7 +92,8 @@ import { MoveShellMargin } from "./move";
 export type { WriterParagraphIndentValue } from "./wrtsh-editing";
 /** Finds formatting commands that end with SCROLLWIN even when the caret and text stay fixed. Table border drags keep the view locked. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
 function formattingRevealsCursor(action: SfxUndoAction<SwUndoRedoContext>): boolean {
-  if (action instanceof SwUndoParagraphItem) return true;
+  // A hyperlink can change only the hints, preserving text, point and mark.
+  if (action instanceof SwUndoAttr || action instanceof SwUndoParagraphItem) return true;
   if (action instanceof SwUndoAttrTable) return action.frameCommand;
   if (action instanceof SwUndoTableNumFormat) return action.explicitFormat;
   if (action instanceof SfxListUndoAction) {
@@ -1059,8 +1060,7 @@ export class SwWrtShell extends SwFEShell {
         if (changed) {
           // SwWrtShell::Do ends the action even when replaying word formatting
           // leaves the character position unchanged and has no mark to reveal.
-          if (action instanceof SwUndoAttr || formattingRevealsCursor(action))
-            ++this.cursorRevealRevision;
+          if (formattingRevealsCursor(action)) ++this.cursorRevealRevision;
           ++this.historyRevision;
           this.NotifySelection();
         }

@@ -528,6 +528,45 @@ for (const target of ["body", "table"] as const) {
     return { body, line, scrollAway };
   }
 
+  test(`Writer follows hyperlink formatting in the ${target} only after acceptance`, /** Checks link edits without changing text or the selected range. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const hyperlink = page.getByRole("button", { name: "Hyperlink", exact: true });
+    const link = line.getByRole("link", { name: "line", exact: true });
+    const url = page.getByRole("textbox", { name: "URL", exact: true });
+    const first = "https://example.test/first",
+      second = "https://example.test/second";
+    for (const address of [undefined, first, second]) {
+      await scrollAway();
+      await hyperlink.click();
+      await url.fill(address ?? first);
+      await page.getByRole("button", { name: address ? "Apply" : "Cancel", exact: true }).click();
+      await expect(body).toBeFocused({ timeout: 2500 });
+      if (!address) {
+        await expect(link).toHaveCount(0);
+        await expect(line).not.toBeInViewport();
+        continue;
+      }
+      await expect(link).toHaveAttribute("href", address);
+      await expect(line).toBeInViewport({ timeout: 2500 });
+      expect(await page.evaluate(() => getSelection()?.toString())).toBe("line");
+    }
+    for (const [command, address] of [
+      ["Undo", first],
+      ["Redo", second],
+    ] as const) {
+      await scrollAway();
+      await page.getByRole("button", { name: command, exact: true }).click();
+      await expect(link).toHaveAttribute("href", address);
+      await expect(line).toBeInViewport({ timeout: 2500 });
+      await expect(body).toBeFocused();
+    }
+    await page.keyboard.type("X");
+    await expect(line).toHaveText("Last X");
+  });
+
   test(`Writer resumes ${target} editing after Character on a later page`, /** Checks both dismissal paths and the original selected range. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
     page,
   }) => {

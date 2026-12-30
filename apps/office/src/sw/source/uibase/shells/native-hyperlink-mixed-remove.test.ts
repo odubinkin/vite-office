@@ -164,7 +164,9 @@ it("resets original marked body/cell ring without destroying it during initial e
   p.Dispose();
   m.Dispose();
   try {
+    const reveal = f.shell.GetCursorRevealRevision();
     expect(execute(f).status).toBe("executed");
+    expect(f.shell.GetCursorRevealRevision()).toBe(reveal + 1);
     expect(root.GetNext()).toBe(other);
     expect([...root.GetRingContainer()]).toHaveLength(2);
     for (const n of [f.node, cell]) {
@@ -182,8 +184,10 @@ it("resets original marked body/cell ring without destroying it during initial e
     }
     expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
     expect(f.shell.Undo()).toBe(true);
+    expect(f.shell.GetCursorRevealRevision()).toBe(reveal + 2);
     for (const n of [f.node, cell]) expect(n.GetTextAttrAt(1, RES_TXTATR_INETFMT)).toBeDefined();
     expect(f.shell.Redo()).toBe(true);
+    expect(f.shell.GetCursorRevealRevision()).toBe(reveal + 3);
     for (const n of [f.node, cell]) expect(n.GetTextAttrAt(1, RES_TXTATR_INETFMT)).toBeUndefined();
   } finally {
     other.Dispose();
