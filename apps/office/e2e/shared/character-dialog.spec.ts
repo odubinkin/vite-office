@@ -112,3 +112,61 @@ for (const app of ["calc", "writer"] as const) {
     },
   );
 }
+
+for (const app of ["writer", "calc"] as const) {
+  test(
+    app + " compact formatting keeps tabs, fields and actions visible",
+    /** Exercises top-level formatting pages at enlarged text sizes. @param fixtures - Browser fixtures. @param fixtures.page - Office workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/" + app);
+      if (app === "writer") {
+        await page.locator("[data-writer-paragraph-id]").first().click();
+        await openBrowserMenu(page, "Format");
+        await page.getByRole("menuitem", { name: "Character…", exact: true }).click();
+      } else {
+        await page.getByRole("menuitem", { name: "Format", exact: true }).click();
+        await page.getByRole("menuitem", { name: /^Format Cells/ }).click();
+      }
+      const dialog = page.getByRole("dialog", {
+        name: app === "writer" ? "Character" : "Format Cells",
+        exact: true,
+      });
+      const panel = app === "writer" ? dialog : dialog.locator("form[data-office-modal-panel]");
+      const tabs = panel.getByRole("tablist").first().getByRole("tab");
+      await tabs.first().focus();
+      await page.setViewportSize({ width: 360, height: 320 });
+      await page.addStyleTag({ content: "html { font-size: 20px; }" });
+      const footer = panel.locator(".writer-dialog-actions,.office-dialog-actions").last();
+      const count = await tabs.count();
+      expect(count).toBeGreaterThanOrEqual(3);
+      for (let index = 0; index < count; ++index) {
+        const tab = tabs.nth(index);
+        await expect(tab).toBeFocused({ timeout: 1500 });
+        await expect(tab).toBeInViewport({ ratio: 1, timeout: 1500 });
+        await expect(footer).toBeInViewport({ ratio: 1, timeout: 1500 });
+        const content = panel.getByRole("tabpanel").first();
+        const control = content
+          .locator("input:visible,select:visible,button:visible,textarea:visible")
+          .last();
+        await control.evaluate(
+          (element) => element.scrollIntoView({ block: "center", inline: "nearest" }),
+          undefined,
+          { timeout: 2000 },
+        );
+        await expect(control).toBeInViewport({ ratio: 1, timeout: 1500 });
+        await expect(footer).toBeInViewport({ ratio: 1, timeout: 1500 });
+        await page.keyboard.press("ArrowRight");
+      }
+      await expect(tabs.first()).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
+      await expect(tabs.last()).toBeFocused();
+      await expect(tabs.last()).toBeInViewport({ ratio: 1, timeout: 1500 });
+      await page.keyboard.press("Home");
+      await expect(tabs.first()).toBeFocused();
+      await expect(tabs.first()).toBeInViewport({ ratio: 1, timeout: 1500 });
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    },
+  );
+}

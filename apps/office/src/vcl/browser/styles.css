@@ -392,6 +392,7 @@ body:has([aria-label="Writer workspace"]) {
   }
 
   .office-dialog-panel,
+  .office-dialog-panel > .office-dialog-form:has(> [role="tablist"]),
   :is([data-office-modal-panel], [data-writer-modal-panel]):has(
     > :is(.office-dialog-actions, .writer-dialog-actions)
   ) {
@@ -421,6 +422,21 @@ body:has([aria-label="Writer workspace"]) {
     & > :is(.office-dialog-content, .writer-dialog-content) > fieldset {
       padding: 0.5rem;
     }
+  }
+}
+
+/* Leave space for the focus outline when scrolling a tab to either edge. */
+.office-dialog-form > [role="tablist"] {
+  scroll-padding-inline: 0.5rem;
+}
+
+/* Keep one row of formatting tabs above the scrollable page on short screens. */
+@media (max-height: 420px) {
+  .office-dialog-form > [role="tablist"]:not([aria-orientation="vertical"]) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 0.25rem 0.5rem;
   }
 }
 

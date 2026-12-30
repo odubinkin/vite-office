@@ -45,6 +45,9 @@ export function handleTabControlKey(
   event.stopPropagation();
   // Match pointer activation so validation can redirect focus to an invalid field.
   next.focus();
+  // Browsers can leave a partially visible tab clipped after focus moves.
+  if (list.scrollWidth > list.clientWidth || list.scrollHeight > list.clientHeight)
+    next.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   next.click();
 }
 
