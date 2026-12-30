@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300537-WV6FCQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:42:12.453Z",
+  "verdict": "pass",
+  "summary": "Restore Calc iteration and decimal spin controls with VCL boundary keys",
+  "evaluated_sha": "5a97d09aa231197732e2861b83f8faa3c3f14c01",
+  "blueprint_digest": "f0c54bea7a602d61b681775e76ea23ec20b5a10394473f23036548f5f48a72a8",
+  "findings": [
+    "Passed 63 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300537-WV6FCQ/README.md",
+    "5a97d09aa231197732e2861b83f8faa3c3f14c01"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
