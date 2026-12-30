@@ -402,3 +402,51 @@ test("Calc clips formula references to each row and column crossing a merge", /*
   await page.keyboard.press("Escape");
   await expect(name).toHaveValue("F6");
 });
+
+for (const rtl of [false, true])
+  test(`Calc keeps the range finder active on repeated presses over a merged reference rtl=${rtl}`, /** Repeats a grip press and resizes the existing formula. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    if (rtl) {
+      await page
+        .getByRole("tablist", { name: "Sheets" })
+        .getByRole("tab")
+        .first()
+        .click({ button: "right" });
+      await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+      await expect(grid).toHaveAttribute("dir", "rtl");
+    }
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    const line = page.getByRole("textbox", { name: "Input line" });
+    await name.fill("C3:D4");
+    await name.press("Enter");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    await grid.getByRole("gridcell", { name: "F6", exact: true }).click();
+    await line.fill("=SUM(C3)+A1");
+    await line.press("Enter");
+    await page.keyboard.press("ArrowUp");
+    await line.click();
+    const frame = page.locator('[data-calc-range-finder="0"]');
+    await expect(frame).toBeVisible();
+    const grip = await grid.getByRole("gridcell", { name: "C3", exact: true }).boundingBox();
+    const target = await grid.getByRole("gridcell", { name: "E5", exact: true }).boundingBox();
+    if (!grip || !target) throw Error("Missing range finder or target cell");
+    const x = rtl ? grip.x : grip.x + grip.width - 1,
+      y = grip.y + grip.height - 2;
+    await page.mouse.move(x, y);
+    await expect(grid).toHaveCSS("cursor", "crosshair", { timeout: 1500 });
+    await page.mouse.dblclick(x, y);
+    await expect(line).toBeFocused({ timeout: 1500 });
+    await expect(line).toHaveValue("=SUM(C3)+A1");
+    await expect(frame).toBeVisible();
+    await page.mouse.down({ clickCount: 3 });
+    await page.mouse.move(
+      rtl ? target.x : target.x + target.width / 2,
+      target.y + target.height / 2,
+    );
+    await page.mouse.up({ clickCount: 3 });
+    await expect(line).toHaveValue("=SUM(C3:E5)+A1", { timeout: 1500 });
+    await expect(line).toBeFocused();
+  });

@@ -22,6 +22,12 @@ export interface ScRangeFinderBindings {
 
 const SCROLL_INTERVAL = 10;
 
+/** Maps the physical mouse pixel used by GetPosFromPixel into grid edge coordinates. @param grid - Worksheet. @param pointer - Client position. @returns Pointer for hit testing and captured movement. */
+function rangeFinderPixel(grid: HTMLDivElement, pointer: CalcGridClientPoint): CalcGridClientPoint {
+  // Calc mirrors a pixel at width - 1 - x. The shared grid geometry mirrors edges at width - x.
+  return grid.dir === "rtl" ? { clientX: pointer.clientX + 1, clientY: pointer.clientY } : pointer;
+}
+
 /** Connects native reference hit, capture and live input replacement. @param grid - Worksheet client. @param view - Actual view data. @param geometry - Active browser pane mapping. @param bindings - Current formula edit's native reference list. @returns Handler and resize cursor. */
 export function useScRangeFinder(
   grid: RefObject<HTMLDivElement | null>,
@@ -45,7 +51,7 @@ export function useScRangeFinder(
     if (!bindings || bindings.list.IsHidden() || !grid.current) return undefined;
     const { point, inside } = measureCalcGridPointer(
       grid.current,
-      pointer,
+      rangeFinderPixel(grid.current, pointer),
       current.current.geometry,
       view,
       true,
@@ -77,14 +83,20 @@ export function useScRangeFinder(
   function onPointerDownCapture(event: PointerEvent<HTMLDivElement>): void {
     const client = grid.current;
     const source = hitAt(event);
-    if (!client || !bindings || !source || event.button !== 0 || event.detail > 1) return;
+    if (!client || !bindings || !source || event.button !== 0) return;
     const hit = source;
     const entry = bindings.list.GetEntries()[hit.index];
     if (!entry) return;
     const captured = entry;
     const origin = bindings;
     const element = client;
-    const drag = calcGridDrag(element, view, event, current.current.geometry, origin.pan);
+    const drag = calcGridDrag(
+      element,
+      view,
+      rangeFinderPixel(element, event),
+      current.current.geometry,
+      origin.pan,
+    );
     let pointer: CalcGridClientPoint = { clientX: event.clientX, clientY: event.clientY };
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -93,7 +105,7 @@ export function useScRangeFinder(
       clearTimeout(timer);
       const state = current.current;
       if (state.bindings?.list !== origin.list) return;
-      const { point, repeat } = drag.sample(pointer, state.geometry);
+      const { point, repeat } = drag.sample(rangeFinderPixel(element, pointer), state.geometry);
       const doc = view.GetDocument();
       const currentRange = captured.aRef;
       const range = RFMouseMove(
@@ -118,6 +130,7 @@ export function useScRangeFinder(
 
     event.stopPropagation();
     tracking.StartTracking(event, {
+      allowRepeatedPress: true,
       onStart:
         /** Activates the reference pane without taking focus from the formula editor. @returns Nothing. */
         () => {

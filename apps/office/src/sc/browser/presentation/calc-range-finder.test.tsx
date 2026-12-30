@@ -303,3 +303,27 @@ it.each([false, true])(
     }
   },
 );
+
+it("retains range finder capture on a repeated corner press", /** Uses a second press on the merged grip before crossing the anchor. @returns Nothing. */ () => {
+  const { controller, grid, point, Close } = setup();
+  try {
+    act(
+      /** Sets the merge under the last reference. @returns Nothing. */ () => {
+        controller.shell.GetDocument().FetchTable(0)?.SetMergedCells(2, 2, 3, 3);
+        controller.Scroll(0, 0, 900, 520);
+      },
+    );
+    const editor = screen.getByRole("textbox", { name: "Input line" });
+    fireEvent.focus(editor);
+    const grip = point(3, 3, 0.96);
+    fireEvent.pointerDown(grid, { ...grip, button: 0, detail: 2 });
+    fireEvent.pointerMove(window, point(4, 4));
+    expect(editor).toHaveValue("=SUM($A$1:B2)+C3:E5");
+    fireEvent.pointerUp(window, point(1, 1));
+    expect(editor).toHaveValue("=SUM($A$1:B2)+B2:C3");
+    expect(controller.Address()).toBe("F6");
+  } finally {
+    cleanup();
+    Close();
+  }
+});
