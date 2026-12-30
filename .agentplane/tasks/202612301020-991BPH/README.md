@@ -1,10 +1,11 @@
 ---
 id: "202612301020-991BPH"
 title: "Align connected Calc toolbar border presets and line style popup with SVX"
-status: "DOING"
+result_summary: "Restore native Calc border toolbar images and keyboard entry"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0dd06215aa7fa7b1cfa22e687f82c97cd53ae8a4"
   findings:
     - "Passed 95 focused tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
-commit: null
+commit:
+  hash: "0dd06215aa7fa7b1cfa22e687f82c97cd53ae8a4"
+  message: "🐛 991BPH code: Restore native Calc border toolbar images and keyboard entry"
 comments:
   -
     author: "CODER"
     body: "Start: Check connected Calc border menus and keyboard focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 95 focused tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 95 focused tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:27:42.241Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 95 focused tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:26:33.292Z"
+doc_updated_at: "2026-12-30T10:27:42.242Z"
 doc_updated_by: "CODER"
 description: "Audit the connected border and line menus against native SVX. Correct preset glyphs, line samples and keyboard entry without adding commands."
 sections:
