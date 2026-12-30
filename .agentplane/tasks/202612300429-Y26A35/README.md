@@ -1,10 +1,11 @@
 ---
 id: "202612300429-Y26A35"
 title: "Align Writer row pagination command viewport behavior"
-status: "DOING"
+result_summary: "Reveal mixed Writer table selections after changing row splitting"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "48e6eeed929dedfc9f021bb9621c03f9f97659ad"
   findings:
     - "Passed 4 targeted Chrome scenarios, 120 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "48e6eeed929dedfc9f021bb9621c03f9f97659ad"
+  message: "🐛 Y26A35 code: Reveal mixed Writer table selections after changing row splitting"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer row pagination changes and history on later pages."
+  -
+    author: "CODER"
+    body: "Verified: Passed 4 targeted Chrome scenarios, 120 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 4 targeted Chrome scenarios, 120 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:34:13.786Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 4 targeted Chrome scenarios, 120 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:33:05.834Z"
+doc_updated_at: "2026-12-30T04:34:13.787Z"
 doc_updated_by: "CODER"
 description: "Compare connected row split and repeating heading commands with pinned Writer and correct confirmed cursor reveal differences including history."
 sections:
