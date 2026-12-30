@@ -1,10 +1,11 @@
 ---
 id: "202612300945-2RDBA0"
 title: "Align existing Writer and Calc border line style and width edits"
-status: "DOING"
+result_summary: "Use native point increments for custom Writer and Calc border widths"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1b148b356300f0a629da85c1e0b04678eeba6ee9"
   findings:
     - "Passed 114 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1b148b356300f0a629da85c1e0b04678eeba6ee9"
+  message: "🐛 2RDBA0 code: Use native point increments for custom Writer and Calc border widths"
 comments:
   -
     author: "CODER"
     body: "Start: Check custom border thickness, stepping and style transitions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 114 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 114 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:02:35.358Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 114 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:01:26.801Z"
+doc_updated_at: "2026-12-30T10:02:35.359Z"
 doc_updated_by: "CODER"
 description: "Compare shared CUI line controls, selection and width behavior to pinned sources. Repair existing input and preview discrepancies with targeted tests."
 sections:
