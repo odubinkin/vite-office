@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300945-2RDBA0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T10:01:27.304Z",
+  "verdict": "pass",
+  "summary": "Use native point increments for custom Writer and Calc border widths",
+  "evaluated_sha": "1b148b356300f0a629da85c1e0b04678eeba6ee9",
+  "blueprint_digest": "44157df6fdce188985bb6cf93e12086a1a8a38722da876282c87d59b212101c7",
+  "findings": [
+    "Passed 114 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300945-2RDBA0/README.md",
+    "1b148b356300f0a629da85c1e0b04678eeba6ee9"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
