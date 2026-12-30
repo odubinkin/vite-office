@@ -1,10 +1,11 @@
 ---
 id: "202612300718-4S3KZR"
 title: "Audit Calc arrow selection around hidden and merged cells"
-status: "DOING"
+result_summary: "Track Calc keyboard destinations for Ctrl+End viewport alignment"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b9d65ba2c8590514d6e96095c3c36b0275b42532"
   findings:
     - "Passed 47 Calc tests, five Chrome grid scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b9d65ba2c8590514d6e96095c3c36b0275b42532"
+  message: "🐛 4S3KZR code: Track Calc keyboard destinations for Ctrl+End viewport alignment"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc keyboard travel across hidden and merged boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Passed 47 Calc tests, five Chrome grid scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 47 Calc tests, five Chrome grid scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T07:39:46.155Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 47 Calc tests, five Chrome grid scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T07:34:27.414Z"
+doc_updated_at: "2026-12-30T07:39:46.160Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc keyboard movement and selection with pinned ScTabView, repair confirmed differences at hidden or merged boundaries and verify real grid input."
 sections:
