@@ -1,10 +1,11 @@
 ---
 id: "202612300512-0DRM29"
 title: "Restore Calc date checklist disclosure on AutoFilter search changes"
-status: "DOING"
+result_summary: "Preserve Calc date tree disclosure across AutoFilter searches"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6b1e7969dfe6e6e6aae620b7cf88a6003d92bfbf"
   findings:
     - "Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6b1e7969dfe6e6e6aae620b7cf88a6003d92bfbf"
+  message: "🐛 0DRM29 code: Preserve Calc date tree disclosure across AutoFilter searches"
 comments:
   -
     author: "CODER"
     body: "Start: align existing date branch expansion across Calc AutoFilter search and restore operations with the pinned source."
+  -
+    author: "CODER"
+    body: "Verified: Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:16:07.596Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:14:55.239Z"
+doc_updated_at: "2026-12-30T05:16:07.596Z"
 doc_updated_by: "CODER"
 description: "Compare the connected AutoFilter date tree with native search rebuilding and fix stale disclosure state across searches and clearing."
 sections:
