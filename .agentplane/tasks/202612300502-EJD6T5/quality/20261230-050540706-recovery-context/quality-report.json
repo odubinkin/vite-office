@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300502-EJD6T5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:05:40.706Z",
+  "verdict": "pass",
+  "summary": "Restore keyboard travel in Calc AutoFilter submenus",
+  "evaluated_sha": "c9765418bab94e865bb7c74721d29e8241b3288a",
+  "blueprint_digest": "aa6f9a2c6c22f4997ade75e2a61995dd09cdc46fddd1f57ce864d653131566d5",
+  "findings": [
+    "Passed 29 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300502-EJD6T5/README.md",
+    "c9765418bab94e865bb7c74721d29e8241b3288a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
