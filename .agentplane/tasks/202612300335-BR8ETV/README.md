@@ -1,10 +1,11 @@
 ---
 id: "202612300335-BR8ETV"
 title: "Align Calc validity list selection and keyboard travel"
-status: "DOING"
+result_summary: "Separate Calc dropdown cursor travel from selection and match typed prefixes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "647fd3646a479f6927fcc3689938c077e5fdf5a7"
   findings:
     - "Passed 9 targeted Chrome scenarios, 13 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "647fd3646a479f6927fcc3689938c077e5fdf5a7"
+  message: "🐛 BR8ETV code: Separate Calc dropdown cursor travel from selection and match typed prefixes"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc validation list keyboard navigation and acceptance."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 targeted Chrome scenarios, 13 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 targeted Chrome scenarios, 13 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:40:23.643Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 targeted Chrome scenarios, 13 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:39:17.398Z"
+doc_updated_at: "2026-12-30T03:40:23.644Z"
 doc_updated_by: "CODER"
 description: "Audit connected sheet dropdown initial selection, keyboard travel, cancellation and acceptance against pinned Calc. Correct confirmed differences and verify in Chrome and targeted units."
 sections:
