@@ -3453,9 +3453,8 @@ test("Writer Tab appends after a final covered cell and keeps the traversal row 
   await expect(fresh).toHaveText("Appended");
 });
 
-test("Writer keeps the traversal row through merged cell text history", /** Checks Tab after edits and replay. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens a vertical merge through its second row. @param page - Writer. @returns Completion. */
+async function enterMergedRow(page: Page) {
   const doc = new SwDoc();
   const table = doc.nodes.MakeTableNode("EditSpan", { width: 4500 });
   table.AddColumnWidth(2250);
@@ -3469,6 +3468,12 @@ test("Writer keeps the traversal row through merged cell text history", /** Chec
   await openTables(page, doc);
   await page.getByText("Right0", { exact: true }).click();
   await travel(page, "Tab", "Master");
+}
+
+test("Writer keeps the traversal row through merged cell text history", /** Checks Tab after edits and replay. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await enterMergedRow(page);
   await page.keyboard.type("XY");
   await expectEndpoint(page, "XYMaster");
   await travel(page, "Control+z", "Master");
@@ -3478,5 +3483,32 @@ test("Writer keeps the traversal row through merged cell text history", /** Chec
   await travel(page, "Delete", "YMaster");
   await travel(page, "Control+z", "XYMaster");
   await travel(page, "Control+y", "YMaster");
+  await travel(page, "Tab", "Right1");
+});
+
+test("Writer keeps the row through merged paragraph splits and joins", /** Exercises paragraph history and cell travel. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await enterMergedRow(page);
+  await page.keyboard.press("ArrowRight");
+  await travel(page, "Enter", "aster");
+  await travel(page, "Control+z", "Master");
+  await travel(page, "Control+y", "aster");
+  await travel(page, "Backspace", "Master");
+  await travel(page, "Control+z", "aster");
+  await travel(page, "Control+y", "Master");
+  await travel(page, "Tab", "Right1");
+});
+
+test("Writer retains the merged paragraph row after deleting a selected break", /** Removes the selected paragraph boundary. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await enterMergedRow(page);
+  await page.keyboard.press("ArrowRight");
+  await travel(page, "Enter", "aster");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await travel(page, "Delete", "Master");
+  await travel(page, "Control+z", "aster");
+  await travel(page, "Control+y", "Master");
   await travel(page, "Tab", "Right1");
 });

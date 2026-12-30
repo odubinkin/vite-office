@@ -18,6 +18,18 @@ export interface WriterDeleteSelectionOperation {
   readonly execute?: (context: SwUndoRedoContext) => void;
 }
 
+/** Retains the covered row only for endpoints inside the original master cell. @param before - Original shell boundary. @param state - Temporary deletion endpoint. @returns Cursor state for history and immediate travel. */
+function retainTraversalRow(
+  before: SwUndoCursorState,
+  state: SwUndoCursorState,
+): SwUndoCursorState {
+  if (!before.rowSpanOffset) return state;
+  const master = before.point.node.FindTableBoxStartNode();
+  return master && master === state.point.node.FindTableBoxStartNode()
+    ? { ...state, rowSpanOffset: before.rowSpanOffset }
+    : state;
+}
+
 /** Prepares Delete/DeleteSel over actual marked ranges without joining different cells. @param cursor - Native editing ring. @param direction - Deletion direction. @param before - Shell state before deletion. @param after - Optional displayed table caret after entering standard mode. @returns Native operation or undefined for empty selections. */
 export function createWriterDeleteSelectionOperation(
   cursor: SwPaM,
@@ -39,18 +51,20 @@ export function createWriterDeleteSelectionOperation(
         );
       },
     );
-    const final =
+    const final = retainTraversalRow(
+      before,
       after ??
-      (cursor.IsMultiSelection() &&
-      (!cursor.HasMark() || cursor.GetPoint().compare(cursor.GetMark()) === 0)
-        ? createWriterCollapsedCursorState(
-            cursor.GetPoint().GetNode() as SwTextNode,
-            cursor.GetPoint().GetContentIndex(),
-            before.pendingCharacterItems,
-          )
-        : (endpoints[
-            cursor.IsMultiSelection() || direction === "backspace" ? 0 : endpoints.length - 1
-          ] as SwUndoCursorState));
+        (cursor.IsMultiSelection() &&
+        (!cursor.HasMark() || cursor.GetPoint().compare(cursor.GetMark()) === 0)
+          ? createWriterCollapsedCursorState(
+              cursor.GetPoint().GetNode() as SwTextNode,
+              cursor.GetPoint().GetContentIndex(),
+              before.pendingCharacterItems,
+            )
+          : (endpoints[
+              cursor.IsMultiSelection() || direction === "backspace" ? 0 : endpoints.length - 1
+            ] as SwUndoCursorState)),
+    );
     if (!cursor.IsMultiSelection() && ranges.length === 1)
       return {
         action: createDeleteAction(
@@ -159,7 +173,7 @@ function createDeleteAction(
     first.GetText().slice(offset, first === last ? range.End().GetContentIndex() : undefined),
     direction,
     undefined,
-    outerSelection ? before : localBefore,
+    outerSelection ? before : retainTraversalRow(before, localBefore),
     {
       ...after,
       activeParagraph: first,

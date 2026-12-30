@@ -604,3 +604,66 @@ it.each(["insert", "delete"] as const)(
     }
   },
 );
+
+it.each(["backspace", "delete", "selection", "reverse"] as const)(
+  "keeps the traversal row through merged paragraph split and %s",
+  /** Checks both directions of joining in a vertically merged cell. @param action - Join direction. @returns Nothing. */ (
+    action,
+  ) => {
+    const f = fixture();
+    try {
+      required(f.boxes[0]).setRowSpan(2);
+      required(f.boxes[2]).setRowSpan(-1);
+      required(f.cells[2]).SetText("");
+      place(f, required(f.cells[1]));
+      expect(f.shell.GoNextCell(false)).toBe(true);
+      const master = required(f.cells[0]);
+      place(f, master, 2);
+      expect(f.shell.SplitNode()).toBe(true);
+      expect(f.shell.GetActiveParagraph().GetText()).toBe("ll0");
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(f.edit.Undo()).toBe(true);
+      point(f, master, 2);
+      expect(f.edit.Redo()).toBe(true);
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      const tail = f.shell.GetActiveParagraph();
+      if (action === "delete") place(f, master, 2);
+      if (action === "selection") place(f, tail, 0, master, 2);
+      if (action === "reverse") place(f, master, 2, tail, 0);
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(action === "delete" ? f.shell.DelRight() : f.shell.DelLeft()).toBe(true);
+      expect(master.GetText()).toBe("cell0");
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(f.edit.Undo()).toBe(true);
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(f.edit.Redo()).toBe(true);
+      expect(f.shell.GoNextCell(false)).toBe(true);
+      point(f, required(f.cells[3]));
+    } finally {
+      f.shell.Close();
+    }
+  },
+);
+
+it("clears the merged paragraph row when deletion ends in another cell", /** Keeps the signed row local to its master. @returns Nothing. */ () => {
+  const f = fixture();
+  try {
+    required(f.boxes[0]).setRowSpan(2);
+    required(f.boxes[2]).setRowSpan(-1);
+    required(f.cells[2]).SetText("");
+    const other = required(f.cells[1]);
+    place(f, other);
+    expect(f.shell.GoNextCell(false)).toBe(true);
+    place(f, required(f.cells[0]), 2, other, 2);
+    expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+    expect(f.shell.DelRight()).toBe(true);
+    point(f, other);
+    expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(0);
+    expect(f.edit.Undo()).toBe(true);
+    expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+    expect(f.edit.Redo()).toBe(true);
+    expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(0);
+  } finally {
+    f.shell.Close();
+  }
+});
