@@ -1,10 +1,11 @@
 ---
 id: "202612300113-1KF9NV"
 title: "Preserve Calc fixed-width preview state during ruler edits"
-status: "DOING"
+result_summary: "Preserve fixed-width Calc preview types and selection during ruler edits"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a4ebf6ab6be9d9da072a369de23c7dc5fc2be446"
   findings:
     - "Passed 35 targeted Calc unit tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a4ebf6ab6be9d9da072a369de23c7dc5fc2be446"
+  message: "🐛 1KF9NV code: Preserve fixed-width Calc preview types and selection during ruler edits"
 comments:
   -
     author: "CODER"
     body: "Start: Restore fixed column state and split movement with targeted preview and clipboard evidence."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Calc unit tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Calc unit tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:18:57.374Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Calc unit tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:17:51.141Z"
+doc_updated_at: "2026-12-30T01:18:57.375Z"
 doc_updated_by: "CODER"
 description: "Compare split insertion, movement and deletion in the existing Calc clipboard import ruler to upstream. Verify type and selection continuity and resulting worksheet values."
 sections:
