@@ -628,6 +628,14 @@ test("Calc border preset images follow single cells and ranges", /** Checks nati
     await name.press("Enter");
     const dialog = await alignment(page);
     await dialog.getByRole("tab", { name: "Borders", exact: true }).click();
+    const preview = dialog.getByRole("group", { name: "User-defined borders" });
+    const diagonal = preview.getByRole("button", { name: "Top-left to bottom-right border" });
+    const columns = address.includes("B") ? 2 : 1;
+    const rows = address.includes("2") ? 2 : 1;
+    await expect(diagonal.locator("span")).toHaveCount(rows * columns);
+    const segment = await diagonal.locator("span").first().boundingBox();
+    expect(Math.abs((segment?.width ?? 0) - 92 / columns)).toBeLessThan(2);
+    expect(Math.abs((segment?.height ?? 0) - 92 / rows)).toBeLessThan(2);
     const presets = dialog.getByRole("group", { name: "Border presets" }).getByRole("button");
     await expect(presets).toHaveCount(5);
     await expectCommandImages(presets, 15);
@@ -688,4 +696,36 @@ test("Calc shadow position persists across focus and distinguishes mixed cells",
     } else await expect(right).toHaveAttribute("aria-pressed", "true");
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   }
+});
+
+test("Calc border preview separates inner lines and cell diagonals", /** Exercises real pointer hits and native arrow travel. @param fixtures - Browser fixtures. @param fixtures.page - Calc worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box" });
+  await name.fill("A1:B2");
+  await name.press("Enter");
+  const dialog = await alignment(page);
+  await dialog.getByRole("tab", { name: "Borders", exact: true }).click();
+  const frame = dialog.getByRole("group", { name: "User-defined borders" });
+  const selected = frame.getByRole("button", { pressed: true });
+  await frame.click();
+  await expect(selected).toHaveCount(2, { timeout: 1500 });
+  await expect(selected.first()).toHaveAccessibleName("Horizontal border");
+  await expect(selected.last()).toHaveAccessibleName("Vertical border");
+  for (const x of [40, 86])
+    for (const y of [40, 86]) {
+      await frame.click({ position: { x, y } });
+      await expect(selected).toHaveCount(2);
+      await expect(selected.first()).toHaveAccessibleName("Top-left to bottom-right border");
+      await expect(selected.last()).toHaveAccessibleName("Bottom-left to top-right border");
+      await frame.click({ position: { x: x - 10, y: y + 9 } });
+      await expect(selected).toHaveAccessibleName("Bottom-left to top-right border");
+      await frame.press("ArrowLeft");
+      await expect(selected).toHaveAccessibleName("Vertical border");
+      await frame.press("ArrowLeft");
+      await expect(selected).toHaveAccessibleName("Top-left to bottom-right border");
+    }
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
 });

@@ -2,12 +2,9 @@
 import { SvxShadowLocation as Shadow } from "../../../editeng/inc/svxenum";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { Color } from "../../../tools/inc/color";
-import { useRef, useState, type ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import type { SvxBorderTabPage } from "../../source/tabpages/border";
-import {
-  FrameBorderType as Edge,
-  FrameBorderState as State,
-} from "../../../svx/source/dialog/frmsel";
+import { FrameSelectorView } from "../../../svx/browser/dialog/FrameSelectorView";
 import type { SvxBorderLine } from "../../../editeng/source/items/borderline";
 import { SvxBorderLineStyle as Style } from "../../../editeng/source/items/borderline";
 
@@ -33,73 +30,6 @@ const styleNames: Readonly<Record<Style, string>> = {
   [Style.DASH_DOT]: "Dash dot",
   [Style.DASH_DOT_DOT]: "Dash dot dot",
 };
-/** Browser hit regions for the six supported native edges. */
-const geometry = {
-  [Edge.Left]: {
-    name: "Left",
-    left: "15%",
-    top: "50%",
-    width: "1rem",
-    height: "70%",
-    vertical: true,
-  },
-  [Edge.Right]: {
-    name: "Right",
-    left: "85%",
-    top: "50%",
-    width: "1rem",
-    height: "70%",
-    vertical: true,
-  },
-  [Edge.Top]: {
-    name: "Top",
-    left: "50%",
-    top: "15%",
-    width: "70%",
-    height: "1rem",
-    vertical: false,
-  },
-  [Edge.Bottom]: {
-    name: "Bottom",
-    left: "50%",
-    top: "85%",
-    width: "70%",
-    height: "1rem",
-    vertical: false,
-  },
-  [Edge.Horizontal]: {
-    name: "Horizontal",
-    left: "50%",
-    top: "50%",
-    width: "70%",
-    height: "1rem",
-    vertical: false,
-  },
-  [Edge.Vertical]: {
-    name: "Vertical",
-    left: "50%",
-    top: "50%",
-    width: "1rem",
-    height: "70%",
-    vertical: true,
-  },
-  [Edge.TLBR]: {
-    name: "Top-left to bottom-right",
-    left: "50%",
-    top: "50%",
-    width: "81%",
-    height: "1rem",
-    vertical: false,
-  },
-  [Edge.BLTR]: {
-    name: "Bottom-left to top-right",
-    left: "50%",
-    top: "50%",
-    width: "81%",
-    height: "1rem",
-    vertical: false,
-  },
-} as const;
 const borderImages = import.meta.glob<string>(
   "../../../icon-themes/colibre_svg/svx/res/{pr,sh}0*.svg",
   {
@@ -325,8 +255,6 @@ export function BorderTabPage({
 }>): React.JSX.Element {
   const displayUnit = unit === FieldUnit.M || unit === FieldUnit.KM ? FieldUnit.MM : unit;
   const unitLabel = displayUnit === FieldUnit.INCH ? "in" : FieldUnit[displayUnit].toLowerCase();
-  const selector = page.frameSelector;
-  const pointerFocus = useRef(false);
   const color = "#" + (page.GetLineColor().toUInt32() & 0xffffff).toString(16).padStart(6, "0");
   return (
     <div className="grid min-w-0 gap-3">
@@ -335,152 +263,18 @@ export function BorderTabPage({
         <span className="text-sm">Presets</span>
         <BorderPresets page={page} onChange={onChange} />
         <span className="text-sm">User-defined</span>
-        <div
-          className="relative h-32 w-full max-w-56 rounded bg-slate-50 outline-offset-2 focus:outline-indigo-600"
-          role="group"
-          aria-label="User-defined borders"
-          tabIndex={0}
-          onMouseDown={
-            /** Defers device focus to source mouse dispatch, including empty hits. @param event - Pointer press. @returns Nothing. */ (
-              event,
-            ) => event.preventDefault()
-          }
-          onClickCapture={
-            /** Resolves every overlapping native line region for a pointer activation. @param event - Browser click with device coordinates. @returns Nothing. */ (
-              event,
+        <FrameSelectorView
+          selector={page.frameSelector}
+          formatLine={formatLine}
+          onChange={
+            /** Exchanges line edits and redraws cursor changes. @param edited - Whether line state may have changed. @returns Nothing. */ (
+              edited,
             ) => {
-              if (event.detail === 0) return;
-              event.stopPropagation();
-              const clicked = selector.GetEnabledBorders().filter(
-                /** Tests one source line region without browser stacking priority. @param edge - Enabled native edge. @returns Whether the pointer hits this region. */ (
-                  edge,
-                ) => {
-                  const control = event.currentTarget.querySelector(
-                    `[data-writer-border-edge="${edge}"]`,
-                  ) as HTMLButtonElement;
-                  if (edge === Edge.TLBR || edge === Edge.BLTR) {
-                    const frame = event.currentTarget.getBoundingClientRect();
-                    const x = event.clientX - frame.left - frame.width / 2;
-                    const y = event.clientY - frame.top - frame.height / 2;
-                    const slope = ((edge === Edge.TLBR ? 1 : -1) * frame.height) / frame.width;
-                    return Math.abs(x) <= frame.width * 0.35 && Math.abs(y - slope * x) <= 8;
-                  }
-                  const rect = control.getBoundingClientRect();
-                  return (
-                    event.clientX >= rect.left &&
-                    event.clientX <= rect.right &&
-                    event.clientY >= rect.top &&
-                    event.clientY <= rect.bottom
-                  );
-                },
-              );
-              selector.MouseButtonDown(clicked, event.shiftKey || event.ctrlKey || event.metaKey);
-              pointerFocus.current = true;
-              try {
-                event.currentTarget.focus();
-              } finally {
-                pointerFocus.current = false;
-              }
-              page.LinesChanged_Impl();
+              if (edited) page.LinesChanged_Impl();
               onChange();
             }
           }
-          onFocus={
-            /** Applies source keyboard focus without applying any line. @param event - Focus event. @returns Nothing. */ (
-              event,
-            ) => {
-              if (event.target === event.currentTarget) {
-                if (!pointerFocus.current) selector.GetFocus();
-                onChange();
-              }
-            }
-          }
-          onKeyDown={
-            /** Dispatches native arrow/space navigation. @param event - Keyboard event. @returns Nothing. */ (
-              event,
-            ) => {
-              if (
-                !event.ctrlKey &&
-                !event.shiftKey &&
-                !event.altKey &&
-                !event.metaKey &&
-                selector.KeyInput(event.key)
-              ) {
-                event.preventDefault();
-                page.LinesChanged_Impl();
-                onChange();
-              }
-            }
-          }
-        >
-          {selector.GetEnabledBorders().map(
-            /** Presents a native line hit region and its independent selection/state. @param edge - Enabled native edge. @returns Border control. */ (
-              edge,
-            ) => {
-              const g = geometry[edge as keyof typeof geometry],
-                state = selector.GetFrameBorderState(edge),
-                line = selector.GetFrameBorderStyle(edge),
-                selected = selector.IsBorderSelected(edge);
-              const stroke =
-                state === State.DontCare
-                  ? "3px solid #94a3b8"
-                  : state === State.Hide
-                    ? "1px dotted #cbd5e1"
-                    : formatLine(line);
-              return (
-                <button
-                  key={edge}
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={`${g.name} border`}
-                  aria-pressed={selected}
-                  aria-description={
-                    state === State.Show ? "Visible" : state === State.Hide ? "Hidden" : "Unchanged"
-                  }
-                  data-writer-border-state={state}
-                  data-writer-border-edge={edge}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded outline-offset-1 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-indigo-500"
-                  style={{
-                    left: g.left,
-                    top: g.top,
-                    width: g.width,
-                    height: g.height,
-                    rotate:
-                      edge === Edge.TLBR ? "30deg" : edge === Edge.BLTR ? "-30deg" : undefined,
-                  }}
-                  onMouseDown={
-                    /** Keeps mouse activation independent of source keyboard auto-selection. @param event - Mouse event. @returns Nothing. */ (
-                      event,
-                    ) => event.preventDefault()
-                  }
-                  onClick={
-                    /** Dispatches source mouse selection with modifier extension. @param event - Mouse event. @returns Nothing. */ (
-                      event,
-                    ) => {
-                      selector.MouseButtonDown(
-                        [edge],
-                        event.shiftKey || event.ctrlKey || event.metaKey,
-                      );
-                      event.currentTarget.parentElement?.focus();
-                      page.LinesChanged_Impl();
-                      onChange();
-                    }
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute block"
-                    style={
-                      g.vertical
-                        ? { height: "100%", left: "50%", top: 0, borderLeft: stroke }
-                        : { width: "100%", top: "50%", left: 0, borderTop: stroke }
-                    }
-                  />
-                </button>
-              );
-            },
-          )}
-        </div>
+        />
       </fieldset>
       <fieldset className="grid gap-2 rounded border p-3">
         <legend className="text-sm font-bold">Line</legend>

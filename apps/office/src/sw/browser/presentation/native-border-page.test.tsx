@@ -32,10 +32,7 @@ it("native pointer focus suppresses auto-selection on empty hits while keyboard 
   render(<Host page={page} />);
   const group = screen.getByRole("group", { name: "User-defined borders" });
   fireEvent.focus(screen.getByRole("button", { name: "Right border" }));
-  for (const control of group.querySelectorAll<HTMLButtonElement>("[data-writer-border-edge]"))
-    vi.spyOn(control, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 10, 10));
-  fireEvent.mouseDown(group);
-  fireEvent.click(group, { detail: 1, clientX: 500, clientY: 500 });
+  fireEvent.mouseDown(group, { clientX: 40, clientY: 40 });
   expect(screen.getByRole("button", { name: "Left border" })).toHaveAttribute(
     "aria-pressed",
     "false",
@@ -53,17 +50,11 @@ it("native pointer intersection dispatches every hit line and keeps modifier sel
     cleanup();
     const f = fixture(),
       group = screen.getByRole("group", { name: "User-defined borders" });
-    for (const control of group.querySelectorAll<HTMLButtonElement>("[data-writer-border-edge]")) {
-      const inner = Number(control.dataset.writerBorderEdge) >= 5;
-      vi.spyOn(control, "getBoundingClientRect").mockReturnValue(
-        new DOMRect(inner ? 40 : 0, inner ? 40 : 0, 20, 20),
-      );
-    }
+    vi.spyOn(group, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 200, 128, 128));
     fireEvent.focus(screen.getByRole("button", { name: "Top border" }));
-    fireEvent.click(screen.getByRole("button", { name: "Vertical border" }), {
-      detail: 1,
-      clientX: 50,
-      clientY: 50,
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Vertical border" }), {
+      clientX: 163,
+      clientY: 263,
       ...modifier,
     });
     for (const name of ["Horizontal", "Vertical"])
@@ -80,8 +71,8 @@ it("native pointer intersection dispatches every hit line and keeps modifier sel
       [50, 30],
       [50, 80],
       [500, 500],
-    ])
-      fireEvent.click(group, { detail: 1, clientX, clientY });
+    ] as const)
+      fireEvent.mouseDown(group, { clientX: clientX + 100, clientY: clientY + 200 });
     expect(f.page.frameSelector.IsAnyBorderVisible()).toBe(true);
   }
 });

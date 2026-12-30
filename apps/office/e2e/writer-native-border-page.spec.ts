@@ -49,11 +49,19 @@ for (const width of [1280, 390])
         "data-writer-border-state",
         "1",
       );
+      await expect(group.locator("svg[data-frame-arrow]")).toHaveCount(2, { timeout: 1500 });
+      const rightStroke = group
+        .getByRole("button", { name: "Right border", exact: true })
+        .locator("span");
+      await expect(rightStroke).toHaveCSS("outline-style", "dashed", { timeout: 1500 });
       await group.press(" ");
       await expect(page.getByRole("button", { name: "Right border", exact: true })).toHaveAttribute(
         "data-writer-border-state",
         "0",
       );
+      await group.press("Tab");
+      await expect(rightStroke).toHaveCSS("outline-style", "none");
+      await expect(group.locator("svg[data-frame-arrow]")).toHaveCount(2);
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
       await expect(
         page.getByRole("table", { name: "FocusBrowser", exact: true }).locator("td, th"),
