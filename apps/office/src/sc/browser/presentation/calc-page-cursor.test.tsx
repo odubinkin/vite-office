@@ -283,6 +283,27 @@ it("preserves the incoming row and column through a merged block next to hidden 
   session.Close();
 });
 
+it("moves Shift End directly onto a merged formula endpoint from the edit origin", /** Compares endpoint and block movement on a tall merge. @returns Nothing. */ () => {
+  const { session, c, table, doc } = fixture(500, 220);
+  doc.SetValue(new ScAddress(2, 1, 0), 7);
+  table.SetMergedCells(2, 2, 2, 7);
+  c.Select(5, 2);
+  render(<CalcWorkbench {...session} />);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+  const input = screen.getByRole("textbox", { name: "Edit cell F3" });
+  fireEvent.keyDown(input, { key: "End", shiftKey: true });
+  expect(input).toHaveValue("=C3:F3");
+  fireEvent.keyDown(input, { key: "Home", shiftKey: true, ctrlKey: true });
+  expect(input).toHaveValue("=A1:F3");
+  fireEvent.keyDown(input, { key: "End" });
+  expect(input).toHaveValue("=C1");
+  expect(c.Address()).toBe("F3");
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: "Escape" });
+  cleanup();
+  session.Close();
+});
+
 it("uses reference endpoints for Home, End and page keys while typing a formula", /** Checks page offsets, selection and edit ownership. @returns Nothing. */ () => {
   const { session, c, doc } = fixture(300, 122);
   doc.SetValue(new ScAddress(6, 10, 0), 42);

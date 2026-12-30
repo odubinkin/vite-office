@@ -17,7 +17,7 @@ export interface CalcCursorCommandTarget {
   NavigateReference(
     dx: number,
     dy: number,
-    extend: boolean,
+    extend: boolean | "endpoint",
     area: boolean,
     mode: ScFollowMode,
   ): void;
@@ -74,11 +74,11 @@ export function ExecuteCursorBoundary(
   const rtl = data.GetDocument().IsLayoutRTL(data.CurrentTabForData());
   /** Routes resolved motion to the active reference or worksheet. @param dx - Column delta. @param dy - Row delta. @param mode - Viewport policy. @returns Whether handled. */
   function move(dx: number, dy: number, mode: ScFollowMode): boolean {
-    if (!reference)
-      return target.Navigate(dx, dy, extend && !motion.kind ? "endpoint" : extend, lock, mode);
+    const selectionMode = extend && !motion.kind ? "endpoint" : extend;
+    if (!reference) return target.Navigate(dx, dy, selectionMode, lock, mode);
     // MoveCursorArea still calls MoveCursorRel at a sheet edge. A plain
     // move replaces the reference while ExpandBlock ignores zero travel.
-    target.NavigateReference(dx, dy, extend, false, mode);
+    target.NavigateReference(dx, dy, selectionMode, false, mode);
     return true;
   }
   const scroll = target.IsScrollLocked() && !extend && !reference;

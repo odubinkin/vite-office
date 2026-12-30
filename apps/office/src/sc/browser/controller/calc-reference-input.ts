@@ -85,7 +85,7 @@ export function NavigateReference(
   this: CalcViewController,
   dx: number,
   dy: number,
-  extend: boolean,
+  extend: boolean | "endpoint",
   area = false,
   mode?: ScFollowMode,
 ): void {
@@ -106,9 +106,12 @@ export function NavigateReference(
   }
   const jump =
     area && !(dx && old[0] + dx === doc.MaxCol()) && !(dy && old[1] + dy === doc.MaxRow());
-  const target = extend ? view.ExpandReference(dx, dy) : view.GetRelativeCursor(...old, dx, dy);
+  // ExecutePageSel delegates to MoveCursorEnd even with Shift. Only block
+  // movements apply moveRefByCell's extra step out of a merge.
+  const target =
+    extend === true ? view.ExpandReference(dx, dy) : view.GetRelativeCursor(...old, dx, dy);
   if (!target) return;
-  if (extend) {
+  if (extend === true) {
     // ExpandBlock aligns an entire row or column with the original edit position.
     if (target[0] !== doc.MaxCol() || target[1] !== doc.MaxRow()) {
       if (data.GetRefStartX() === 0 && target[0] === doc.MaxCol()) target[0] = data.GetCurX();
@@ -116,9 +119,15 @@ export function NavigateReference(
     }
     this["Changed"]();
   } else {
+    if (!view.CanSelectCell(...target)) return;
+    if (extend === "endpoint" && !data.IsRefMode())
+      view.InitRefMode(...cursor, data.CurrentTabForData(), ScRefType.SC_REFTYPE_REF);
     if (
-      !view.CanSelectCell(...target) ||
-      !this.PointReference(new ScAddress(...target, data.GetTabNumber()), false, false)
+      !this.PointReference(
+        new ScAddress(...target, data.GetTabNumber()),
+        extend === "endpoint",
+        false,
+      )
     )
       return;
   }

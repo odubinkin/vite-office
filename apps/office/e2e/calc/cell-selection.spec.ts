@@ -1470,3 +1470,32 @@ for (const [axis, forward, reverse, addresses] of [
     }
   });
 }
+
+test("Calc Shift End stops at the same formula endpoint as End on a tall merge", /** Checks backward travel to the used column. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const line = page.getByRole("textbox", { name: "Input line" });
+  await grid.getByRole("gridcell", { name: /^C2\b/ }).click();
+  await page.keyboard.type("7");
+  await page.keyboard.press("Enter");
+  await name.fill("C3:C8");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  await grid.getByRole("gridcell", { name: /^F3\b/ }).click();
+  await page.keyboard.press("=");
+  await page.keyboard.press("End");
+  await expect(line).toHaveValue("=C3", { timeout: 2000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(line).toHaveValue("=D3");
+  await page.keyboard.press("Shift+End");
+  await expect(line).toHaveValue("=C3:D3", { timeout: 2000 });
+  await page.keyboard.press("Shift+Home");
+  await expect(line).toHaveValue("=A3:D3");
+  await page.keyboard.press("End");
+  await expect(line).toHaveValue("=C3");
+  await page.keyboard.press("Escape");
+  await expect(name).toHaveValue("F3");
+});

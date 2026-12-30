@@ -416,11 +416,11 @@ export class CalcViewController {
   IsRefInputMode(): boolean {
     return this.mode === ScInputMode.SC_INPUT_TYPE && referenceInput.IsRefInputMode.call(this);
   }
-  /** Moves the native reference endpoint without committing the edited cell. @param dx - Column movement. @param dy - Row movement. @param extend - Extend reference anchor. @param area - Jump to the next data boundary. @param mode - Resolved follow policy. @returns Nothing. */
+  /** Moves the native reference endpoint without committing the edited cell. @param dx - Column movement. @param dy - Row movement. @param extend - Extend by block movement or directly to a Home/End endpoint. @param area - Jump to the next data boundary. @param mode - Resolved follow policy. @returns Nothing. */
   NavigateReference(
     dx: number,
     dy: number,
-    extend: boolean,
+    extend: boolean | "endpoint",
     area = false,
     mode?: ScFollowMode,
   ): void {
