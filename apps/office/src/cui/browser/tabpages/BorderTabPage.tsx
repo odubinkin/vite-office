@@ -1,7 +1,7 @@
 /** @fileoverview Presents native border-page widgets without owning their draft or item deltas. */
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { Color } from "../../../tools/inc/color";
-import { useRef, type ComponentType } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import type { SvxBorderTabPage } from "../../source/tabpages/border";
 import {
   FrameBorderType as Edge,
@@ -99,6 +99,107 @@ const geometry = {
     vertical: false,
   },
 } as const;
+const presetImages = import.meta.glob<string>("../../../icon-themes/colibre_svg/svx/res/pr0*.svg", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+/** Renders the single-row preset icon view. @param props - Native page and draft notification. @param props.page - Border settings. @param props.onChange - Publishes a preset edit. @returns Arrangement controls. */
+function BorderPresets({
+  page,
+  onChange,
+}: {
+  page: SvxBorderTabPage;
+  onChange: () => void;
+}): React.JSX.Element {
+  const names = page.GetPresetNames();
+  const [cursor, setCursor] = useState(0);
+  const [selected, setSelected] = useState<number>();
+  return (
+    <div
+      className="grid grid-cols-5 gap-1 max-w-44"
+      role="group"
+      aria-label="Border presets"
+      onBlur={
+        /** FocusOutPresets clears only the highlight, preserving the applied draft. @param event - Focus transfer. @returns Nothing. */ (
+          event,
+        ) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setSelected(undefined);
+        }
+      }
+    >
+      {names.map(
+        /** Draws a Colibre arrangement. @param name - Native description. @param index - Zero-based row position. @returns Preset button. */ (
+          name,
+          index,
+        ) => {
+          const preset = index + 1;
+          const imageId = page.GetPresetImageId(preset);
+          const image = presetImages[`../../../icon-themes/colibre_svg/svx/res/pr0${imageId}.svg`];
+          return (
+            <button
+              key={name}
+              type="button"
+              data-office-tooltip={name}
+              aria-label={name}
+              tabIndex={cursor === index ? 0 : -1}
+              aria-pressed={selected === preset && page.GetPreset() === preset}
+              className="grid h-8 min-w-0 place-items-center rounded border border-slate-300 bg-white hover:bg-slate-50 aria-pressed:border-indigo-500 aria-pressed:bg-indigo-100"
+              onFocus={
+                /** Remembers the icon view cursor independently of selection. @returns Nothing. */ () =>
+                  setCursor(index)
+              }
+              onKeyDown={
+                /** Routes native icon view travel without wrapping at either end. @param event - Preset key. @returns Nothing. */ (
+                  event,
+                ) => {
+                  if (event.altKey || event.nativeEvent.isComposing) return;
+                  let next: number;
+                  switch (event.key) {
+                    case "ArrowLeft":
+                      next = Math.max(0, index - 1);
+                      break;
+                    case "ArrowRight":
+                      next = Math.min(names.length - 1, index + 1);
+                      break;
+                    case "Home":
+                      next = 0;
+                      break;
+                    case "End":
+                      next = names.length - 1;
+                      break;
+                    default:
+                      return;
+                  }
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const button = event.currentTarget.parentElement?.children[next];
+                  if (!(button instanceof HTMLButtonElement)) return;
+                  button.focus();
+                  if (!(event.key.startsWith("Arrow") && (event.ctrlKey || event.metaKey)))
+                    button.click();
+                }
+              }
+              onClick={
+                /** Applies the native arrangement. @returns Nothing. */ () => {
+                  page.SelPreHdl_Impl(preset);
+                  setSelected(preset);
+                  onChange();
+                }
+              }
+            >
+              <svg aria-hidden="true" width="15" height="15">
+                <image href={image} width="15" height="15" />
+              </svg>
+            </button>
+          );
+        },
+      )}
+    </div>
+  );
+}
+
 /** Presents the owned native border page. @param props - Page and display invalidation. @returns Native widget presentation. */
 export function BorderTabPage({
   page,
@@ -140,31 +241,7 @@ export function BorderTabPage({
       <fieldset className="grid gap-2 rounded border p-3">
         <legend className="text-sm font-bold">Line Arrangement</legend>
         <span className="text-sm">Presets</span>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Border presets">
-          {page.GetPresetNames().map(
-            /** Presents one native preset. @param name - Source preset description. @param index - Source zero-based index. @returns Button. */ (
-              name,
-              index,
-            ) => (
-              <button
-                key={name}
-                type="button"
-                data-office-tooltip={name}
-                aria-label={name}
-                aria-pressed={page.GetPreset() === index + 1}
-                className="rounded border px-2 py-1 text-xs aria-pressed:bg-indigo-100"
-                onClick={
-                  /** Dispatches the native arrangement handler. @returns Nothing. */ () => {
-                    page.SelPreHdl_Impl(index + 1);
-                    onChange();
-                  }
-                }
-              >
-                {index + 1}
-              </button>
-            ),
-          )}
-        </div>
+        <BorderPresets page={page} onChange={onChange} />
         <span className="text-sm">User-defined</span>
         <div
           className="relative h-32 w-full max-w-56 rounded bg-slate-50 outline-offset-2 focus:outline-indigo-600"

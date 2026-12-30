@@ -1,4 +1,5 @@
 /** @fileoverview Verifies production six-line border editing, independent padding and selected native history in Chromium. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test } from "@playwright/test";
 import { selectBrowserTableRow } from "../test-support/table-mouse-e2e";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
@@ -97,6 +98,10 @@ for (const width of [1280, 390])
         .getByRole("button", { name: "More Options", exact: true })
         .click();
       await page.getByRole("tab", { name: "Borders", exact: true }).click();
+      await expectCommandImages(
+        page.getByRole("group", { name: "Border presets" }).getByRole("button"),
+        15,
+      );
       await expect(page.getByRole("checkbox", { name: "Synchronize" })).not.toBeChecked();
       await page
         .getByRole("button", { name: "Outer Border and All Inner Lines", exact: true })

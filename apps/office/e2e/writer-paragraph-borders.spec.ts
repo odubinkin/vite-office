@@ -1,4 +1,5 @@
 /** @fileoverview Verifies the ordinary Writer Paragraph Borders command and native item history. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test } from "@playwright/test";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
@@ -16,6 +17,22 @@ test("Writer applies real paragraph borders and reopens their controls", /** Por
     await dialog.getByRole("tab", { name: "Borders", exact: true }).click();
   }
   await open();
+  const presets = dialog.getByRole("group", { name: "Border presets" }).getByRole("button");
+  await expect(presets).toHaveCount(5);
+  await expectCommandImages(presets, 15);
+  await presets.last().click();
+  await expect(presets.last()).toHaveAccessibleName("Left Border");
+  await presets.last().press("Home");
+  await expect(presets.first()).toBeFocused({ timeout: 1500 });
+  await presets.first().press("ArrowRight");
+  await expect(presets.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("group", { name: "User-defined borders" })).toBeFocused();
+  await expect(presets.nth(1)).toHaveAttribute("aria-pressed", "false");
+  await expect(dialog.getByRole("button", { name: "Right border", exact: true })).toHaveAttribute(
+    "data-writer-border-state",
+    "0",
+  );
   await dialog.getByRole("button", { name: "All Four Borders", exact: true }).click();
   await dialog.getByRole("checkbox", { name: "Synchronize", exact: true }).uncheck();
   const left = dialog.getByRole("spinbutton", { name: /^Left padding/u });

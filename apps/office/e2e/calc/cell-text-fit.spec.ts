@@ -1,5 +1,6 @@
 /** @fileoverview Measures the actual Calc text fit through Format Cells and grid resizing. */
 import { checkNumberFormatWidth } from "../shared/number-format";
+import { expectCommandImages } from "../shared/command-images";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Opens the actual Calc alignment page through the menu. @param page - Workbook page. @returns Alignment dialog. */
@@ -614,3 +615,39 @@ for (const rtl of [false, true])
     await page.keyboard.insertText("X");
     await expect(page.getByRole("textbox", { name: "Input line", exact: true })).toHaveValue("X");
   });
+
+test("Calc border preset images follow single cells and ranges", /** Checks native icon variants, keyboard travel and diagonal selection. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box" });
+  const images = new Set<string>();
+  for (const address of ["A1", "A1:A2", "A1:B1", "A1:B2"]) {
+    await name.fill(address);
+    await name.press("Enter");
+    const dialog = await alignment(page);
+    await dialog.getByRole("tab", { name: "Borders", exact: true }).click();
+    const presets = dialog.getByRole("group", { name: "Border presets" }).getByRole("button");
+    await expect(presets).toHaveCount(5);
+    await expectCommandImages(presets, 15);
+    for (const image of await presets.locator("svg image").all())
+      images.add((await image.getAttribute("href")) ?? "");
+    await presets.first().click();
+    await presets.first().press("Control+ArrowRight");
+    await expect(presets.nth(1)).toBeFocused({ timeout: 1500 });
+    await expect(presets.first()).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("End");
+    await expect(presets.last()).toBeFocused();
+    await expect(presets.last()).toHaveAttribute("aria-pressed", "true");
+    await expect(presets.last()).toBeInViewport({ ratio: 1 });
+    if (address === "A1") {
+      await expect(presets.last()).toHaveAccessibleName("Diagonal Borders");
+      await expect(
+        dialog.getByRole("button", { name: "Top-left to bottom-right border" }),
+      ).toHaveAttribute("data-writer-border-state", "0");
+    }
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  }
+  expect(images.size).toBe(20);
+});

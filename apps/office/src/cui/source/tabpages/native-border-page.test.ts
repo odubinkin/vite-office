@@ -112,6 +112,8 @@ for (const profile of nativePresets)
       const f = fixture(profile.horizontal, profile.vertical),
         page = new SvxBorderTabPage(f.input, BOX);
       expect(page.GetPresetNames()).toHaveLength(5);
+      const first = profile.horizontal ? (profile.vertical ? 17 : 7) : profile.vertical ? 12 : 1;
+      expect(page.GetPresetImageId(preset)).toBe(first + preset - 1);
       expect(page.GetPreset()).toBeUndefined();
       page.SelPreHdl_Impl(preset);
       expect(page.GetPreset()).toBe(preset);

@@ -301,6 +301,12 @@ export class SvxBorderTabPage {
     this.color.assign(color);
     this.frameSelector.SetColorToSelection(this.color);
   }
+  /** Maps a one-based arrangement to the native pr0 image series in bitmaps.hlst. @param preset - One-based preset index. @returns Source image identifier. */
+  public GetPresetImageId(preset: number): number {
+    if (this.horizontal) return (this.vertical ? 16 : 6) + preset;
+    if (this.vertical) return 11 + preset;
+    return preset === 5 && this.options.diagonalWhich ? 6 : preset;
+  }
   /** Lists the five native source arrangement descriptions for enabled inner lines. @returns Preset labels. */
   public GetPresetNames(): readonly string[] {
     if (!this.horizontal && !this.vertical)
