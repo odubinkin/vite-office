@@ -51,8 +51,18 @@ export function ScAutoFilterPopup({
   const [retained, setRetained] = useState<ReadonlySet<string>>();
   const [allOverride, setAllOverride] = useState<boolean>();
   const [current, setCurrent] = useState<ReadonlySet<string>>();
-  const [showColors, setShowColors] = useState(false);
-  const [conditions, setConditions] = useState(false);
+  const [submenu, setSubmenu] = useState<"colors" | "conditions">();
+  const submenuList = useRef<HTMLDivElement>(null);
+  /** Starts in the first enabled row, including the first available color group. @returns Nothing. */
+  function focusFirstAction(): void {
+    submenuList.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus();
+  }
+  useLayoutEffect(
+    /** StartPopupMode selects the first entry and transfers focus to the submenu. @returns Nothing. */ () => {
+      if (submenu) focusFirstAction();
+    },
+    [submenu],
+  );
   const panel = useRef<HTMLFormElement>(null);
   const all = useRef<HTMLInputElement>(null);
   const term = search.toLocaleLowerCase();
@@ -254,7 +264,50 @@ export function ScAutoFilterPopup({
       }
     >
       <div className="office-dialog-scroll space-y-2 p-2">
-        <div className="border-b border-slate-200 pb-1">
+        <div
+          className="border-b border-slate-200 pb-1"
+          onKeyDown={
+            /** Moves within the active action list, including both color groups. @param event - Action key. @returns Nothing. */
+            (event) => {
+              const menu = event.currentTarget;
+              const button = event.target;
+              if (!(button instanceof HTMLButtonElement) || event.nativeEvent.isComposing) return;
+              const child = submenuList.current?.contains(button) === true;
+              const key = event.key;
+              if (child && (key === "ArrowLeft" || key === "Escape")) {
+                event.preventDefault();
+                event.stopPropagation();
+                menu
+                  .querySelector<HTMLButtonElement>(':scope > button[aria-expanded="true"]')
+                  ?.focus();
+                setSubmenu(undefined);
+                return;
+              }
+              if (!child && key === "ArrowRight" && button.hasAttribute("aria-expanded")) {
+                event.preventDefault();
+                if (button.getAttribute("aria-expanded") === "true") focusFirstAction();
+                else button.click();
+                return;
+              }
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+              event.preventDefault();
+              const items = Array.from(
+                child && submenuList.current
+                  ? submenuList.current.querySelectorAll<HTMLButtonElement>("button:enabled")
+                  : menu.querySelectorAll<HTMLButtonElement>(":scope > button:enabled"),
+              );
+              const current = items.indexOf(button);
+              const next =
+                key === "Home"
+                  ? 0
+                  : key === "End"
+                    ? items.length - 1
+                    : current + (key === "ArrowDown" ? 1 : -1);
+              if (!child && items[next] && current !== next) setSubmenu(undefined);
+              items[next]?.focus();
+            }
+          }
+        >
           <button className={itemClass} type="button" disabled>
             Sort Ascending
           </button>
@@ -268,18 +321,17 @@ export function ScAutoFilterPopup({
             className={itemClass}
             type="button"
             disabled={!colors.length}
-            aria-expanded={showColors}
+            aria-expanded={submenu === "colors"}
             onClick={
               /** Toggles the native color sections. @returns Nothing. */ () => {
-                setShowColors(!showColors);
-                setConditions(false);
+                setSubmenu(submenu === "colors" ? undefined : "colors");
               }
             }
           >
             Filter by Color
           </button>
-          {showColors && (
-            <div className="max-h-40 overflow-auto pl-4">
+          {submenu === "colors" && (
+            <div ref={submenuList} className="max-h-40 overflow-auto pl-4">
               {(["background-color", "text-color"] as const).map(
                 /** Groups native fill and font colors independently. @param type - Criterion family. @returns Source submenu section. */ (
                   type,
@@ -326,18 +378,17 @@ export function ScAutoFilterPopup({
           <button
             className={itemClass}
             type="button"
-            aria-expanded={conditions}
+            aria-expanded={submenu === "conditions"}
             onClick={
               /** Toggles the native condition list. @returns Nothing. */ () => {
-                setConditions(!conditions);
-                setShowColors(false);
+                setSubmenu(submenu === "conditions" ? undefined : "conditions");
               }
             }
           >
             Filter by Condition
           </button>
-          {conditions && (
-            <div className="pl-4">
+          {submenu === "conditions" && (
+            <div ref={submenuList} className="pl-4">
               <button
                 className={itemClass}
                 type="button"

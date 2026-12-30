@@ -255,3 +255,80 @@ test("Calc toolbar checks follow the visible rows of an AutoFilter selection", /
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(bold).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
 });
+
+test("AutoFilter arrows traverse condition and color actions and return to the grid", /** Checks nested focus, keyboard acceptance and filtered range travel. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const header = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await header.click();
+  for (const value of ["Quantity", "2", "5", "3"]) {
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  await header.click();
+  await page.getByRole("button", { name: "AutoFilter", exact: true }).click();
+  await header.click();
+  await page.keyboard.press("Alt+ArrowDown");
+  const popup = page.getByRole("dialog", { name: "AutoFilter A1" });
+  const conditions = popup.getByRole("button", { name: "Filter by Condition" });
+  const colors = popup.getByRole("button", { name: "Filter by Color" });
+  await expect(popup.getByRole("searchbox")).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(conditions).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(popup.getByRole("button", { name: "Empty", exact: true })).toBeFocused({
+    timeout: 1800,
+  });
+  await page.keyboard.press("ArrowDown");
+  await expect(popup.getByRole("button", { name: "Not Empty", exact: true })).toBeFocused({
+    timeout: 1800,
+  });
+  await page.keyboard.press("Escape");
+  await expect(conditions).toBeFocused();
+  await expect(conditions).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("ArrowUp");
+  await expect(colors).toBeFocused({ timeout: 1800 });
+  await page.keyboard.press("ArrowRight");
+  const fill = popup.getByRole("group", { name: "Background color" }).getByRole("button").first();
+  const font = popup.getByRole("group", { name: "Font color" }).getByRole("button").first();
+  await expect(fill).toBeFocused({ timeout: 1800 });
+  await page.keyboard.press("ArrowDown");
+  await expect(font).toBeFocused({ timeout: 1800 });
+  await page.keyboard.press("ArrowUp");
+  await expect(fill).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(colors).toBeFocused();
+  await expect(colors).toHaveAttribute("aria-expanded", "false");
+  await popup.getByRole("checkbox", { name: "5", exact: true }).click();
+  await popup.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(grid).toBeFocused();
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await grid.getByRole("gridcell", { name: /^A2(?:\s|$)/ }).click();
+  for (const [key, expected] of [
+    ["ArrowDown", "A4"],
+    ["ArrowUp", "A2"],
+    ["Shift+ArrowDown", "A2:A4"],
+    ["Shift+ArrowUp", "A2"],
+    ["Control+ArrowDown", "A4"],
+    ["Control+Shift+ArrowUp", "A1:A4"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(name, key).toHaveValue(expected, { timeout: 1800 });
+  }
+  await header.click();
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(popup.getByRole("searchbox")).toBeFocused({ timeout: 2000 });
+  await conditions.press("ArrowRight");
+  await page.keyboard.press("End");
+  await expect(popup.getByRole("button", { name: /Standard Filter/ })).toBeFocused({
+    timeout: 1800,
+  });
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(popup).toBeHidden({ timeout: 2000 });
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole("gridcell", { name: /^A3(?:\s|$)/ })).toBeVisible({ timeout: 1800 });
+});
