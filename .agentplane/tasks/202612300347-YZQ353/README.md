@@ -1,10 +1,11 @@
 ---
 id: "202612300347-YZQ353"
 title: "Check Calc keyboard travel across merged and hidden cells"
-status: "DOING"
+result_summary: "Collapse Calc formula references on repeated area movement at sheet edges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ab39d6e1a20c8eb533e0d361385564692e93f846"
   findings:
     - "Passed 3 targeted Chrome tests, 78 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ab39d6e1a20c8eb533e0d361385564692e93f846"
+  message: "🐛 YZQ353 code: Collapse Calc formula references on repeated area movement at sheet edges"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc keyboard movement through hidden and merged cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 3 targeted Chrome tests, 78 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 3 targeted Chrome tests, 78 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:53:15.734Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 3 targeted Chrome tests, 78 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:52:03.078Z"
+doc_updated_at: "2026-12-30T03:53:15.735Z"
 doc_updated_by: "CODER"
 description: "Compare arrow navigation through hidden rows and columns around merged ranges against pinned Calc and repair confirmed mismatches."
 sections:
