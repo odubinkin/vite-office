@@ -45,6 +45,18 @@ for (const [width, height] of [
     await page.getByRole("grid").press("Backspace");
     const contents = page.getByRole("dialog", { name: "Delete Contents" });
     await checkPanel(contents);
+    const ok = contents.getByRole("button", { name: "OK", exact: true });
+    const cancel = contents.getByRole("button", { name: "Cancel", exact: true });
+    await expect(ok).toBeFocused();
+    const primary = await ok.evaluate((button) => getComputedStyle(button).backgroundColor);
+    await page.keyboard.press("ArrowLeft");
+    await expect(cancel).toBeFocused();
+    await expect(cancel).toHaveCSS("background-color", primary, { timeout: 1500 });
+    await expect(ok).not.toHaveCSS("background-color", primary);
+    await page.keyboard.press("Shift+Tab");
+    await expect(contents.getByRole("checkbox", { name: "Objects" })).toBeFocused();
+    await expect(ok).toHaveCSS("background-color", primary);
+    await expect(cancel).not.toHaveCSS("background-color", primary);
     const last = contents.getByRole("checkbox", { name: "Objects" });
     await last.evaluate((field) => field.scrollIntoView({ block: "center" }));
     await expect(last).toBeInViewport();

@@ -362,16 +362,20 @@ body:has([aria-label="Writer workspace"]) {
   background: #fef2f2;
 }
 
-:is(.writer-dialog-actions, .office-dialog-actions)
-  :is(.writer-dialog-primary, .office-dialog-primary) {
+/* VCL ImplDlgCtrlUpdateDefButton follows the focused push button and
+   restores the configured default when focus returns to the fields. */
+.writer-dialog-actions :is(.writer-dialog-primary, .office-dialog-primary),
+.office-dialog-actions:not(:has(button:focus:not(.office-dialog-danger)))
+  :is(.writer-dialog-primary, .office-dialog-primary),
+.office-dialog-actions:has(:is(.writer-dialog-primary, .office-dialog-primary))
+  button:focus:not(.office-dialog-danger) {
   border-color: #4f46e5;
   background: #4f46e5;
   color: white;
-}
 
-:is(.writer-dialog-actions, .office-dialog-actions)
-  :is(.writer-dialog-primary, .office-dialog-primary):hover {
-  background: #4338ca;
+  &:hover {
+    background: #4338ca;
+  }
 }
 
 :is(
