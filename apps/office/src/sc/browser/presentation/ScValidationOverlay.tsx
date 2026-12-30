@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardE
 import { ScAddress } from "../../inc/address";
 import { ScViewData } from "../../source/ui/inc/viewdata";
 import { TestHintWindow } from "../../source/ui/view/tabview3";
+import { searchValidationList } from "./validation-list-search";
 import { ExecDataSelect } from "../../source/ui/view/gridwin";
 
 /** Provides an empty popup for standalone grid views. @returns No snapshot. */
@@ -109,9 +110,15 @@ export function ScValidationOverlay({
   );
   const pos = new ScAddress(data.GetCurX(), data.GetCurY(), data.CurrentTabForData());
   const popup = snapshot?.pos.equals(pos) ? snapshot : undefined;
-  const [selected, setSelected] = useState<{ popup: typeof popup; index: number }>();
-  const cursor =
-    selected && selected.popup === popup ? selected.index : Math.max(0, popup?.selected ?? -1);
+  const [travel, setTravel] = useState<{
+    popup: typeof popup;
+    index: number;
+    cursorOnly?: boolean;
+    search?: ReturnType<typeof searchValidationList>;
+  }>();
+  const current = travel?.popup === popup ? travel : undefined;
+  const cursor = current?.index ?? Math.max(0, popup?.selected ?? -1);
+  const selected = current?.cursorOnly ? -1 : (current?.index ?? popup?.selected);
   const list = useRef<HTMLUListElement>(null);
   const hint = useRef<HTMLDivElement>(null);
   const id = `${cellId}-data-select`;
@@ -162,7 +169,7 @@ export function ScValidationOverlay({
 
   /** Gives the popup native list traversal and selection. @param event - Platform keyboard event. @returns Nothing. */
   function handleKey(event: KeyboardEvent<HTMLUListElement>): void {
-    if (!popup) return;
+    if (!popup || event.nativeEvent.isComposing) return;
     switch (event.key) {
       case "Tab":
         break;
@@ -174,11 +181,15 @@ export function ScValidationOverlay({
         close(cursor);
         break;
       case "ArrowDown":
-        setSelected({ popup, index: Math.min(cursor + 1, popup.choices.length - 1) });
+      case "ArrowUp": {
+        const index = Math.max(
+          0,
+          Math.min(cursor + (event.key === "ArrowDown" ? 1 : -1), popup.choices.length - 1),
+        );
+        const cursorOnly = event.ctrlKey || event.metaKey;
+        if (index !== cursor || !cursorOnly) setTravel({ popup, index, cursorOnly });
         break;
-      case "ArrowUp":
-        setSelected({ popup, index: Math.max(cursor - 1, 0) });
-        break;
+      }
       case "PageDown":
       case "PageUp": {
         if (event.ctrlKey || event.metaKey) break;
@@ -188,17 +199,44 @@ export function ScValidationOverlay({
         // SvImpLBox retains two visible rows between pages.
         const page = Math.max(1, Math.floor((box.clientHeight - 2) / row.offsetHeight) - 2);
         const index = cursor + (event.key === "PageDown" ? page : -page);
-        setSelected({ popup, index: Math.max(0, Math.min(index, popup.choices.length - 1)) });
+        setTravel({ popup, index: Math.max(0, Math.min(index, popup.choices.length - 1)) });
         break;
       }
       case "Home":
-        setSelected({ popup, index: 0 });
+        setTravel({ popup, index: 0 });
         break;
       case "End":
-        setSelected({ popup, index: popup.choices.length - 1 });
+        setTravel({ popup, index: popup.choices.length - 1 });
         break;
-      default:
-        return;
+      default: {
+        if (
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          event.key.length !== 1 ||
+          event.key < " " ||
+          event.key === "\x7f"
+        )
+          return;
+        if (event.key === " " && !event.shiftKey && selected !== cursor) {
+          setTravel({ popup, index: cursor });
+          break;
+        }
+        const search = searchValidationList(
+          popup.choices,
+          cursor,
+          event.key,
+          event.timeStamp,
+          current?.search,
+        );
+        setTravel({
+          popup,
+          index: search?.index ?? cursor,
+          cursorOnly: !search && selected !== cursor,
+          search,
+        });
+        break;
+      }
     }
     event.preventDefault();
     event.stopPropagation();
@@ -311,8 +349,15 @@ export function ScValidationOverlay({
                 key={index}
                 role="option"
                 aria-label={entry.input || "Empty"}
-                aria-selected={index === (selected?.popup === popup ? cursor : popup.selected)}
-                className={`min-h-5 cursor-default whitespace-pre px-2 ${index === cursor ? "bg-indigo-100" : "hover:bg-slate-100"}`}
+                aria-selected={index === selected}
+                onPointerMove={
+                  /** Hover changes the tentative row without committing the cell. @param event - Pointer motion. @returns Nothing. */
+                  (event) => {
+                    if (event.pointerType === "mouse" && selected !== index)
+                      setTravel({ popup, index });
+                  }
+                }
+                className={`min-h-5 cursor-default whitespace-pre px-2 ${index === selected ? "bg-indigo-100" : index === cursor ? "outline outline-1 -outline-offset-1 outline-indigo-600" : ""}`}
                 onMouseDown={
                   /** Keeps focus in the list until the pointer commits. @param event - Pointer press. @returns Nothing. */ (
                     event,

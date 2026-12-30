@@ -225,3 +225,67 @@ for (const mode of ["Stop", "Warning", "Information"]) {
     },
   );
 }
+
+for (const method of ["cursor", "pointer", "prefix"]) {
+  test(
+    "Calc dropdown travel by " + method + " stays tentative until activation",
+    /** Checks native tree travel and selection against an unchanged sheet. @param fixtures - Browser fixtures. @param fixtures.page - Calc workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const grid = page.getByRole("grid");
+      const cell = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+      await cell.click();
+      await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+      await page.getByRole("menuitem", { name: /^Validity/ }).click();
+      const panel = page.getByRole("dialog", { name: "Validity", exact: true });
+      await panel
+        .getByRole("combobox", { name: "Allow", exact: true })
+        .selectOption("literal-list");
+      await panel
+        .getByRole("textbox", { name: "Entries", exact: true })
+        .fill("Alpha\nBeta\nBravo\nBeta\nBison\nCharlie");
+      await panel.getByRole("button", { name: "OK", exact: true }).click();
+      const list = page.getByRole("listbox", { name: "Selection list values" });
+      const rows = list.getByRole("option");
+      const selected = list.getByRole("option", { selected: true });
+      await page.keyboard.press("Alt+ArrowDown");
+      await expect(rows).toHaveCount(6, { timeout: 1800 });
+      await expect(selected).toHaveCount(0);
+      if (method === "cursor") {
+        await page.keyboard.press("Control+ArrowDown");
+        await expect(list).toHaveAttribute("aria-activedescendant", /-1$/);
+        await expect(selected).toHaveCount(0, { timeout: 1200 });
+        await page.keyboard.press("Space");
+        await expect(selected).toHaveText("Beta", { timeout: 1200 });
+        await page.keyboard.press("ArrowDown");
+      } else if (method === "pointer") {
+        await rows.nth(1).hover();
+        await expect(selected).toHaveText("Beta", { timeout: 1200 });
+        await page.keyboard.press("ArrowDown");
+      } else {
+        await page.keyboard.press("b");
+        await expect(rows.nth(1)).toHaveAttribute("aria-selected", "true", { timeout: 1200 });
+        await page.keyboard.press("b");
+      }
+      await expect(selected).toHaveText("Bravo", { timeout: 1200 });
+      await expect(cell).toHaveText("");
+      await page.keyboard.press("Escape");
+      await expect(grid).toBeFocused();
+      await expect(cell).toHaveText("");
+      await page.keyboard.press("Alt+ArrowDown");
+      await expect(selected).toHaveCount(0);
+      await page.keyboard.press("b");
+      await page.keyboard.press("i");
+      await expect(selected).toHaveText("Bison", { timeout: 1200 });
+      await page.keyboard.press("ArrowUp");
+      await expect(rows.nth(3)).toHaveAttribute("aria-selected", "true");
+      await page.keyboard.press("Enter");
+      await expect(cell).toHaveText("Beta");
+      await page.keyboard.press("Alt+ArrowDown");
+      await expect(rows.nth(1)).toHaveAttribute("aria-selected", "true", { timeout: 1200 });
+      await page.keyboard.press("Escape");
+      await expect(grid).toBeFocused();
+    },
+  );
+}
