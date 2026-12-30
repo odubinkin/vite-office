@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300646-WTBCXB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:51:13.066Z",
+  "verdict": "pass",
+  "summary": "Align Writer Insert Table spin controls and keyboard responses",
+  "evaluated_sha": "91e0f6937f58ed950e166df1e7ceab1b4ffdaf1e",
+  "blueprint_digest": "70b2372ed6ea3fe5be223541e88f5405585f610a109ae4c824dab92cf3d22523",
+  "findings": [
+    "Passed 20 targeted Writer tests, five Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300646-WTBCXB/README.md",
+    "91e0f6937f58ed950e166df1e7ceab1b4ffdaf1e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
