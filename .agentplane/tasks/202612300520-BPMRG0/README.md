@@ -1,10 +1,11 @@
 ---
 id: "202612300520-BPMRG0"
 title: "Align Calc Options tree disclosure and keyboard navigation with VCL"
-status: "DOING"
+result_summary: "Restore Calc Options tree keyboard travel and native disclosure controls"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c25351f903292163c43cd487396eba3fdfd3a467"
   findings:
     - "Passed 38 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c25351f903292163c43cd487396eba3fdfd3a467"
+  message: "🐛 BPMRG0 code: Restore Calc Options tree keyboard travel and native disclosure controls"
 comments:
   -
     author: "CODER"
     body: "Start: restore navigation and disclosure for the connected Calc Options category and pages, preserving invalid drafts and page transitions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 38 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 38 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:25:55.788Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 38 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:24:37.035Z"
+doc_updated_at: "2026-12-30T05:25:55.790Z"
 doc_updated_by: "CODER"
 description: "Inspect the connected options tree and restore its native expanders, focus and navigation using existing sections only."
 sections:
