@@ -298,3 +298,31 @@ describe("native table property application", /** Registers actual-owner contrac
     },
   );
 });
+
+it("reveals cell protection edits and history only for an active table command", /** Checks stationary point edits, failed requests and named Navigator changes. @returns Nothing. */ () => {
+  const { shell, edit, nodes } = fixture();
+  try {
+    const point = { nodeIndex: required(nodes[0]).GetIndex(), contentIndex: 0 };
+    edit.SetSelection({ point });
+    let revision = shell.GetCursorRevealRevision();
+    expect(shell.UnProtectCells()).toBe(false);
+    expect(shell.GetCursorRevealRevision()).toBe(revision);
+    expect(shell.ProtectCells()).toBe(true);
+    expect(shell.GetCursorRevealRevision()).toBe(++revision);
+    edit.SetSelection({ point });
+    expect(shell.UnProtectCells()).toBe(true);
+    expect(shell.GetCursorRevealRevision()).toBe(++revision);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.GetCursorRevealRevision()).toBe(++revision);
+    expect(shell.Redo()).toBe(true);
+    expect(shell.GetCursorRevealRevision()).toBe(++revision);
+    expect(shell.Undo()).toBe(true);
+    revision = shell.GetCursorRevealRevision();
+    expect(shell.UnProtectCells("Grid")).toBe(true);
+    expect(shell.GetCursorRevealRevision()).toBe(revision);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.GetCursorRevealRevision()).toBe(revision);
+  } finally {
+    shell.Close();
+  }
+});

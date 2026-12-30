@@ -1344,3 +1344,34 @@ for (const kind of ["blank", "terminal", "formatted", "wrapped", "end", "body"])
       kind === "end" ? "W! M" : wrapped ? " !M" : kind === "terminal" ? "top\n!" : "top\n!\nbelow",
     );
   });
+
+test("Writer restores the stationary table caret after unprotecting a cell and replaying history", /** Checks protected and editable projections at the same address. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { canvas, body, anchor, toolbar } = await laterTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await toolbar.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await expect(cell).toHaveAttribute("aria-readonly", "true");
+  await cell.click();
+  await page.keyboard.press("Home");
+  const unlock = toolbar.getByRole("button", { name: "Unprotect Cells", exact: true });
+  await expect(unlock).toBeEnabled({ timeout: 2000 });
+  for (const action of ["Unprotect Cells", "Undo", "Redo"]) {
+    await canvas.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await expect(anchor).not.toBeInViewport();
+    await (
+      action === "Unprotect Cells"
+        ? unlock
+        : page.getByRole("button", { name: action, exact: true })
+    ).click({ timeout: 2500 });
+    if (action === "Undo")
+      await expect(cell).toHaveAttribute("aria-readonly", "true", { timeout: 2000 });
+    else await expect(cell).not.toHaveAttribute("aria-readonly", "true", { timeout: 2000 });
+    await expect(body).toBeFocused({ timeout: 2000 });
+    await expect.soft(anchor, action).toBeInViewport({ timeout: 1800 });
+  }
+  await page.keyboard.type("X");
+  await expect(cell).toHaveText("XAnchor");
+});

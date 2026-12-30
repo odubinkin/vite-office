@@ -704,7 +704,7 @@ export abstract class SwFEShell extends SwEditShell {
     return { ...this.CaptureCursorState(), revealTableFrame: true };
   }
 
-  /** Publishes SCROLLWIN with the final cursor for explicit table selections and sizing. Pointer drags manage scrolling separately. @param apply - Selection or sizing operation. @returns Whether accepted. */
+  /** Publishes SCROLLWIN with the final cursor for explicit table cursor commands. Pointer drags manage scrolling separately. @param apply - Operation on the active table. @returns Whether accepted. */
   public RunTableCursorCommand(apply: () => boolean): boolean {
     return this.RunNotificationTransaction(
       /** Reveals only an admitted command. @returns Whether accepted. */ () => {
@@ -947,9 +947,9 @@ export abstract class SwFEShell extends SwEditShell {
     if (this.GetViewOptions().IsReadonly()) return false;
     const protection = new SvxProtectItem(RES_PROTECT);
     protection.SetContentProtect(true);
-    const before = this.CaptureCursorState();
+    const before = this.CaptureTableCommandCursor();
     try {
-      return this.RunNotificationTransaction(
+      return this.RunTableCursorCommand(
         /** Applies protection and moves the native editing cursor away from the selection. @returns Whether protection was applied. */
         () => {
           if (!this.GetDoc().SetBoxAttr(this.getShellCursor(), protection, before)) return false;
@@ -966,11 +966,15 @@ export abstract class SwFEShell extends SwEditShell {
   /** Clears protection from the displayed table selection or from a named table in Navigator. @param name - Whole table name when invoked by Navigator. @returns Whether any cell changed. */
   public UnProtectCells(name?: string): boolean {
     if (this.GetViewOptions().IsReadonly()) return false;
-    const before = this.CaptureCursorState();
+    // Only the active selection ends with SwFEShell::EndAllActionAndCall.
+    // Navigator may be targeting a different table by name.
+    const before =
+      name === undefined ? this.CaptureTableCommandCursor() : this.CaptureCursorState();
     try {
-      return this.RunNotificationTransaction(
-        /** Applies the document operation without changing selection. @returns Whether any cell changed. */
-        () => this.GetDoc().UnProtectCells(name ?? this.GetTableProtectionSelection(), before),
+      if (name !== undefined)
+        return this.RunNotificationTransaction(() => this.GetDoc().UnProtectCells(name, before));
+      return this.RunTableCursorCommand(() =>
+        this.GetDoc().UnProtectCells(this.GetTableProtectionSelection(), before),
       );
     } finally {
       before.pendingCharacterItems.Dispose();
