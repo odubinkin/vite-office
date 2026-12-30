@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300056-80TEC5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:00:27.718Z",
+  "verdict": "pass",
+  "summary": "Restore Paste Special focus, preset navigation and deferred comment selection",
+  "evaluated_sha": "df213c5cd7488b4034b1dcf3a6fab469877bb260",
+  "blueprint_digest": "edd7bc4fc14a888d064b52869e72bfb14f0668d4fcd01c3778c5275ced8389de",
+  "findings": [
+    "Passed 55 targeted Calc unit tests, 9 Chrome scenarios including 2 rerun with stronger assertions, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300056-80TEC5/README.md",
+    "df213c5cd7488b4034b1dcf3a6fab469877bb260"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
