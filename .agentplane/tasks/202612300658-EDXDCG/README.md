@@ -1,10 +1,11 @@
 ---
 id: "202612300658-EDXDCG"
 title: "Check connected toolbar icons against pinned command resources"
-status: "DOING"
+result_summary: "Use shared VCL spin arrows for Writer and Calc dialog metrics"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1c799a1b7643753c79409670c3eeae31f6554f0f"
   findings:
     - "Passed 15 metric tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1c799a1b7643753c79409670c3eeae31f6554f0f"
+  message: "🐛 EDXDCG code: Use shared VCL spin arrows for Writer and Calc dialog metrics"
 comments:
   -
     author: "CODER"
     body: "Start: Check VCL spin icons and shared pointer interaction after toolbar resource review."
+  -
+    author: "CODER"
+    body: "Verified: Passed 15 metric tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 15 metric tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T07:04:31.257Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 15 metric tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T07:03:10.305Z"
+doc_updated_at: "2026-12-30T07:04:31.258Z"
 doc_updated_by: "CODER"
 description: "Audit Writer and Calc toolbar controls for unexpected text substitutes or missing graphics. Correct confirmed mismatches and verify rendered buttons without changing command coverage."
 sections:
