@@ -1,10 +1,11 @@
 ---
 id: "202612300017-GY12C8"
 title: "Audit Calc caret movement at wrapped line boundaries"
-status: "DOING"
+result_summary: "Retain Calc caret height across short and empty vertical lines"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "7299b1e73c920d8b4ef25c8cad64a52a61e458fc"
   findings:
     - "Passed 28 Calc input and layout tests, 32 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "7299b1e73c920d8b4ef25c8cad64a52a61e458fc"
+  message: "🐛 GY12C8 code: Retain Calc caret height across short and empty vertical lines"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Calc line movement and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 Calc input and layout tests, 32 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 28 Calc input and layout tests, 32 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:22:54.724Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 Calc input and layout tests, 32 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:22:03.419Z"
+doc_updated_at: "2026-12-30T00:22:54.725Z"
 doc_updated_by: "CODER"
 description: "Compare the connected cell and formula editors with pinned EditEngine at line boundaries. Fix confirmed cursor and selection mismatches and verify actual edits in Chrome."
 sections:
