@@ -487,3 +487,61 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " toolbar overflow resize retains keyboard ownership",
+    /** Checks a disappearing popup, trigger and focused command during toolbar reflow. @param fixtures - Browser fixtures. @param fixtures.page - Office workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 680 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      const bold = bar.getByRole("button", { name: "Bold", exact: true });
+      await more.press("ArrowDown");
+      await expect(menu).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await page.setViewportSize({ width: 390, height: 680 });
+      await expect(menu).toBeHidden();
+      await expect(more).toBeFocused({ timeout: 1200 });
+      await more.press("ArrowDown");
+      await expect(menu).toBeFocused();
+      await bar.locator("[data-toolbar-strip]").evaluate(
+        /** Changing the scroll offset invalidates the list of hidden items. @param strip - Toolbar scroll port. @returns Nothing. */
+        (strip) => {
+          strip.scrollLeft = strip.scrollWidth;
+        },
+      );
+      await expect(menu).toBeHidden();
+      await expect(more).toBeFocused();
+      await more.press("ArrowDown");
+      await expect(menu).toBeFocused();
+      await page.setViewportSize({ width: 2400, height: 680 });
+      await expect(more).toBeHidden();
+      const focused = bar.locator("[data-toolbar-strip] :focus");
+      await expect(focused).toBeInViewport({ ratio: 1, timeout: 1200 });
+      const lastLabel = await focused.getAttribute("aria-label");
+      await page.keyboard.press("End");
+      await expect(focused).toHaveAttribute("aria-label", lastLabel ?? "");
+      await bold.focus();
+      await page.setViewportSize({ width: 320, height: 680 });
+      await expect(more).toBeVisible();
+      await expect(more).toBeFocused({ timeout: 1200 });
+
+      await page.setViewportSize({ width: 2400, height: 680 });
+      await expect(more).toBeHidden();
+      await expect(focused).toBeInViewport({ ratio: 1, timeout: 1200 });
+      await page.keyboard.press("Escape");
+      const editor =
+        suite === "Writer"
+          ? page.locator("[data-writer-editing-host]").first()
+          : page.getByRole("grid");
+      await expect(editor).toBeFocused();
+      await page.setViewportSize({ width: 320, height: 680 });
+      await expect(more).toBeVisible();
+      await expect(editor).toBeFocused();
+    },
+  );
+}

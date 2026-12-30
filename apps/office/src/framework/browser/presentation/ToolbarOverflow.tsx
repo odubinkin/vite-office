@@ -6,6 +6,7 @@ import { focusPopupEntry, popupDestination } from "./menu-popup-navigation";
 import { clipped, toolbarPlacement, toolbarCommands, fitToolbarEdges } from "./toolbar-clipping";
 
 import indicator from "../../../icon-themes/colibre_svg/sfx2/res/chevron.svg";
+import { toolbarControls, validToolbarItem } from "./toolbar-focus";
 import { glyph } from "./colibre-icon";
 
 const MoreIndicator = glyph(indicator);
@@ -40,7 +41,30 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
       /** Rebuilds the list on the next opening after geometry changes. @returns Nothing. */
       function measure(): void {
         fitToolbarEdges(commands);
-        setOverflow(commands.getBoundingClientRect().width > frame.getBoundingClientRect().width);
+        const needed = commands.getBoundingClientRect().width > frame.getBoundingClientRect().width;
+        const trigger = more.current;
+        const active = frame.ownerDocument.activeElement;
+        const bar = frame.closest<HTMLElement>('[role="toolbar"]');
+        if (trigger && bar && active instanceof HTMLElement) {
+          const inPopup = menuRef.current?.contains(active);
+          if (!needed && (inPopup || active === trigger)) {
+            // Once More disappears, its preceding keyboard stop is the last enabled placement.
+            const last = Array.from(commands.querySelectorAll<HTMLElement>(toolbarControls))
+              .reverse()
+              .find(
+                /** Shares the enabled command order with End. @param item - Candidate stop. @returns Whether to restore focus here. */
+                (item) => validToolbarItem(item, bar),
+              );
+            last?.focus({ preventScroll: true });
+          } else if (
+            needed &&
+            (inPopup ||
+              (commands.contains(active) && validToolbarItem(active, bar) && clipped(active)))
+          ) {
+            trigger.focus({ preventScroll: true });
+          }
+        }
+        setOverflow(needed);
         close();
       }
       measure();
@@ -81,9 +105,13 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
         <div
           data-toolbar-strip=""
           className="overflow-x-auto [gap:inherit] [scrollbar-width:none]"
-          onScroll={() => {
+          onScroll={(event) => {
             fitToolbarEdges(row.current as HTMLDivElement);
-            if (open) close();
+            if (open) {
+              if (menuRef.current?.contains(event.currentTarget.ownerDocument.activeElement))
+                more.current?.focus({ preventScroll: true });
+              close();
+            }
           }}
         >
           <div ref={row} className="flex w-max items-center [gap:inherit]">

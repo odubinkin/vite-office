@@ -2,30 +2,13 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 import { clipped, toolbarPlacement } from "./toolbar-clipping";
-import { activeToolbarEditor } from "./toolbar-focus";
+import {
+  activeToolbarEditor,
+  toolbarControls,
+  ownsToolbarItem,
+  validToolbarItem,
+} from "./toolbar-focus";
 import { ToolbarOverflow } from "./ToolbarOverflow";
-const controls = 'button, input[role="combobox"], summary';
-
-/** Excludes popup contents and nested toolbars. @param item - Candidate control. @param bar - Owning toolbar. @returns Whether this toolbar owns the item. */
-function owned(item: HTMLElement, bar: HTMLElement): boolean {
-  return (
-    item.closest('[role="toolbar"]') === bar &&
-    !item.closest('[role="dialog"],[role="menu"],[role="listbox"]') &&
-    (item.tagName === "SUMMARY" || !item.closest("details"))
-  );
-}
-
-/** Filters the live control order like ImplIsValidItem. @param item - Candidate control. @param bar - Owning toolbar. @returns Whether keyboard traversal visits this item. */
-function valid(item: HTMLElement, bar: HTMLElement): boolean {
-  return (
-    item.tabIndex >= 0 &&
-    !item.matches(":disabled,[aria-disabled=true],[data-office-split-arrow]") &&
-    !item.closest("[hidden],[inert]") &&
-    owned(item, bar) &&
-    (item.checkVisibility?.({ visibilityProperty: true }) ?? true)
-  );
-}
-
 /** Renders one existing toolbox without maintaining a separate list of commands. @param props - Toolbar region. @param props.label - Accessible name. @param props.children - Existing command placements. @param props.className - Layout styles. @param props.focusDocument - Current document client. @returns Toolbar region. */
 export function OfficeToolbar({
   label,
@@ -43,7 +26,11 @@ export function OfficeToolbar({
     if (event.button !== 0 || !(event.target instanceof Element)) return;
     const bar = event.currentTarget;
     const item = event.target.closest<HTMLElement>("button, summary");
-    if (!item || !owned(item, bar) || item.matches("button[aria-haspopup], button[aria-expanded]"))
+    if (
+      !item ||
+      !ownsToolbarItem(item, bar) ||
+      item.matches("button[aria-haspopup], button[aria-expanded]")
+    )
       return;
     if (activeToolbarEditor(bar.ownerDocument)) event.preventDefault();
   }
@@ -62,8 +49,8 @@ export function OfficeToolbar({
       !bar.contains(target)
     )
       return;
-    const item = target.closest<HTMLElement>(controls);
-    if (!item || !owned(item, bar)) return;
+    const item = target.closest<HTMLElement>(toolbarControls);
+    if (!item || !ownsToolbarItem(item, bar)) return;
     if (item.tagName === "INPUT" && event.key !== "Tab") return;
     if (item.matches("[aria-expanded=true]") || item.closest("details[open]")) return;
     if (event.key === "Escape") {
@@ -80,10 +67,10 @@ export function OfficeToolbar({
       return;
     }
     if (!["ArrowLeft", "ArrowRight", "Home", "End", "Tab"].includes(event.key)) return;
-    const items = Array.from(bar.querySelectorAll<HTMLElement>(controls)).filter(
+    const items = Array.from(bar.querySelectorAll<HTMLElement>(toolbarControls)).filter(
       /** Uses the current enabled state, including updates after dispatch. @param node - Toolbar element. @returns Eligible control. */ (
         node,
-      ) => valid(node, bar) && (node === item || !clipped(node)),
+      ) => validToolbarItem(node, bar) && (node === item || !clipped(node)),
     );
     const primary = item.hasAttribute("data-office-split-arrow")
       ? item.closest("details")?.previousElementSibling
