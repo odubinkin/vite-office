@@ -1332,3 +1332,61 @@ for (const top of [false, true])
       await page.keyboard.press("Escape");
       await expect(line).toHaveValue(original);
     });
+
+for (const [axis, key, range, reverse, contracted] of [
+  ["Rows", "Shift+PageUp", "E2:E6", "Shift+ArrowDown", "E3:E6"],
+  ["Columns", "Alt+Shift+PageUp", "B6:E6", "Shift+ArrowRight", "C6:E6"],
+  ["Rows", "Control+Shift+ArrowUp", "E2:E6", "Shift+ArrowDown", "E3:E6"],
+  ["Columns", "Control+Shift+ArrowLeft", "B6:E6", "Shift+ArrowRight", "C6:E6"],
+] as const) {
+  test(`Calc keeps the reached selection at a hidden sheet edge with ${key}`, /** Checks long movement, repeated boundary attempts and reversal. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+    await grid.getByRole("gridcell", { name: "E6", exact: true }).click();
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(range, { timeout: 1500 });
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(range, { timeout: 1500 });
+    await page.keyboard.press(reverse);
+    await expect(name).toHaveValue(contracted, { timeout: 1500 });
+  });
+}
+
+test("Calc contracts Shift arrows across a merge beside hidden rows and columns", /** Checks the moving edge and perpendicular extent after reversal. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C3:D4");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  await expect(grid.getByRole("gridcell", { name: "C3", exact: true })).toHaveAttribute(
+    "aria-colspan",
+    "2",
+  );
+  for (const [address, axis] of [
+    ["B5", "Columns"],
+    ["E2", "Rows"],
+  ] as const) {
+    await grid.getByRole("gridcell", { name: address, exact: true }).click();
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+  }
+  for (const [start, out, back, ranges] of [
+    ["F3", "Left", "Right", ["E3:F3", "C3:F4", "A3:F4", "C3:F4", "E3:F4", "F3:F4"]],
+    ["C6", "Up", "Down", ["C5:C6", "C3:D6", "C1:D6", "C3:D6", "C5:D6", "C6:D6"]],
+  ] as const) {
+    await grid.getByRole("gridcell", { name: start, exact: true }).click();
+    for (const [index, range] of ranges.entries()) {
+      await page.keyboard.press("Shift+Arrow" + (index < 3 ? out : back));
+      await expect(name).toHaveValue(range, { timeout: 1500 });
+    }
+  }
+});

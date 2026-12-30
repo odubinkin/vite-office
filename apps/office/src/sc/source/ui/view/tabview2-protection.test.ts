@@ -627,3 +627,25 @@ it("extends a protected selection through visible default columns and stops at t
     controller.Close();
   }
 });
+
+it("retains visible progress before a hidden sheet edge on either axis", /** Checks four directions, immediate stops and interrupted diagonal movement. @returns Nothing. */ () => {
+  const controller = new CalcViewController();
+  const doc = controller.shell.GetDocument();
+  const view = new ScTabView(controller.viewData);
+  try {
+    doc.SetColHidden(0, 1, 0, true);
+    doc.SetRowHidden(0, 2, 0, true);
+    doc.SetColHidden(8, doc.MaxCol(), 0, true);
+    doc.SetRowHidden(10, doc.MaxRow(), 0, true);
+    expect(view.MoveCursorByProtection(5, 5, -5, 0)).toEqual([2, 5]);
+    expect(view.MoveCursorByProtection(5, 5, 0, -5)).toEqual([5, 3]);
+    expect(view.MoveCursorByProtection(5, 5, 9, 0)).toEqual([7, 5]);
+    expect(view.MoveCursorByProtection(5, 5, 0, 12)).toEqual([5, 9]);
+    expect(view.MoveCursorByProtection(5, 5, -5, 2)).toEqual([2, 5]);
+    expect(view.MoveCursorByProtection(5, 5, 1, 12)).toEqual([6, 9]);
+    expect(view.MoveCursorByProtection(2, 3, -1, 0)).toEqual([2, 3]);
+    expect(view.MoveCursorByProtection(7, 9, 0, 1)).toEqual([7, 9]);
+  } finally {
+    controller.Close();
+  }
+});
