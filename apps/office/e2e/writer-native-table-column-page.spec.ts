@@ -154,6 +154,18 @@ for (const viewport of [1280, 390]) {
     await expect(
       page.getByRole("dialog", { name: "Table Properties", exact: true }).getByRole("spinbutton"),
     ).toHaveCount(5);
+    const back = page.getByRole("button", { name: "Previous columns" });
+    const next = page.getByRole("button", { name: "Next columns" });
+    for (const button of [back, next]) {
+      await expect(button).toHaveText("");
+      await expect(button.locator("svg")).toBeVisible();
+      await expect(button.locator("svg")).toHaveCSS("width", "16px");
+    }
+    const left = await back.locator("polygon").getAttribute("points");
+    const right = await next.locator("polygon").getAttribute("points");
+    expect(left).toMatch(/^0,8 /);
+    expect(right).toMatch(/^16,8 /);
+    await expect(back).toBeDisabled();
     await page.getByRole("button", { name: "Next columns" }).click();
     await expect(page.getByRole("spinbutton", { name: "Column 6 width (cm)" })).toHaveAttribute(
       "aria-valuenow",

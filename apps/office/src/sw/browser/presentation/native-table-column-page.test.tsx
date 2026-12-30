@@ -114,6 +114,18 @@ it("mounted native adapt-table mode carries width and side space across all tabs
 it("mounted native five-slot column window navigates a seven-column table one column at a time", /** Checks the native window controls and actual slot labels. @returns Nothing. */ () => {
   const f = fixture(7);
   expect(screen.getAllByRole("spinbutton")).toHaveLength(5);
+  for (const [name, side] of [
+    ["Previous columns", "left"],
+    ["Next columns", "right"],
+  ] as const) {
+    const button = screen.getByRole("button", { name });
+    expect(button).toHaveTextContent(/^$/);
+    expect(button).toHaveAttribute("title", name);
+    expect(button).toHaveAccessibleDescription(
+      `Displays the table columns found to the ${side} of the current column.`,
+    );
+    expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  }
   expect(screen.getByRole("button", { name: "Previous columns" })).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "Next columns" }));
   expect(screen.getByRole("spinbutton", { name: "Column 6 width (cm)" })).toHaveAttribute(

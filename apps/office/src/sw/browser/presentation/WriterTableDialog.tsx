@@ -1,4 +1,5 @@
 /** @fileoverview Browser Table and Table Properties tabs modeled on pinned Writer table dialogs. */
+import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import { MetricSpinButton as NativeMetricSpinButton } from "../../../vcl/source/weld/MetricSpinButton";
 import { SetFieldUnit } from "../../../svtools/source/misc/unitconv";
@@ -554,14 +555,22 @@ function WriterTablePropertiesDialog({
                     </output>{" "}
                     cm
                   </div>
-                  <div className="flex gap-2">
-                    {(["back", "next"] as const).map(
-                      /** Presents source one-column paging. @param direction - Window direction. @returns Button. */
-                      (direction) => (
+                  <div className="flex justify-between gap-2">
+                    {/* tablecolumnpage.ui go-previous/go-next use VCL decoview.cxx arrow polygons. */}
+                    {(
+                      [
+                        ["back", "Previous columns", "left", "0,8 8,0 8,6 16,6 16,10 8,10 8,16"],
+                        ["next", "Next columns", "right", "16,8 8,0 8,6 0,6 0,10 8,10 8,16"],
+                      ] as const
+                    ).map(
+                      /** Presents source one-column paging. @param entry - Direction, name, side and symbol. @returns Button. */
+                      ([direction, label, side, points]) => (
                         <button
                           key={direction}
                           type="button"
-                          aria-label={direction === "back" ? "Previous columns" : "Next columns"}
+                          aria-label={label}
+                          title={label}
+                          aria-description={`Displays the table columns found to the ${side} of the current column.`}
                           disabled={!columnPage.CanScroll(direction)}
                           onClick={
                             /** Dispatches native field-window navigation. @returns Nothing. */
@@ -573,9 +582,17 @@ function WriterTablePropertiesDialog({
                               );
                             }
                           }
-                          className="rounded border px-3 py-1 disabled:opacity-40"
+                          className={officeToolbarButtonClassName}
                         >
-                          {direction === "back" ? "←" : "→"}
+                          <svg
+                            aria-hidden="true"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="currentColor"
+                          >
+                            <polygon points={points} />
+                          </svg>
                         </button>
                       ),
                     )}
