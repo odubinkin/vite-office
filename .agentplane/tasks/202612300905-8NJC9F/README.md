@@ -1,10 +1,11 @@
 ---
 id: "202612300905-8NJC9F"
 title: "Match Calc position box input and single-cell travel to upstream"
-status: "DOING"
+result_summary: "Match Calc position box validation and same-cell cursor travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c06cb87ad5d277d45fa9ce9372cdf29a8120750a"
   findings:
     - "Passed 31 targeted Calc tests and 13 Chrome cases including two repeated panel checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c06cb87ad5d277d45fa9ce9372cdf29a8120750a"
+  message: "🐛 8NJC9F code: Match Calc position box validation and same-cell cursor travel"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc name box and keyboard travel."
+  -
+    author: "CODER"
+    body: "Verified: Passed 31 targeted Calc tests and 13 Chrome cases including two repeated panel checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 31 targeted Calc tests and 13 Chrome cases including two repeated panel checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:11:21.154Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 31 targeted Calc tests and 13 Chrome cases including two repeated panel checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:10:13.239Z"
+doc_updated_at: "2026-12-30T09:11:21.154Z"
 doc_updated_by: "CODER"
 description: "Verify existing Calc position input, rejection and keyboard travel after direct jumps against the pinned native view. Repair confirmed mismatches and cover with focused tests."
 sections:
