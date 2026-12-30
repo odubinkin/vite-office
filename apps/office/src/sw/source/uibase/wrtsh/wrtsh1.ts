@@ -1095,7 +1095,15 @@ export class SwWrtShell extends SwFEShell {
   /** Creates a collapsed action endpoint while retaining pending direct attributes. @param paragraph - Target node. @param offset - Target content offset. @returns Complete cursor state. */
   public CreateCollapsedCursorState(paragraph: WriterParagraph, offset: number): SwUndoCursorState {
     if (paragraph.GetDoc() !== this.GetDoc()) throw new Error("Writer cursor node is foreign.");
-    return createWriterCollapsedCursorState(paragraph, offset, this.pendingCharacterItems);
+    const state = createWriterCollapsedCursorState(paragraph, offset, this.pendingCharacterItems);
+    const cursor = this.getShellCursor();
+    const rowSpanOffset = cursor.GetCursorRowSpanOffset();
+    if (
+      rowSpanOffset &&
+      cursor.GetPoint().GetNode().FindTableBoxStartNode() === paragraph.FindTableBoxStartNode()
+    )
+      return { ...state, rowSpanOffset };
+    return state;
   }
 
   /** Installs current native endpoints reconstructed by history or owned by this shell's composition. @param state - Current cursor boundary. @returns Nothing. */

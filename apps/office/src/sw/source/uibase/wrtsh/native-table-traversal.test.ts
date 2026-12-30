@@ -570,3 +570,37 @@ it("retains the final covered position through row insertion and undo", /** Exer
     f.shell.Close();
   }
 });
+
+it.each(["insert", "delete"] as const)(
+  "keeps the row through merged cell text %s",
+  /** Checks editing and history before moving to the next cell. @param action - Text edit. @returns Nothing. */ (
+    action,
+  ) => {
+    const f = fixture();
+    try {
+      required(f.boxes[0]).setRowSpan(2);
+      required(f.boxes[2]).setRowSpan(-1);
+      required(f.cells[2]).SetText("");
+      place(f, required(f.cells[1]));
+      expect(f.shell.GoNextCell(false)).toBe(true);
+      point(f, required(f.cells[0]));
+      expect(
+        f.shell.CreateCollapsedCursorState(required(f.cells[3]), 0).rowSpanOffset,
+      ).toBeUndefined();
+      expect(action === "insert" ? f.shell.Insert("X") : f.shell.DelRight()).toBe(true);
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(f.edit.Undo()).toBe(true);
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(f.edit.Redo()).toBe(true);
+      expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+      expect(f.shell.GoNextCell(false)).toBe(true);
+      point(f, required(f.cells[3]));
+      place(f, required(f.cells[0]));
+      expect(f.shell.Insert("Y")).toBe(true);
+      expect(f.shell.GoNextCell(false)).toBe(true);
+      point(f, required(f.cells[1]));
+    } finally {
+      f.shell.Close();
+    }
+  },
+);

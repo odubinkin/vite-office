@@ -3452,3 +3452,31 @@ test("Writer Tab appends after a final covered cell and keeps the traversal row 
   await page.keyboard.type("Appended");
   await expect(fresh).toHaveText("Appended");
 });
+
+test("Writer keeps the traversal row through merged cell text history", /** Checks Tab after edits and replay. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("EditSpan", { width: 4500 });
+  table.AddColumnWidth(2250);
+  table.AddColumnWidth(2250);
+  for (const [row, span] of [2, -1].entries()) {
+    const boxes = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    boxes[1]?.GetParagraphs()[0]?.SetText("Right" + row);
+    boxes[0]?.setRowSpan(span);
+    if (span > 0) boxes[0]?.GetParagraphs()[0]?.SetText("Master");
+  }
+  await openTables(page, doc);
+  await page.getByText("Right0", { exact: true }).click();
+  await travel(page, "Tab", "Master");
+  await page.keyboard.type("XY");
+  await expectEndpoint(page, "XYMaster");
+  await travel(page, "Control+z", "Master");
+  await travel(page, "Control+y", "XYMaster");
+  await travel(page, "Tab", "Right1");
+  await travel(page, "Shift+Tab", "XYMaster");
+  await travel(page, "Delete", "YMaster");
+  await travel(page, "Control+z", "XYMaster");
+  await travel(page, "Control+y", "YMaster");
+  await travel(page, "Tab", "Right1");
+});
