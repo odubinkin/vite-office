@@ -250,6 +250,7 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
  * @param caret - Current painted selection rectangle.
  * @param origin - Scroll position before temporarily exposing an offscreen hit.
  * @param node - Text on the destination page.
+ * @param visibleHeight - Available height after excluding the search dialog.
  * @returns Desired horizontal scroll origin.
  */
 export function writerHorizontalOrigin(
@@ -257,13 +258,13 @@ export function writerHorizontalOrigin(
   caret: Pick<DOMRect, "left" | "width" | "height">,
   origin = canvas.scrollLeft,
   node = canvas.ownerDocument.getSelection()?.focusNode,
+  visibleHeight = canvas.clientHeight,
 ): number {
   const offset = canvas.scrollLeft - canvas.getBoundingClientRect().left - canvas.clientLeft;
   const left = caret.left + offset;
   const start = left - origin;
   const destination =
-    origin +
-    writerRevealDelta(start, caret.width, canvas.clientWidth, caret.height, canvas.clientHeight);
+    origin + writerRevealDelta(start, caret.width, canvas.clientWidth, caret.height, visibleHeight);
   if (start >= 0 || !canvas.clientWidth) return destination;
   const element = node instanceof Element ? node : node?.parentElement;
   const page = element?.closest<HTMLElement>("[data-writer-page]");
@@ -282,6 +283,41 @@ export function writerHorizontalOrigin(
   );
 }
 
+/** Mirrors SwView::Scroll when CareChildWin reports a visible Find and Replace window.
+ * @param clip - Inner canvas bounds in client coordinates.
+ * @param caret - Active end of the selection.
+ * @param dialog - Search panel belonging to this document.
+ * @returns Vertical interval used for both scroll margins.
+ */
+export function writerRevealArea(clip: DOMRect, caret: DOMRect, dialog?: DOMRect): DOMRect {
+  if (
+    !dialog ||
+    !dialog.width ||
+    !dialog.height ||
+    dialog.left >= clip.right ||
+    dialog.right <= clip.left
+  )
+    return clip;
+  const visible =
+    caret.left >= clip.left &&
+    caret.right <= clip.right &&
+    caret.top >= clip.top &&
+    caret.bottom <= clip.bottom;
+  if (
+    visible &&
+    (caret.left > dialog.right ||
+      caret.right < dialog.left ||
+      caret.top > dialog.bottom ||
+      caret.bottom < dialog.top)
+  )
+    return clip;
+  const above = dialog.top - clip.top;
+  const below = clip.bottom - dialog.bottom;
+  if (below > above && below > 0) return new DOMRect(clip.left, dialog.bottom, clip.width, below);
+  if (above > 0) return new DOMRect(clip.left, clip.top, clip.width, above);
+  return clip;
+}
+
 /** Scrolls only the Writer canvas by the distance needed to show a selection or caret.
  * @param canvas - Scroll port.
  * @param caret - Painted rectangle in client coordinates.
@@ -289,15 +325,28 @@ export function writerHorizontalOrigin(
  * @returns Nothing.
  */
 function revealWriterRect(canvas: HTMLElement, caret: DOMRect, node?: Node): void {
-  const clip = canvas.getBoundingClientRect();
+  const bounds = canvas.getBoundingClientRect();
+  const dialog = canvas
+    .closest("[data-writer-view]")
+    ?.querySelector(":scope > [data-writer-search-dialog]");
+  const clip = writerRevealArea(
+    new DOMRect(
+      bounds.left + canvas.clientLeft,
+      bounds.top + canvas.clientTop,
+      canvas.clientWidth,
+      canvas.clientHeight,
+    ),
+    caret,
+    dialog?.getBoundingClientRect(),
+  );
   const dy = writerRevealDelta(
-    caret.top - clip.top - canvas.clientTop,
+    caret.top - clip.top,
     caret.height,
-    canvas.clientHeight,
+    clip.height,
     caret.width,
     canvas.clientWidth,
   );
-  const left = writerHorizontalOrigin(canvas, caret, canvas.scrollLeft, node);
+  const left = writerHorizontalOrigin(canvas, caret, canvas.scrollLeft, node, clip.height);
   if (dy) canvas.scrollTop += dy;
   if (left !== canvas.scrollLeft) canvas.scrollLeft = left;
 }

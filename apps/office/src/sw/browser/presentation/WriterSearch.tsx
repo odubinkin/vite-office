@@ -586,6 +586,7 @@ export function WriterSearch({
       <section
         aria-label={dialogLabel}
         role="dialog"
+        data-writer-search-dialog=""
         inert={japaneseOptionsOpen || similarityOptionsOpen || formatDialog !== undefined}
         className="office-dialog-panel fixed bottom-4 right-4 !top-auto z-[55] w-[32rem] [@media(min-height:33rem)]:bottom-8"
         onKeyDown={onKeyDown}

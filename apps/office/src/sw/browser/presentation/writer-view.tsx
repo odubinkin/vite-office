@@ -583,7 +583,7 @@ export function WriterWorkbench({
     );
   }
   return (
-    <div hidden={!isActive}>
+    <div data-writer-view="" hidden={!isActive}>
       {searchDialog && renderSearch(true, searchDialog)}
       <WriterWorkspaceChrome
         commentsSidebar={

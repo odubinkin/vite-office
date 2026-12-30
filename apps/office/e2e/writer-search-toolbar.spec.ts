@@ -285,3 +285,85 @@ test("Writer backward replacement skips its own text and reveals the preceding m
   await expect(body).toBeFocused();
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("needle");
 });
+
+for (const covered of [true, false]) {
+  test(`Writer checks dialog coverage before scrolling to a match (covered: ${covered})`, /** Places a result behind or beside the search window. @param fixtures - Browser fixtures. @param fixtures.page - Writer document. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 940, height: 1100 });
+    await page.goto("/writer");
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    const body = page.getByLabel("Writer document body", { exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    await page.keyboard.insertText(
+      "before\n".repeat(65) +
+        (covered ? "wide ".repeat(10) : "") +
+        "needle\n" +
+        "after\n".repeat(65),
+    );
+    await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+    await page.keyboard.press("Control+Home");
+    await page.keyboard.press("Control+h");
+    const dialog = page.getByRole("dialog", { name: "Find and Replace", exact: true });
+    const query = dialog.getByLabel("Find", { exact: true });
+    await query.fill("needle");
+    /** Locates the matched text independently of the focused dialog input. @returns Text and viewport coordinates. */
+    const measure = () =>
+      canvas.evaluate(
+        /** Reads the search text line and the current scroll origin. @param element - Writer canvas. @returns Line geometry. */ (
+          element,
+        ) => {
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+            const index = text.textContent?.indexOf("needle") ?? -1;
+            if (index < 0) continue;
+            const range = document.createRange();
+            range.setStart(text, index);
+            range.setEnd(text, index + 6);
+            const rect = range.getBoundingClientRect();
+            return {
+              right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
+              scroll: element.scrollTop,
+              origin: element.getBoundingClientRect().top,
+            };
+          }
+          throw new Error("Missing Writer search target");
+        },
+      );
+    const bounds = await dialog.boundingBox();
+    if (!bounds) throw new Error("Missing search dialog");
+    const line = await measure();
+    expect(bounds.y - line.origin).toBeGreaterThan(60);
+    await canvas.evaluate(
+      /** Positions the line at the dialog midpoint. @param element - Canvas. @param dy - Relative scroll. @returns Nothing. */ (
+        element,
+        dy,
+      ) => {
+        element.scrollTop += dy;
+      },
+      line.top - bounds.y - bounds.height / 2,
+    );
+    const before = await measure();
+    expect(before.top).toBeGreaterThan(bounds.y);
+    expect(before.bottom).toBeLessThan(bounds.y + bounds.height);
+    expect(before.right > bounds.x).toBe(covered);
+    await query.press("Enter");
+    await expect(query).toBeFocused();
+    await page.evaluate(
+      /** Waits for the post-layout cursor reveal. @returns Frame completion. */ () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    const after = await measure();
+    if (covered) {
+      expect(after.top).toBeGreaterThanOrEqual(after.origin);
+      expect(after.bottom).toBeLessThanOrEqual(bounds.y);
+    } else expect(after.scroll).toBe(before.scroll);
+    await page.keyboard.press("Escape");
+    await expect(body).toBeFocused();
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe("needle");
+  });
+}

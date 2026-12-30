@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import {
   getWriterCaretRect,
   writerHorizontalOrigin,
+  writerRevealArea,
   writerRevealDelta,
 } from "./writer-cursor-reveal";
 
@@ -73,4 +74,26 @@ it("uses both frame dimensions when calculating SwView scroll margins", /** Chec
   const canvas = document.createElement("div");
   Object.defineProperties(canvas, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
   expect(writerHorizontalOrigin(canvas, new DOMRect(380, 0, 40, 450))).toBe(200);
+});
+
+it("uses the larger space around Find and Replace and prefers the top on a tie", /** Checks SwView::Scroll for a covered caret and a clipped destination. @returns Nothing. */ () => {
+  const clip = new DOMRect(20, 100, 800, 600);
+  const caret = new DOMRect(500, 350, 0, 20);
+  expect(writerRevealArea(clip, caret, new DOMRect(400, 200, 500, 200))).toMatchObject({
+    top: 400,
+    height: 300,
+  });
+  expect(writerRevealArea(clip, caret, new DOMRect(400, 300, 500, 200))).toMatchObject({
+    top: 100,
+    height: 200,
+  });
+  const beside = new DOMRect(100, 350, 0, 20);
+  const dialog = new DOMRect(400, 300, 500, 350);
+  expect(writerRevealArea(clip, beside, dialog)).toBe(clip);
+  expect(writerRevealArea(clip, new DOMRect(100, 900, 0, 20), dialog)).toMatchObject({
+    top: 100,
+    height: 200,
+  });
+  expect(writerRevealArea(clip, caret, new DOMRect(400, 50, 500, 800))).toBe(clip);
+  expect(writerRevealArea(clip, caret, new DOMRect(820, 200, 500, 200))).toBe(clip);
 });
