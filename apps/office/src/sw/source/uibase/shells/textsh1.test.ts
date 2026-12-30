@@ -384,12 +384,14 @@ describe("Writer text-shell commands", /** Groups Writer text-shell commands. @r
     const marks = shell.GetDoc().GetIDocumentMarkAccess();
     expect(marks.FindMark("Middle")?.GetMarkPos().GetContentIndex()).toBe(5);
     shell.SetPaM(new SwPosition(paragraph, 0));
-    expect(
-      runValue(WRITER_COMMAND_IDS.insertBookmark, {
-        bookmark: { action: "navigate", name: "Middle" },
-      }),
-    ).toBe(true);
-    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(5);
+    for (let visit = 0; visit < 2; ++visit) {
+      expect(
+        runValue(WRITER_COMMAND_IDS.insertBookmark, {
+          bookmark: { action: "navigate", name: "Middle" },
+        }),
+      ).toBe(true);
+      expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(5);
+    }
     expect(
       runValue(WRITER_COMMAND_IDS.insertBookmark, {
         bookmark: { action: "rename", name: "Middle", newName: "Renamed" },

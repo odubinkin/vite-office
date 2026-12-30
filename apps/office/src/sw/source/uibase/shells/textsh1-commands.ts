@@ -179,7 +179,7 @@ function GetBreakPageStyles(doc: SwDoc): readonly WriterBreakPageStyle[] {
     );
 }
 
-/** Applies a bookmark operation using the native mark and history owners. @param target - Active Writer text shell primitives. @param result - Selected bookmark operation. @returns Whether the operation changed Writer. */
+/** Applies a bookmark operation using the native mark and history owners. @param target - Active Writer text shell primitives. @param result - Selected bookmark operation. @returns Whether the operation succeeded. */
 export function applyBookmarkOperation(
   target: SwTextShellTarget,
   result: WriterBookmarkDialogResult,
@@ -205,7 +205,10 @@ export function applyBookmarkOperation(
       target.ApplyAction(new SwUndoRenameBookmark(result.name, result.newName))
     );
   const [start, end] = mark.GetMarkStartEnd();
-  return target.SetPaM(start, mark.IsExpanded() ? end : undefined);
+  // GotoMark requests SCROLLWIN even when the current cursor already
+  // matches the bookmark and SetPaM has no selection change to publish.
+  target.SetPaM(start, mark.IsExpanded() ? end : undefined);
+  return true;
 }
 
 /** Resolves the field allowed by FN_CONVERT_SEL_FIELD GetState. @param shell - Active text-shell target. @returns The attached supported field. */

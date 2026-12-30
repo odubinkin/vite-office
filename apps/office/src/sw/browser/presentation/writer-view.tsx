@@ -45,7 +45,11 @@ import { WriterStylesPanel } from "./WriterStylesPanel";
 import { WriterPageStatus } from "./WriterPageStatus";
 import { useWriterPageViewport } from "./use-writer-page-viewport";
 import { WriterNavigator } from "./WriterNavigator";
-import { queueWriterCaretReveal, useWriterSearchCursorReveal } from "./writer-cursor-reveal";
+import {
+  queueWriterCaretReveal,
+  queueWriterCursorReveal,
+  useWriterSearchCursorReveal,
+} from "./writer-cursor-reveal";
 import { WriterSearch, type SearchFocusRequest, type SearchSurfaces } from "./WriterSearch";
 import { initializeWriterSearchDialog } from "./writer-search-format-values";
 import { WriterCommentsSidebar } from "./WriterCommentsSidebar";
@@ -939,7 +943,13 @@ export function WriterWorkbench({
           /** Applies immediate native bookmark operations without completing the open request. @param result - Actual operation. @returns Nothing. */ (
             result,
           ) => {
-            view.Execute(WRITER_COMMAND_IDS.insertBookmark, { bookmark: result });
+            const dispatch = view.Execute(WRITER_COMMAND_IDS.insertBookmark, { bookmark: result });
+            if (
+              result.action === "navigate" &&
+              dispatch.status === "executed" &&
+              dispatch.value === true
+            )
+              queueWriterCursorReveal(editingHostRef);
           }
         }
         controller={dialogController}

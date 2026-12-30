@@ -528,6 +528,49 @@ for (const target of ["body", "table"] as const) {
     return { body, line, scrollAway };
   }
 
+  test(`Writer bookmark navigation reveals the ${target} destination while the dialog stays open`, /** Checks repeated activation and editing at the destination. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { body, line, scrollAway } = await laterLine(page);
+    if (target === "body") for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const open = page
+      .getByRole("toolbar", { name: "Writer standard toolbar" })
+      .getByRole("button", { name: /Bookmark/ });
+    const dialog = page.getByRole("dialog", { name: "Bookmark", exact: true });
+    await open.click();
+    await dialog.getByLabel("Name", { exact: true }).fill("Destination");
+    await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await scrollAway();
+    await open.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(body).toBeFocused();
+    await expect(line).not.toBeInViewport();
+    await expect(page.getByRole("region", { name: "Writer document canvas" })).toHaveJSProperty(
+      "scrollTop",
+      0,
+    );
+    await page.keyboard.press("Control+Home");
+    await scrollAway();
+    await open.click();
+    const list = dialog.getByRole("listbox", { name: "Existing bookmarks" });
+    await list.selectOption("Destination");
+    const go = dialog.getByRole("button", { name: "Go to", exact: true });
+    await go.click();
+    await expect(line).toBeInViewport({ timeout: 2200 });
+    await expect(go).toBeFocused();
+    await scrollAway();
+    await list.press("Enter");
+    await expect(line).toBeInViewport({ timeout: 2200 });
+    await expect(list).toBeFocused();
+    await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+    await expect(body).toBeFocused();
+    await page.keyboard.type("!");
+    await expect(line).toContainText(target === "body" ? "Last !" : "Last line!");
+  });
+
   test(`Writer follows hyperlink formatting in the ${target} only after acceptance`, /** Checks link edits without changing text or the selected range. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
     page,
   }) => {
