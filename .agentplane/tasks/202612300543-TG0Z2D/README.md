@@ -1,10 +1,11 @@
 ---
 id: "202612300543-TG0Z2D"
 title: "Audit Calc Delete Contents selection and repeated dialog behavior"
-status: "DOING"
+result_summary: "Show native Calc Delete Contents mnemonic letters and accessible descriptions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b2486ccb96cc3bc67c50bfef320ad8d2e59e69ce"
   findings:
     - "Passed all 9 pinned description comparisons, 25 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b2486ccb96cc3bc67c50bfef320ad8d2e59e69ce"
+  message: "🐛 TG0Z2D code: Show native Calc Delete Contents mnemonic letters and accessible descriptions"
 comments:
   -
     author: "CODER"
     body: "Start: align the existing Delete Contents checkbox feedback with resource descriptions and VCL accelerator display while preserving native selection semantics."
+  -
+    author: "CODER"
+    body: "Verified: Passed all 9 pinned description comparisons, 25 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed all 9 pinned description comparisons, 25 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:49:04.882Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed all 9 pinned description comparisons, 25 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:47:54.293Z"
+doc_updated_at: "2026-12-30T05:49:04.883Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc Delete Contents options, defaults and dispatch against the pinned sources and repair confirmed discrepancies without adding commands."
 sections:
