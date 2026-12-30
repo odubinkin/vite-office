@@ -51,6 +51,7 @@ it("validates Calculate before leaving the page, resets controls and applies doc
   );
   expect(doc.GetValue(target)).toBe(0);
   let dialog = options();
+  fireEvent.click(dialog.getByRole("treeitem", { name: "Calculate" }));
   fireEvent.click(dialog.getByRole("checkbox", { name: "Iterations" }));
   fireEvent.change(dialog.getByLabelText("Minimum change"), { target: { value: "0" } });
   fireEvent.click(dialog.getByRole("treeitem", { name: "Formula" }));
@@ -77,6 +78,7 @@ it("validates Calculate before leaving the page, resets controls and applies doc
   expect(doc.GetDocOptions().IsIgnoreCase()).toBe(false);
 
   dialog = options();
+  expect(dialog.getByRole("treeitem", { name: "Calculate" })).toHaveFocus();
   fireEvent.click(dialog.getByRole("checkbox", { name: "Case sensitive" }));
   fireEvent.click(
     dialog.getByRole("checkbox", { name: "Limit decimals for general number format" }),
@@ -122,6 +124,7 @@ it("uses the automatic label switch for formula admission and the connected data
     },
   );
   let dialog = options();
+  fireEvent.click(dialog.getByRole("treeitem", { name: "Calculate" }));
   const lookup = dialog.getByRole("checkbox", { name: "Automatically find column and row labels" });
   if (!lookup.matches(":checked")) fireEvent.click(lookup);
   await act(

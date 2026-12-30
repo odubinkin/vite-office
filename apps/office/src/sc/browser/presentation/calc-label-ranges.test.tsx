@@ -180,6 +180,7 @@ it("connects both sheet reference edits to label formulas and persists their lex
   fireEvent.click(screen.getByRole("menuitem", { name: "Tools" }));
   fireEvent.click(screen.getByRole("menuitem", { name: /^Options/ }));
   const options = within(screen.getByRole("dialog", { name: "Options" }));
+  fireEvent.click(options.getByRole("treeitem", { name: "Calculate" }));
   fireEvent.click(
     options.getByRole("checkbox", { name: "Automatically find column and row labels" }),
   );

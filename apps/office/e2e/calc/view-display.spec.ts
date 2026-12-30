@@ -79,6 +79,9 @@ test("Options tree keeps one tab stop and navigates visible pages with VCL keys"
   const calculate = tree.getByRole("treeitem", { name: "Calculate" });
   const view = tree.getByRole("treeitem", { name: "View" });
   const last = tree.getByRole("treeitem", { name: "Sort Lists" });
+  await expect(tree.getByRole("treeitem", { name: "General" })).toBeFocused({ timeout: 2000 });
+  await expect(dialog.getByRole("heading")).toHaveText("Options - LibreOffice Calc - General");
+  await calculate.click();
   await expect(calculate).toBeFocused({ timeout: 2000 });
   await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press("ArrowUp");
@@ -120,6 +123,41 @@ test("Options tree keeps one tab stop and navigates visible pages with VCL keys"
   await page.keyboard.press("PageUp");
   await expect(root).toBeFocused();
   await calculate.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Options tree restores the last page after Cancel and OK without retaining canceled edits", /** Exercises repeated menu requests against the same worksheet. @param fixtures - Browser fixtures. @param fixtures.page - Calc session. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = page.getByRole("dialog", { name: "Options", exact: true });
+  /** Opens a fresh options request. @returns Completion. */
+  async function openOptions() {
+    await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+    await page.getByRole("menuitem", { name: /^Options/ }).click();
+    await expect(dialog).toBeVisible();
+  }
+  const view = dialog.getByRole("treeitem", { name: "View", exact: true });
+  const zeros = dialog.getByRole("checkbox", { name: "Zero values" });
+  const formula = dialog.getByRole("treeitem", { name: "Formula", exact: true });
+  await openOptions();
+  await view.click();
+  await expect(zeros).toBeChecked();
+  await zeros.uncheck();
+  await view.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(view).toBeHidden();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await openOptions();
+  await expect(view).toBeFocused({ timeout: 2000 });
+  await expect(dialog.getByRole("heading")).toHaveText("Options - LibreOffice Calc - View");
+  await expect(zeros).toBeChecked();
+  await formula.click();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await openOptions();
+  await expect(formula).toBeFocused();
+  await expect(dialog.getByRole("heading")).toHaveText("Options - LibreOffice Calc - Formula");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });

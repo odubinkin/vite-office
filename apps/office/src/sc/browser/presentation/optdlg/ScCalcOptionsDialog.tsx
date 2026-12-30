@@ -33,6 +33,10 @@ const pages = ["General", "View", "Calculate", "Formula", "Sort Lists"] as const
 /** Name of a connected Calc options page. */
 type Page = (typeof pages)[number];
 
+// Like OfaTreeOptionsDialog::pLastPageSaver, retain only the active leaf for
+// this application session. Each opening still receives fresh page drafts.
+let lastPage: Page = pages[0];
+
 /** Options request with drafts and native modal responses. */
 interface Props {
   readonly layout: ScTpLayoutOptions;
@@ -54,7 +58,7 @@ export function ScCalcOptionsDialog({
   onCancel,
   onAccept,
 }: Props): React.JSX.Element {
-  const [page, setPage] = useState<Page>("Calculate");
+  const [page, setPage] = useState<Page>(lastPage);
   const [error, setError] = useState("");
   const [details, setDetails] = useState(false);
   const [sortPrompt, setSortPrompt] = useState<SortListsPrompt>();
@@ -93,6 +97,7 @@ export function ScCalcOptionsDialog({
         return;
       }
       if (page === "Sort Lists") sortLists.ApplyDraft();
+      lastPage = next;
       setPage(next);
     }
     setCategory(index === 0);
@@ -163,7 +168,7 @@ export function ScCalcOptionsDialog({
           }
         }
       >
-        <DialogHeader title={title} onClose={onCancel} />
+        <DialogHeader title={`${title} - LibreOffice Calc - ${page}`} onClose={onCancel} />
         <div className="office-dialog-body grid grid-cols-1 items-start gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
           <div
             ref={tree}
