@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300124-F05CGN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:28:59.907Z",
+  "verdict": "pass",
+  "summary": "Verify Calc selection travel at hidden sheet boundaries and merged ranges",
+  "evaluated_sha": "2a81581216990d193aa7703bcaf1a9dd936900c9",
+  "blueprint_digest": "7351eb1c9bbb0ecb25094e6f8e1ddc5b9dac4381d430b3e7691885ce7c296522",
+  "findings": [
+    "Passed 83 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300124-F05CGN/README.md",
+    "2a81581216990d193aa7703bcaf1a9dd936900c9"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
