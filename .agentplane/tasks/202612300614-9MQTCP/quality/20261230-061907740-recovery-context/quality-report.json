@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300614-9MQTCP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:19:07.740Z",
+  "verdict": "pass",
+  "summary": "Align sort range and conditional format questions with Calc keyboard behavior",
+  "evaluated_sha": "4ec9e0e25693e4b5f26591e90575d3aa0dc93a86",
+  "blueprint_digest": "2feef815c0067c9f611964b84a4f6de59e2aec407059fca51579ca511b2db302",
+  "findings": [
+    "Passed 78 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300614-9MQTCP/README.md",
+    "4ec9e0e25693e4b5f26591e90575d3aa0dc93a86"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
