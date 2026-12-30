@@ -325,7 +325,7 @@ test("Writer screen travel follows the native page step and returns to the saved
   const canvas = page.getByRole("region", { name: "Writer document canvas" });
   const body = page.getByLabel("Writer document body", { exact: true });
   await body.click({ position: { x: 220, y: 130 } });
-  await page.keyboard.insertText("First paragraph\n" + "A long line of text\n".repeat(130));
+  await page.keyboard.insertText("First paragraph\n" + "A\n".repeat(130));
   await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
   await page.keyboard.press("Control+Home");
   await page.keyboard.press("ArrowRight");
@@ -363,6 +363,15 @@ test("Writer screen travel follows the native page step and returns to the saved
   await expect.poll(async () => (await read()).y).toBe(before.y);
   expect((await read()).collapsed).toBe(true);
   expect((await read()).end).toBe(before.end);
+  // A short destination line cannot supply the saved horizontal position.
+  await page.keyboard.press("End");
+  const original = await read();
+  await page.keyboard.press("PageDown");
+  expect((await read()).y).toBeGreaterThan(original.y);
+  await page.keyboard.press("Control");
+  await page.keyboard.press("PageUp");
+  await expect.poll(async () => (await read()).y).toBe(original.y);
+  expect((await read()).end).toBe(original.end);
 });
 
 test("Writer physical page shortcut uses the first visible page for a horizontally clipped caret", /** Checks both axes on a narrow canvas. @param fixtures - Browser. @returns Completion. */ async ({

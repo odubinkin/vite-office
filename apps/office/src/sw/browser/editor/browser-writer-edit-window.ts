@@ -366,13 +366,15 @@ export class BrowserWriterEditWindow {
         event.preventDefault();
         return;
       }
+      // VCL dispatches bare modifiers as ModKeyChange, outside SwEditWin::KeyInput.
+      // Keep the inline coordinate, page stack and pending list edit until a command.
+      if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(event.key)) return;
       if (
-        event.key !== "Shift" &&
-        (event.key !== "Backspace" ||
-          event.ctrlKey ||
-          event.altKey ||
-          event.metaKey ||
-          event.nativeEvent.isComposing)
+        event.key !== "Backspace" ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.nativeEvent.isComposing
       )
         this.editWindow.ResetNumDown();
       const shell = this.editWindow.GetView().GetWrtShell();
@@ -400,8 +402,6 @@ export class BrowserWriterEditWindow {
         event.preventDefault();
         return;
       }
-      // Pressing Shift between vertical moves leaves the preferred inline position intact.
-      if (event.key === "Shift") return;
       if (
         this.root &&
         (event.key === "PageUp" || event.key === "PageDown") &&

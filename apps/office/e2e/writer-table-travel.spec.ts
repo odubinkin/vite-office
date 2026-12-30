@@ -712,6 +712,15 @@ test("vertical travel preserves the inline coordinate from body through short te
   await travel(page, "ArrowUp", "M");
   await travel(page, "ArrowUp", "MMMMMM first");
   expect(await caretIndex(page)).toBe(5);
+  // Bare modifiers generate a VCL ModKeyChange, not a cursor command.
+  await travel(page, "ArrowDown", "M");
+  await page.keyboard.press("Control");
+  await travel(page, "ArrowDown", "MMMMMM cell");
+  expect(await caretIndex(page)).toBe(5);
+  await travel(page, "ArrowDown", "N");
+  await page.keyboard.press("Meta");
+  await travel(page, "ArrowUp", "MMMMMM cell");
+  expect(await caretIndex(page)).toBe(5);
 });
 
 test("body line travel retains the column through Shift and resets it on a repeated boundary key", /** Checks the document edge and editing after a reversed selection. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({

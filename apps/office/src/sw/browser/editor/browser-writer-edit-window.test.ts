@@ -72,6 +72,10 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
       adapter as unknown as { SynchronizeSelection: () => boolean },
       "SynchronizeSelection",
     ).mockReturnValue(true);
+    for (const key of ["Shift", "Control", "Alt", "Meta", "AltGraph"]) {
+      adapter.HandleKeyDown({ key, nativeEvent: {} } as React.KeyboardEvent<HTMLElement>);
+    }
+    expect(editWindow.ResetNumDown).not.toHaveBeenCalled();
     const boundary = adapter as unknown as { HandleBeforeInput: (event: InputEvent) => void };
     for (const inputType of [
       "insertText",
