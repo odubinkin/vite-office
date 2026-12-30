@@ -1,10 +1,11 @@
 ---
 id: "202612292357-31HQG7"
 title: "Respect Writer Navigator selection when focus moves independently"
-status: "DOING"
+result_summary: "Respect the Writer Navigator selection for keyboard actions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d3bf3c57dea8858df9b4b6dcccc0a51f672d38da"
   findings:
     - "Passed 36 Writer Navigator unit tests, 21 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d3bf3c57dea8858df9b4b6dcccc0a51f672d38da"
+  message: "🐛 31HQG7 code: Respect the Writer Navigator selection for keyboard actions"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Writer Navigator tree selection handling and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 36 Writer Navigator unit tests, 21 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 36 Writer Navigator unit tests, 21 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:03:54.854Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 36 Writer Navigator unit tests, 21 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:02:48.885Z"
+doc_updated_at: "2026-12-30T00:03:54.855Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer Navigator selection-based keyboard actions against SwContentTree and VCL, especially selection-cleared and multiple-heading states. Correct verified mismatches and test real document effects."
 sections:
