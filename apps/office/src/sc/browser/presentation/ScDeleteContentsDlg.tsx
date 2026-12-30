@@ -1,5 +1,6 @@
 /** @fileoverview Browser controls for the original Calc Delete Contents dialog. */
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import {
@@ -20,56 +21,14 @@ export function ScDeleteContentsDlg({ model, onCancel, onSubmit }: Props): React
   const [selection, setSelection] = useState(model.initial);
   const { heldCancel, handlers } = useDialogButtonKeys(onCancel);
   const title = "Delete Contents";
-  const [showKeys, setShowKeys] = useState(false);
-  useEffect(
-    /** Clear accelerator cues if the window loses the modifier release. @returns Listener cleanup. */ () => {
-      if (!showKeys) return;
-      /** Hides the mnemonic letters. @returns Nothing. */
-      function hide(): void {
-        setShowKeys(false);
-      }
-      window.addEventListener("blur", hide);
-      return /** Detaches the listener. @returns Nothing. */ () =>
-        window.removeEventListener("blur", hide);
-    },
-    [showKeys],
-  );
-
-  /** Underlines the resource mnemonic without splitting the label into flex items. @param text - Visible caption. @param key - Shortcut letter. @returns Caption. */
-  function caption(text: string, key: string): React.JSX.Element {
-    const index = text.toUpperCase().indexOf(key);
-    return (
-      <span>
-        {showKeys && index >= 0 ? (
-          <>
-            {text.slice(0, index)}
-            <u>{text[index]}</u>
-            {text.slice(index + 1)}
-          </>
-        ) : (
-          text
-        )}
-      </span>
-    );
-  }
+  const { caption, ...mnemonics } = useDialogMnemonics();
   return (
     <form
       {...handlers}
       role="dialog"
       aria-label={title}
       aria-description="Specifies the contents to be deleted from the active cell or from a selected cell range."
-      onKeyDown={
-        /** Displays accelerators while Alt is down. @param event - Modifier press. @returns Nothing. */
-        (event) => {
-          if (event.key === "Alt" && !event.getModifierState("AltGraph")) setShowKeys(true);
-        }
-      }
-      onKeyUp={
-        /** Restores plain labels after releasing Alt. @param event - Modifier release. @returns Nothing. */
-        (event) => {
-          if (event.key === "Alt") setShowKeys(false);
-        }
-      }
+      {...mnemonics}
       aria-modal="true"
       data-office-modal="true"
       className="office-dialog-panel fixed left-1/2 top-1/2 z-[60] w-[26rem] max-w-[calc(100vw-1rem)] -translate-x-1/2 -translate-y-1/2"

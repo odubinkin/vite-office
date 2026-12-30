@@ -429,7 +429,7 @@ body:has([aria-label="Writer workspace"]) {
 @media (max-height: 420px) {
   .office-dialog-panel.office-sheet-question {
     --office-dialog-chrome-padding: 0.25rem 0.5rem;
-    --office-dialog-content-padding: 0.5rem;
+    --office-dialog-content-padding: 0.25rem 0.5rem;
 
     & > .office-dialog-header h2 {
       font-size: 1rem;

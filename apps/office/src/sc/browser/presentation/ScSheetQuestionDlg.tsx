@@ -1,5 +1,7 @@
 /** @fileoverview Original Calc sheet and scenario Yes or No question. */
-import { useId } from "react";
+import { useId, useState } from "react";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
+import queryImage from "../../../icon-themes/colibre_svg/vcl/res/querybox.svg";
 import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
@@ -18,6 +20,8 @@ export function ScSheetQuestionDlg({
   readonly onCancel: () => void;
 }): React.JSX.Element {
   const messageId = useId();
+  const { caption, onKeyDown, onKeyUp } = useDialogMnemonics();
+  const [highlightNo, setHighlightNo] = useState(defaultNo);
   const { heldCancel, handlers } = useDialogButtonKeys(onCancel);
   return (
     <form
@@ -37,10 +41,12 @@ export function ScSheetQuestionDlg({
           else onAccept();
         }
       }
+      onKeyUp={onKeyUp}
       onKeyDown={
         /** Keeps worksheet shortcuts outside the native question. @param event - Keyboard event. @returns Nothing. */ (
           event,
         ) => {
+          onKeyDown(event);
           event.stopPropagation();
         }
       }
@@ -48,31 +54,47 @@ export function ScSheetQuestionDlg({
       <DialogHeader title={title} onClose={onCancel} />
       <p
         id={messageId}
-        className="office-dialog-content whitespace-pre-line [overflow-wrap:anywhere] text-sm"
+        className="office-dialog-content grid-cols-[auto_minmax(0,1fr)] whitespace-pre-line [overflow-wrap:anywhere] text-sm"
+        style={{ columnGap: 12 }}
       >
-        {message}
+        <img src={queryImage} width={32} height={32} alt="" />
+        <span>{message}</span>
       </p>
-      <div className="office-dialog-actions">
+      <div
+        className="office-dialog-actions"
+        onFocus={
+          /** VCL shows the focused response as the default. @param event - Focused answer. @returns Nothing. */
+          (event) => setHighlightNo(event.target.getAttribute("value") !== "accept")
+        }
+        onBlur={
+          /** Restore the caller default when leaving the actions. @param event - Focus change. @returns Nothing. */
+          (event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setHighlightNo(defaultNo);
+          }
+        }
+      >
         <button
           type={defaultNo ? "submit" : "button"}
+          aria-label="No"
           aria-keyshortcuts="Alt+N"
           autoFocus={defaultNo}
           onClick={defaultNo ? undefined : onCancel}
-          className="office-dialog-secondary data-[held=true]:brightness-90"
+          className={`${highlightNo ? "office-dialog-primary" : "office-dialog-secondary"} data-[held=true]:brightness-90`}
           data-held={heldCancel}
         >
-          No
+          {caption("No", "N")}
         </button>
         <button
           type={defaultNo ? "button" : "submit"}
+          aria-label="Yes"
           aria-keyshortcuts="Alt+Y"
           autoFocus={!defaultNo}
           onClick={defaultNo ? onAccept : undefined}
-          className="office-dialog-primary data-[held=true]:brightness-90"
+          className={`${!highlightNo ? "office-dialog-primary" : "office-dialog-secondary"} data-[held=true]:brightness-90`}
           value="accept"
           data-held={heldCancel === false}
         >
-          Yes
+          {caption("Yes", "Y")}
         </button>
       </div>
     </form>

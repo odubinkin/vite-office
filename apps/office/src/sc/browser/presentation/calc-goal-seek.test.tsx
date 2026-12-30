@@ -75,6 +75,8 @@ it("ports the original Goal Seek UI fixture with confirmation, native Undo and r
   let question = within(screen.getByRole("alertdialog", { name: "Vite Office Calc" }));
   expect(question.getByText(/^Goal Seek succeeded/u)).toBeInTheDocument();
   expect(question.getByRole("button", { name: "No" })).toHaveFocus();
+  expect(question.getByRole("button", { name: "No" })).toHaveClass("office-dialog-primary");
+  expect(question.getByRole("button", { name: "Yes" })).not.toHaveClass("office-dialog-primary");
   expect(doc.GetValue(variable)).toBe(100000);
   expect(doc.GetValue(formula)).toBe(7500);
   await click(question, "Yes");

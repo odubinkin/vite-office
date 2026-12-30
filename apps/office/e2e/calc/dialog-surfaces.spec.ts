@@ -839,10 +839,23 @@ test("Calc sheet question moves between answers without activating them", /** Ch
   page,
 }) => {
   const { grid, sheet, requestDelete, dialog, yes } = await populatedSheetQuestion(page);
+  const no = dialog.getByRole("button", { name: "No", exact: true });
+  const primary = await yes.evaluate((button) => getComputedStyle(button).backgroundColor);
   await page.keyboard.press("ArrowLeft");
-  await expect(dialog.getByRole("button", { name: "No", exact: true })).toBeFocused({
-    timeout: 1500,
-  });
+  await expect(no).toBeFocused({ timeout: 1500 });
+  await expect(no).toHaveCSS("background-color", primary, { timeout: 1500 });
+  await expect(yes).not.toHaveCSS("background-color", primary);
+  const icon = dialog.locator("img");
+  await expect(icon).toHaveCSS("width", "32px");
+  await icon.evaluate(
+    /** Decodes the deployed question mark. @param image - Native icon. @returns Decode completion. */ (
+      image: HTMLImageElement,
+    ) => image.decode(),
+  );
+  await page.keyboard.down("Alt");
+  await expect(dialog.locator("u")).toHaveText(["N", "Y"]);
+  await page.keyboard.up("Alt");
+  await expect(dialog.locator("u")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(grid).toBeFocused();
   await expect(sheet).toBeVisible();
