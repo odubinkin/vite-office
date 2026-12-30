@@ -1,10 +1,11 @@
 ---
 id: "202612300629-H95QEE"
 title: "Align Writer text and table conversion dialog controls with LibreOffice"
-status: "DOING"
+result_summary: "Restore Writer conversion dialog keyboard travel and separator defaults"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "60a29ef1b1040874dbed915c84e125195e6185de"
   findings:
     - "Passed 15 targeted Writer tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "60a29ef1b1040874dbed915c84e125195e6185de"
+  message: "🐛 H95QEE code: Restore Writer conversion dialog keyboard travel and separator defaults"
 comments:
   -
     author: "CODER"
     body: "Start: match existing Writer conversion dialog behavior and verify both directions through the table menu."
+  -
+    author: "CODER"
+    body: "Verified: Passed 15 targeted Writer tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 15 targeted Writer tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:36:19.901Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 15 targeted Writer tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:35:03.520Z"
+doc_updated_at: "2026-12-30T06:36:19.902Z"
 doc_updated_by: "CODER"
 description: "Audit both connected directions of Writer table conversion against pinned UI and handlers. Correct separator behavior, dialog layout and keyboard routing with targeted regression tests."
 sections:
