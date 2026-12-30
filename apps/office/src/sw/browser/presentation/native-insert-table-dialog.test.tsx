@@ -77,6 +77,13 @@ describe("native insertion dialog presentation", /** Exercises native-owned cont
       repeat = screen.getByLabelText("Header rows");
     fireEvent.change(rows, { target: { value: "6" } });
     fireEvent.change(repeat, { target: { value: "4" } });
+    fireEvent.change(rows, { target: { value: "" } });
+    expect(rows).toHaveValue(null);
+    expect(repeat).toHaveAttribute("max", "1");
+    expect(repeat).toHaveValue(1);
+    fireEvent.blur(rows);
+    expect(rows).toHaveValue(6);
+    expect(repeat).toHaveValue(4);
     fireEvent.change(rows, { target: { value: "2" } });
     expect(repeat).toHaveValue(1);
     fireEvent.change(rows, { target: { value: "6" } });

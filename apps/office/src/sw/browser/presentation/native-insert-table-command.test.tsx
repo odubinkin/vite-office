@@ -91,10 +91,21 @@ it.each(["grid", "dialog"] as const)(
             node.GetText(),
         ),
       ).toEqual(["left", "RIGHT"]);
-      expect(shell.GetActiveParagraph()).toBe(
-        required(required(table.GetTabLines()[0]).GetTabBoxes()[0]).GetParagraphs()[0],
-      );
-      expect(screen.getByLabelText("Row 1 column 1 paragraph 1")).toHaveFocus();
+      /** Checks both the model point and browser focus after insertion or redo. */
+      function expectFirstCellFocus(): void {
+        const current = required(doc.GetTables()[0]);
+        expect(shell.GetActiveParagraph()).toBe(
+          required(required(current.GetTabLines()[0]).GetTabBoxes()[0]).GetParagraphs()[0],
+        );
+        const firstCell = screen.getByLabelText("Row 1 column 1 paragraph 1");
+        if (path === "dialog") {
+          // closeTableDialog restores the editable host while the shell owns the first cell.
+          const body = screen.getByLabelText("Writer document body");
+          expect(body).toContainElement(firstCell);
+          expect(body).toHaveFocus();
+        } else expect(firstCell).toHaveFocus();
+      }
+      expectFirstCellFocus();
       expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
       act(
         /** Reverts the complete command. @returns Nothing. */ () => {
@@ -112,7 +123,7 @@ it.each(["grid", "dialog"] as const)(
       );
       expect(doc.GetTables()[0]).not.toBe(table);
       expect(screen.getByRole("table", { name: "Table1" })).toBeInTheDocument();
-      expect(screen.getByLabelText("Row 1 column 1 paragraph 1")).toHaveFocus();
+      expectFirstCellFocus();
     } finally {
       cleanup();
       session.Close();

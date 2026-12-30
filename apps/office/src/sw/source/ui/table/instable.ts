@@ -83,7 +83,12 @@ export class SwInsTableDlg {
   public ModifyRowCol(field: "rows" | "columns", value: string): void {
     this[field] = Math.max(1, Math.min(2_000_000, Math.trunc(Number(value) || 0)));
     if (field === "columns") return;
-    this.repeatMaximum = this.rows === 1 ? 1 : this.rows - 1;
+    this.UpdateRepeatLimit(this.rows);
+  }
+
+  /** Uses live row text before the spin control commits an edit. @param rows - Visible count, zero for a cleared entry. @returns Nothing. */
+  public UpdateRepeatLimit(rows: number): void {
+    this.repeatMaximum = Math.max(1, rows - 1);
     if (this.repeatRows > this.repeatMaximum) this.repeatRows = this.repeatMaximum;
     else if (this.repeatRows < this.m_nEnteredValRepeatHeaderNF)
       this.repeatRows = Math.min(this.m_nEnteredValRepeatHeaderNF, this.repeatMaximum);

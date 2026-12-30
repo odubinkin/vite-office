@@ -152,4 +152,72 @@ for (const action of ["cancel", "insert"])
       await expect(table.locator("tr").first().locator("th")).toHaveCount(3);
     }
     await expect(body).toBeFocused();
+    if (action === "insert") {
+      await key.type("Item");
+      await expect(page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })).toHaveText(
+        "Item",
+      );
+    }
   });
+
+test("Insert Table keeps the repeat limit and disarms held responses", /** Checks live spin limits, duplicate mnemonics and keyboard response handling. @param fixtures - Browser fixtures. @param fixtures.page - Writer view. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page
+    .getByLabel("Table size", { exact: true })
+    .locator("..")
+    .getByRole("button", { name: "More Options", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Insert Table" });
+  const columns = dialog.getByLabel("Columns", { exact: true });
+  const rows = dialog.getByLabel("Rows", { exact: true });
+  const repeat = dialog.getByLabel("Header rows", { exact: true });
+  const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+  const insert = dialog.getByRole("button", { name: "Insert", exact: true });
+  const key = page.keyboard;
+  await key.press("Alt+c");
+  await expect(columns).toBeFocused();
+  await key.press("Alt+c");
+  await expect(cancel).toBeFocused({ timeout: 1500 });
+  await expect(cancel).toHaveClass(/office-dialog-primary/);
+  await key.press("Alt+c");
+  await expect(columns).toBeFocused();
+  await key.down("Alt");
+  await expect(dialog.locator("fieldset u")).toHaveText(["N", "C", "R", "d", "p", "w", "s"], {
+    timeout: 1500,
+  });
+  await key.up("Alt");
+  await key.press("PageUp");
+  await expect(columns).toHaveValue("2000000");
+  await expect(columns).toHaveAccessibleDescription(/Large tables/);
+  await key.press("PageDown");
+  await expect(columns).toHaveValue("1");
+  await expect(dialog.getByRole("status")).toHaveCount(0);
+  await rows.fill("7");
+  await key.press("Alt+d");
+  await key.press("Alt+w");
+  await key.press("PageUp");
+  await expect(repeat).toHaveValue("6");
+  await rows.fill("");
+  await expect(repeat).toHaveValue("1");
+  await rows.fill("4");
+  await expect(repeat).toHaveValue("3");
+  await rows.fill("7");
+  await expect(repeat).toHaveValue("6");
+  await page.setViewportSize({ width: 320, height: 260 });
+  await key.press("Alt+w");
+  await expect(repeat).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await key.press("PageDown");
+  await expect(repeat).toHaveValue("1");
+  await key.down("Enter");
+  await expect(insert).toHaveAttribute("data-held", "true", { timeout: 1500 });
+  await key.press("Escape");
+  await key.up("Enter");
+  await expect(repeat).toBeFocused();
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await key.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("table")).toHaveCount(0);
+});

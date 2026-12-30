@@ -3,7 +3,8 @@ import { WriterDialogHeader } from "./WriterDialogHeader";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 
 import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
-import { useId, useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import { SwInsTableDlg } from "../../source/ui/table/instable";
 import { SwInsertTableFlags } from "../../inc/itabenum";
 import type { WriterTableDialogValue } from "./WriterTableDialog";
@@ -34,6 +35,7 @@ export function WriterInsertTableDialog({
   }
   /** Restores the previous accepted count when a cleared input loses focus. @returns Nothing. */
   function restoreCount(): void {
+    if (empty === "rows") draft.UpdateRepeatLimit(draft.rows);
     setEmpty(undefined);
   }
   const [, refresh] = useState(0);
@@ -46,7 +48,36 @@ export function WriterInsertTableDialog({
       ) => value + 1,
     );
   }
-  const { handlers } = useDialogButtonKeys();
+  /** Applies spin changes without replacing the last accepted value during an empty edit. @param field - Count field. @param text - Current input text. @returns Nothing. */
+  function editCount(field: "rows" | "columns" | "repeat", text: string): void {
+    setEmpty(text ? undefined : field);
+    if (text) {
+      if (field === "repeat") draft.ModifyRepeatHeaderNF_Hdl(Number(text));
+      else draft.ModifyRowCol(field, text);
+    } else if (field === "rows") draft.UpdateRepeatLimit(0);
+    changed();
+  }
+
+  /** Uses VCL SpinField first and last values for unmodified page keys. @param field - Spin control. @param event - Entry key. @returns Nothing. */
+  function spinKey(
+    field: "rows" | "columns" | "repeat",
+    event: KeyboardEvent<HTMLInputElement>,
+  ): void {
+    if (
+      event.altKey ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.nativeEvent.isComposing
+    )
+      return;
+    if (event.key !== "PageDown" && event.key !== "PageUp") return;
+    event.preventDefault();
+    editCount(field, event.key === "PageUp" ? event.currentTarget.max : event.currentTarget.min);
+  }
+  const { handlers, heldCancel } = useDialogButtonKeys(onCancel);
+  const { caption, onKeyDown, onKeyUp } = useDialogMnemonics();
+  const [cancelFocused, setCancelFocused] = useState(false);
   return (
     <div
       aria-label="Insert Table"
@@ -57,22 +88,16 @@ export function WriterInsertTableDialog({
     >
       <form
         data-writer-modal-panel="true"
-        className="office-dialog-panel w-full max-w-lg!"
+        className="office-dialog-panel writer-table-operation w-full max-w-lg!"
         {...handlers}
-        onKeyDown={
-          /** Cancels keyboard editing. @param event - Dialog key. @returns Nothing. */ (event) => {
-            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-              event.stopPropagation();
-              event.preventDefault();
-              onCancel();
-            }
-          }
-        }
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
         onSubmit={
           /** Accepts native values without editing the document. @param event - Submit event. @returns Nothing. */ (
             event,
           ) => {
             event.preventDefault();
+            restoreCount();
             const value = draft.GetValues();
             if (!draft.IsInsertSensitive() || value.rows === 0 || value.columns === 0) return;
             onSubmit({
@@ -100,10 +125,13 @@ export function WriterInsertTableDialog({
       >
         <WriterDialogHeader title="Insert Table" onClose={onCancel} />
         <div className="office-dialog-content @container">
-          <fieldset className="grid @min-[18rem]:grid-cols-2 gap-3 rounded border p-3">
+          <fieldset
+            onFocus={revealDialogOption}
+            className="grid @min-[18rem]:grid-cols-2 gap-3 rounded border p-3"
+          >
             <legend className="text-sm font-bold">General</legend>
             <label className="@min-[18rem]:col-span-2 grid gap-1 text-sm font-medium">
-              Name
+              {caption("Name:", "N")}
               <input
                 aria-label="Name"
                 autoFocus
@@ -139,7 +167,7 @@ export function WriterInsertTableDialog({
                 label,
               ]) => (
                 <label className="grid gap-1 text-sm font-medium" key={field}>
-                  {label}
+                  {caption(label + ":", field === "rows" ? "R" : "C")}
                   <input
                     aria-label={label}
                     aria-describedby={warningFor(field)}
@@ -148,15 +176,18 @@ export function WriterInsertTableDialog({
                     min="1"
                     type="number"
                     aria-keyshortcuts={field === "rows" ? "Alt+R" : "Alt+C"}
+                    onKeyDown={
+                      /** Jumps to a dimension boundary. @param event - Spin key. @returns Nothing. */ (
+                        event,
+                      ) => spinKey(field, event)
+                    }
                     onBlur={restoreCount}
                     value={empty === field ? "" : draft[field]}
                     onChange={
                       /** Updates native dimensions before blur. @param event - Entry event. @returns Nothing. */ (
                         event,
                       ) => {
-                        setEmpty(event.target.value ? undefined : field);
-                        if (event.target.value) draft.ModifyRowCol(field, event.target.value);
-                        changed();
+                        editCount(field, event.target.value);
                       }
                     }
                   />
@@ -174,6 +205,7 @@ export function WriterInsertTableDialog({
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                aria-label="Header"
                 aria-keyshortcuts="Alt+D"
                 checked={draft.header}
                 onChange={
@@ -185,11 +217,12 @@ export function WriterInsertTableDialog({
                   }
                 }
               />
-              Header
+              {caption("Header", "D")}
             </label>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                aria-label="Repeat header rows on new pages"
                 aria-keyshortcuts="Alt+P"
                 checked={draft.repeatHeader}
                 disabled={!draft.IsRepeatHeaderSensitive()}
@@ -202,10 +235,10 @@ export function WriterInsertTableDialog({
                   }
                 }
               />
-              Repeat header rows on new pages
+              <span>Repeat header rows on new {caption("pages", "P")}</span>
             </label>
             <label className="flex flex-wrap items-center gap-2">
-              Header rows
+              {caption("Header rows:", "W")}
               <input
                 aria-label="Header rows"
                 className="w-16 rounded border px-2 py-1"
@@ -213,6 +246,11 @@ export function WriterInsertTableDialog({
                 min="1"
                 max={draft.repeatMaximum}
                 aria-keyshortcuts="Alt+W"
+                onKeyDown={
+                  /** Jumps to the live header range boundary. @param event - Spin key. @returns Nothing. */ (
+                    event,
+                  ) => spinKey("repeat", event)
+                }
                 onBlur={restoreCount}
                 value={empty === "repeat" ? "" : draft.repeatRows}
                 disabled={!draft.IsRepeatGroupSensitive()}
@@ -220,10 +258,7 @@ export function WriterInsertTableDialog({
                   /** Retains a manually entered repeated count. @param event - Count event. @returns Nothing. */ (
                     event,
                   ) => {
-                    setEmpty(event.target.value ? undefined : "repeat");
-                    if (event.target.value)
-                      draft.ModifyRepeatHeaderNF_Hdl(Number(event.target.value));
-                    changed();
+                    editCount("repeat", event.target.value);
                   }
                 }
               />
@@ -231,6 +266,7 @@ export function WriterInsertTableDialog({
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                aria-label="Don’t split table over pages"
                 aria-keyshortcuts="Alt+S"
                 checked={draft.dontSplit}
                 onChange={
@@ -242,7 +278,7 @@ export function WriterInsertTableDialog({
                   }
                 }
               />
-              Don’t split table over pages
+              {caption("Don’t split table over pages", "S")}
             </label>
           </fieldset>
           <fieldset className="grid gap-2 rounded border p-3 text-sm">
@@ -267,11 +303,27 @@ export function WriterInsertTableDialog({
           </fieldset>
         </div>
         <div className="office-dialog-actions">
-          <button className="rounded border px-3 py-1" onClick={onCancel} type="button">
-            Cancel
+          <button
+            aria-label="Cancel"
+            aria-keyshortcuts="Alt+C"
+            data-held={heldCancel}
+            className={`${cancelFocused ? "office-dialog-primary" : "office-dialog-secondary"} data-[held=true]:brightness-90`}
+            onFocus={
+              /** Highlight the focused response. @returns Nothing. */ () => setCancelFocused(true)
+            }
+            onBlur={
+              /** Restore the native Insert default. @returns Nothing. */ () =>
+                setCancelFocused(false)
+            }
+            onClick={onCancel}
+            type="button"
+          >
+            {caption("Cancel", "C")}
           </button>
           <button
-            className="writer-dialog-primary"
+            value="accept"
+            data-held={heldCancel === false && draft.IsInsertSensitive()}
+            className={`${cancelFocused ? "office-dialog-secondary" : "office-dialog-primary"} data-[held=true]:brightness-90`}
             disabled={!draft.IsInsertSensitive()}
             type="submit"
           >
