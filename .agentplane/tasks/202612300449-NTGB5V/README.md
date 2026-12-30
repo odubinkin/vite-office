@@ -1,10 +1,11 @@
 ---
 id: "202612300449-NTGB5V"
 title: "Keep plain Calc edit selections when moving focus to formatting controls"
-status: "DOING"
+result_summary: "Preserve Calc input line and cell text selections on toolbar focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "062eb1571cbecf87fb708a46c2fadcb950f1d118"
   findings:
     - "Passed 36 Calc input and formatting tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "062eb1571cbecf87fb708a46c2fadcb950f1d118"
+  message: "🐛 NTGB5V code: Preserve Calc input line and cell text selections on toolbar focus"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc selection retention during toolbar focus changes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 36 Calc input and formatting tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 36 Calc input and formatting tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:53:45.354Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 36 Calc input and formatting tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:52:49.217Z"
+doc_updated_at: "2026-12-30T04:53:45.354Z"
 doc_updated_by: "CODER"
 description: "Compare Calc edit view ownership and reproduce immediate toolbar focus transfers from plain in-cell and formula bar editors. Align selection capture without disrupting edits or reference input."
 sections:
