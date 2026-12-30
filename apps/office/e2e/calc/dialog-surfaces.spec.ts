@@ -2392,3 +2392,51 @@ test("Calc delete contents Space with Shift leaves choices and buttons alone", /
   await ok.press("Shift+ArrowLeft");
   await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused({ timeout: 1500 });
 });
+
+test("Calc sheet question modified group arrows move away from the destructive response", /** Confirms that Enter uses the focused answer and returns to the same worksheet. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, sheet, dialog, yes } = await populatedSheetQuestion(page);
+  const no = dialog.getByRole("button", { name: "No", exact: true });
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(no).toBeFocused({ timeout: 1200 });
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(yes).toBeFocused({ timeout: 1200 });
+  await page.keyboard.press("Control+Shift+ArrowUp");
+  await expect(no).toBeFocused({ timeout: 1200 });
+  await page.keyboard.press("Enter");
+  await expect(grid).toBeFocused();
+  await expect(sheet).toBeVisible();
+  await expect(grid.getByRole("gridcell", { name: "A1 Keep", exact: true })).toBeVisible();
+});
+
+test("Calc delete contents modified group arrows reveal options without toggling them", /** Checks a scrolling panel, disabled items, mnemonics and the group boundary. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  await page.addStyleTag({ content: ":root{font-size:24px}" });
+  await page.setViewportSize({ width: 320, height: 400 });
+  await checkPanel(dialog);
+  const labels = dialog.locator("fieldset label");
+  await page.keyboard.press("Tab");
+  for (let i = 1; i < 8; i++) {
+    await page.keyboard.press(i % 2 ? "Control+ArrowDown" : "Alt+ArrowRight");
+    await expect(labels.nth(i).locator("input")).toBeFocused({ timeout: 1200 });
+    await expect(labels.nth(i)).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(dialog.getByRole("checkbox", { name: "Objects" })).toBeFocused();
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(5);
+  await page.keyboard.press("Alt+a");
+  const all = dialog.getByRole("checkbox", { name: "Delete all" });
+  await expect(all).toBeChecked();
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(all).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+});

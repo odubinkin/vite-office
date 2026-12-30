@@ -69,9 +69,14 @@ export function handleDialogMnemonic(event: KeyboardEvent<HTMLElement>): void {
 
 /** Keeps Tab inside the dialog, arrows within each group, and Alt letters on enabled controls. @param event - Keyboard input from the modal form. @returns Nothing. */
 export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): void {
-  if (event.altKey) return handleDialogMnemonic(event);
-  if (event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey)
-    return;
+  if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+  // ImplDlgCtrl checks the arrow code before mnemonic dispatch. Keep
+  // modified navigation in checkbox and response groups, leaving editing
+  // shortcuts to controls that own their own cursor.
+  if (!event.key.startsWith("Arrow")) {
+    if (event.altKey) return handleDialogMnemonic(event);
+    if (event.ctrlKey || event.metaKey) return;
+  }
   const form = event.currentTarget;
   const target = event.target;
   const controls = dialogControls(form).filter(
@@ -98,7 +103,7 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
     next = controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length];
   } else if (target instanceof HTMLElement) {
     if (
-      (event.shiftKey &&
+      ((event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) &&
         !target.matches('input[type="checkbox"], .office-dialog-actions button')) ||
       target.matches('select, [role="listbox"], [role="radio"]') ||
       (target instanceof HTMLInputElement && target.type !== "checkbox")
