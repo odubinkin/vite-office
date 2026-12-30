@@ -1,10 +1,11 @@
 ---
 id: "202612300023-SKRYPG"
 title: "Keep Calc edit selection endpoints visible in overflowing cells"
-status: "DOING"
+result_summary: "Reveal overflowing Calc cell selections on both axes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "77c7e2fda22a7cee5be61ecab653315e0d94e306"
   findings:
     - "Passed 28 Calc input and layout tests, 24 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "77c7e2fda22a7cee5be61ecab653315e0d94e306"
+  message: "🐛 SKRYPG code: Reveal overflowing Calc cell selections on both axes"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Calc caret reveal and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 Calc input and layout tests, 24 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 28 Calc input and layout tests, 24 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:29:42.136Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 Calc input and layout tests, 24 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:28:37.474Z"
+doc_updated_at: "2026-12-30T00:29:42.137Z"
 doc_updated_by: "CODER"
 description: "Audit existing cell edit scrolling against EditEngine ShowCursor. Correct hidden caret and selection endpoints without moving the sheet and verify real viewport geometry."
 sections:
