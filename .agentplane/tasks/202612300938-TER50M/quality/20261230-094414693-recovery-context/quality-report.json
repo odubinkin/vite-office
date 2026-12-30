@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300938-TER50M",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T09:44:14.693Z",
+  "verdict": "pass",
+  "summary": "Align Writer and Calc border preview markers and cell hit regions",
+  "evaluated_sha": "97c91da1b973e45f1c6ff6db36e77af604112473",
+  "blueprint_digest": "fe7908d6a07bc63022c8e3cbe79e3b6ac89889c2d5ca0be76a72bb2c38b1dfe6",
+  "findings": [
+    "Passed 49 focused tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300938-TER50M/README.md",
+    "97c91da1b973e45f1c6ff6db36e77af604112473"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
