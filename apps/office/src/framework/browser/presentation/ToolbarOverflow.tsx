@@ -40,7 +40,8 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
         commands = row.current as HTMLDivElement;
       /** Rebuilds the list on the next opening after geometry changes. @returns Nothing. */
       function measure(): void {
-        fitToolbarEdges(commands);
+        const editor = commands.querySelector<HTMLElement>('input[role="combobox"]:focus');
+        fitToolbarEdges(commands, editor ?? undefined);
         const needed = commands.getBoundingClientRect().width > frame.getBoundingClientRect().width;
         const trigger = more.current;
         const active = frame.ownerDocument.activeElement;
@@ -59,7 +60,10 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
           } else if (
             needed &&
             (inPopup ||
-              (commands.contains(active) && validToolbarItem(active, bar) && clipped(active)))
+              (active !== editor &&
+                commands.contains(active) &&
+                validToolbarItem(active, bar) &&
+                clipped(active)))
           ) {
             trigger.focus({ preventScroll: true });
           }

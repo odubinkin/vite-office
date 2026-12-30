@@ -545,3 +545,72 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " active combo draft survives toolbar resize until Enter or Escape",
+    /** Checks partial text and a backwards selection without refocusing the control. @param fixtures - Browser fixtures. @param fixtures.page - Office workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 2400, height: 720 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const size = bar.getByRole("combobox", { name: /^Font size$/i });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      await size.fill("17");
+      await size.press("Shift+ArrowLeft");
+      await expect(size).toHaveJSProperty("selectionStart", 1);
+      await page.setViewportSize({ width: 320, height: 720 });
+      await expect(more).toBeVisible();
+      await expect(size).toBeInViewport({ ratio: 1, timeout: 1800 });
+      await expect(bar.getByRole("button", { name: /^Show Font size$/i })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(size).toHaveJSProperty("selectionDirection", "backward");
+      await expect(size).toBeFocused();
+      await expect(size).toHaveValue("17");
+      await expect(size).toHaveJSProperty("selectionStart", 1);
+      await expect(size).toHaveJSProperty("selectionEnd", 2);
+      await page.keyboard.type("8");
+      await page.keyboard.press("Enter");
+      await expect(size).toHaveValue(/^18( pt)?$/, { timeout: 1800 });
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await size.fill("23");
+      await page.setViewportSize({ width: 320, height: 720 });
+      await expect(size).toBeInViewport({ ratio: 1, timeout: 1800 });
+      await expect(size).toHaveValue("23");
+      await page.keyboard.press("Escape");
+      await expect(size).toHaveValue(/^18( pt)?$/, { timeout: 1800 });
+    },
+  );
+  test(
+    suite + " active combo popup stays anchored through toolbar resize",
+    /** Keeps font travel active until the user cancels it. @param fixtures - Browser fixtures. @param fixtures.page - Office workspace. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const font = bar.getByRole("combobox", { name: /^Font name$/i });
+      const initial = await font.inputValue();
+      await font.press("Alt+ArrowDown");
+      const list = page.locator("id=" + (await font.getAttribute("aria-controls")));
+      await expect(list).toBeVisible();
+      await page.keyboard.press("PageDown");
+      const choice = list.getByRole("option", { selected: true });
+      const name = await choice.innerText();
+      await page.setViewportSize({ width: 320, height: 720 });
+      await expect(font).toBeInViewport({ ratio: 1, timeout: 1800 });
+      await expect(bar.getByRole("button", { name: /^Show Font name$/i })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(font).toBeFocused();
+      await expect(list).toBeInViewport({ ratio: 0.99, timeout: 1800 });
+      await expect(choice).toHaveText(name);
+      await expect(choice).toBeInViewport({ ratio: 0.99 });
+      await page.keyboard.press("Alt+ArrowUp");
+      await page.keyboard.press("Escape");
+      await expect(font).toHaveValue(initial);
+    },
+  );
+}

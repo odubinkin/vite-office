@@ -28,12 +28,20 @@ export function toolbarCommands(row: HTMLElement): HTMLElement[] {
   );
 }
 
-/** Shrinks the scroll port to whole items without displacing the row during manual scrolling. @param row - Source placements. @returns Nothing. */
-export function fitToolbarEdges(row: HTMLElement): void {
+/** Shrinks the scroll port to whole items without displacing the row during manual scrolling. @param row - Source placements. @param editor - Active combo to keep visible on resize. @returns Nothing. */
+export function fitToolbarEdges(row: HTMLElement, editor?: HTMLElement): void {
   const strip = row.parentElement as HTMLElement;
   const bounds = (strip.parentElement as HTMLElement).getBoundingClientRect();
   const source = row.getBoundingClientRect();
-  const offset = Math.max(0, Math.min(bounds.left - source.left, source.width - bounds.width));
+  let offset = Math.max(0, Math.min(bounds.left - source.left, source.width - bounds.width));
+  if (editor) {
+    // Fit the whole combo before clipping adjacent commands. Moving focus would discard its draft.
+    const box = toolbarPlacement(editor).getBoundingClientRect();
+    const start = box.left - source.left;
+    const end = box.right - source.left;
+    if (start < offset || box.width > bounds.width) offset = Math.floor(start);
+    else if (end > offset + bounds.width) offset = Math.ceil(end - bounds.width);
+  }
   let left = 0,
     right = 0;
   for (const item of toolbarCommands(row)) {
