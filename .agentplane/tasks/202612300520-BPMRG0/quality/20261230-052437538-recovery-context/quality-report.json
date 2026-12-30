@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300520-BPMRG0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:24:37.538Z",
+  "verdict": "pass",
+  "summary": "Restore Calc Options tree keyboard travel and native disclosure controls",
+  "evaluated_sha": "c25351f903292163c43cd487396eba3fdfd3a467",
+  "blueprint_digest": "722d18c272bf26d327eabd37da954a4a18de072f005bb872b28b02c81953bcd2",
+  "findings": [
+    "Passed 38 targeted Calc tests, 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300520-BPMRG0/README.md",
+    "c25351f903292163c43cd487396eba3fdfd3a467"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
