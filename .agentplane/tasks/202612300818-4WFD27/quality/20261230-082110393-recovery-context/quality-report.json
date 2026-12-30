@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300818-4WFD27",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:21:10.393Z",
+  "verdict": "pass",
+  "summary": "Highlight checked toolbar images in Writer and Calc overflow menus",
+  "evaluated_sha": "455e3839ebae33395c45e3e41f11a3be6825463f",
+  "blueprint_digest": "2dd5b5bd19b630eb7841ae1379b743619b4e580969acfc659866d518fb847fba",
+  "findings": [
+    "Passed 12 targeted shared Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300818-4WFD27/README.md",
+    "455e3839ebae33395c45e3e41f11a3be6825463f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
