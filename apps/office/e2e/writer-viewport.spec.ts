@@ -1568,3 +1568,79 @@ for (const selection of ["Select Column", "Select Table"]) {
     }
   });
 }
+
+test("Table Properties keeps keyboard focus and manual scrolling through cancellation", /** Checks response routing and the original cell on a later page. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { canvas, body, anchor } = await laterTable(page);
+  await page.keyboard.press("End");
+  const open = page
+    .getByRole("toolbar", { name: "Table options" })
+    .getByRole("button", { name: "More Options", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Table Properties" });
+  const table = dialog.getByRole("tab", { name: "Table", exact: true });
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+  const name = dialog.getByRole("textbox", { name: "Name", exact: true });
+  await open.click();
+  await expect(table).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(ok).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("ArrowLeft");
+  await expect(cancel).toBeFocused();
+  await expect(cancel).toHaveClass(/office-dialog-primary/);
+  await page.keyboard.press("ArrowRight");
+  await expect(ok).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(table).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(name).toBeFocused();
+  const original = await name.inputValue();
+  await name.fill("Changed");
+  await page.keyboard.press("Alt+r");
+  await expect(name).toHaveValue(original);
+  await name.fill("Discarded");
+  await page.keyboard.down("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(dialog).toBeVisible();
+  const position = await canvas.evaluate((el) => (el.scrollTop = 170));
+  await expect(anchor).not.toBeInViewport();
+  await page.keyboard.down("Escape");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.up("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(body).toBeFocused();
+  await expect(canvas).toHaveJSProperty("scrollTop", position);
+  await open.click();
+  await expect(name).toHaveValue(original);
+  await name.fill("Discarded");
+  await page.keyboard.press("Alt+c");
+  const center = dialog.getByRole("radio", { name: "Center", exact: true });
+  await expect(center).toBeFocused();
+  await expect(name).toHaveValue("Discarded");
+  await page.keyboard.press("Alt+c");
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await open.click();
+  await expect(name).toHaveValue(original);
+  await dialog.getByRole("tab", { name: "Columns", exact: true }).click();
+  await page.keyboard.press("Alt+1");
+  await expect(dialog.getByRole("spinbutton", { name: /^Column 1 width/ })).toBeFocused();
+  await dialog.getByRole("tab", { name: "Text Flow" }).click();
+  await page.keyboard.press("Alt+v");
+  await expect(dialog.getByRole("combobox", { name: "Cell vertical alignment" })).toBeFocused();
+  await table.click();
+  await page.keyboard.press("Alt+n");
+  await expect(name).toBeFocused();
+  await name.fill("Accepted");
+  await page.keyboard.press("Alt+o");
+  await expect(dialog).toBeHidden();
+  await expect(body).toBeFocused();
+  await expect(anchor).toBeInViewport();
+  await expect(page.getByRole("table", { name: "Accepted", exact: true })).toBeVisible();
+  await page.keyboard.type("!");
+  await expect(page.getByText("Anchor!", { exact: true })).toBeVisible();
+});

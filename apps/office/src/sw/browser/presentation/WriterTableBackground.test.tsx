@@ -140,3 +140,37 @@ it("applies, reapplies, and clears the cell color through the contextual toolbar
     session.Close();
   }
 });
+
+it("resets the table background without clearing pending border changes", /** Checks the active destination and the independent border draft. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  view.GetWrtShell().InsertTable({ mnInsMode: SwInsertTableFlags.All, mnRowsToRepeat: 1 }, 2, 2);
+  const mounted = render(<WriterWorkbench isActive view={view} />);
+  try {
+    const controls = within(openBackground(view));
+    const borders = controls.getByRole("tab", { name: "Borders" });
+    fireEvent.click(borders);
+    const adjacent = controls.getByRole("checkbox", {
+      name: "Merge adjacent line styles",
+    }) as HTMLInputElement;
+    const initial = adjacent.checked;
+    fireEvent.click(adjacent);
+    expect(adjacent.checked).toBe(!initial);
+    fireEvent.click(controls.getByRole("tab", { name: "Background" }));
+    const destination = controls.getByRole("combobox", { name: "Background destination" });
+    fireEvent.change(destination, { target: { value: "1" } });
+    fireEvent.click(controls.getByRole("button", { name: "Color" }));
+    expect(controls.getByRole("button", { name: "Color" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(controls.getByRole("button", { name: "Reset" }));
+    expect(destination).toHaveValue("1");
+    expect(controls.getByRole("button", { name: "None" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(borders);
+    expect(controls.getByRole("checkbox", { name: "Merge adjacent line styles" })).toHaveProperty(
+      "checked",
+      !initial,
+    );
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});

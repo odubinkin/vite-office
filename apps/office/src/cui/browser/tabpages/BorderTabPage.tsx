@@ -345,6 +345,7 @@ export function BorderTabPage({
           Color
           <input
             aria-label="Border line color"
+            aria-keyshortcuts="Alt+C"
             type="color"
             value={color}
             onChange={

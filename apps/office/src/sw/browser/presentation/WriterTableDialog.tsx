@@ -7,6 +7,8 @@ import { FieldUnit } from "../../../tools/inc/fldunit";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientation";
 
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import { useDialogTabs } from "../../../vcl/browser/tab-control";
 import { useRef, useState } from "react";
 import { WriterInsertTableDialog } from "./WriterInsertTableDialog";
@@ -220,6 +222,16 @@ function WriterTablePropertiesDialog({
     panel: tabPanel,
     onKeyDownCapture,
   } = useDialogTabs<"table" | "columns" | "text-flow" | "borders" | "background">("table");
+  const { handlers, heldCancel, heldButtonValue } = useDialogButtonKeys(onCancel);
+  const mnemonics = useDialogMnemonics();
+  const [response, setResponse] = useState("accept");
+  /** Mirrors the focused default response in the action bar. @param value - Button value. @returns Shared button styles. */
+  function responseStyle(value: string): string {
+    return (
+      (response === value ? "office-dialog-primary" : "office-dialog-secondary") +
+      " data-[held=true]:brightness-90"
+    );
+  }
   const unitLabel =
     unit === FieldUnit.CM ? "cm" : unit === FieldUnit.INCH ? "in" : FieldUnit[unit].toLowerCase();
   /** Reads rounded native output without a second centimetre conversion formula. @param twips - Physical value. @returns Display magnitude. */
@@ -230,6 +242,7 @@ function WriterTablePropertiesDialog({
     field.set_value(field.normalize(BigInt(twips)), FieldUnit.TWIP);
     return Number(field.get_value(FieldUnit.NONE)) / 10 ** field.get_digits();
   }
+  const formatKeys = { width: "I", left: "T", right: "G", above: "A", below: "B" };
   const field =
     /** Renders a metric field. @param label - Accessible label. @param twips - Current value. @param change - Owner handler. @param disabled - Sensitivity. @param signed - Allows negative spacing. @param formatField - Native format metric identity. @returns Input. */ (
       label: string,
@@ -237,11 +250,12 @@ function WriterTablePropertiesDialog({
       change: (value: number) => void,
       disabled: boolean,
       signed: boolean,
-      formatField?: Parameters<SwFormatTablePage["DeactivatePage"]>[0],
+      formatField: keyof typeof formatKeys,
     ): React.JSX.Element => (
       <label className="grid gap-1 text-sm font-medium text-slate-700" key={label}>
-        {label}
+        {mnemonics.caption(label, formatKeys[formatField])}
         <MetricSpinButton
+          aria-keyshortcuts={"Alt+" + formatKeys[formatField]}
           unit={unit}
           resetKey={metricReset}
           aria-label={label}
@@ -264,13 +278,38 @@ function WriterTablePropertiesDialog({
     >
       <form
         onKeyDownCapture={onKeyDownCapture}
+        onBlur={handlers.onBlur}
         onKeyDown={
-          /** Cancels after nested controls have handled Escape. @param event - Dialog input. @returns Nothing. */
+          /** Let page controls consume their own keys before routing dialog responses. @param event - Dialog input. @returns Nothing. */
           (event) => {
-            if (event.key !== "Escape" || event.defaultPrevented) return;
-            event.preventDefault();
-            event.stopPropagation();
-            onCancel();
+            if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+            mnemonics.onKeyDown(event);
+            const target = event.target;
+            if (!(target instanceof HTMLElement)) return;
+            if (event.key === "Tab") {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
+              // The titlebar is outside the notebook's tab chain.
+              const tab =
+                tabList.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+              const ok =
+                event.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]');
+              if (tab && ok && target === (event.shiftKey ? tab : ok)) {
+                event.preventDefault();
+                (event.shiftKey ? ok : tab).focus();
+              }
+              return;
+            }
+            if (event.key.startsWith("Arrow") && !target.closest(".office-dialog-actions")) return;
+            handlers.onKeyDownCapture(event);
+          }
+        }
+        onKeyUp={
+          /** Complete only a matching press and release. @param event - Released key. @returns Nothing. */ (
+            event,
+          ) => {
+            mnemonics.onKeyUp(event);
+            if (!event.defaultPrevented && !event.nativeEvent.isComposing)
+              handlers.onKeyUpCapture(event);
           }
         }
         data-writer-modal-panel="true"
@@ -358,6 +397,7 @@ function WriterTablePropertiesDialog({
             <div
               aria-label="Table Properties settings"
               className="writer-dialog-tablist flex shrink-0 border-b border-slate-300 sm:w-36 sm:flex-col sm:border-b-0 sm:border-r"
+              data-dialog-cursor=""
               ref={tabList}
               role="tablist"
             >
@@ -422,8 +462,9 @@ function WriterTablePropertiesDialog({
               {activeTab === "table" ? (
                 <>
                   <label className="grid gap-1 text-sm font-medium text-slate-700">
-                    Name
+                    {mnemonics.caption("Name", "N")}
                     <input
+                      aria-keyshortcuts="Alt+N"
                       aria-label="Name"
                       ref={nameInput}
                       value={formatPage.GetName()}
@@ -445,19 +486,21 @@ function WriterTablePropertiesDialog({
                     <legend className="text-sm font-bold">Alignment</legend>
                     {(
                       [
-                        [HoriOrientation.FULL, "Automatic"],
-                        [HoriOrientation.LEFT, "Left"],
-                        [HoriOrientation.LEFT_AND_WIDTH, "From left"],
-                        [HoriOrientation.RIGHT, "Right"],
-                        [HoriOrientation.CENTER, "Center"],
-                        [HoriOrientation.NONE, "Manual"],
+                        [HoriOrientation.FULL, "Automatic", "U"],
+                        [HoriOrientation.LEFT, "Left", "L"],
+                        [HoriOrientation.LEFT_AND_WIDTH, "From left", "F"],
+                        [HoriOrientation.RIGHT, "Right", "I"],
+                        [HoriOrientation.CENTER, "Center", "C"],
+                        [HoriOrientation.NONE, "Manual", "M"],
                       ] as const
                     ).map(
                       /** Renders a native orientation radio. @param entry - ID and label. @returns Control. */
-                      ([align, label]) => (
+                      ([align, label, key]) => (
                         <label key={align} className="flex items-center gap-2 text-sm">
                           <input
                             type="radio"
+                            aria-label={label}
+                            aria-keyshortcuts={"Alt+" + key}
                             name="table-alignment"
                             checked={formatPage.GetAlign() === align}
                             onChange={
@@ -470,7 +513,7 @@ function WriterTablePropertiesDialog({
                               }
                             }
                           />
-                          {label}
+                          {mnemonics.caption(label, key)}
                         </label>
                       ),
                     )}
@@ -522,15 +565,17 @@ function WriterTablePropertiesDialog({
                   <legend className="text-sm font-bold">Columns</legend>
                   {(
                     [
-                      ["adapt", "Adapt table width"],
-                      ["proportional", "Adjust columns proportionally"],
+                      ["adapt", "Adapt table width", "W"],
+                      ["proportional", "Adjust columns proportionally", "J"],
                     ] as const
                   ).map(
                     /** Presents the native checkbox coupling and sensitivity. @param entry - Mode and source label. @returns Control. */
-                    ([mode, label]) => (
+                    ([mode, label, key]) => (
                       <label key={mode} className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
+                          aria-label={label}
+                          aria-keyshortcuts={"Alt+" + key}
                           checked={columnPage.IsChecked(mode)}
                           disabled={!columnPage.IsSensitive(mode)}
                           onChange={
@@ -544,7 +589,7 @@ function WriterTablePropertiesDialog({
                             }
                           }
                         />
-                        {label}
+                        {mnemonics.caption(label, key)}
                       </label>
                     ),
                   )}
@@ -553,7 +598,7 @@ function WriterTablePropertiesDialog({
                     <output aria-label={`Remaining space (${unitLabel})`}>
                       {toDisplay(columnPage.GetRemainingSpace())}
                     </output>{" "}
-                    cm
+                    {unitLabel}
                   </div>
                   <div className="flex justify-between gap-2">
                     {/* tablecolumnpage.ui go-previous/go-next use VCL decoview.cxx arrow polygons. */}
@@ -603,14 +648,17 @@ function WriterTablePropertiesDialog({
                       /** Renders the native fixed metric slots, including blank disabled fields. @param _unused - Array entry. @param slot - Native field index. @returns Metric input. */
                       (_unused, slot) => {
                         const value = columnPage.GetFieldValue(slot),
-                          label = `Column ${columnPage.GetFieldColumn(slot) + 1} width (${unitLabel})`;
+                          column = String(columnPage.GetFieldColumn(slot) + 1),
+                          key = column.charAt(0),
+                          label = `Column ${column} width (${unitLabel})`;
                         return (
                           <label
                             className="grid min-w-0 gap-1 text-sm font-medium text-slate-700"
                             key={slot}
                           >
-                            {label}
+                            {mnemonics.caption(label, key)}
                             <MetricSpinButton
+                              aria-keyshortcuts={"Alt+" + key}
                               unit={unit}
                               resetKey={metricReset}
                               aria-label={label}
@@ -644,6 +692,8 @@ function WriterTablePropertiesDialog({
                   <legend className="text-sm font-bold">Text Flow</legend>
                   <label className="flex items-center gap-2 text-sm">
                     <input
+                      aria-label="Repeat header"
+                      aria-keyshortcuts="Alt+E"
                       checked={textFlowPage.IsHeadline()}
                       onChange={
                         /** Dispatches the source headline checkbox and sensitivity. @param event - Checkbox input. @returns Nothing. */ (
@@ -658,7 +708,7 @@ function WriterTablePropertiesDialog({
                       }
                       type="checkbox"
                     />
-                    Repeat header
+                    {mnemonics.caption("Repeat header", "E")}
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     The first
@@ -686,6 +736,8 @@ function WriterTablePropertiesDialog({
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <input
+                      aria-label="Allow table to split across pages and columns"
+                      aria-keyshortcuts="Alt+T"
                       checked={textFlowPage.IsSplit()}
                       onChange={
                         /** Dispatches native table split and child sensitivity. @param event - Checkbox event. @returns Nothing. */ (
@@ -701,10 +753,12 @@ function WriterTablePropertiesDialog({
                       }
                       type="checkbox"
                     />
-                    Allow table to split across pages and columns
+                    {mnemonics.caption("Allow table to split across pages and columns", "T")}
                   </label>
                   <label className="ml-4 flex items-center gap-2 text-sm">
                     <input
+                      aria-label="Allow row to break across pages and columns"
+                      aria-keyshortcuts="Alt+C"
                       checked={textFlowPage.GetRowSplitState() === true}
                       aria-checked={
                         textFlowPage.GetRowSplitState() === undefined
@@ -734,11 +788,12 @@ function WriterTablePropertiesDialog({
                       }
                       type="checkbox"
                     />
-                    Allow row to break across pages and columns
+                    {mnemonics.caption("Allow row to break across pages and columns", "C")}
                   </label>
                   <label className="grid gap-1 text-sm">
-                    Vertical alignment
+                    {mnemonics.caption("Vertical alignment", "V")}
                     <select
+                      aria-keyshortcuts="Alt+V"
                       aria-label="Cell vertical alignment"
                       className="rounded border px-2 py-1"
                       onChange={
@@ -790,9 +845,26 @@ function WriterTablePropertiesDialog({
             <p className="shrink-0 px-6 py-2 text-sm text-red-700">{error}</p>
           )}
         </div>
-        <div className="writer-dialog-actions">
+        <div
+          className="office-dialog-actions"
+          onFocus={
+            /** Highlights the current response. @param event - Focused control. @returns Nothing. */ (
+              event,
+            ) => {
+              if (event.target instanceof HTMLButtonElement) setResponse(event.target.value);
+            }
+          }
+          onBlur={
+            /** Restores the default response outside the action bar. @returns Nothing. */ () =>
+              setResponse("accept")
+          }
+        >
           <button
-            className="mr-auto rounded border px-3 py-1"
+            className={responseStyle("reset") + " mr-auto"}
+            value="reset"
+            aria-label="Reset"
+            aria-keyshortcuts="Alt+R"
+            data-held={heldButtonValue === "reset"}
             type="button"
             onClick={
               /** Resets only the current native page to its original input values. @returns Nothing. */ () => {
@@ -801,7 +873,7 @@ function WriterTablePropertiesDialog({
                 else if (activeTab === "text-flow") {
                   textFlowPage.Reset();
                   setVerticalAlign(initial.verticalAlign);
-                } else {
+                } else if (activeTab === "borders") {
                   borderPage.Reset();
                 }
                 setMetricReset(
@@ -831,13 +903,30 @@ function WriterTablePropertiesDialog({
               }
             }
           >
-            Reset
+            {mnemonics.caption("Reset", "R")}
           </button>
-          <button className="rounded border px-3 py-1" onClick={onCancel} type="button">
-            Cancel
+          <button
+            className={responseStyle("cancel")}
+            value="cancel"
+            aria-label="Cancel"
+            aria-keyshortcuts="Alt+C"
+            data-held={
+              heldCancel && (heldButtonValue === undefined || heldButtonValue === "cancel")
+            }
+            onClick={onCancel}
+            type="button"
+          >
+            {mnemonics.caption("Cancel", "C")}
           </button>
-          <button className="writer-dialog-primary" type="submit">
-            OK
+          <button
+            className={responseStyle("accept")}
+            value="accept"
+            aria-label="OK"
+            aria-keyshortcuts="Alt+O"
+            data-held={heldCancel === false}
+            type="submit"
+          >
+            {mnemonics.caption("OK", "O")}
           </button>
         </div>
       </form>

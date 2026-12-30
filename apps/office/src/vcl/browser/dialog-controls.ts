@@ -39,9 +39,9 @@ export function handleDialogMnemonic(event: KeyboardEvent<HTMLElement>): void {
     return;
 
   if (event.key.length !== 1 || event.getModifierState("AltGraph")) return;
-  const letter = /^[a-z]$/i.test(event.key)
+  const letter = /^[a-z0-9]$/i.test(event.key)
     ? event.key.toUpperCase()
-    : event.code.match(/^Key([A-Z])$/)?.[1];
+    : event.code.match(/^(?:Key|Digit)([A-Z0-9])$/)?.[1];
   if (!letter) return;
   const controls = dialogControls(event.currentTarget);
   const matches = controls.filter(
