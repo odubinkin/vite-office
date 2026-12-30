@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612301036-TD6MF6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T10:39:45.858Z",
+  "verdict": "pass",
+  "summary": "Scroll Writer matches clear of the Find and Replace dialog",
+  "evaluated_sha": "be4ef1e01c878a0f1e8fe9a1c2f7f0bb4932e6aa",
+  "blueprint_digest": "36e5a60b2c957aa427e7b042c358e67c4bf8c6f1b20fdcf93c33761a5a67a26e",
+  "findings": [
+    "Passed 30 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612301036-TD6MF6/README.md",
+    "be4ef1e01c878a0f1e8fe9a1c2f7f0bb4932e6aa"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
