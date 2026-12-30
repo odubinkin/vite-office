@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300531-RHXPHR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:35:56.403Z",
+  "verdict": "pass",
+  "summary": "Restore Calc minimum change warning, focus and localized numeric input",
+  "evaluated_sha": "57c317a9b74002d26dd2487eea5508d1c7408189",
+  "blueprint_digest": "9780bfb52b04af0d93bc84108543c6cd6778da0e2175d53da308e121dcc89552",
+  "findings": [
+    "Passed 63 targeted Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300531-RHXPHR/README.md",
+    "57c317a9b74002d26dd2487eea5508d1c7408189"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
