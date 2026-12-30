@@ -1,10 +1,11 @@
 ---
 id: "202612300620-WZF2WF"
 title: "Align connected Writer dialog layout and keyboard responses with native controls"
-status: "DOING"
+result_summary: "Restore Writer split and insertion controls, direction icons and compact layout"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "644ecd2f395977d3ea737d9abb649eb92b8b884c"
   findings:
     - "Passed 17 targeted Writer tests, three Writer and three Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG cmp and git diff --check."
-commit: null
+commit:
+  hash: "644ecd2f395977d3ea737d9abb649eb92b8b884c"
+  message: "🐛 WZF2WF code: Restore Writer split and insertion controls, direction icons and compact layout"
 comments:
   -
     author: "CODER"
     body: "Start: align Writer split cell and row and column insertion dialogs with pinned controls."
+  -
+    author: "CODER"
+    body: "Verified: Passed 17 targeted Writer tests, three Writer and three Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG cmp and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 17 targeted Writer tests, three Writer and three Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG cmp and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:29:17.309Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 17 targeted Writer tests, three Writer and three Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG cmp and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:28:00.682Z"
+doc_updated_at: "2026-12-30T06:29:17.310Z"
 doc_updated_by: "CODER"
 description: "Inspect existing Writer dialogs, prioritizing table interactions and warnings, and correct confirmed visual and keyboard discrepancies against pinned sources. Exclude document open and save."
 sections:
