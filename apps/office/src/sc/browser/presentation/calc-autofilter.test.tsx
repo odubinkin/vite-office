@@ -747,7 +747,7 @@ it("groups date-only leaves by year and month and searches the native localized 
   const matched = within(popup.getByRole("group", { name: january }));
   expect(matched.getByRole("checkbox", { name: "20" })).toBeChecked();
   fireEvent.click(matched.getByRole("checkbox", { name: "20" }));
-  expect(matched.getByRole("checkbox", { name: january })).toBePartiallyChecked();
+  expect(matched.getByRole("checkbox", { name: january })).toBeChecked();
   await confirm("A1");
 
   expect(doc.RowFiltered(1, 0)).toBe(false);
@@ -821,7 +821,7 @@ it("uses the workbook null date and a whole month checkbox without matching an e
   const month = within(year.getByRole("group", { name: january }));
   fireEvent.click(popup.getByRole("checkbox", { name: "All" }));
   fireEvent.click(month.getByRole("checkbox", { name: january }));
-  expect(year.getByRole("checkbox", { name: "1904" })).toBePartiallyChecked();
+  expect(year.getByRole("checkbox", { name: "1904" })).toBeChecked();
   await confirm("A1");
   expect(doc.RowFiltered(1, 0)).toBe(false);
   expect(doc.RowFiltered(2, 0)).toBe(false);
@@ -920,7 +920,7 @@ it("retains pinned dates when a matched month or the entire result is cleared", 
   expect(locked).toBeDisabled();
   fireEvent.click(month);
   expect(locked).toBeChecked();
-  expect(month).toBePartiallyChecked();
+  expect(month).toBeChecked();
   fireEvent.click(popup.getByRole("checkbox", { name: "All" }));
   fireEvent.click(popup.getByRole("checkbox", { name: "All" }));
   expect(locked).toBeChecked();

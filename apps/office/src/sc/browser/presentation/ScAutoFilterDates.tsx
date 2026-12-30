@@ -1,7 +1,7 @@
 /** @fileoverview Native AutoFilter date branches with browser disclosure and checked leaf selection. */
 import plus from "../../../icon-themes/colibre_svg/res/plus.svg";
 import minus from "../../../icon-themes/colibre_svg/res/minus.svg";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   GetFilterMonthName,
   GroupFilterDates,
@@ -15,7 +15,7 @@ interface DateTreeProps {
   readonly locked: ReadonlySet<string> | undefined;
   readonly searching: boolean;
   readonly onFocus: (members: readonly ScCheckListMember[]) => void;
-  readonly onToggle: (members: readonly ScCheckListMember[]) => void;
+  readonly onToggle: (members: readonly ScCheckListMember[], check: boolean) => void;
   readonly renderLeaf: (member: ScCheckListMember) => ReactNode;
 }
 
@@ -81,12 +81,11 @@ function DateBranch({
     /** Keeps marked dates out of bulk toggles. @param member - Day leaf. @returns Whether editable. */
     (member) => !locked?.has(member.id),
   );
-  const selected = enabled.filter(
-    /** Counts checked leaves in the present branch. @param member - Day leaf. @returns Whether checked. */ (
+  const checked = enabled.some(
+    /** Checks ancestors when any descendant is selected. @param member - Day leaf. @returns Whether checked. */ (
       member,
     ) => chosen.has(member.id),
-  ).length;
-  const checked = selected > 0 && selected === enabled.length;
+  );
   const [opened, setOpened] = useState(Boolean(year && checked));
   const [searchDisclosure, setSearchDisclosure] = useState<boolean>();
   const expanded = searching ? (searchDisclosure ?? true) : opened;
@@ -97,13 +96,6 @@ function DateBranch({
     if (searching) setSearchDisclosure(expand);
     else setOpened(expand);
   }
-
-  useLayoutEffect(
-    /** Projects the mixed native check into the browser control. @returns Nothing. */ () => {
-      if (input.current) input.current.indeterminate = selected > 0 && !checked;
-    },
-    [selected, checked],
-  );
 
   return (
     <div
@@ -151,7 +143,7 @@ function DateBranch({
             }
             onChange={
               /** Toggles all selectable date leaves below the branch. @returns Nothing. */ () =>
-                onToggle(editable)
+                onToggle(editable, !checked)
             }
           />
           {label}

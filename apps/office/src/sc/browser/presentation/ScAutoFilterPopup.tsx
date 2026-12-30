@@ -96,7 +96,19 @@ export function ScAutoFilterPopup({
       member,
     ) => current?.has(member.id),
   );
-  const currentMembers = focused.length ? focused : available.slice(0, 1);
+  // initMembers places the cursor on the first row, which can be a whole year.
+  const firstYear = available.find(
+    /** Finds the first selectable date branch. @param member - Checklist leaf. @returns Whether grouped. */
+    (member) => member.value.date !== undefined,
+  )?.value.date?.year;
+  const currentMembers = focused.length
+    ? focused
+    : firstYear === undefined
+      ? available.slice(0, 1)
+      : available.filter(
+          /** Collects the initial year. @param member - Selectable leaf. @returns Whether in the first year. */
+          (member) => member.value.date?.year === firstYear,
+        );
 
   useEffect(
     /** Sets the platform indeterminate state on the native All checkbox. @returns Nothing. */ () => {
@@ -144,18 +156,13 @@ export function ScAutoFilterPopup({
     setChosen(selected);
   }
 
-  /** Checks or unchecks an original value or all members under a date branch. @param members - Selectable leaves. @returns Nothing. */
-  function change(members: readonly ScCheckListMember[]): void {
+  /** Checks or unchecks an original value or all members under a date branch. @param members - Selectable leaves. @param check - Desired row state. @returns Nothing. */
+  function change(members: readonly ScCheckListMember[], check: boolean): void {
     const next = new Set(chosen);
-    const allChosen = members.every(
-      /** Checks the native group status. @param member - Selectable member. @returns Checked state. */ (
-        member,
-      ) => chosen.has(member.id),
-    );
     for (const member of members) {
       if (locked?.has(member.id)) continue;
-      if (allChosen) next.delete(member.id);
-      else next.add(member.id);
+      if (check) next.add(member.id);
+      else next.delete(member.id);
     }
     checkMembers(next);
   }
@@ -193,7 +200,8 @@ export function ScAutoFilterPopup({
             /** Retains the focused option. @returns Nothing. */ () => focusMembers([member])
           }
           onChange={
-            /** Updates the original list member. @returns Nothing. */ () => change([member])
+            /** Updates the original list member. @returns Nothing. */ () =>
+              change([member], !chosen.has(member.id))
           }
         />
         {empty ? "(empty)" : date ? String(date.day).padStart(2, "0") : text}

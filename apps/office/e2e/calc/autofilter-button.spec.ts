@@ -332,3 +332,48 @@ test("AutoFilter arrows traverse condition and color actions and return to the g
   await expect(grid).toBeFocused();
   await expect(grid.getByRole("gridcell", { name: /^A3(?:\s|$)/ })).toBeVisible({ timeout: 1800 });
 });
+
+test("AutoFilter starts on a whole year and toggles partially selected months", /** Checks current-item actions and date ancestors. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const header = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await header.click();
+  for (const value of ["Date", "2024-01-10", "2024-01-20", "2024-02-10", "2025-01-01"]) {
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  await header.click();
+  await page.getByRole("button", { name: "AutoFilter", exact: true }).click();
+  await grid.getByRole("button", { name: "AutoFilter A1" }).click();
+  const popup = page.getByRole("dialog", { name: "AutoFilter A1" });
+  const year = popup.getByRole("checkbox", { name: "2024", exact: true });
+  const next = popup.getByRole("checkbox", { name: "2025", exact: true });
+  await popup.getByRole("button", { name: "Hide only the current item" }).click();
+  await expect(year).not.toBeChecked();
+  await expect(next).toBeChecked();
+  await popup.getByRole("button", { name: "Show only the current item" }).click();
+  await expect(year).toBeChecked();
+  await expect(next).not.toBeChecked();
+  await popup.getByRole("searchbox").fill("2024-01");
+  const month = popup
+    .getByRole("group", { name: "2024", exact: true })
+    .getByRole("group")
+    .first()
+    .getByRole("checkbox")
+    .first();
+  const day = popup.getByRole("checkbox", { name: "10", exact: true });
+  await popup.getByRole("checkbox", { name: "20", exact: true }).click();
+  await expect(day).toBeChecked();
+  await expect(month).toBeChecked();
+  await expect(year).toBeChecked();
+  await expect(popup.getByRole("checkbox", { name: "All", exact: true })).toHaveJSProperty(
+    "indeterminate",
+    true,
+  );
+  await month.press("Space");
+  await expect(day).not.toBeChecked();
+  await expect(year).not.toBeChecked();
+  await expect(popup.getByRole("button", { name: "OK", exact: true })).toBeDisabled();
+});
