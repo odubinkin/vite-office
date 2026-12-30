@@ -1,5 +1,6 @@
 /** @fileoverview Connects shared Writer frame border and shadow controls to their pooled item exchange. */
 import { useState } from "react";
+import { ShadowPosition } from "../../../cui/browser/tabpages/BorderTabPage";
 import type { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import { SvxShadowLocation } from "../../../editeng/inc/svxenum";
 import { SvxShadowItem } from "../../../editeng/source/items/frmitems.shadow";
@@ -9,14 +10,6 @@ import { Color } from "../../../tools/inc/color";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
 import { RES_BOX, RES_PARATR_CONNECT_BORDER, RES_SHADOW } from "../../inc/hintids";
 import { WriterBorderPage } from "./WriterBorderPage";
-
-const locations = [
-  [SvxShadowLocation.NONE, "No Shadow"],
-  [SvxShadowLocation.BottomRight, "Cast Shadow to Bottom Right"],
-  [SvxShadowLocation.TopRight, "Cast Shadow to Top Right"],
-  [SvxShadowLocation.BottomLeft, "Cast Shadow to Bottom Left"],
-  [SvxShadowLocation.TopLeft, "Cast Shadow to Top Left"],
-] as const;
 
 /** Presents frame border and shadow settings over the original pooled values. @param props - Native page exchange and browser presentation. @returns Frame Borders tab. */
 export function WriterFrameBorderPage({
@@ -92,34 +85,20 @@ export function WriterFrameBorderPage({
       shadowControls={
         <fieldset className="grid grid-cols-1 gap-2 sm:grid-cols-2 rounded border p-3 text-sm">
           <legend className="font-bold">{label("shadow-style", "Shadow Style")}</legend>
-          <label className="grid gap-1">
-            {label("shadow-position", "Position")}
-            <select
-              className="rounded border p-1"
-              value={location ?? ""}
-              onChange={
-                /** Selects the original location. @param event - Browser select. @returns Nothing. */
-                (event) => {
-                  const next = Number(event.currentTarget.value) as SvxShadowLocation;
-                  updateShadow(
-                    /** Applies the location. @param item - Mutable shadow. @returns Nothing. */ (
-                      item,
-                    ) => item.SetLocation(next),
-                  );
-                }
-              }
-            >
-              {location === undefined && <option value="" disabled />}
-              {locations.map(
-                /** Displays one original location. @param entry - Native value and title. @returns Option. */
-                ([id, text]) => (
-                  <option key={id} value={id}>
-                    {label(`shadow-position.${id}`, text)}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
+          <ShadowPosition
+            value={location}
+            label={label}
+            onChange={
+              /** Selects the location. @param next - Shadow location. @returns Nothing. */ (
+                next,
+              ) =>
+                updateShadow(
+                  /** Applies the location. @param item - Mutable shadow. @returns Nothing. */ (
+                    item,
+                  ) => item.SetLocation(next),
+                )
+            }
+          />
           <label className="grid gap-1">
             {label("shadow-distance", "Distance")}
             <MetricSpinButton

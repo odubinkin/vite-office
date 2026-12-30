@@ -372,9 +372,7 @@ it("ports the Calc border width defaults and writes the shared padding item besi
   expect(width).toHaveValue("150");
   fireEvent.click(borders.getByRole("button", { name: "Outer Border Only" }));
   fireEvent.click(borders.getByRole("button", { name: "Top-left to bottom-right border" }));
-  fireEvent.change(borders.getByRole("combobox", { name: "Position" }), {
-    target: { value: String(SvxShadowLocation.BottomRight) },
-  });
+  fireEvent.click(borders.getByRole("button", { name: "Cast Shadow to Bottom Right" }));
   fireEvent.click(borders.getByRole("checkbox", { name: "Synchronize" }));
   fireEvent.keyDown(borders.getByRole("spinbutton", { name: /^Left padding/ }), { key: "ArrowUp" });
   await accept();

@@ -20,9 +20,14 @@ test("Writer Page Style paints the authored page border and shadow and undoes bo
   await expect(border).toHaveCount(0);
   await open();
   await dialog.getByRole("button", { name: "All Four Borders" }).click();
-  await dialog
-    .getByRole("combobox", { name: "Position" })
-    .selectOption({ label: "Cast Shadow to Top Right" });
+  const positions = dialog
+    .getByRole("group", { name: "Position", exact: true })
+    .getByRole("button");
+  await expect(positions).toHaveCount(5, { timeout: 1500 });
+  await positions.first().press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  const topRight = dialog.getByRole("button", { name: "Cast Shadow to Top Right" });
+  await expect(topRight).toBeFocused();
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(border).toHaveCSS("border-top-style", "solid");
   await expect(border).toHaveCSS("box-shadow", /-[\d.]+px 0px 0px/);
@@ -32,9 +37,7 @@ test("Writer Page Style paints the authored page border and shadow and undoes bo
   await expect(border).toHaveCSS("border-top-style", "solid");
 
   await open();
-  await expect(
-    dialog.getByRole("combobox", { name: "Position" }).locator("option:checked"),
-  ).toHaveText("Cast Shadow to Top Right");
+  await expect(topRight).toHaveAttribute("aria-pressed", "true");
   await dialog.getByRole("button", { name: "No Borders" }).click();
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(border).toHaveCSS("border-top-style", "solid");

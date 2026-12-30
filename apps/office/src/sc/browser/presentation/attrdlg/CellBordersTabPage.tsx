@@ -1,6 +1,5 @@
 /** @fileoverview Calc border binding for the shared SvxBorderTabPage and original cell shadow item. */
-import { BorderTabPage } from "../../../../cui/browser/tabpages/BorderTabPage";
-import { SvxShadowLocation as Shadow } from "../../../../editeng/inc/svxenum";
+import { BorderTabPage, ShadowPosition } from "../../../../cui/browser/tabpages/BorderTabPage";
 import type { SvxBorderLine } from "../../../../editeng/source/items/borderline";
 import { SvxShadowItem } from "../../../../editeng/source/items/frmitems.shadow";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
@@ -56,32 +55,16 @@ export function CellBordersTabPage({
       />
       <fieldset className="grid grid-cols-2 gap-2 rounded border p-3">
         <legend className="text-sm font-bold">Shadow Style</legend>
-        <label className="grid gap-1 text-sm">
-          Position
-          <select
-            className="rounded border px-2 py-1"
-            value={location ?? ""}
-            onChange={
-              /** Selects the original shadow location. @param event - Browser control event. @returns Nothing. */ (
-                event,
-              ) => {
-                const value = Number(event.currentTarget.value) as Shadow;
-                change(
-                  /** Stages the selected location. @param item - Native shadow item. @returns Nothing. */ (
-                    item,
-                  ) => item.SetLocation(value),
-                );
-              }
-            }
-          >
-            {location === undefined && <option value="" hidden />}
-            <option value={Shadow.NONE}>No shadow</option>
-            <option value={Shadow.BottomRight}>Cast shadow to bottom right</option>
-            <option value={Shadow.TopRight}>Cast shadow to top right</option>
-            <option value={Shadow.BottomLeft}>Cast shadow to bottom left</option>
-            <option value={Shadow.TopLeft}>Cast shadow to top left</option>
-          </select>
-        </label>
+        <ShadowPosition
+          value={location}
+          onChange={
+            /** Selects the location. @param next - Shadow location. @returns Nothing. */ (next) =>
+              change(
+                /** Stages the location. @param item - Native shadow. @returns Nothing. */ (item) =>
+                  item.SetLocation(next),
+              )
+          }
+        />
         <label className="grid gap-1 text-sm">
           Shadow color
           <input

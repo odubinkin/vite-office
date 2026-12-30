@@ -1,4 +1,5 @@
 /** @fileoverview Presents native border-page widgets without owning their draft or item deltas. */
+import { SvxShadowLocation as Shadow } from "../../../editeng/inc/svxenum";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { Color } from "../../../tools/inc/color";
 import { useRef, useState, type ComponentType } from "react";
@@ -99,11 +100,14 @@ const geometry = {
     vertical: false,
   },
 } as const;
-const presetImages = import.meta.glob<string>("../../../icon-themes/colibre_svg/svx/res/pr0*.svg", {
-  eager: true,
-  import: "default",
-  query: "?url",
-});
+const borderImages = import.meta.glob<string>(
+  "../../../icon-themes/colibre_svg/svx/res/{pr,sh}0*.svg",
+  {
+    eager: true,
+    import: "default",
+    query: "?url",
+  },
+);
 
 /** Renders the single-row preset icon view. @param props - Native page and draft notification. @param props.page - Border settings. @param props.onChange - Publishes a preset edit. @returns Arrangement controls. */
 function BorderPresets({
@@ -114,29 +118,123 @@ function BorderPresets({
   onChange: () => void;
 }): React.JSX.Element {
   const names = page.GetPresetNames();
-  const [cursor, setCursor] = useState(0);
   const [selected, setSelected] = useState<number>();
   return (
-    <div
-      className="grid grid-cols-5 gap-1 max-w-44"
-      role="group"
-      aria-label="Border presets"
-      onBlur={
-        /** FocusOutPresets clears only the highlight, preserving the applied draft. @param event - Focus transfer. @returns Nothing. */ (
-          event,
-        ) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setSelected(undefined);
-        }
-      }
-    >
-      {names.map(
-        /** Draws a Colibre arrangement. @param name - Native description. @param index - Zero-based row position. @returns Preset button. */ (
+    <BorderIconView
+      title="Border presets"
+      size={15}
+      icons={names.map(
+        /** Binds a native preset. @param name - Arrangement label. @param index - Icon index. @returns Icon binding. */ (
           name,
           index,
         ) => {
           const preset = index + 1;
-          const imageId = page.GetPresetImageId(preset);
-          const image = presetImages[`../../../icon-themes/colibre_svg/svx/res/pr0${imageId}.svg`];
+          return {
+            name,
+            imageId: "pr0" + page.GetPresetImageId(preset),
+            pressed: selected === preset && page.GetPreset() === preset,
+            /** Applies the arrangement. @returns Nothing. */
+            select() {
+              page.SelPreHdl_Impl(preset);
+              setSelected(preset);
+              onChange();
+            },
+          };
+        },
+      )}
+      onLeave={
+        /** Clears the transient preset highlight. @returns Nothing. */ () => setSelected(undefined)
+      }
+    />
+  );
+}
+
+const shadowPositions = [
+  [Shadow.NONE, "No Shadow", "sh01"],
+  [Shadow.BottomRight, "Cast Shadow to Bottom Right", "sh02"],
+  [Shadow.TopRight, "Cast Shadow to Top Right", "sh04"],
+  [Shadow.BottomLeft, "Cast Shadow to Bottom Left", "sh03"],
+  [Shadow.TopLeft, "Cast Shadow to Top Left", "sh05"],
+] as const;
+
+/** Displays the persistent shadow selection, leaving a mixed location blank. @param props - Native location, labels and item update. @returns Position controls. */
+export function ShadowPosition({
+  value,
+  label,
+  onChange,
+}: {
+  value: Shadow | undefined;
+  label?: (key: string, fallback: string) => string;
+  onChange: (value: Shadow) => void;
+}): React.JSX.Element {
+  const title = label?.("shadow-position", "Position") ?? "Position";
+  return (
+    <div className="col-span-full grid gap-1 text-sm">
+      {title}
+      <BorderIconView
+        title={title}
+        size={16}
+        icons={shadowPositions.map(
+          /** Binds the native position. @param entry - Location, title and image. @returns Icon binding. */ ([
+            id,
+            text,
+            imageId,
+          ]) => ({
+            name: label?.(`shadow-position.${id}`, text) ?? text,
+            imageId,
+            pressed: id === value,
+            /** Publishes the location. @returns Nothing. */
+            select() {
+              onChange(id);
+            },
+          }),
+        )}
+      />
+    </div>
+  );
+}
+
+/** Renders one native icon row with independent cursor and selection. @param props - Icon view bindings. @returns Keyboard-navigable row. */
+function BorderIconView({
+  title,
+  icons,
+  size,
+  onLeave,
+}: {
+  title: string;
+  icons: readonly { name: string; imageId: string; pressed: boolean; select: () => void }[];
+  size: number;
+  onLeave?: () => void;
+}): React.JSX.Element {
+  const [cursor, setCursor] = useState(
+    /** Starts on the selected icon. @returns Initial cursor. */ () =>
+      Math.max(
+        0,
+        icons.findIndex(
+          /** Checks selection. @param icon - Icon binding. @returns Selected state. */ (icon) =>
+            icon.pressed,
+        ),
+      ),
+  );
+  return (
+    <div
+      className="grid grid-cols-5 gap-1 max-w-44"
+      role="group"
+      aria-label={title}
+      onBlur={
+        /** FocusOutPresets clears only the highlight, preserving the applied draft. @param event - Focus transfer. @returns Nothing. */ (
+          event,
+        ) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) onLeave?.();
+        }
+      }
+    >
+      {icons.map(
+        /** Draws a Colibre icon. @param icon - Native description. @param index - Zero-based row position. @returns Icon button. */ (
+          { name, imageId, pressed, select },
+          index,
+        ) => {
+          const image = borderImages[`../../../icon-themes/colibre_svg/svx/res/${imageId}.svg`];
           return (
             <button
               key={name}
@@ -144,14 +242,14 @@ function BorderPresets({
               data-office-tooltip={name}
               aria-label={name}
               tabIndex={cursor === index ? 0 : -1}
-              aria-pressed={selected === preset && page.GetPreset() === preset}
+              aria-pressed={pressed}
               className="grid h-8 min-w-0 place-items-center rounded border border-slate-300 bg-white hover:bg-slate-50 aria-pressed:border-indigo-500 aria-pressed:bg-indigo-100"
               onFocus={
                 /** Remembers the icon view cursor independently of selection. @returns Nothing. */ () =>
                   setCursor(index)
               }
               onKeyDown={
-                /** Routes native icon view travel without wrapping at either end. @param event - Preset key. @returns Nothing. */ (
+                /** Routes native icon view travel without wrapping at either end. @param event - Icon key. @returns Nothing. */ (
                   event,
                 ) => {
                   if (event.altKey || event.nativeEvent.isComposing) return;
@@ -161,13 +259,13 @@ function BorderPresets({
                       next = Math.max(0, index - 1);
                       break;
                     case "ArrowRight":
-                      next = Math.min(names.length - 1, index + 1);
+                      next = Math.min(icons.length - 1, index + 1);
                       break;
                     case "Home":
                       next = 0;
                       break;
                     case "End":
-                      next = names.length - 1;
+                      next = icons.length - 1;
                       break;
                     default:
                       return;
@@ -181,16 +279,10 @@ function BorderPresets({
                     button.click();
                 }
               }
-              onClick={
-                /** Applies the native arrangement. @returns Nothing. */ () => {
-                  page.SelPreHdl_Impl(preset);
-                  setSelected(preset);
-                  onChange();
-                }
-              }
+              onClick={select}
             >
-              <svg aria-hidden="true" width="15" height="15">
-                <image href={image} width="15" height="15" />
+              <svg aria-hidden="true" width={size} height={size}>
+                <image href={image} width={size} height={size} />
               </svg>
             </button>
           );

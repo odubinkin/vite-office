@@ -651,3 +651,41 @@ test("Calc border preset images follow single cells and ranges", /** Checks nati
   }
   expect(images.size).toBe(20);
 });
+
+test("Calc shadow position persists across focus and distinguishes mixed cells", /** Checks the border shadow icon view. @param fixtures - Browser fixtures. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/calc");
+  for (const [step, address] of ["A1", "A1", "A1:A2"].entries()) {
+    const name = page.getByRole("textbox", { name: "Name Box" });
+    await name.fill(address);
+    await name.press("Enter");
+    const dialog = await alignment(page);
+    await dialog.getByRole("tab", { name: "Borders", exact: true }).click();
+    const group = dialog.getByRole("group", { name: "Position", exact: true });
+    const buttons = group.getByRole("button");
+    await expect(buttons).toHaveCount(5, { timeout: 1500 });
+    await expectCommandImages(buttons);
+    const right = group.getByRole("button", { name: "Cast Shadow to Bottom Right" });
+    const color = dialog.getByLabel("Shadow color");
+    const distance = dialog.getByRole("spinbutton", { name: "Shadow distance" });
+    if (address === "A1:A2") {
+      await expect(group.getByRole("button", { pressed: true })).toHaveCount(0);
+      await expect(color).toBeDisabled();
+      await expect(distance).toBeDisabled();
+    } else if (step === 0) {
+      await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+      await expect(color).toBeDisabled();
+      await right.click();
+      await page.keyboard.press("Tab");
+      await expect(right).toHaveAttribute("aria-pressed", "true");
+      await expect(color).toBeEnabled();
+      await expect(distance).toBeEnabled();
+      await expect(buttons.last()).toBeInViewport({ ratio: 1 });
+      await dialog.getByRole("button", { name: "OK", exact: true }).click();
+      continue;
+    } else await expect(right).toHaveAttribute("aria-pressed", "true");
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  }
+});
