@@ -1,10 +1,11 @@
 ---
 id: "202612300211-9J4H00"
 title: "Audit Writer merged cell navigation after paragraph splits and joins"
-status: "DOING"
+result_summary: "Preserve Writer traversal row through selected paragraph deletion and replay"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c6807268e1c88ccf4ec3bafbf392e0e62d59ffa7"
   findings:
     - "Passed 2593 targeted tests, five focused cases including cross-cell deletion, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c6807268e1c88ccf4ec3bafbf392e0e62d59ffa7"
+  message: "🐛 9J4H00 code: Preserve Writer traversal row through selected paragraph deletion and replay"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer paragraph edits and navigation through vertical merges."
+  -
+    author: "CODER"
+    body: "Verified: Passed 2593 targeted tests, five focused cases including cross-cell deletion, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 2593 targeted tests, five focused cases including cross-cell deletion, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:16:08.425Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 2593 targeted tests, five focused cases including cross-cell deletion, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:15:02.443Z"
+doc_updated_at: "2026-12-30T02:16:08.426Z"
 doc_updated_by: "CODER"
 description: "Compare connected Enter and Backspace paths and history with pinned Writer sources and correct confirmed cursor or traversal errors."
 sections:
