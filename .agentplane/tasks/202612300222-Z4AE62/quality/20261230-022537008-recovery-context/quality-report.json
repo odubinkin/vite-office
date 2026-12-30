@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300222-Z4AE62",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:25:37.008Z",
+  "verdict": "pass",
+  "summary": "Keep formatting tabs and actions visible during keyboard travel on short screens",
+  "evaluated_sha": "2dae72822634701d1aadd56a6587d2fc76acbc4a",
+  "blueprint_digest": "beb983afd54c18c656d753b9c98e3bfad24bc5c7f9382322acb488b99722011b",
+  "findings": [
+    "Passed nine targeted Chrome scenarios, both expanded compact checks, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300222-Z4AE62/README.md",
+    "2dae72822634701d1aadd56a6587d2fc76acbc4a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
