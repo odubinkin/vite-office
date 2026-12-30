@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300858-AM1R6M",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T09:04:01.225Z",
+  "verdict": "pass",
+  "summary": "Keep Calc cursor and Shift anchor on repeated range jumps",
+  "evaluated_sha": "7a0521323e29124a5136ee5d5dcdd6b0195e5b32",
+  "blueprint_digest": "c3f035b38f36d7eb872d47fedecceaa559a719ce8c2020b5ed435066f150e4ad",
+  "findings": [
+    "Passed 43 targeted Calc tests and 13 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300858-AM1R6M/README.md",
+    "7a0521323e29124a5136ee5d5dcdd6b0195e5b32"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
