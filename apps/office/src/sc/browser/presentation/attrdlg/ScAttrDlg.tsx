@@ -1,6 +1,6 @@
 /** @fileoverview Async browser presentation of the native Calc Format Cells notebook. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
+import { handleTabControlKey, useTabVisibility } from "../../../../vcl/browser/tab-control";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import {
@@ -60,6 +60,7 @@ export function ScAttrDlg({ model, onCancel, onSubmit }: Props): React.JSX.Eleme
   const [frameEdited, setFrameEdited] = useState(false);
   const id = useId();
   const tabs = useRef<HTMLDivElement>(null);
+  useTabVisibility(tabs, tab);
   useLayoutEffect(
     /** Focuses the original notebook's selected tab. @returns Nothing. */
     () => tabs.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus(),

@@ -134,9 +134,34 @@ for (const app of ["writer", "calc"] as const) {
       });
       const panel = app === "writer" ? dialog : dialog.locator("form[data-office-modal-panel]");
       const tabs = panel.getByRole("tablist").first().getByRole("tab");
-      await tabs.first().focus();
+      await tabs.last().click();
+      const field = panel
+        .getByRole("tabpanel")
+        .first()
+        .locator("input:visible:enabled,select:visible:enabled,button:visible:enabled")
+        .first();
+      await field.focus({ timeout: 2500 });
       await page.setViewportSize({ width: 360, height: 320 });
       await page.addStyleTag({ content: "html { font-size: 20px; }" });
+      await expect(tabs.last()).toBeInViewport({ ratio: 1, timeout: 1500 });
+      await expect(field).toBeFocused();
+      const target = tabs.nth(1);
+      const point = await target.evaluate(
+        /** Exposes just the right edge of the tab for a real pointer click. @param tab - Second page. @returns Viewport coordinates. */
+        (tab) => {
+          const list = tab.parentElement;
+          if (!list) throw new Error("Missing tab strip");
+          list.scrollLeft +=
+            tab.getBoundingClientRect().right - list.getBoundingClientRect().left - 20;
+          const rect = tab.getBoundingClientRect();
+          return { x: rect.right - 10, y: rect.top + rect.height / 2 };
+        },
+      );
+      await expect(target).not.toBeInViewport({ ratio: 1, timeout: 1500 });
+      await page.mouse.click(point.x, point.y);
+      await expect(target).toHaveAttribute("aria-selected", "true", { timeout: 1500 });
+      await expect(target).toBeInViewport({ ratio: 1, timeout: 1500 });
+      await page.keyboard.press("Home");
       const footer = panel.locator(".writer-dialog-actions,.office-dialog-actions").last();
       const count = await tabs.count();
       expect(count).toBeGreaterThanOrEqual(3);

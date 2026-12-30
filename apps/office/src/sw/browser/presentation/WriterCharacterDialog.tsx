@@ -1,5 +1,5 @@
 /** @fileoverview Browser presentation of Writer's standard and annotation Character modes. */
-import { handleTabControlKey } from "../../../vcl/browser/tab-control";
+import { handleTabControlKey, useTabVisibility } from "../../../vcl/browser/tab-control";
 import { useId, useLayoutEffect, useImperativeHandle, useRef, useState } from "react";
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import { WriterBorderPage } from "./WriterBorderPage";
@@ -100,6 +100,7 @@ export function WriterCharacterDialog({
           ),
         ),
   );
+  useTabVisibility(tabs, tab);
   const [resets, setResets] = useState([0, 0, 0, 0, 0]);
   const [border] = useState(
     /** Opens the native character border page only in standard mode. @returns Border page owner. */

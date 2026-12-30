@@ -1,5 +1,5 @@
 /** @fileoverview Calc cell-edit Character dialog over the original three native pages. */
-import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
+import { handleTabControlKey, useTabVisibility } from "../../../../vcl/browser/tab-control";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
@@ -30,6 +30,7 @@ export function ScCharDlg({
   const [, refresh] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const tabList = useRef<HTMLDivElement>(null);
+  useTabVisibility(tabList, tab);
   const id = useId();
   useLayoutEffect(
     /** Opens the native browser modal for this Character request. @returns Nothing. */ () => {

@@ -1,5 +1,12 @@
 /** @fileoverview Keyboard routing for VCL notebook tabs in a browser dialog. */
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { tabControlDirection } from "../source/control/tabctrl";
 
 /** Activates the next native page using its existing click handler. @param event - Key from a page or tab. @param list - Notebook that owns page changes. @returns Nothing. */
@@ -51,11 +58,47 @@ export function handleTabControlKey(
   next.click();
 }
 
+/** Keeps the selected page label in its own scroll strip without focusing it. @param list - Notebook header. @param activeTab - Current page identifier. @returns Nothing. */
+export function useTabVisibility(
+  list: RefObject<HTMLDivElement | null>,
+  activeTab: string | number,
+): void {
+  useLayoutEffect(
+    /** Recheck the selected tab when its strip or label changes size. @returns Observer cleanup. */ () => {
+      const strip = list.current;
+      const selected = strip?.querySelector<HTMLElement>(
+        ':scope > [role="tab"][aria-selected="true"]',
+      );
+      if (!strip || !selected) return;
+      /** Scrolls only the tab strip so the document and page retain their positions. @returns Nothing. */
+      const reveal = (): void => {
+        if (strip.scrollWidth <= strip.clientWidth) return;
+        const left = strip.getBoundingClientRect().left + strip.clientLeft;
+        const rect = selected.getBoundingClientRect();
+        const inset = Math.min(4, Math.max(0, (strip.clientWidth - rect.width) / 2));
+        const start = rect.left - left - inset;
+        const end = rect.right - left - strip.clientWidth + inset;
+        if (start < 0) strip.scrollBy(Math.floor(start), 0);
+        else if (end > 0) strip.scrollBy(Math.ceil(end), 0);
+      };
+      reveal();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(reveal);
+      observer.observe(strip);
+      observer.observe(selected);
+      return /** Releases both observed nodes on page changes and close. @returns Nothing. */ () =>
+        observer.disconnect();
+    },
+    [list, activeTab],
+  );
+}
+
 /** Keeps a single shared panel at the last scroll position of each notebook page. @param initial - Opening page. @param focusTab - Whether this hook owns focus instead of dialog-specific fields. @returns Page state and bindings for the dialog. */
 export function useDialogTabs<Page extends string>(initial: Page, focusTab = true) {
   const tabIdentity = useId();
   const [activeTab, select] = useState<Page>(initial);
   const list = useRef<HTMLDivElement>(null);
+  useTabVisibility(list, activeTab);
   const panel = useRef<HTMLDivElement>(null);
   const offsets = useRef(new Map<Page, number>());
   useLayoutEffect(
