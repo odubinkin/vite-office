@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300508-6Q498T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:11:32.321Z",
+  "verdict": "pass",
+  "summary": "Align Calc AutoFilter date branch selection with native checks",
+  "evaluated_sha": "198f71fce5910cb75622ecdba11eef380976f45c",
+  "blueprint_digest": "1d8bc67ccf256ed3867514822ff49b6e655745299310fda4e7132c9b3d863008",
+  "findings": [
+    "Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300508-6Q498T/README.md",
+    "198f71fce5910cb75622ecdba11eef380976f45c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
