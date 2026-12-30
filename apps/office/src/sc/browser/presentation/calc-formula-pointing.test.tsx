@@ -122,3 +122,34 @@ it.each([false, true])(
     }
   },
 );
+
+it.each([false, true])(
+  "clips whole-column references inside a merge rtl=%s",
+  /** Checks the anchor and covered column against the same visible width. @param rtl - Mirrored grid. @returns Nothing. */
+  (rtl) => {
+    const session = createCalcSession();
+    const c = session.controller;
+    try {
+      const doc = c.shell.GetDocument();
+      doc.SetLayoutRTL(0, rtl);
+      doc.FetchTable(0)?.SetMergedCells(2, 2, 3, 3);
+      c.Select(0, 0);
+      render(<CalcWorkbench {...session} />);
+      fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+      const merged = screen.getByRole("gridcell", { name: /^C3\b/ });
+      for (const [column, side] of [
+        ["C", rtl ? "left" : "right"],
+        ["D", rtl ? "right" : "left"],
+      ] as const) {
+        fireEvent.click(screen.getByRole("button", { name: "Column " + column }));
+        const outline = merged.querySelector<HTMLElement>('[data-calc-reference="true"]');
+        expect(parseFloat(outline?.style[side] ?? "")).toBeGreaterThan(0);
+        expect(outline?.style[side === "left" ? "right" : "left"]).toBe("");
+        expect(outline?.style.borderLeftWidth).toBe("2px");
+        expect(outline?.style.borderRightWidth).toBe("2px");
+      }
+    } finally {
+      session.Close();
+    }
+  },
+);

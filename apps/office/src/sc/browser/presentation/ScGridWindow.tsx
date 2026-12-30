@@ -1091,7 +1091,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         <ScGridRangeHighlight
                           sort={props.sortHighlight}
                           reference={reference}
-                          {...{ position, firstCol, firstRow, lastCol, lastRow, sheetRtl }}
+                          {...{
+                            position,
+                            firstCol,
+                            firstRow,
+                            lastCol,
+                            lastRow,
+                            sheetRtl,
+                            xAxis,
+                            yAxis,
+                          }}
                         />
                         {draftHere ? null : hideValue ? (
                           <span id={`${cellId}-text`} className="sr-only">

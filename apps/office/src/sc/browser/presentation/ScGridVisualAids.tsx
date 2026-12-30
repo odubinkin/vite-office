@@ -198,6 +198,8 @@ export function ScGridVisualAids({
 interface RangeHighlightProps {
   readonly sort: ScRange | undefined;
   readonly reference: ReturnType<typeof referenceEdges>;
+  readonly xAxis: CalcGridAxis;
+  readonly yAxis: CalcGridAxis;
   readonly position: ScAddress;
   readonly firstCol: number;
   readonly lastCol: number;
@@ -210,6 +212,8 @@ interface RangeHighlightProps {
 export function ScGridRangeHighlight({
   sort,
   reference,
+  xAxis,
+  yAxis,
   position,
   firstCol,
   firstRow,
@@ -225,14 +229,32 @@ export function ScGridRangeHighlight({
         className="pointer-events-none absolute inset-0 z-[3] bg-sky-300/25"
       />
     );
-  if (!reference?.range.Contains(position)) return null;
+  // DrawRefMark uses the reference rectangle, even where it cuts through
+  // a merged cell whose anchor may lie outside the referenced area.
+  if (
+    !reference ||
+    position.Tab() < reference.range.aStart.Tab() ||
+    position.Tab() > reference.range.aEnd.Tab() ||
+    lastCol < reference.left ||
+    firstCol > reference.right ||
+    lastRow < reference.top ||
+    firstRow > reference.bottom
+  )
+    return null;
   const line = "2px solid #ef0fff";
   return (
     <div
       aria-hidden="true"
       data-calc-reference="true"
-      className="pointer-events-none absolute inset-0 z-[3] bg-[#ef0fff]/10"
+      className="pointer-events-none absolute inset-0 z-[3]"
       style={{
+        [sheetRtl ? "right" : "left"]:
+          firstCol < reference.left ? xAxis.Extent(firstCol, reference.left - 1) : undefined,
+        [sheetRtl ? "left" : "right"]:
+          lastCol > reference.right ? xAxis.Extent(reference.right + 1, lastCol) : undefined,
+        top: firstRow < reference.top ? yAxis.Extent(firstRow, reference.top - 1) : undefined,
+        bottom:
+          lastRow > reference.bottom ? yAxis.Extent(reference.bottom + 1, lastRow) : undefined,
         borderTop: firstRow <= reference.top ? line : undefined,
         borderBottom: lastRow >= reference.bottom ? line : undefined,
         [sheetRtl ? "borderRight" : "borderLeft"]: firstCol <= reference.left ? line : undefined,

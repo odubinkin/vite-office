@@ -363,3 +363,42 @@ for (const extend of [false, true]) {
     await page.keyboard.press("Escape");
   });
 }
+
+test("Calc clips formula references to each row and column crossing a merge", /** Compares the outline across a merged block with the adjacent cells. @param fixtures - Browser fixture. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C3:D4");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  const merged = grid.getByRole("gridcell", { name: /^C3\b/ });
+  await expect(merged).toHaveAttribute("aria-colspan", "2");
+  await expect(merged).toHaveAttribute("aria-rowspan", "2");
+  await grid.getByRole("gridcell", { name: /^F6\b/ }).click();
+  await page.keyboard.press("=");
+  const editor = page.getByRole("textbox", { name: "Edit cell F6" });
+  const selector = '[data-calc-reference="true"]';
+  for (const [header, formula, neighbor, axis, extent] of [
+    ["Column C", "=C1:C1048576", "C2", "x", "width"],
+    ["Column D", "=D1:D1048576", "D2", "x", "width"],
+    ["Row 4", "=A4:XFD4", "B4", "y", "height"],
+    ["Row 3", "=A3:XFD3", "B3", "y", "height"],
+  ] as const) {
+    await grid.getByRole("button", { name: header, exact: true }).click();
+    await expect(editor).toHaveValue(formula, { timeout: 2000 });
+    const adjacent = await grid
+      .getByRole("gridcell", { name: new RegExp(`^${neighbor}\\b`) })
+      .locator(selector)
+      .boundingBox();
+    await expect(merged.locator(selector)).toBeVisible({ timeout: 1500 });
+    await expect(merged.locator(selector)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const section = await merged.locator(selector).boundingBox();
+    if (!adjacent || !section) throw Error("Missing reference geometry");
+    expect.soft(section[axis]).toBeCloseTo(adjacent[axis], 0);
+    expect.soft(section[extent]).toBeCloseTo(adjacent[extent], 0);
+  }
+  await page.keyboard.press("Escape");
+  await expect(name).toHaveValue("F6");
+});
