@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300322-FB1HDS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:25:15.560Z",
+  "verdict": "pass",
+  "summary": "Keep Calc what-if warning responses pending until key release",
+  "evaluated_sha": "55f3fa1d69b32540dbb2784275ae6b7e48bada19",
+  "blueprint_digest": "2e498b8863fe008e238a8ac5dbbffd56a84bf428dd3b54329683d2cfc05303be",
+  "findings": [
+    "Passed 11 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300322-FB1HDS/README.md",
+    "55f3fa1d69b32540dbb2784275ae6b7e48bada19"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
