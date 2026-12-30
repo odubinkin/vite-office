@@ -1,10 +1,11 @@
 ---
 id: "202612300305-SBA06Q"
 title: "Audit Calc deletion dialog presentation and keyboard interaction"
-status: "DOING"
+result_summary: "Keep Calc sheet confirmation text visible on short screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6b3afceee5c4902076b36557acba991a60681457"
   findings:
     - "Passed 20 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6b3afceee5c4902076b36557acba991a60681457"
+  message: "🐛 SBA06Q code: Keep Calc sheet confirmation text visible on short screens"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc deletion dialogs and keyboard focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 20 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 20 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:10:55.560Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 20 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:09:49.621Z"
+doc_updated_at: "2026-12-30T03:10:55.561Z"
 doc_updated_by: "CODER"
 description: "Compare connected Delete Contents and Delete Sheet dialogs to pinned Calc. Correct confirmed presentation, focus or keyboard discrepancies and verify with targeted tests."
 sections:
