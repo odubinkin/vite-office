@@ -1,10 +1,11 @@
 ---
 id: "202612300200-1HDSGW"
 title: "Audit Writer Tab travel and row insertion around merged table cells"
-status: "DOING"
+result_summary: "Restore Writer merged cell traversal position through undo and redo"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a0c22faf6f570d66420cece9b39379df9ff222d1"
   findings:
     - "Passed 67 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a0c22faf6f570d66420cece9b39379df9ff222d1"
+  message: "🐛 1HDSGW code: Restore Writer merged cell traversal position through undo and redo"
 comments:
   -
     author: "CODER"
     body: "Start: Audit Writer Tab and Shift Tab across merged and protected cells and row boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Passed 67 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 67 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:05:45.636Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 67 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:04:37.903Z"
+doc_updated_at: "2026-12-30T02:05:45.636Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer Tab and Shift Tab across merged cells and row boundaries to upstream. Fix verified traversal or insertion errors without adding commands."
 sections:
