@@ -1,10 +1,11 @@
 ---
 id: "202612300842-STJ5F2"
 title: "Restore Calc hyperlink query state and keyboard travel"
-status: "DOING"
+result_summary: "Restore Calc hyperlink query preference and keyboard travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "796a03a6a79fd8ede6e0f1db253819216fbd9d30"
   findings:
     - "Passed eight Calc tests, seven targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "796a03a6a79fd8ede6e0f1db253819216fbd9d30"
+  message: "🐛 STJ5F2 code: Restore Calc hyperlink query preference and keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Calc hyperlink page behavior with shared CUI and VCL including cancellation and existing destinations."
+  -
+    author: "CODER"
+    body: "Verified: Passed eight Calc tests, seven targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed eight Calc tests, seven targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:48:16.950Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed eight Calc tests, seven targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:47:02.549Z"
+doc_updated_at: "2026-12-30T08:48:16.950Z"
 doc_updated_by: "CODER"
 description: "Align the connected Calc Internet, Mail and Document hyperlink pages with CUI session preferences, initial focus and VCL response travel. Preserve existing fields and link commands."
 sections:
