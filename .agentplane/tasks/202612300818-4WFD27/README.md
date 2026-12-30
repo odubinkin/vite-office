@@ -1,10 +1,11 @@
 ---
 id: "202612300818-4WFD27"
 title: "Keep Writer and Calc command images and checked state in toolbar overflow"
-status: "DOING"
+result_summary: "Highlight checked toolbar images in Writer and Calc overflow menus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "455e3839ebae33395c45e3e41f11a3be6825463f"
   findings:
     - "Passed 12 targeted shared Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "455e3839ebae33395c45e3e41f11a3be6825463f"
+  message: "🐛 4WFD27 code: Highlight checked toolbar images in Writer and Calc overflow menus"
 comments:
   -
     author: "CODER"
     body: "Start: Compare toolbar image slots and checked backgrounds against VCL and verify both document types."
+  -
+    author: "CODER"
+    body: "Verified: Passed 12 targeted shared Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 12 targeted shared Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:22:23.735Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 12 targeted shared Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:21:09.913Z"
+doc_updated_at: "2026-12-30T08:22:23.737Z"
 doc_updated_by: "CODER"
 description: "Compare shared clipped toolbar entries against ToolBox::UpdateCustomMenu and Menu painting. Audit formatting and standard overflow image coverage and show checked image backgrounds without duplicate text."
 sections:
