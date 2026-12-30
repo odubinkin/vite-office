@@ -222,3 +222,36 @@ test("AutoFilter keeps expanded conditions and actions reachable in short window
   await page.keyboard.press("Escape");
   await expect(popup).toBeHidden();
 });
+
+test("Calc toolbar checks follow the visible rows of an AutoFilter selection", /** Formats the two visible ends of a filtered range and checks history. @param fixtures - Browser fixtures. @param fixtures.page - Calc workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  /** Resolves one cell by address. @param row - One-based row. @returns Column A cell. */
+  const cell = (row: number) =>
+    grid.getByRole("gridcell", { name: new RegExp("^A" + row + "(?:\\s|$)") });
+  for (const [row, value] of ["Quantity", "2", "5", "3"].entries()) {
+    await cell(row + 1).click();
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  await cell(1).click();
+  await page.getByRole("button", { name: "AutoFilter", exact: true }).click();
+  await grid.getByRole("button", { name: "AutoFilter A1" }).click();
+  const popup = page.getByRole("dialog", { name: "AutoFilter A1" });
+  await popup.getByRole("checkbox", { name: "5", exact: true }).click();
+  await popup.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(cell(3)).not.toBeVisible();
+  await cell(2).click();
+  await cell(4).click({ modifiers: ["Shift"] });
+  const bold = page.getByRole("button", { name: "Bold", exact: true });
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
+  for (const row of [2, 4])
+    await expect(cell(row)).toHaveCSS("font-weight", "700", { timeout: 2000 });
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(bold).toHaveAttribute("aria-pressed", "false", { timeout: 2000 });
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(bold).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
+});

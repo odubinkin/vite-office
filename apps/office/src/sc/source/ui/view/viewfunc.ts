@@ -113,11 +113,13 @@ function ShrinkToDataArea(marks: ScMarkData, doc: ScDocument): void {
   marks.ResetMark();
   marks.SetMarkArea(area);
 }
-/** Queries the source default-sheet-view selection without changing actual view marks. @param view - Actual view data. @returns Borrowed native merged pattern. */
-export function GetSelectionPattern(view: ScViewData): ScPatternAttr {
+/** Queries the source default-sheet-view selection without changing actual view marks. @param view - Actual view data. @param excludeFiltered - Omit filtered rows for GetTextAttrState. @returns Borrowed native merged pattern. */
+export function GetSelectionPattern(view: ScViewData, excludeFiltered = false): ScPatternAttr {
   const marks = new ScMarkData(view.GetMarkData()),
     doc = view.GetDocument();
   ShrinkToDataArea(marks, doc);
+  if (excludeFiltered && (marks.IsMarked() || marks.IsMultiMarked()))
+    ScViewUtil.UnmarkFiltered(marks, doc);
   if (!marks.IsMarked() && !marks.IsMultiMarked())
     marks.SetMarkArea(
       new ScRange(

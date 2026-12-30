@@ -330,10 +330,13 @@ export class ScFormatShell {
     }
     return false;
   }
-  /** Reads original uniform selected alignment;INVALID is represented by undefined. @param axis - Native axis. @returns Actual enum or mixed state. */
-  GetAlignment(axis: CalcAlignmentAxis): SvxCellHorJustify | SvxCellVerJustify | undefined {
+  /** Reads original uniform selected alignment. @param axis - Native axis. @param excludeFiltered - Query the toolbar text state. @returns Actual enum or mixed state. */
+  GetAlignment(
+    axis: CalcAlignmentAxis,
+    excludeFiltered = false,
+  ): SvxCellHorJustify | SvxCellVerJustify | undefined {
     return (
-      this.SelectionItem(axis === "horizontal" ? 129 : 132) as
+      this.SelectionItem(axis === "horizontal" ? 129 : 132, excludeFiltered) as
         SvxHorJustifyItem | SvxVerJustifyItem | undefined
     )?.GetValue();
   }
@@ -426,9 +429,9 @@ export class ScFormatShell {
     ) as SvxFontHeightItem | undefined;
     return item === undefined ? undefined : item.GetHeight() / 20;
   }
-  /** Queries original view selection-pattern ownership, including whole-sheet data-area clipping. @returns Native borrowed pattern. */
-  private SelectionPattern(): ScPatternAttr {
-    return GetSelectionPattern(this.viewData);
+  /** Queries original view selection-pattern ownership, including whole-sheet data-area clipping. @param excludeFiltered - Omit filtered rows for text state. @returns Native borrowed pattern. */
+  private SelectionPattern(excludeFiltered = false): ScPatternAttr {
+    return GetSelectionPattern(this.viewData, excludeFiltered);
   }
   /** Native SID_GROW_FONT_SIZE/SID_SHRINK_FONT_SIZE body retains unsigned growth and signed shrink conversion before source limits. @param grow - Original grow slot selection. @param script - Actual selection-script mask. @returns Whether document changed. */
   ChangeFontSize(grow: boolean, script: SvtScriptType): boolean {
@@ -463,9 +466,9 @@ export class ScFormatShell {
     delta.GetItemSetWritable().PutSet(set.GetItemSet(), false);
     return this.ApplySelectionPattern(delta);
   }
-  /** Reads one native merged item state without flattening marked spans to a rectangle. @param which - Actual Which identity. @returns Borrowed value or mixed. */
-  private SelectionItem(which: number): SfxPoolItem | undefined {
-    const set = this.SelectionPattern().GetItemSet(),
+  /** Reads one native merged item state without flattening marked spans to a rectangle. @param which - Actual Which identity. @param excludeFiltered - Omit filtered rows for text state. @returns Borrowed value or mixed. */
+  private SelectionItem(which: number, excludeFiltered = false): SfxPoolItem | undefined {
+    const set = this.SelectionPattern(excludeFiltered).GetItemSet(),
       state = set.GetItemState(which, false);
     return state === SfxItemState.SET || state === SfxItemState.DEFAULT
       ? set.Get(which)
@@ -478,10 +481,10 @@ export class ScFormatShell {
   ): boolean | undefined {
     const item =
       format === "underline"
-        ? this.SelectionItem(104)
+        ? this.SelectionItem(104, true)
         : SvxScriptSetItem.GetItemOfScript(
             format === "bold" ? SID_ATTR_CHAR_WEIGHT : SID_ATTR_CHAR_POSTURE,
-            this.SelectionPattern().GetItemSet(),
+            this.SelectionPattern(true).GetItemSet(),
             script,
           );
     if (!item) return undefined;
@@ -551,7 +554,7 @@ export class ScFormatShell {
   }
   /** Reads the native underline item across the current selection. @returns Exact style or mixed. */
   GetUnderlineStyle(): FontLineStyle | undefined {
-    return (this.SelectionItem(104) as SvxUnderlineItem | undefined)?.GetLineStyle();
+    return (this.SelectionItem(104, true) as SvxUnderlineItem | undefined)?.GetLineStyle();
   }
   /** Executes SID_ULINE_VAL_SINGLE/DOUBLE using a fresh native item as upstream does. @param style - Requested line. @returns Whether changed. */
   SetUnderlineStyle(
@@ -560,7 +563,7 @@ export class ScFormatShell {
     const delta = new ScPatternAttr(this.shell.GetDocument().getCellAttributeHelper());
     delta.ItemSetPut(
       new SvxUnderlineItem(
-        (this.GetUnderlineStyle() ??
+        ((this.SelectionItem(104) as SvxUnderlineItem | undefined)?.GetLineStyle() ??
           (
             (this.shell.GetDocument().GetPool() as ScDocumentPool).GetUserOrPoolDefaultItem(
               104,

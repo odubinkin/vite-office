@@ -333,9 +333,12 @@ export class CalcViewController {
     this.SyncSheetView();
     return true;
   }
-  /** Reads actual selected cell alignment. @param axis - Native axis. @returns Original enum or mixed. */
-  GetAlignment(axis: CalcAlignmentAxis): SvxCellHorJustify | SvxCellVerJustify | undefined {
-    return new ScFormatShell(this.viewData, this.shell).GetAlignment(axis);
+  /** Reads actual selected cell alignment. @param axis - Native axis. @param excludeFiltered - Read the text toolbar state. @returns Original enum or mixed. */
+  GetAlignment(
+    axis: CalcAlignmentAxis,
+    excludeFiltered = false,
+  ): SvxCellHorJustify | SvxCellVerJustify | undefined {
+    return new ScFormatShell(this.viewData, this.shell).GetAlignment(axis, excludeFiltered);
   }
   /** Commits native input before original explicit/toggle alignment application. @param axis - Native axis. @param value - Original enum. @param toggle - Toolbar radio-toggle path. @returns Changed. */
   SetAlignment(

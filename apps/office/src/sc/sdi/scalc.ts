@@ -50,7 +50,7 @@ export interface CalcCommandTarget
   SetStrikeout(item?: SvxCrossedOutItem): boolean;
   GetOverlineState(): boolean | undefined;
   SetOverline(item?: SvxOverlineItem): boolean;
-  GetAlignment(axis: CalcAlignmentAxis): H | V | undefined;
+  GetAlignment(axis: CalcAlignmentAxis, excludeFiltered?: boolean): H | V | undefined;
   SetAlignment(axis: CalcAlignmentAxis, value: H | V, toggle: boolean): boolean;
   GetColor(kind: CalcColorKind): SvxColorItem | undefined;
   SetColor(kind: CalcColorKind, color?: SvxColorItem): boolean;
@@ -623,7 +623,7 @@ export function createCalcInterface(
           /** Publishes native radio or mixed selection state. @param target - Actual view. @returns State. */ (
             target: CalcCommandTarget,
           ) => {
-            const value = target.GetAlignment(resource.axis);
+            const value = target.GetAlignment(resource.axis, resource.toggle);
             return {
               enabled: true,
               checked: value === resource.value,

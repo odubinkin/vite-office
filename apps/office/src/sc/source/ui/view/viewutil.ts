@@ -34,8 +34,9 @@ export class ScViewUtil {
             false,
           );
           changed = true;
-          row = end[0];
         }
+        // RowFiltered also reports the end of an unfiltered span.
+        row = end[0];
       }
     if (changed && !marks.HasAnyMultiMarks()) marks.ResetMark();
     marks.MarkToSimple();
