@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300606-XR8FF0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:12:18.036Z",
+  "verdict": "pass",
+  "summary": "Unify Calc warnings and default subtotal deletion to No",
+  "evaluated_sha": "4dc96355422f7fa55e5a5753fdc26f279c846811",
+  "blueprint_digest": "9658aa9eb36f913d0442f33754b234142bb69b3a0888ed7cc8a876e2b4c6ebe8",
+  "findings": [
+    "Passed 83 targeted Calc tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300606-XR8FF0/README.md",
+    "4dc96355422f7fa55e5a5753fdc26f279c846811"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
