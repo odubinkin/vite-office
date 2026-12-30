@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300849-ZQ1MPH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:56:14.143Z",
+  "verdict": "pass",
+  "summary": "Keep active dialog tabs visible across both layout directions",
+  "evaluated_sha": "15ac343e996ae1180f8f3a87641a6e3ae4216d44",
+  "blueprint_digest": "a56e8fe39a94baff205113821a0d82ea254d15f94cff5677b65ff5d122669113",
+  "findings": [
+    "Passed 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300849-ZQ1MPH/README.md",
+    "15ac343e996ae1180f8f3a87641a6e3ae4216d44"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
