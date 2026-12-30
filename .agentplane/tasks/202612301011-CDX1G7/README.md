@@ -1,10 +1,11 @@
 ---
 id: "202612301011-CDX1G7"
 title: "Restore line style samples in connected Writer and Calc border pages"
-status: "DOING"
+result_summary: "Restore native line style samples in Writer and Calc border dialogs"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6d7f84f3754bb106a7273e72e8934fbe5cb0d5a2"
   findings:
     - "Passed 111 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6d7f84f3754bb106a7273e72e8934fbe5cb0d5a2"
+  message: "🐛 CDX1G7 code: Restore native line style samples in Writer and Calc border dialogs"
 comments:
   -
     author: "CODER"
     body: "Start: Check line style previews and selection in both applications."
+  -
+    author: "CODER"
+    body: "Verified: Passed 111 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 111 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:20:21.523Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 111 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:19:11.008Z"
+doc_updated_at: "2026-12-30T10:20:21.524Z"
 doc_updated_by: "CODER"
 description: "Compare the existing line style selector to native CUI and SVTools. Correct sample rendering and interactions for available styles without changing the command set."
 sections:
