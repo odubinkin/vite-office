@@ -1,4 +1,6 @@
 /** @fileoverview Owns represented native SwFEShell table attributes, selection and history from fetab.cxx. */
+import type { SvxBrushItem } from "../../../../editeng/source/items/frmitems.brush";
+import { SetSwRowBackground } from "../docnode/ndtbl1";
 import { SwEditShell } from "../edit/edtab";
 import { SwTable, type SwTableBox, type SwTableFormat } from "../table/swtable";
 import { SwTableNode, SwTableBoxStartNode, type SwStartNode } from "../docnode/node";
@@ -715,9 +717,19 @@ export abstract class SwFEShell extends SwEditShell {
     );
   }
 
-  /** Supplies sizing history with the original cursor before mutation. @param apply - Document operation. @returns Whether accepted. */
-  private RunTableSizeCommand(apply: (cursor: SwUndoCursorState) => boolean): boolean {
-    return this.RunTableCursorCommand(() => apply(this.CaptureTableCommandCursor()));
+  /** Records SCROLLWIN for the command and its history, keeping the original point when a dialog temporarily selects the table. @param apply - Document operation. @param before - Borrowed selection before temporary changes. @returns Whether admitted. */
+  private RunTableFormatCommand(
+    apply: (cursor: SwUndoCursorState) => boolean,
+    before?: SwUndoCursorState,
+  ): boolean {
+    const cursor = before
+      ? { ...before, revealTableFrame: true }
+      : this.CaptureTableCommandCursor();
+    try {
+      return this.RunTableCursorCommand(() => apply(cursor));
+    } finally {
+      if (!before) cursor.pendingCharacterItems.Dispose();
+    }
   }
 
   /** Delegates native separator changes to document-owned table/history mechanics. @param next - Requested native column geometry. @param currentRowOnly - Independent row graph request. @returns Whether admitted. */
@@ -737,7 +749,7 @@ export abstract class SwFEShell extends SwEditShell {
           box,
         ) => box.GetParagraphs().includes(this.GetCursor().GetPoint().GetNode() as SwTextNode),
       );
-    return this.RunTableSizeCommand(
+    return this.RunTableFormatCommand(
       /** Lets the document own mutation and history without a width-array adapter. @param cursor - Original history cursor. @returns Whether admitted. */
       (cursor) =>
         this.GetDoc().SetTabCols(
@@ -852,14 +864,14 @@ export abstract class SwFEShell extends SwEditShell {
     const lr = table.GetFrameFormat().GetLRSpace();
     const margin = left ? lr.ResolveLeft() : lr.ResolveRight();
     if (column < 0 || !ChangeColumnWidth(columns, column, left, cell, delta, margin)) return false;
-    return this.RunTableSizeCommand((cursor) =>
+    return this.RunTableFormatCommand((cursor) =>
       this.GetDoc().SetTabCols(table, columns, previous, box, cell, cursor),
     );
   }
 
   /** Applies a complete native size to current or selected rows. @param size - Native frame-size item. @returns Whether admitted. */
   public SetRowHeight(size: SwFormatFrameSize): boolean {
-    return this.RunTableSizeCommand(
+    return this.RunTableFormatCommand(
       /** Forwards native selection and completes the source row-height action before another command reads geometry. @param cursor - Original history cursor. @returns Whether admitted. */
       (cursor) => {
         const result = this.GetDoc().SetRowHeight(this.getShellCursor(), size, cursor);
@@ -872,7 +884,7 @@ export abstract class SwFEShell extends SwEditShell {
   /** Completes each mutating native balancing action before a later optimal-height pass reads frames. @param testOnly - Read-only state query. @param optimize - Source average mode. @returns Whether native multiple-row admission succeeded. */
   public BalanceRowHeight(testOnly: boolean, optimize = false): boolean {
     if (testOnly) return this.GetDoc().BalanceRowHeight(this.getShellCursor(), true, optimize);
-    return this.RunTableSizeCommand(
+    return this.RunTableFormatCommand(
       /** Applies original row formats and completes the current root's native layout. @param cursor - Original history cursor. @returns Whether admitted. */ (
         cursor,
       ) => {
@@ -913,14 +925,25 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Forwards border application to native document ownership. @param value - Border and padding attributes. @param cursorState - Original displayed cursor before temporary selection. @returns Whether admitted. */
   public SetTabBorders(value: SfxItemSet, cursorState?: SwUndoCursorState): boolean {
-    return this.RunNotificationTransaction(
-      /** Retains original cursor attributes while the document applies the selection union. @returns Whether admitted. */
-      () =>
-        this.GetDoc().SetTabBorders(
-          this.getShellCursor(),
-          value,
-          cursorState ?? this.CaptureCursorState(),
-        ),
+    return this.RunTableFormatCommand(
+      (cursor) => this.GetDoc().SetTabBorders(this.getShellCursor(), value, cursor),
+      cursorState,
+    );
+  }
+
+  /** Applies the cell brush with the displayed selection. @param brush - Cell background. @param before - Original dialog selection. @returns Whether applied. */
+  public SetBoxBackground(brush: SvxBrushItem, before?: SwUndoCursorState): boolean {
+    return this.RunTableFormatCommand(
+      (cursor) => this.GetDoc().SetBoxAttr(this.getShellCursor(), brush, cursor),
+      before,
+    );
+  }
+
+  /** Applies the row brush with the displayed selection. @param brush - Row background. @param before - Original dialog selection. @returns Whether applied. */
+  public SetRowBackground(brush: SvxBrushItem, before: SwUndoCursorState): boolean {
+    return this.RunTableFormatCommand(
+      (cursor) => SetSwRowBackground(this.GetDoc(), this.getShellCursor(), brush, cursor),
+      before,
     );
   }
 
@@ -931,9 +954,8 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Applies vertical alignment to selected boxes or the current box only. @param align - Content alignment. @returns Whether admitted. */
   public SetBoxAlign(align: number): boolean {
-    return this.RunNotificationTransaction(
-      /** Forwards native selection and live history attributes. @returns Whether admitted. */
-      () => this.GetDoc().SetBoxAlign(this.getShellCursor(), align, this.CaptureCursorState()),
+    return this.RunTableFormatCommand((cursor) =>
+      this.GetDoc().SetBoxAlign(this.getShellCursor(), align, cursor),
     );
   }
 

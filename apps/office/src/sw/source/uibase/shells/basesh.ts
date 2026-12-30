@@ -416,11 +416,9 @@ export function createWriterTableCellBackgroundSlot(shell: SwWrtShell): WriterSl
         (typeof rgb === "number" && rgb >= 0 ? new Color(rgb) : COL_TRANSPARENT);
       const brush = new SvxBrushItem(color, RES_BACKGROUND);
       if (native) brush.setComplexColor(native.getComplexColor());
-      const before = shell.CaptureCursorState();
       try {
-        return shell.GetDoc().SetBoxAttr(shell.getShellCursor(), brush, before);
+        return shell.SetBoxBackground(brush);
       } finally {
-        before.pendingCharacterItems.Dispose();
         brush.Dispose();
       }
     },

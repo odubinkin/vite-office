@@ -8,11 +8,7 @@ import {
   SID_BACKGRND_DESTINATION,
 } from "../../../../svx/inc/svxids";
 import { RES_BACKGROUND } from "../../../inc/hintids";
-import {
-  GetSwBoxBackground,
-  GetSwRowBackground,
-  SetSwRowBackground,
-} from "../../core/docnode/ndtbl1";
+import { GetSwBoxBackground, GetSwRowBackground } from "../../core/docnode/ndtbl1";
 import type { SwFEShell } from "../../core/frmedt/fetab";
 import type { SwUndoCursorState } from "../../core/undo/undobj";
 
@@ -71,16 +67,14 @@ export function SetTableBackgroundItems(
     shell.HasReadonlyTableSelection()
   )
     return;
-  const doc = shell.GetDoc();
-  const cursor = shell.getShellCursor();
   for (const which of tableBackgroundItems) {
     const input = items.GetItemIfSet(which, false);
     if (!(input instanceof SvxBrushItem)) continue;
     const brush = new SvxBrushItem(input);
     brush.SetWhich(RES_BACKGROUND);
     try {
-      if (which === RES_BACKGROUND) doc.SetBoxAttr(cursor, brush, before);
-      else if (which === SID_ATTR_BRUSH_ROW) SetSwRowBackground(doc, cursor, brush, before);
+      if (which === RES_BACKGROUND) shell.SetBoxBackground(brush, before);
+      else if (which === SID_ATTR_BRUSH_ROW) shell.SetRowBackground(brush, before);
       else {
         const set = items.Clone(false);
         try {

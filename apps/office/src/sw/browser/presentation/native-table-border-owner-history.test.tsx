@@ -66,7 +66,7 @@ it("thin native shell forwards its actual cursor once and renders only the curre
     expect(setter).toHaveBeenCalledExactlyOnceWith(
       cursor,
       tableBorderItems(f.doc, { border: "none", padding: 0 }, cursor),
-      original,
+      { ...original, revealTableFrame: true },
     );
     expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
     expect(changed).toHaveAttribute("data-writer-border-guide", "true");

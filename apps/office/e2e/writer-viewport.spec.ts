@@ -1375,3 +1375,65 @@ test("Writer restores the stationary table caret after unprotecting a cell and r
   await page.keyboard.type("X");
   await expect(cell).toHaveText("XAnchor");
 });
+
+for (const command of ["Bottom", "Table Cell Background Color"]) {
+  test(`Writer reveals a mixed row after applying ${command} to match the active cell`, /** Checks a stationary table selection and its history. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor, toolbar } = await laterTable(page);
+    const button = toolbar.getByRole("button", { name: command, exact: true });
+    await button.click();
+    await openBrowserMenu(page, "Table");
+    await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
+    await page.getByRole("menuitem", { name: "Select Row", exact: true }).click();
+    const selected = body.locator('[data-writer-editor-selected="true"]');
+    await expect(selected).toHaveCount(2);
+    for (const action of [command, "Undo", "Redo"]) {
+      await canvas.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await expect(anchor).not.toBeInViewport();
+      await (
+        action === command ? button : page.getByRole("button", { name: action, exact: true })
+      ).click({ timeout: 2500 });
+      await expect(body).toBeFocused();
+      await expect(selected).toHaveCount(2);
+      await expect.soft(anchor, action).toBeInViewport({ timeout: 1800 });
+      if (command === "Bottom")
+        await expect(button).toHaveAttribute("aria-pressed", String(action !== "Undo"), {
+          timeout: 1800,
+        });
+    }
+  });
+}
+
+for (const tab of ["Background", "Borders"]) {
+  test(`Writer reveals a stationary cell after ${tab} changes in Table Properties and history`, /** Checks a dialog command without moving the caret. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor } = await laterTable(page);
+    await page.keyboard.press("Home");
+    await page
+      .getByRole("toolbar", { name: "Table options" })
+      .getByRole("button", { name: "More Options", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog", { name: "Table Properties" });
+    await dialog.getByRole("tab", { name: tab, exact: true }).click();
+    if (tab === "Background") {
+      await dialog.getByRole("combobox", { name: "Background destination" }).selectOption("1");
+      await dialog.getByRole("button", { name: "Color", exact: true }).click();
+      await dialog.getByLabel("Background color", { exact: true }).fill("#f1aa95");
+    } else {
+      await dialog.getByRole("button", { name: "No Borders", exact: true }).click();
+    }
+    for (const action of ["OK", "Undo", "Redo"]) {
+      await canvas.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await expect(anchor).not.toBeInViewport();
+      await page.getByRole("button", { name: action, exact: true }).click({ timeout: 2500 });
+      await expect(body).toBeFocused();
+      await expect.soft(anchor, action).toBeInViewport({ timeout: 1800 });
+    }
+  });
+}
