@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300153-VFP9QM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:58:46.431Z",
+  "verdict": "pass",
+  "summary": "Honor the table boundary when restarting Writer search after Find All",
+  "evaluated_sha": "878dd80abf493dea945296f842ea9e0f75347ceb",
+  "blueprint_digest": "5e1e796f35cc1563ff893f33511c386a4ec0bd6d65938f155e8101eaad9e9346",
+  "findings": [
+    "Passed 49 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300153-VFP9QM/README.md",
+    "878dd80abf493dea945296f842ea9e0f75347ceb"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
