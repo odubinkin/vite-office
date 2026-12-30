@@ -1,10 +1,11 @@
 ---
 id: "202612300646-WTBCXB"
 title: "Align Writer Insert Table dialog with native sizing and response behavior"
-status: "DOING"
+result_summary: "Align Writer Insert Table spin controls and keyboard responses"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "91e0f6937f58ed950e166df1e7ceab1b4ffdaf1e"
   findings:
     - "Passed 20 targeted Writer tests, five Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "91e0f6937f58ed950e166df1e7ceab1b4ffdaf1e"
+  message: "🐛 WTBCXB code: Align Writer Insert Table spin controls and keyboard responses"
 comments:
   -
     author: "CODER"
     body: "Start: restore native Writer insertion field dependencies and response keys with targeted regression checks."
+  -
+    author: "CODER"
+    body: "Verified: Passed 20 targeted Writer tests, five Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 20 targeted Writer tests, five Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:52:25.423Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 20 targeted Writer tests, five Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:51:12.546Z"
+doc_updated_at: "2026-12-30T06:52:25.424Z"
 doc_updated_by: "CODER"
 description: "Audit existing Writer table insertion fields, warnings and modal keyboard handling against pinned LibreOffice. Repair confirmed discrepancies and test insertion and cancellation."
 sections:
