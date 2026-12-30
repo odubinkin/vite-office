@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300652-XS0ZEE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:56:41.743Z",
+  "verdict": "pass",
+  "summary": "Align Writer Go to Page controls and physical page navigation",
+  "evaluated_sha": "d86d63e2352a9015fb9c0f3d3882614f142a6769",
+  "blueprint_digest": "ed5369f508a33749cbd82567f4c66d00cdfd2ba75ebf90c26946c5ef3c81fcb3",
+  "findings": [
+    "Passed five Writer tests, two Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300652-XS0ZEE/README.md",
+    "d86d63e2352a9015fb9c0f3d3882614f142a6769"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
