@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300930-Y4KW4V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T09:36:40.255Z",
+  "verdict": "pass",
+  "summary": "Use native shadow position icons in Writer and Calc border dialogs",
+  "evaluated_sha": "13778a5962703f05a7755963a3eed8a8c5ca7288",
+  "blueprint_digest": "9251789c601a4f92db308f636a8b699669dd774c80e613c882cfc08993967808",
+  "findings": [
+    "Passed 49 targeted tests and 11 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300930-Y4KW4V/README.md",
+    "13778a5962703f05a7755963a3eed8a8c5ca7288"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
