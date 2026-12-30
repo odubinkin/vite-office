@@ -1,10 +1,11 @@
 ---
 id: "202612300056-80TEC5"
 title: "Align Calc Paste Special dialog controls with upstream"
-status: "DOING"
+result_summary: "Restore Paste Special focus, preset navigation and deferred comment selection"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "df213c5cd7488b4034b1dcf3a6fab469877bb260"
   findings:
     - "Passed 55 targeted Calc unit tests, 9 Chrome scenarios including 2 rerun with stronger assertions, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "df213c5cd7488b4034b1dcf3a6fab469877bb260"
+  message: "🐛 80TEC5 code: Restore Paste Special focus, preset navigation and deferred comment selection"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Paste Special controls to source, restore keyboard travel and verify clipboard behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 55 targeted Calc unit tests, 9 Chrome scenarios including 2 rerun with stronger assertions, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 55 targeted Calc unit tests, 9 Chrome scenarios including 2 rerun with stronger assertions, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:01:33.202Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 55 targeted Calc unit tests, 9 Chrome scenarios including 2 rerun with stronger assertions, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:00:27.246Z"
+doc_updated_at: "2026-12-30T01:01:33.203Z"
 doc_updated_by: "CODER"
 description: "Audit the existing Calc Paste Special modal, its keyboard navigation, control states and layout against pinned resources. Verify actual paste and focus in Chrome."
 sections:
