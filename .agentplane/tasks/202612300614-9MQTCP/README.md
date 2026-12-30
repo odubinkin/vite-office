@@ -1,10 +1,11 @@
 ---
 id: "202612300614-9MQTCP"
 title: "Align Calc sort and conditional format range warnings with upstream"
-status: "DOING"
+result_summary: "Align sort range and conditional format questions with Calc keyboard behavior"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4ec9e0e25693e4b5f26591e90575d3aa0dc93a86"
   findings:
     - "Passed 78 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4ec9e0e25693e4b5f26591e90575d3aa0dc93a86"
+  message: "🐛 9MQTCP code: Align sort range and conditional format questions with Calc keyboard behavior"
 comments:
   -
     author: "CODER"
     body: "Start: fix the connected Calc sort and overlapping format dialogs and verify keyboard responses and compact presentation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 78 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 78 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:20:15.490Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 78 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:19:07.256Z"
+doc_updated_at: "2026-12-30T06:20:15.491Z"
 doc_updated_by: "CODER"
 description: "Audit existing Calc sort selection and conditional formatting overlap dialogs against pinned resources. Correct modal presentation and keyboard response routing and cover outcomes."
 sections:
