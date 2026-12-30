@@ -1,10 +1,11 @@
 ---
 id: "202612300138-E6TT2V"
 title: "Align Calc validity dropdown and AutoFilter date tree controls"
-status: "DOING"
+result_summary: "Align Calc validity button geometry and activation and restore date tree icons"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "13adab16c084910e864bb3cf404619f61a8fa89f"
   findings:
     - "Passed 30 targeted Calc tests, six Chrome scenarios, pinned Colibre comparisons, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "13adab16c084910e864bb3cf404619f61a8fa89f"
+  message: "🐛 E6TT2V code: Align Calc validity button geometry and activation and restore date tree icons"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Calc validity and filter tree buttons with upstream controls."
+  -
+    author: "CODER"
+    body: "Verified: Passed 30 targeted Calc tests, six Chrome scenarios, pinned Colibre comparisons, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 30 targeted Calc tests, six Chrome scenarios, pinned Colibre comparisons, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:43:25.071Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 30 targeted Calc tests, six Chrome scenarios, pinned Colibre comparisons, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:42:19.331Z"
+doc_updated_at: "2026-12-30T01:43:25.072Z"
 doc_updated_by: "CODER"
 description: "Compare existing list and tree buttons with pinned Calc controls, fix rendering and keyboard or mouse discrepancies and cover the affected interactions."
 sections:
