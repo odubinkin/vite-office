@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300658-EDXDCG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T07:03:10.785Z",
+  "verdict": "pass",
+  "summary": "Use shared VCL spin arrows for Writer and Calc dialog metrics",
+  "evaluated_sha": "1c799a1b7643753c79409670c3eeae31f6554f0f",
+  "blueprint_digest": "b847cc27ee73a003f7ca3691d9437985bf872803bf66b84a49cf60ecef19d3da",
+  "findings": [
+    "Passed 15 metric tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300658-EDXDCG/README.md",
+    "1c799a1b7643753c79409670c3eeae31f6554f0f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
