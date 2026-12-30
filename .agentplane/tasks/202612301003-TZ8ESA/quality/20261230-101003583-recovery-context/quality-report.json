@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612301003-TZ8ESA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T10:10:03.583Z",
+  "verdict": "pass",
+  "summary": "Align border distance units and synchronize Calc margins before rounding",
+  "evaluated_sha": "93186854ee4aced6c53eaf3be792adf3d8b70dd2",
+  "blueprint_digest": "2807f43bc98c27a83ba547165c681c63a221f560acc53ea3ad74fdc608612e0a",
+  "findings": [
+    "Passed 115 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612301003-TZ8ESA/README.md",
+    "93186854ee4aced6c53eaf3be792adf3d8b70dd2"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
