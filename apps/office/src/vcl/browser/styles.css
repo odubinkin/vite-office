@@ -295,6 +295,69 @@ body:has([aria-label="Writer workspace"]) {
   accent-color: #4f46e5;
 }
 
+/* SvtLineListBox keeps the selected sample on the button. Native select
+   navigation remains available with text-only rows on legacy pickers. */
+select.office-line-style {
+  background-repeat: no-repeat !important;
+  background-position: 0.75rem center !important;
+  background-size: min(15ch, 45%) auto !important;
+  padding-inline-start: min(17ch, 51%) !important;
+}
+
+@supports (appearance: base-select) {
+  select.office-line-style,
+  select.office-line-style::picker(select) {
+    appearance: base-select;
+  }
+
+  select.office-line-style {
+    background-size: min(120px, 75%) auto !important;
+    padding-inline-start: 0.75rem !important;
+    color: transparent !important;
+  }
+
+  select.office-line-style::picker-icon {
+    color: #475569;
+  }
+
+  select.office-line-style::picker(select) {
+    max-height: min(22rem, 48dvh);
+    max-width: calc(100vw - 1rem);
+    overflow: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: white;
+    color: #0f172a;
+    box-shadow: 0 8px 22px #0f172a26;
+  }
+
+  select.office-line-style option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    color: #0f172a;
+    white-space: normal;
+  }
+
+  select.office-line-style option::before {
+    content: "";
+    flex: 0 1 min(120px, 29vw);
+    min-width: 4rem;
+    height: 1rem;
+    background: white var(--line-sample) left center no-repeat;
+  }
+
+  select.office-line-style option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  select.office-line-style option:is(:checked, :hover, :focus) {
+    background: #e0e7ff;
+  }
+}
+
 .office-dialog-panel :is(input, select, button):focus-visible,
 :is(.writer-dialog-content, .office-dialog-content) :is(input, select, button):focus-visible,
 :is(.writer-dialog-actions, .office-dialog-actions) button:focus-visible {

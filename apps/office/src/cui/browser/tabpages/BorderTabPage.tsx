@@ -1,10 +1,11 @@
 /** @fileoverview Presents native border-page widgets without owning their draft or item deltas. */
 import { SvxShadowLocation as Shadow } from "../../../editeng/inc/svxenum";
+import { lineStyleImage } from "../../../svtools/browser/control/line-style";
 import type { MetricSpinButtonProps } from "../../../svtools/browser/control/MetricSpinButton";
 import { convert, Length, toTwips } from "../../../o3tl/inc/unit_conversion";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { Color } from "../../../tools/inc/color";
-import { useState, type ComponentType } from "react";
+import { useState, type CSSProperties, type ComponentType } from "react";
 import type { SvxBorderTabPage } from "../../source/tabpages/border";
 import { FrameSelectorView } from "../../../svx/browser/dialog/FrameSelectorView";
 import type { SvxBorderLine } from "../../../editeng/source/items/borderline";
@@ -77,20 +78,20 @@ const styleNames: Readonly<Record<Style, string>> = {
   [Style.DOTTED]: "Dotted",
   [Style.DASHED]: "Dashed",
   [Style.DOUBLE]: "Double",
-  [Style.THINTHICK_SMALLGAP]: "Thin-thick, small gap",
-  [Style.THINTHICK_MEDIUMGAP]: "Thin-thick, medium gap",
-  [Style.THINTHICK_LARGEGAP]: "Thin-thick, large gap",
-  [Style.THICKTHIN_SMALLGAP]: "Thick-thin, small gap",
-  [Style.THICKTHIN_MEDIUMGAP]: "Thick-thin, medium gap",
-  [Style.THICKTHIN_LARGEGAP]: "Thick-thin, large gap",
+  [Style.THINTHICK_SMALLGAP]: "Thin Thick, Small Gap",
+  [Style.THINTHICK_MEDIUMGAP]: "Thin Thick, Medium Gap",
+  [Style.THINTHICK_LARGEGAP]: "Thin Thick, Large Gap",
+  [Style.THICKTHIN_SMALLGAP]: "Thick Thin, Small Gap",
+  [Style.THICKTHIN_MEDIUMGAP]: "Thick Thin, Medium Gap",
+  [Style.THICKTHIN_LARGEGAP]: "Thick Thin, Large Gap",
   [Style.EMBOSSED]: "Embossed",
   [Style.ENGRAVED]: "Engraved",
   [Style.OUTSET]: "Outset",
   [Style.INSET]: "Inset",
-  [Style.FINE_DASHED]: "Fine dashed",
-  [Style.DOUBLE_THIN]: "Double thin",
-  [Style.DASH_DOT]: "Dash dot",
-  [Style.DASH_DOT_DOT]: "Dash dot dot",
+  [Style.FINE_DASHED]: "Fine Dashed",
+  [Style.DOUBLE_THIN]: "Double Thin",
+  [Style.DASH_DOT]: "Dash Dot",
+  [Style.DASH_DOT_DOT]: "Dash Dot Dot",
 };
 const borderImages = import.meta.glob<string>(
   "../../../icon-themes/colibre_svg/svx/res/{pr,sh}0*.svg",
@@ -341,8 +342,24 @@ export function BorderTabPage({
           Style
           <select
             aria-label="Border line style"
-            className="min-w-0 rounded border px-2 py-1"
+            className="office-line-style min-w-0 rounded border px-2 py-1"
+            title={styleNames[page.GetLineStyle()]}
+            style={{ backgroundImage: lineStyleImage(page.GetLineStyle(), page.GetLineWidth()) }}
             value={page.GetLineStyle()}
+            onKeyDown={
+              /** Keep activation and dismissal local to the open picker. @param event - Picker key. @returns Nothing. */ (
+                event,
+              ) => {
+                if (
+                  event.target instanceof HTMLOptionElement ||
+                  (globalThis.CSS?.supports?.("selector(:open)") &&
+                    event.currentTarget.matches(":open")) ||
+                  ((event.key === " " || event.key === "Enter") &&
+                    globalThis.CSS?.supports?.("appearance", "base-select"))
+                )
+                  event.stopPropagation();
+              }
+            }
             onChange={
               /** Dispatches source selected-line style transition. @param event - Style selection. @returns Nothing. */ (
                 event,
@@ -356,7 +373,13 @@ export function BorderTabPage({
               /** Presents a native line style. @param style - Source style identity. @returns Option. */ (
                 style,
               ) => (
-                <option key={style} value={style}>
+                <option
+                  key={style}
+                  value={style}
+                  style={
+                    { "--line-sample": lineStyleImage(style, page.GetLineWidth()) } as CSSProperties
+                  }
+                >
                   {styleNames[style]}
                 </option>
               ),

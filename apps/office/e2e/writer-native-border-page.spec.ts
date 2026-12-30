@@ -134,8 +134,38 @@ for (const width of [1280, 390])
       await page
         .getByRole("button", { name: "Outer Border and All Inner Lines", exact: true })
         .click();
-      await page.getByRole("combobox", { name: "Border line style" }).selectOption("2");
+      const styles = page.getByRole("combobox", { name: "Border line style" });
+      await expect(styles).toHaveCSS("background-image", /svg/, { timeout: 1500 });
+      await styles.click();
+      const rows = styles.getByRole("option");
+      await expect(rows).toHaveCount(18);
+      await expect(rows.last()).toBeVisible({ timeout: 1500 });
+      await expect(rows.last()).toHaveText("Inset");
+      const samples = await rows.evaluateAll(
+        /** Checks the browser-loaded graphics for every native style. @param items - Rendered popup options. @returns Decoded image count. */ async (
+          items,
+        ) => {
+          const sources = items.map((item) => getComputedStyle(item, "::before").backgroundImage);
+          for (const source of sources) {
+            const image = new Image();
+            image.src = source.slice(5, -2);
+            await image.decode();
+          }
+          return sources.length;
+        },
+      );
+      expect(samples).toBe(18);
+      const before = await styles.inputValue();
+      await page.keyboard.press("End");
+      await page.keyboard.press("Escape");
+      await expect(styles).toBeFocused();
+      await expect(styles).toHaveValue(before);
+      await styles.press("Space");
+      await styles.getByRole("option", { name: "Dashed", exact: true }).click();
+      await expect(styles).toHaveValue("2");
+      const thin = await styles.evaluate((el) => getComputedStyle(el).backgroundImage);
       await page.getByRole("combobox", { name: "Border thickness" }).selectOption("225");
+      await expect(styles).not.toHaveCSS("background-image", thin);
       await page.getByLabel("Border line color", { exact: true }).fill("#abcdef");
       await page
         .getByRole("button", { name: "Top border", exact: true })

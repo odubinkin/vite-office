@@ -770,7 +770,14 @@ test("Calc custom border thickness uses point increments and persists applied wi
   await field.fill("0.01");
   await field.press("Tab");
   await expect(field).toHaveValue("0.05 pt");
-  await dialog.getByRole("combobox", { name: "Border line style" }).selectOption("15");
+  const styles = dialog.getByRole("combobox", { name: "Border line style" });
+  await expect(styles).toHaveCSS("background-image", /svg/, { timeout: 1500 });
+  await styles.click();
+  await expect(styles.getByRole("option")).toHaveCount(7);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(styles).toHaveValue("15");
+  await expect(styles).toBeFocused();
   await expect(field).toHaveAttribute("aria-valuemin", "1.1");
   await field.fill("1.25 pt");
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
