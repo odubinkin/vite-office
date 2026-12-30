@@ -1,6 +1,35 @@
 /** @fileoverview Real horizontal toolbox navigation in both document windows. */
 import { expectCommandImages } from "./command-images";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+/** Checks the image slot of every clipped placement. @param menu - Open overflow list. @returns Completion. */
+async function expectOverflowImages(menu: Locator): Promise<void> {
+  await expect(menu).toBeVisible();
+  const entries = menu.locator("button[data-menu-label]");
+  await expect(entries.first()).toBeVisible();
+  const missing = await entries.evaluateAll(
+    /** Finds missing, empty or broken command images. @param buttons - Clipped commands. @returns Failed accessible names. */
+    async (buttons) => {
+      const failures = [];
+      for (const button of buttons) {
+        const image = button.querySelector("img");
+        if (image) await image.decode();
+        if (
+          !image ||
+          button.querySelectorAll("img").length !== 1 ||
+          !image.naturalWidth ||
+          image.width !== 16 ||
+          image.height !== 16 ||
+          image.alt !== ""
+        )
+          failures.push(button.textContent);
+      }
+      return failures;
+    },
+  );
+  expect(missing).toEqual([]);
+}
+
 for (const suite of ["Writer", "Calc"]) {
   test(
     suite + " toolbar cycles, skips disabled commands and returns to the document",
@@ -413,6 +442,16 @@ for (const suite of ["Writer", "Calc"]) {
         },
       );
       expect.soft(viewBox).toBe("0 0 14 16");
+      for (const toolbar of [
+        page.getByRole("toolbar", { name: suite + " standard toolbar" }),
+        bar,
+      ]) {
+        await toolbar.getByRole("button", { name: "More Commands" }).click();
+        const overflow = toolbar.getByRole("menu", { name: "More Commands" });
+        await expectOverflowImages(overflow);
+        await page.keyboard.press("Escape");
+        await expect(overflow).toHaveCount(0);
+      }
       await strip.evaluate(
         /** Clips the style and font selectors as a group. @param row - Scroll port. @returns Nothing. */
         (row) => {
@@ -431,26 +470,7 @@ for (const suite of ["Writer", "Calc"]) {
       const menu = bar.getByRole("menu", { name: "More Commands" });
       const combos = menu.getByRole("menuitem", { name: /^Show / });
       await expect(combos).toHaveCount(suite === "Writer" ? 3 : 2);
-      const missing = await combos.evaluateAll(
-        /** Finds missing, empty or broken command images. @param buttons - Combo menu entries. @returns Failed accessible names. */
-        async (buttons) => {
-          const failures = [];
-          for (const button of buttons) {
-            const image = button.querySelector("img");
-            if (image) await image.decode();
-            if (
-              !image ||
-              !image.naturalWidth ||
-              image.width !== 16 ||
-              image.height !== 16 ||
-              image.alt !== ""
-            )
-              failures.push(button.textContent);
-          }
-          return failures;
-        },
-      );
-      expect(missing).toEqual([]);
+      await expectOverflowImages(menu);
     },
   );
 }
@@ -472,6 +492,8 @@ for (const suite of ["Writer", "Calc"]) {
       await page.keyboard.press("Space");
       await expect(bold).toBeFocused();
       await expect(bold).not.toBeChecked();
+      const slot = bold.locator("span:has(> img)");
+      const unchecked = await slot.evaluate((element) => getComputedStyle(element).backgroundColor);
       await page.keyboard.press("Enter");
       await expect(menu).toHaveCount(0);
       const client =
@@ -481,7 +503,12 @@ for (const suite of ["Writer", "Calc"]) {
       await expect(client).toBeFocused();
       await more.click();
       await expect(bold).toBeChecked();
-      await bold.focus();
+      await expect(bold).toHaveText("Bold", { timeout: 1500 });
+      await expect(slot).not.toHaveCSS("background-color", unchecked);
+      await bold.hover();
+      await expect(bold).toBeFocused();
+      await expect(slot).not.toHaveCSS("background-color", unchecked);
+      await expect(slot).not.toHaveCSS("box-shadow", "none");
       await page.keyboard.press("Control+F6");
       await expect(menu).toHaveCount(0);
       await expect(more).toBeFocused();

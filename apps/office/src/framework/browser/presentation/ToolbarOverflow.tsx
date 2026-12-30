@@ -230,15 +230,21 @@ export function ToolbarOverflow({
                   item.click();
                 }}
               >
-                <span className="size-4 shrink-0">
-                  {icon && <img src={icon} alt="" width="16" height="16" />}
+                {/* VCL Menu paints the image over the check background in the same gutter. */}
+                <span
+                  aria-hidden="true"
+                  className={
+                    "grid size-5 shrink-0 place-items-center rounded " +
+                    (checked === "true" ? "bg-indigo-100 ring-1 ring-inset ring-indigo-500" : "")
+                  }
+                >
+                  {icon ? (
+                    <img src={icon} alt="" width="16" height="16" />
+                  ) : checked === "true" ? (
+                    "✓"
+                  ) : null}
                 </span>
                 {item.getAttribute("aria-label")}
-                {checked === "true" && (
-                  <span aria-hidden="true" className="ml-auto">
-                    ✓
-                  </span>
-                )}
               </button>
             );
           })}
