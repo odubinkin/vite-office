@@ -1,10 +1,11 @@
 ---
 id: "202612300041-KWGD7Q"
 title: "Align Calc dialog radio navigation with VCL"
-status: "DOING"
+result_summary: "Cycle enabled dialog radio options with modified arrow keys"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "203350613eb7b97c8519e2c06f3553744253c203"
   findings:
     - "Passed 21 Calc unit tests, 15 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "203350613eb7b97c8519e2c06f3553744253c203"
+  message: "🐛 KWGD7Q code: Cycle enabled dialog radio options with modified arrow keys"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing radio group navigation and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 Calc unit tests, 15 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 Calc unit tests, 15 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:46:09.847Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 Calc unit tests, 15 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:45:17.849Z"
+doc_updated_at: "2026-12-30T00:46:09.847Z"
 doc_updated_by: "CODER"
 description: "Audit radio groups in existing Calc dialogs, including structural cell edits. Correct confirmed keyboard selection, wrap and disabled-state mismatches. Verify real sheet changes and modal focus."
 sections:
