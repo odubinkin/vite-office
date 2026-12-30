@@ -3422,3 +3422,33 @@ for (const extend of [false, true])
       await expect(page.getByText("One Xtwo", { exact: true })).toBeVisible();
     }
   });
+
+test("Writer Tab appends after a final covered cell and keeps the traversal row on undo", /** Exercises both directions through the last vertical merge. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("LastSpan", { width: 4500 });
+  table.AddColumnWidth(2250);
+  table.AddColumnWidth(2250);
+  for (const [row, span] of [2, -1].entries()) {
+    const boxes = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    boxes[0]?.GetParagraphs()[0]?.SetText("Left" + row);
+    boxes[1]?.setRowSpan(span);
+    if (span > 0) boxes[1]?.GetParagraphs()[0]?.SetText("Master");
+  }
+  await openTables(page, doc);
+  await page.getByText("Left1", { exact: true }).click();
+  await travel(page, "Tab", "Master");
+  await travel(page, "Tab", "");
+  const fresh = page.getByLabel("Row 3 column 1 paragraph 1", { exact: true });
+  await expect(fresh).toBeVisible({ timeout: 2000 });
+  await travel(page, "Shift+Tab", "Master");
+  await travel(page, "Tab", "");
+  await page.keyboard.press("Control+z");
+  await expect(fresh).toHaveCount(0);
+  await expectEndpoint(page, "Master");
+  await travel(page, "Tab", "");
+  await expect(fresh).toBeVisible({ timeout: 2000 });
+  await page.keyboard.type("Appended");
+  await expect(fresh).toHaveText("Appended");
+});

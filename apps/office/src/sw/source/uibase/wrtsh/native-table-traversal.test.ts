@@ -540,3 +540,33 @@ describe("native table traversal", /** Registers actual cursor/row/history contr
     other.shell.Close();
   });
 });
+
+it("retains the final covered position through row insertion and undo", /** Exercises logical row affinity behind a vertical merge. @returns Nothing. */ () => {
+  const f = fixture();
+  try {
+    required(f.boxes[1]).setRowSpan(2);
+    required(f.boxes[3]).setRowSpan(-1);
+    required(f.cells[3]).SetText("");
+    const master = required(f.cells[1]);
+    place(f, required(f.cells[2]));
+    expect(f.shell.GoNextCell()).toBe(true);
+    point(f, master);
+    expect(f.shell.GoNextCell()).toBe(true);
+    expect(f.table.GetTabLines()).toHaveLength(3);
+    point(f, required(f.table.GetTabLines()[2]?.GetTabBoxes()[0]?.GetParagraphs()[0]));
+    expect(f.shell.GoPrevCell()).toBe(true);
+    point(f, master);
+    expect(f.shell.GoNextCell()).toBe(true);
+    expect(f.edit.Undo()).toBe(true);
+    point(f, master);
+    expect(f.table.GetTabLines()).toHaveLength(2);
+    expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(-1);
+    expect(f.edit.Redo()).toBe(true);
+    expect(f.shell.GetCursor().GetCursorRowSpanOffset()).toBe(0);
+    expect(f.edit.Undo()).toBe(true);
+    expect(f.shell.GoNextCell()).toBe(true);
+    expect(f.table.GetTabLines()).toHaveLength(3);
+  } finally {
+    f.shell.Close();
+  }
+});

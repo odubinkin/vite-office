@@ -1070,9 +1070,12 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Captures point, mark direction, active paragraph, and pending attributes for one action boundary. @returns Complete cursor state. */
   public CaptureCursorState(): SwUndoCursorState {
-    const point = this.getShellCursor().GetPoint();
-    const mark = this.getShellCursor().HasMark() ? this.getShellCursor().GetMark() : undefined;
+    const cursor = this.getShellCursor();
+    const point = cursor.GetPoint();
+    const mark = cursor.HasMark() ? cursor.GetMark() : undefined;
+    const rowSpanOffset = cursor.GetCursorRowSpanOffset();
     return {
+      ...(rowSpanOffset ? { rowSpanOffset } : {}),
       ...(this.tableCursor === undefined ? {} : { tableSelection: true }),
       ...(this.tableCursor?.wholeTableSelection ? { wholeTableSelection: true } : {}),
       ...(this.tableCursor?.enhancedSelection
@@ -1116,6 +1119,7 @@ export class SwWrtShell extends SwFEShell {
       this.tableCursor.NewTableSelection();
       this.cursor.DeleteMark();
     }
+    this.getShellCursor().SetRowSpanOffset(state.rowSpanOffset ?? 0);
     point.Dispose();
     mark?.Dispose();
   }

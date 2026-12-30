@@ -328,6 +328,8 @@ export interface SwUndoCursorState {
   readonly tableSelection?: boolean;
   readonly enhancedSelection?: SwTableSelectionAxis;
   readonly wholeTableSelection?: boolean;
+  /** Logical row within a vertically merged cell at the moving endpoint. */
+  readonly rowSpanOffset?: number;
   /** Command-target paragraph identity. */
   readonly activeParagraph: SwTextNode;
   /** Optional fixed selection endpoint; its presence retains direction. */
@@ -627,6 +629,8 @@ interface SwUndoCursorRange {
   readonly tableSelection?: boolean;
   readonly enhancedSelection?: SwTableSelectionAxis;
   readonly wholeTableSelection?: boolean;
+  /** Logical row within a vertically merged cell at the moving endpoint. */
+  readonly rowSpanOffset?: number;
 }
 
 /** Captures absolute coordinates without registering predicted post-action offsets in live text. @param state - Current shell boundary. @returns Owned numeric history. */
@@ -652,6 +656,7 @@ function captureCursorRange(state: SwUndoCursorState): SwUndoCursorRange {
   return {
     ...(state.tableSelection === undefined ? {} : { tableSelection: state.tableSelection }),
     ...(state.wholeTableSelection ? { wholeTableSelection: true } : {}),
+    ...(state.rowSpanOffset ? { rowSpanOffset: state.rowSpanOffset } : {}),
     ...(state.enhancedSelection ? { enhancedSelection: state.enhancedSelection } : {}),
     range,
     pointIsStart,
@@ -670,6 +675,7 @@ function restoreCursorRange(document: SwDoc, state: SwUndoCursorRange): SwUndoCu
     return {
       ...(state.tableSelection === undefined ? {} : { tableSelection: state.tableSelection }),
       ...(state.wholeTableSelection ? { wholeTableSelection: true } : {}),
+      ...(state.rowSpanOffset ? { rowSpanOffset: state.rowSpanOffset } : {}),
       ...(state.enhancedSelection ? { enhancedSelection: state.enhancedSelection } : {}),
       activeParagraph: document.GetNodes().at(state.activeNode) as SwTextNode,
       ...(pam.HasMark()

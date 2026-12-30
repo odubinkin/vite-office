@@ -518,6 +518,11 @@ export class SwCursor extends SwPaM {
     }
   }
 
+  /** Returns the signed continuation behind the visible master cell. @returns Covered row span or zero. */
+  public GetCursorRowSpanOffset(): number {
+    return this.rowSpanOffset;
+  }
+
   /** Commits a resolved row only after the view accepts the new caret. @param offset - Signed covered span or zero. @returns Nothing. */
   public SetRowSpanOffset(offset: number): void {
     this.rowSpanOffset = offset;
