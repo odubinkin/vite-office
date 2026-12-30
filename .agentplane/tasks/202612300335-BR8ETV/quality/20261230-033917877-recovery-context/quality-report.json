@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300335-BR8ETV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:39:17.877Z",
+  "verdict": "pass",
+  "summary": "Separate Calc dropdown cursor travel from selection and match typed prefixes",
+  "evaluated_sha": "647fd3646a479f6927fcc3689938c077e5fdf5a7",
+  "blueprint_digest": "c36741e7d49165d31bfbccb09de0d147a3dc6285ff5d283d14c8b7b5970e4386",
+  "findings": [
+    "Passed 9 targeted Chrome scenarios, 13 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300335-BR8ETV/README.md",
+    "647fd3646a479f6927fcc3689938c077e5fdf5a7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
