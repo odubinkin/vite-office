@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300347-YZQ353",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:52:03.562Z",
+  "verdict": "pass",
+  "summary": "Collapse Calc formula references on repeated area movement at sheet edges",
+  "evaluated_sha": "ab39d6e1a20c8eb533e0d361385564692e93f846",
+  "blueprint_digest": "0cc1c0a06bd3e7735415c4a1676513ccb1d39a91f5378ecf626bba0af09ffaaf",
+  "findings": [
+    "Passed 3 targeted Chrome tests, 78 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300347-YZQ353/README.md",
+    "ab39d6e1a20c8eb533e0d361385564692e93f846"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
