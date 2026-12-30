@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300516-XC4J2C",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:19:04.557Z",
+  "verdict": "pass",
+  "summary": "Restore Colibre icons and quick help for Calc AutoFilter current-item actions",
+  "evaluated_sha": "e73f8d7573b65f65fb49905a54647e39d79a51a7",
+  "blueprint_digest": "2fc27186d6e57efce7de85d0af2563dc17e8058fcaa86653380b4bb11f632c83",
+  "findings": [
+    "Passed both asset comparisons, 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300516-XC4J2C/README.md",
+    "e73f8d7573b65f65fb49905a54647e39d79a51a7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
