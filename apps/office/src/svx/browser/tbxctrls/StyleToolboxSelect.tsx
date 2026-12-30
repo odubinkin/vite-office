@@ -30,6 +30,7 @@ export function StyleToolboxSelect(props: StyleToolboxSelectProps): React.JSX.El
   const rows = more ? [...props.options, more] : props.options;
   return (
     <ComboBox
+      completeEntry
       commandImage={commandImage}
       {...(props.popupWidth === undefined ? {} : { popupWidth: props.popupWidth })}
       resetKey={props.options}

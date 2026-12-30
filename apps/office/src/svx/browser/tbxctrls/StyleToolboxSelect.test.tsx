@@ -351,3 +351,17 @@ it("keeps a custom style named More Styles... distinct from the trailing action"
   expect(trace).toEqual(["focus", "more", "focus", "deck"]);
   expect(box).toHaveValue("Zulu");
 });
+
+it("applies a completed style by identity and keeps unmatched names for creation", /** Checks the dispatch boundary for insertions and replacements. @returns Nothing. */ () => {
+  const { box, trace } = mount();
+  fireEvent.input(box, { target: { value: "ow" }, inputType: "insertText" });
+  expect(box).toHaveValue("Owned: & 字");
+  expect(trace).toEqual([]);
+  press(box, "Tab");
+  expect(trace).toEqual(["apply:Owned: & 字"]);
+  fireEvent.input(box, { target: { value: "Al" }, inputType: "insertText" });
+  expect(box).toHaveValue("Alpha");
+  fireEvent.input(box, { target: { value: "Alpine" }, inputType: "insertText" });
+  press(box, "Enter");
+  expect(trace).toEqual(["apply:Owned: & 字", "focus", "new:Alpine"]);
+});

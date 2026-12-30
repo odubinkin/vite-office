@@ -181,3 +181,46 @@ for (const width of [1280, 390])
     await page.keyboard.insertText("NamedEditingProof");
     await expect(editor).toContainText("NamedEditingProof");
   });
+
+for (const surface of ["toolbar", "sidebar"]) {
+  test(
+    "Writer completes paragraph style names in the " + surface,
+    /** Checks tentative input and actual paragraph style identity. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/writer");
+      const editor = page.getByLabel("Writer document body", { exact: true });
+      const paragraph = editor.locator("[data-writer-paragraph-id]").first();
+      await paragraph.click();
+      await page.keyboard.insertText("Style completion");
+      await expect(paragraph).toHaveText("Style completion", { timeout: 2500 });
+      const panel =
+        surface === "toolbar"
+          ? page.getByRole("toolbar", { name: "Writer formatting toolbar" })
+          : page.getByRole("complementary", { name: "Writer properties sidebar" });
+      const style = panel.getByRole("combobox", { name: "Paragraph style", exact: true });
+      await style.selectText();
+      await style.pressSequentially("hea");
+      await expect(style).toHaveValue("Heading 1", { timeout: 1800 });
+      await expect(style).toHaveJSProperty("selectionStart", 3);
+      await expect(style).toHaveJSProperty("selectionEnd", 9);
+      await expect(paragraph).toHaveAttribute("data-style", "default");
+      await style.press("Escape");
+      await expect(style).toHaveValue("Default Paragraph Style");
+      await style.selectText();
+      await style.pressSequentially("heading 2");
+      await expect(style).toHaveValue("Heading 2");
+      await style.press(surface === "toolbar" ? "Enter" : "Tab");
+      await expect(paragraph).toHaveAttribute("data-style", "heading-2");
+      await style.selectText();
+      await style.pressSequentially("more");
+      await expect(style).toHaveValue("More Styles...", { timeout: 1800 });
+      await style.press("Enter");
+      await expect(page.getByRole("button", { name: "Paragraph Styles", exact: true })).toBeFocused(
+        { timeout: 2500 },
+      );
+      await expect(paragraph).toHaveAttribute("data-style", "heading-2");
+      await expect(paragraph).toHaveText("Style completion");
+    },
+  );
+}
