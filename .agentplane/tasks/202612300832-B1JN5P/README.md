@@ -1,10 +1,11 @@
 ---
 id: "202612300832-B1JN5P"
 title: "Reveal Writer hyperlink formatting on later pages"
-status: "DOING"
+result_summary: "Reveal stationary Writer hyperlink selections on formatting and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e7f14a1368e7df284c36880e0640f1ea79ea0ecc"
   findings:
     - "Passed 94 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e7f14a1368e7df284c36880e0640f1ea79ea0ecc"
+  message: "🐛 B1JN5P code: Reveal stationary Writer hyperlink selections on formatting and history"
 comments:
   -
     author: "CODER"
     body: "Start: Compare hyperlink commands with SwCursorShell EndAction and test late-page selection reveal."
+  -
+    author: "CODER"
+    body: "Verified: Passed 94 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 94 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:36:58.627Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 94 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:35:40.279Z"
+doc_updated_at: "2026-12-30T08:36:58.627Z"
 doc_updated_by: "CODER"
 description: "Audit existing hyperlink formatting and character history paths against SwCursorShell SCROLLWIN. Preserve active selection and document focus in body and table and leave cancellation without scrolling."
 sections:
