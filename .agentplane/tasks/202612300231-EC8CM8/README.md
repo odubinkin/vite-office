@@ -1,10 +1,11 @@
 ---
 id: "202612300231-EC8CM8"
 title: "Audit editor focus and document position after formatting dialogs"
-status: "DOING"
+result_summary: "Verify Writer and Calc resume selected text editing after Character dialogs"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1dd88b7d63f9ef30fc4a797a0e91da984e1e9f22"
   findings:
     - "Passed 11 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1dd88b7d63f9ef30fc4a797a0e91da984e1e9f22"
+  message: "🧪 EC8CM8 code: Verify Writer and Calc resume selected text editing after Character dialogs"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect editor focus after formatting dialogs in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:37:18.809Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:36:27.188Z"
+doc_updated_at: "2026-12-30T02:37:18.810Z"
 doc_updated_by: "CODER"
 description: "Verify Writer and Calc resume keyboard editing at the original document position after closing connected formatting dialogs. Fix confirmed focus or scroll regressions."
 sections:
