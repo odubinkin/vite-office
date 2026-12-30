@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300629-H95QEE",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:35:04.032Z",
+  "verdict": "pass",
+  "summary": "Restore Writer conversion dialog keyboard travel and separator defaults",
+  "evaluated_sha": "60a29ef1b1040874dbed915c84e125195e6185de",
+  "blueprint_digest": "1cba051191b3c2ef8fa83e6ac58be7336efab6fe5af330d30612b17411ab1d7e",
+  "findings": [
+    "Passed 15 targeted Writer tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300629-H95QEE/README.md",
+    "60a29ef1b1040874dbed915c84e125195e6185de"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
