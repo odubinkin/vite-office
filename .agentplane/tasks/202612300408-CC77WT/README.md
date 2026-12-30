@@ -1,10 +1,11 @@
 ---
 id: "202612300408-CC77WT"
 title: "Unify Calc RTL pointer pixels for worksheet gestures"
-status: "DOING"
+result_summary: "Mirror Calc grid gestures at the last addressable RTL pixel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "3c927e079a7e599514e365b20ae3e2a672829ceb"
   findings:
     - "Passed 13 targeted Chrome scenarios, 82 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "3c927e079a7e599514e365b20ae3e2a672829ceb"
+  message: "🐛 CC77WT code: Mirror Calc grid gestures at the last addressable RTL pixel"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc RTL pointer boundaries across grid gestures."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 targeted Chrome scenarios, 82 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 targeted Chrome scenarios, 82 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:16:15.278Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 targeted Chrome scenarios, 82 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:14:29.574Z"
+doc_updated_at: "2026-12-30T04:16:15.279Z"
 doc_updated_by: "CODER"
 description: "Compare pointer mapping in grid selection, AutoFill, page break and range finder drags with native Calc. Fix verified boundary errors and prevent double adjustment."
 sections:
