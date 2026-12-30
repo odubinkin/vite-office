@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300416-GP816N",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:20:38.837Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer table cursor after cell protection changes and history",
+  "evaluated_sha": "ea495ff20bccf8d518475b79915663a595c6ab0f",
+  "blueprint_digest": "22101667ff88e7992296b68744b608f750a6e1e67f5ae95fd2fea8850de6c48f",
+  "findings": [
+    "Passed 7 targeted Chrome scenarios, 22 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300416-GP816N/README.md",
+    "ea495ff20bccf8d518475b79915663a595c6ab0f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
