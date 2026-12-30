@@ -1,10 +1,11 @@
 ---
 id: "202612301003-TZ8ESA"
 title: "Align border padding and shadow distance controls with CUI"
-status: "DOING"
+result_summary: "Align border distance units and synchronize Calc margins before rounding"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "93186854ee4aced6c53eaf3be792adf3d8b70dd2"
   findings:
     - "Passed 115 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "93186854ee4aced6c53eaf3be792adf3d8b70dd2"
+  message: "🐛 TZ8ESA code: Align border distance units and synchronize Calc margins before rounding"
 comments:
   -
     author: "CODER"
     body: "Start: Check native border distance fields across units and applications."
+  -
+    author: "CODER"
+    body: "Verified: Passed 115 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 115 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:11:14.613Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 115 focused tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:10:03.094Z"
+doc_updated_at: "2026-12-30T10:11:14.614Z"
 doc_updated_by: "CODER"
 description: "Compare the existing distance fields, limits and synchronized editing in Writer and Calc border pages with upstream. Correct verified discrepancies and test round trips."
 sections:
