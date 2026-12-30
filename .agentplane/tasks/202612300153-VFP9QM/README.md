@@ -1,10 +1,11 @@
 ---
 id: "202612300153-VFP9QM"
 title: "Align Writer multi-match search and replacement viewport with active selection"
-status: "DOING"
+result_summary: "Honor the table boundary when restarting Writer search after Find All"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "878dd80abf493dea945296f842ea9e0f75347ceb"
   findings:
     - "Passed 49 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "878dd80abf493dea945296f842ea9e0f75347ceb"
+  message: "🐛 VFP9QM code: Honor the table boundary when restarting Writer search after Find All"
 comments:
   -
     author: "CODER"
     body: "Start: Verify Writer multi-match search and replacement focus and scrolling."
+  -
+    author: "CODER"
+    body: "Verified: Passed 49 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 49 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:59:52.073Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 49 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:58:45.913Z"
+doc_updated_at: "2026-12-30T01:59:52.074Z"
 doc_updated_by: "CODER"
 description: "Compare Writer search and replace selection order, focus and viewport across pages with pinned Writer. Fix verified discrepancies and cover browser behavior."
 sections:
