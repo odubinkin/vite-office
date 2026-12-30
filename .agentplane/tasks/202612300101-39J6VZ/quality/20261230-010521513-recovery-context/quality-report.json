@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300101-39J6VZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:05:21.513Z",
+  "verdict": "pass",
+  "summary": "Restore Calc clipboard format and confirmation keyboard responses",
+  "evaluated_sha": "4366886e218e4df90db1260e78688cc2226dbebc",
+  "blueprint_digest": "ac4442d9b26c2a242192855eae2f6675912cece6deb2ed77b3bd6a8d15d3983f",
+  "findings": [
+    "Passed 38 focused Calc unit tests, 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300101-39J6VZ/README.md",
+    "4366886e218e4df90db1260e78688cc2226dbebc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
