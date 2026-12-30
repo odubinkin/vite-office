@@ -1182,3 +1182,24 @@ for (const selected of [false, true])
     }
     await expect(second).toHaveText("next");
   });
+
+test("Writer searches back from the table end after Find All at a cell edge", /** Checks the actual DOM match after restarting backward search. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const last = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("needle");
+  await last.click();
+  await page.keyboard.type("last needle");
+  await page.keyboard.press("Control+h");
+  const dialog = page.getByRole("dialog", { name: "Find and Replace", exact: true });
+  await dialog.getByLabel("Find", { exact: true }).fill("needle");
+  await dialog.getByRole("button", { name: "Find All", exact: true }).click();
+  await expect(dialog.getByRole("status")).toHaveText("2 results");
+  await dialog.getByRole("button", { name: "Find Previous", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect.poll(() => caret(page), { timeout: 1800 }).toBe("Row 2 column 2 paragraph 1");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("needle");
+});

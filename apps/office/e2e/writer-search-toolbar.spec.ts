@@ -240,3 +240,48 @@ test("Writer follows the active end of a long Find match across pages", /** Veri
   await expect(last).toContainText("LastWord suffix!");
   await expect(last).toBeInViewport();
 });
+
+for (const dialog of [false, true]) {
+  test(`Writer multi-page Find All starts single searches at the correct boundary in the ${dialog ? "dialog" : "bar"}`, /** Checks the main match and both repeat directions after selecting everything. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { visible } = await distantMatches(page);
+    const first = () => visible("needle first");
+    const last = () => visible("needle last");
+    await expect.poll(last).toBe(true);
+    await page.keyboard.press(dialog ? "Control+h" : "Control+f");
+    const owner = dialog
+      ? page.getByRole("dialog", { name: "Find and Replace", exact: true })
+      : page.getByRole("toolbar", { name: "Find", exact: true });
+    const query = owner.getByRole("combobox", { name: "Find", exact: true });
+    await query.fill("needle");
+    for (const backwards of [false, true]) {
+      await owner.getByRole("button", { name: "Find All", exact: true }).click();
+      await expect.poll(first, { timeout: 2200 }).toBe(true);
+      await owner
+        .getByRole("button", { name: backwards ? "Find Previous" : "Find Next", exact: true })
+        .click();
+      await expect.poll(backwards ? last : first, { timeout: 2200 }).toBe(true);
+    }
+  });
+}
+
+test("Writer backward replacement skips its own text and reveals the preceding match", /** Checks a replacement containing the query on the last page. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const { body, visible } = await distantMatches(page);
+  await page.keyboard.press("Control+h");
+  const dialog = page.getByRole("dialog", { name: "Find and Replace", exact: true });
+  await dialog.getByLabel("Find", { exact: true }).fill("needle");
+  await dialog.getByLabel("Replace with", { exact: true }).fill("blue needle");
+  await dialog.getByText("Other options", { exact: true }).click();
+  await dialog.getByRole("checkbox", { name: "Replace backwards" }).check();
+  await dialog.getByRole("button", { name: "Find Previous", exact: true }).click();
+  await expect.poll(() => visible("needle last")).toBe(true);
+  await dialog.getByRole("button", { name: "Replace", exact: true }).click();
+  await expect(body).toContainText("blue needle last", { timeout: 2000 });
+  await expect.poll(() => visible("needle first"), { timeout: 2200 }).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(body).toBeFocused();
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("needle");
+});

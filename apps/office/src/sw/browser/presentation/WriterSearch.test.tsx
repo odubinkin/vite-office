@@ -996,3 +996,30 @@ it("finds each rendered header and footer owner once and restores the result on 
   workbench.unmount();
   session.view.Close();
 });
+
+it("restarts at the table boundary after Find All ends at a cell edge", /** Checks backward search from a completed first-cell match. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  const table = shell.InsertTable({ mnInsMode: 0, mnRowsToRepeat: 0 }, 1, 2);
+  const boxes = table?.GetTabLines()[0]?.GetTabBoxes();
+  const left = boxes?.[0]?.GetParagraphs()[0],
+    right = boxes?.[1]?.GetParagraphs()[0];
+  if (!left || !right) throw Error("Missing Writer search cells");
+  left.SetText("needle");
+  right.SetText("right needle");
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+    const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+    fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "needle" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Find All" }));
+    expect(shell.GetCursor().GetPoint().GetNode() === left).toBe(true);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(6);
+    fireEvent.click(dialog.getByRole("button", { name: "Find Previous" }));
+    expect(shell.GetCursor().GetPoint().GetNode() === right).toBe(true);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(6);
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});

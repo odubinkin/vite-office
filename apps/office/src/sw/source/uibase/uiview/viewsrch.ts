@@ -662,7 +662,9 @@ export class SwViewSearch {
       if (this.lastCommand === SvxSearchCmd.FIND_ALL) {
         disposeSearchRing(cursor);
         cursor.DeleteMark();
-        cursor.MoveSection(forward);
+        // GoStart/GoEnd fall through to the table boundary when the point
+        // already sits at the requested edge of the current cell.
+        if (!cursor.MoveSection(forward)) cursor.MoveTable(forward);
       }
       cursor.Normalize(!forward);
       if (
