@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300811-8EXF3D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:16:34.588Z",
+  "verdict": "pass",
+  "summary": "Keep Writer table and page travel across modifier presses",
+  "evaluated_sha": "9801e2554b7d516567665ddfa75224e5373c0f2e",
+  "blueprint_digest": "477bd8d87c769266367ad402c6dde46a96e2b8ce8e83efe7ab9ec6fd9cc098bd",
+  "findings": [
+    "Passed 36 Writer unit tests, 33 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300811-8EXF3D/README.md",
+    "9801e2554b7d516567665ddfa75224e5373c0f2e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
