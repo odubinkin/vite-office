@@ -1,10 +1,11 @@
 ---
 id: "202612300508-6Q498T"
 title: "Align Calc AutoFilter date group checks and current-item actions"
-status: "DOING"
+result_summary: "Align Calc AutoFilter date branch selection with native checks"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "198f71fce5910cb75622ecdba11eef380976f45c"
   findings:
     - "Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "198f71fce5910cb75622ecdba11eef380976f45c"
+  message: "🐛 6Q498T code: Align Calc AutoFilter date branch selection with native checks"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc AutoFilter date group selection and search."
+  -
+    author: "CODER"
+    body: "Verified: Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:12:27.438Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:11:31.753Z"
+doc_updated_at: "2026-12-30T05:12:27.439Z"
 doc_updated_by: "CODER"
 description: "Compare native date tree checks, initial cursor and actions on partial groups after search. Correct connected date checklist behavior and verify filtering, keyboard, and scalar search regressions."
 sections:
