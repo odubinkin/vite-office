@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300449-NTGB5V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:52:49.712Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc input line and cell text selections on toolbar focus",
+  "evaluated_sha": "062eb1571cbecf87fb708a46c2fadcb950f1d118",
+  "blueprint_digest": "627f5b24fa5c1cf94122c828f6cb275f783c599ba54d926c2638d924f9bcdfa2",
+  "findings": [
+    "Passed 36 Calc input and formatting tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300449-NTGB5V/README.md",
+    "062eb1571cbecf87fb708a46c2fadcb950f1d118"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
