@@ -1,4 +1,5 @@
 /** @fileoverview Native HTML presentation of Calc's source label range reference dialog. */
+import { ScSheetQuestionDlg } from "../ScSheetQuestionDlg";
 import { ScReferenceRow } from "../ScReferenceRow";
 import {
   useImperativeHandle,
@@ -48,6 +49,18 @@ export function ScColRowNameRangesDlg({
   const anchor = useRef<
     { point: ScAddress; kind: Parameters<ScPrintReferenceInput["Start"]>[1] } | undefined
   >(undefined);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(
+    /** Waits for the inert editor to become interactive before restoring keyboard ownership. @returns Nothing. */
+    () => {
+      if (!confirm) {
+        restoreFocus.current?.focus();
+        restoreFocus.current = null;
+      }
+    },
+    [confirm],
+  );
   const listRef = useRef<HTMLSelectElement>(null);
   useLayoutEffect(
     /** Focuses the label only on opening, not when the data picker restores it. @returns Nothing. */
@@ -114,8 +127,9 @@ export function ScColRowNameRangesDlg({
     redraw();
   }
 
-  return (
+  const editor = (
     <form
+      inert={confirm}
       role="dialog"
       aria-label="Define Label Range"
       className="office-dialog-panel fixed right-4 top-24 z-50 w-[32rem]"
@@ -133,8 +147,7 @@ export function ScColRowNameRangesDlg({
         ) => {
           if (event.key !== "Escape") return;
           event.stopPropagation();
-          if (confirm) setConfirm(false);
-          else if (invalid) setInvalid(undefined);
+          if (invalid) setInvalid(undefined);
           else if (collapsed) setCollapsed(undefined);
           else onCancel();
         }
@@ -263,40 +276,6 @@ export function ScColRowNameRangesDlg({
             )}
           </fieldset>
         )}
-        {confirm && (
-          <div
-            role="alertdialog"
-            aria-label="Delete label range"
-            className="rounded-lg border border-slate-200 bg-white p-3"
-          >
-            <p>Do you really want to delete the entry {model.selected?.title}?</p>
-            <div className="mt-2 flex justify-end gap-2">
-              <button
-                type="button"
-                className="office-dialog-secondary"
-                onClick={/** Updates the confirm. @returns Nothing. */ () => setConfirm(false)}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="office-dialog-secondary"
-                autoFocus
-                onClick={
-                  /** Activates the "Yes" control. @returns Nothing. */ () => {
-                    model.Remove();
-                    setConfirm(false);
-                    onReference(undefined);
-                    listRef.current?.focus();
-                    redraw();
-                  }
-                }
-              >
-                Yes
-              </button>
-            </div>
-          </div>
-        )}
         {invalid && (
           <div
             role="alertdialog"
@@ -334,8 +313,11 @@ export function ScColRowNameRangesDlg({
           <button
             type="button"
             className="office-dialog-secondary"
+            ref={deleteButton}
             disabled={!model.selected}
-            onClick={/** Updates the confirm. @returns Nothing. */ () => setConfirm(true)}
+            onClick={
+              /** Opens the modal deletion question. @returns Nothing. */ () => setConfirm(true)
+            }
           >
             Delete
           </button>
@@ -348,5 +330,30 @@ export function ScColRowNameRangesDlg({
         </div>
       )}
     </form>
+  );
+  return (
+    <>
+      {editor}
+      {confirm && (
+        <ScSheetQuestionDlg
+          title="Delete label range"
+          message={`Do you really want to delete the entry ${model.selected?.title}?`}
+          onCancel={
+            /** Restores the initiating button and keeps the selection. @returns Nothing. */ () => {
+              restoreFocus.current = deleteButton.current;
+              setConfirm(false);
+            }
+          }
+          onAccept={
+            /** Removes only the selected draft pair and returns to the updated list. @returns Nothing. */ () => {
+              model.Remove();
+              restoreFocus.current = listRef.current;
+              setConfirm(false);
+              onReference(undefined);
+            }
+          }
+        />
+      )}
+    </>
   );
 }

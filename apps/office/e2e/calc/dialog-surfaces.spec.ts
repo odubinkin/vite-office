@@ -3156,3 +3156,76 @@ test("Calc compact deletion question exposes the full warning with large text", 
   await expect(grid).toBeFocused();
   await expect(sheet).toBeVisible();
 });
+
+for (const labels of [false, true]) {
+  test(
+    "Calc long " +
+      (labels ? "label" : "database") +
+      " range deletion keeps the full entry in a modal question",
+    /** Exercises both STR_QUERY_DELENTRY paths. @param fixtures - Browser fixtures. @param fixtures.page - Calc worksheet. @returns Completion. */ async ({
+      page,
+    }) => {
+      const identifier = "SalesForecast_Consolidated_NorthRegion_FinancialYear2026_Final";
+      await page.goto("/calc");
+      if (labels) {
+        await page.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+        await page.keyboard.press("F2");
+        await page.keyboard.insertText(identifier);
+        await page.keyboard.press("Enter");
+        await expect(page.getByRole("gridcell", { name: /^A1\s/ })).toHaveText(identifier, {
+          timeout: 1800,
+        });
+        await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Named Ranges and Expressions" }).click();
+        await page.getByRole("menuitem", { name: "Define Labels…", exact: true }).click();
+      } else {
+        await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Define Range…", exact: true }).click();
+      }
+      const panel = page.getByRole("dialog", {
+        name: labels ? "Define Label Range" : "Define Database Range",
+      });
+      const name = panel.getByRole("combobox", { name: "Name", exact: true });
+      const list = panel.getByRole("listbox", { name: "Label ranges" });
+      if (labels) await panel.getByRole("textbox", { name: "Range", exact: true }).fill("A1:C1");
+      else await name.fill(identifier);
+      await panel.getByRole("button", { name: "Add", exact: true }).click();
+      if (labels) await list.selectOption("0");
+      else await name.fill(identifier);
+      const remove = panel.getByRole("button", { name: "Delete", exact: true });
+      const entry = labels ? await list.locator("option:checked").innerText() : identifier;
+      expect(entry).toContain(identifier);
+      await remove.click();
+      const question = page.getByRole("alertdialog", {
+        name: labels ? "Delete label range" : "Delete Database Range",
+      });
+      await expect(question).toHaveAttribute("aria-modal", "true", { timeout: 1800 });
+      await expect(panel).toHaveJSProperty("inert", true);
+      await expect(question).toHaveAccessibleDescription(
+        `Do you really want to delete the entry ${entry}?`,
+        { timeout: 1800 },
+      );
+      await expect(question.getByRole("button", { name: "Yes" })).toBeFocused();
+      await page.setViewportSize({ width: 320, height: 480 });
+      await checkPanel(question);
+      const message = question.locator("p");
+      expect(
+        await message.evaluate(
+          /** Measures hidden inline content. @param field - Confirmation message. @returns Overflow. */
+          (field) => field.scrollWidth - field.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(1);
+      await page.keyboard.press("Escape");
+      await expect(remove).toBeFocused({ timeout: 1800 });
+      if (labels) await expect(list).toHaveValue("0");
+      else await expect(name).toHaveValue(identifier);
+      await remove.click();
+      await page.keyboard.press("Enter");
+      await expect(labels ? list : name).toBeFocused({ timeout: 1800 });
+      if (labels)
+        await expect(list.getByRole("option", { name: new RegExp(identifier) })).toHaveCount(0);
+      else await expect(name).toHaveValue("");
+      await panel.getByRole("button", { name: "Cancel", exact: true }).click();
+    },
+  );
+}

@@ -46,7 +46,10 @@ export function ScSheetQuestionDlg({
       }
     >
       <DialogHeader title={title} onClose={onCancel} />
-      <p id={messageId} className="office-dialog-content whitespace-pre-line text-sm">
+      <p
+        id={messageId}
+        className="office-dialog-content whitespace-pre-line [overflow-wrap:anywhere] text-sm"
+      >
         {message}
       </p>
       <div className="office-dialog-actions">
