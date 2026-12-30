@@ -1,10 +1,11 @@
 ---
 id: "202612300652-XS0ZEE"
 title: "Audit connected modal surfaces and repair remaining dialog layout and control drift"
-status: "DOING"
+result_summary: "Align Writer Go to Page controls and physical page navigation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d86d63e2352a9015fb9c0f3d3882614f142a6769"
   findings:
     - "Passed five Writer tests, two Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d86d63e2352a9015fb9c0f3d3882614f142a6769"
+  message: "🐛 XS0ZEE code: Align Writer Go to Page controls and physical page navigation"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect modal panel styles and reproduce Writer Go to Page interaction gaps."
+  -
+    author: "CODER"
+    body: "Verified: Passed five Writer tests, two Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed five Writer tests, two Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:58:03.274Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed five Writer tests, two Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:56:41.190Z"
+doc_updated_at: "2026-12-30T06:58:03.274Z"
 doc_updated_by: "CODER"
 description: "Inspect Writer and Calc dialog containers for inconsistent styling and compare affected controls with the pinned reference. Fix existing interactions only."
 sections:
