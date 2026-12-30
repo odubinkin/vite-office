@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300837-70NJN9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:40:27.277Z",
+  "verdict": "pass",
+  "summary": "Keep Writer Hyperlink focus and key responses inside the dialog",
+  "evaluated_sha": "43a465ac8451d1de3d3979f0f239cb0dea8c7563",
+  "blueprint_digest": "563569984a5d7a6a6f516a88993f8a4371e357aa11327d615b0b3ac20c975bd6",
+  "findings": [
+    "Passed 46 Writer tests, six targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300837-70NJN9/README.md",
+    "43a465ac8451d1de3d3979f0f239cb0dea8c7563"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
