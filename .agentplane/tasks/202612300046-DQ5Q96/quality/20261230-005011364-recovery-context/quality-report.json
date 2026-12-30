@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300046-DQ5Q96",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:50:11.364Z",
+  "verdict": "pass",
+  "summary": "Release the default Calc dialog action on Enter from radio choices",
+  "evaluated_sha": "4c724c6fa88b8885c0aac3339a5f27e5b65d0b09",
+  "blueprint_digest": "942b9e9c9cce22f17114dfe0d78f7bf8fe13ade4dce16d7067b26ec130c7ad58",
+  "findings": [
+    "Passed 21 Calc unit tests, 16 Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300046-DQ5Q96/README.md",
+    "4c724c6fa88b8885c0aac3339a5f27e5b65d0b09"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
