@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300129-EAJNDS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:33:08.041Z",
+  "verdict": "pass",
+  "summary": "Check Calc area navigation across hidden data and visible gaps",
+  "evaluated_sha": "a35c61bfb24b3c21c6b965c471d2d6f1e96846dd",
+  "blueprint_digest": "38784b4f8240e4f0454f20e524cd1c9fdc0718272b6c44598d1a920bc0f3123f",
+  "findings": [
+    "Passed 84 targeted Calc unit tests, 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300129-EAJNDS/README.md",
+    "a35c61bfb24b3c21c6b965c471d2d6f1e96846dd"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
