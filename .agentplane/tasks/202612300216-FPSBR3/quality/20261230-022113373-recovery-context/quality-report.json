@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300216-FPSBR3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:21:13.373Z",
+  "verdict": "pass",
+  "summary": "Keep Calc and Writer dialog controls visible with enlarged text",
+  "evaluated_sha": "174b1e6a202a068c5e45060ba56cf576e56c1d63",
+  "blueprint_digest": "3834e637dd18c4fac830b979c5956ae654594b1d83ddb4cb89f31c515bd49588",
+  "findings": [
+    "Passed 13 targeted Chrome layout scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300216-FPSBR3/README.md",
+    "174b1e6a202a068c5e45060ba56cf576e56c1d63"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
