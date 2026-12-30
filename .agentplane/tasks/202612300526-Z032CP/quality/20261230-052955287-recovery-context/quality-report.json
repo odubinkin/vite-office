@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300526-Z032CP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:29:55.287Z",
+  "verdict": "pass",
+  "summary": "Restore the last active Calc Options page and native section title",
+  "evaluated_sha": "d168756599f55beb33492faef9d63f7adb5130d0",
+  "blueprint_digest": "2a76210cde968c6c0da50d55f682f24a1691aa94189bbc12ae1824097d5d679f",
+  "findings": [
+    "Passed 62 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300526-Z032CP/README.md",
+    "d168756599f55beb33492faef9d63f7adb5130d0"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
