@@ -1,10 +1,11 @@
 ---
 id: "202612300435-CM02S4"
 title: "Clear stale checks on disabled office menu commands"
-status: "DOING"
+result_summary: "Clear disabled menu checkmarks without changing command preferences"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "89e53e2cda2ea17cada8ffcdee7c295216f6f513"
   findings:
     - "Passed 98 shared tests, 29 Writer tests, 3 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "89e53e2cda2ea17cada8ffcdee7c295216f6f513"
+  message: "🐛 CM02S4 code: Clear disabled menu checkmarks without changing command preferences"
 comments:
   -
     author: "CODER"
     body: "Start: Check disabled menu checkmarks and state restoration."
+  -
+    author: "CODER"
+    body: "Verified: Passed 98 shared tests, 29 Writer tests, 3 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 98 shared tests, 29 Writer tests, 3 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:38:50.981Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 98 shared tests, 29 Writer tests, 3 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:37:21.508Z"
+doc_updated_at: "2026-12-30T04:38:50.981Z"
 doc_updated_by: "CODER"
 description: "Compare upstream disabled menu checkmarks, test Writer row splitting and shared menus, and align confirmed mismatches while preserving command state."
 sections:
