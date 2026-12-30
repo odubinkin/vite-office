@@ -38,11 +38,19 @@ it("shows active-cell validation help and enters a sorted validation-list choice
       item.Dispose();
       rule.Dispose();
     }
+    const table = doc.FetchTable(0);
+    if (!table) throw Error("Missing validation sheet");
+    table.SetColHidden(1, 1, true);
+    table.SetColWidth(2, 150);
+    table.SetRowHeightOnly(0, 0, 180);
     render(<CalcWorkbench {...session} />);
     expect(screen.getByRole("note", { name: "Validation input help" })).toHaveTextContent(
       "Choose one item.",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Selection list" }));
+    const dropdown = screen.getByRole("button", { name: "Selection list" });
+    expect(dropdown.style.width).toBe("10px");
+    expect(dropdown.style.height).toBe("12px");
+    fireEvent.mouseDown(dropdown, { button: 0 });
     const list = screen.getByRole("listbox", { name: "Selection list values" });
     expect(
       within(list)

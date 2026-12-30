@@ -127,6 +127,22 @@ test("AutoFilter date keys expand and collapse without changing checks and retur
     .getByRole("group")
     .getByRole("checkbox");
   const month = months.first();
+  const toggle = popup.getByRole("button", { name: /^Collapse 2024$/ });
+  const image = toggle.locator("img");
+  await expect(image).toBeVisible({ timeout: 2000 });
+  await expect(image).toHaveCSS("width", "11px");
+  await image.evaluate(
+    /** Checks the loaded tree symbol. @param img - Expander image. @returns Decoding completion. */ (
+      img: HTMLImageElement,
+    ) => img.decode(),
+  );
+  const minus = await image.getAttribute("src");
+  await toggle.click();
+  await expect(month).toBeHidden();
+  const expand = popup.getByRole("button", { name: "Expand 2024" });
+  await expect(expand.locator("img")).not.toHaveAttribute("src", minus ?? "");
+  await expand.click();
+  await expect(year).toBeChecked();
   const day = popup.getByRole("checkbox", { name: "10", exact: true });
   await year.press("ArrowDown", { timeout: 3000 });
   await expect(month).toBeFocused();

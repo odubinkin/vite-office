@@ -1,7 +1,7 @@
 /** @fileoverview Active-cell validation input help and selection popup in the browser grid. */
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { ScAddress } from "../../inc/address";
-import type { ScViewData } from "../../source/ui/inc/viewdata";
+import { ScViewData } from "../../source/ui/inc/viewdata";
 import { TestHintWindow } from "../../source/ui/view/tabview3";
 import { ExecDataSelect } from "../../source/ui/view/gridwin";
 
@@ -58,11 +58,15 @@ export function ScValidationOverlay({
   data,
   cell,
   cellId,
+  lastColumn,
+  rowHeight,
   rtl,
 }: {
   readonly data: ScViewData;
   readonly cell: CellBounds;
   readonly cellId: string;
+  readonly lastColumn: number;
+  readonly rowHeight: number;
   readonly rtl: boolean;
 }): React.JSX.Element | null {
   const validation = TestHintWindow(data);
@@ -101,7 +105,8 @@ export function ScValidationOverlay({
 
   /** Opens the native filter list popup at this cell. @returns Nothing. */
   function open(): void {
-    owner?.Open(data, pos);
+    if (popup) close();
+    else owner?.Open(data, pos);
   }
 
   /** Commits a choice or dismisses the popup and returns focus to the grid. @param index - Optional selected option. @returns Nothing. */
@@ -147,7 +152,18 @@ export function ScValidationOverlay({
     event.stopPropagation();
   }
 
-  const edge = cell.x + cell.width;
+  // GetListValButtonRect uses the first row and the column after the entire merge.
+  const doc = data.GetDocument();
+  const end: [number] = [lastColumn];
+  let next = lastColumn + 1;
+  while (next <= doc.MaxCol() && doc.ColHidden(next, pos.Tab(), undefined, end)) next = end[0] + 1;
+  const outside = next <= doc.MaxCol();
+  const available = outside
+    ? ScViewData.ToPixel(doc.GetColWidth(next, pos.Tab()), data.GetZoomedPixelsPerTwip())
+    : cell.width;
+  const width = Math.min(20, available);
+  const height = Math.min(20, rowHeight, cell.height);
+  const edge = cell.x + cell.width - (outside ? 0 : width);
   return (
     <>
       {validation?.hint && (
@@ -168,11 +184,55 @@ export function ScValidationOverlay({
           aria-haspopup="listbox"
           aria-expanded={!!popup}
           aria-controls={popup ? id : undefined}
-          className="absolute z-20 h-5 w-5 rounded-sm border border-slate-400 bg-white text-xs"
-          style={{ insetInlineStart: `min(${edge}px, 100% - 1.25rem)`, top: cell.y }}
-          onClick={open}
+          className="absolute z-20 grid place-items-center overflow-hidden rounded-sm"
+          style={{
+            insetInlineStart: `min(${edge}px, 100% - ${width}px)`,
+            top: cell.y + Math.min(rowHeight, cell.height) - height,
+            width,
+            height,
+            backgroundColor: "ButtonFace",
+            color: "ButtonText",
+            boxShadow: "inset 0 0 0 1px ButtonText",
+          }}
+          onPointerDown={
+            /** Keeps the grid selection intact. @param event - Pointer press. @returns Nothing. */ (
+              event,
+            ) => event.stopPropagation()
+          }
+          onMouseDown={
+            /** Launches on press like ScGridWindow. @param event - Mouse press. @returns Nothing. */ (
+              event,
+            ) => {
+              event.stopPropagation();
+              if (event.button !== 0) return;
+              event.preventDefault();
+              open();
+            }
+          }
+          onKeyDown={
+            /** Leaves activation to the button. @param event - Keyboard input. @returns Nothing. */ (
+              event,
+            ) => event.stopPropagation()
+          }
+          onClick={
+            /** Accepts keyboard and assistive activation once. @param event - Button click. @returns Nothing. */ (
+              event,
+            ) => {
+              event.stopPropagation();
+              if (event.detail === 0) open();
+            }
+          }
         >
-          <span aria-hidden="true">▾</span>
+          {/* ScDDComboBoxButton::ImpDrawArrow uses a rectangular shaft above the triangle. */}
+          <svg
+            aria-hidden="true"
+            width={Math.max(0, Math.min(width, height) - 4)}
+            height={Math.max(0, Math.min(width, height) - 4)}
+            viewBox="0 0 16 16"
+            fill="currentColor"
+          >
+            <path d="M4 0H12V8H16L8 16L0 8H4Z" />
+          </svg>
         </button>
       )}
       {popup && (

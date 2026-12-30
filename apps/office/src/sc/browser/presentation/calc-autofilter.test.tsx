@@ -1,4 +1,6 @@
 /** @fileoverview Native Calc AutoFilter UI, worksheet state, and history. */
+import plus from "../../../icon-themes/colibre_svg/res/plus.svg";
+import minus from "../../../icon-themes/colibre_svg/res/minus.svg";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SvxBrushItem } from "../../../editeng/inc/brushitem";
@@ -732,7 +734,9 @@ it("groups date-only leaves by year and month and searches the native localized 
   const month = within(year.getByRole("group", { name: january }));
   const expand = month.getByRole("button", { name: `Expand ${january}` });
   expect(expand).toHaveAttribute("aria-expanded", "false");
+  expect(expand.querySelector("img")).toHaveAttribute("src", plus);
   fireEvent.click(expand);
+  expect(expand.querySelector("img")).toHaveAttribute("src", minus);
   expect(month.getByRole("checkbox", { name: "10" })).toBeChecked();
   expect(month.getByRole("checkbox", { name: "20" })).toBeChecked();
   expect(popup.getByRole("checkbox", { name: "2024-01-10 12:00:00" })).toBeChecked();

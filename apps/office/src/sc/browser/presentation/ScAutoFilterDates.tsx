@@ -1,4 +1,6 @@
 /** @fileoverview Native AutoFilter date branches with browser disclosure and checked leaf selection. */
+import plus from "../../../icon-themes/colibre_svg/res/plus.svg";
+import minus from "../../../icon-themes/colibre_svg/res/minus.svg";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   GetFilterMonthName,
@@ -126,7 +128,7 @@ function DateBranch({
       <div className="flex items-center gap-1">
         <button
           type="button"
-          className="size-5 shrink-0 text-xs"
+          className="grid size-5 shrink-0 place-items-center"
           aria-expanded={expanded}
           aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`}
           onClick={
@@ -135,7 +137,7 @@ function DateBranch({
             }
           }
         >
-          {expanded ? "▾" : "▸"}
+          <img src={expanded ? minus : plus} width={11} height={11} alt="" />
         </button>
         <label className="flex gap-2 has-[:disabled]:opacity-40">
           <input

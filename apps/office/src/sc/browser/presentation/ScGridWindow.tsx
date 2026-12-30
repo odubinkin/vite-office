@@ -940,6 +940,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       captions.push(
                         <ScValidationOverlay
                           key={`validation-${cellId}`}
+                          lastColumn={lastCol}
+                          rowHeight={merge ? yAxis.Extent(firstRow, firstRow) : height}
                           cellId={cellId}
                           data={viewData}
                           rtl={sheetRtl}
