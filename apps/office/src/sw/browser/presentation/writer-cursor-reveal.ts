@@ -47,10 +47,10 @@ export function alignWriterPage(host: HTMLElement, page: number): void {
   } else target?.scrollIntoView?.({ block: "start", inline: "nearest" });
 }
 
-/** Scrolls to the projected Writer cursor or an explicitly requested physical page. @param host - Retained editing surface. @param target - Physical page or direct Navigator heading activation. @returns Pending scroll cancellation. */
+/** Scrolls to the projected Writer cursor or an explicitly requested physical page. @param host - Retained editing surface. @param target - Physical page, Navigator heading or directional search endpoint. @returns Pending scroll cancellation. */
 export function queueWriterCursorReveal(
   host: RefObject<HTMLElement | null>,
-  target?: number | "outline",
+  target?: number | "outline" | "match-start" | "match-end",
 ): () => void {
   const frame = requestAnimationFrame(
     /** Reveals the painted selection after the native cursor update is rendered. @returns Nothing. */
@@ -77,7 +77,7 @@ export function queueWriterCursorReveal(
         object.scrollIntoView?.({ block: "nearest", inline: "nearest" });
         return;
       }
-      if (revealFindMatch(content)) return;
+      if (revealFindMatch(content, target === "match-start")) return;
       revealWriterCaret(content, false);
     },
   );
@@ -85,30 +85,40 @@ export function queueWriterCursorReveal(
     cancelAnimationFrame(frame);
 }
 
-/** Finds the painted result even when the Find entry owns the native browser selection.
+/** Finds the active end even when the Find entry owns the native browser selection.
  * @param host - Current document.
+ * @param backward - Find Previous leaves the point at the start.
  * @returns Whether the match was found in this canvas.
  */
-function revealFindMatch(host: HTMLElement): boolean {
+function revealFindMatch(host: HTMLElement, backward: boolean): boolean {
   const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
   const active = host.ownerDocument.activeElement;
   if (!canvas || !active?.closest("[data-writer-find-bar], [data-writer-find-entry]")) return false;
   const selection = host.ownerDocument.getSelection();
+  let range: Range | undefined;
   if (selection?.rangeCount && !selection.isCollapsed && host.contains(selection.focusNode)) {
-    const range = selection.getRangeAt(0);
-    revealWriterRect(canvas, range.getBoundingClientRect(), range.startContainer);
-    return true;
-  }
-  const highlights = globalThis.CSS?.highlights?.get("writer-additional-selection");
-  if (highlights) {
-    for (const range of highlights.values()) {
-      if (range instanceof Range && host.contains(range.startContainer)) {
-        revealWriterRect(canvas, range.getBoundingClientRect(), range.startContainer);
-        return true;
+    range = selection.getRangeAt(0);
+  } else {
+    for (const candidate of globalThis.CSS?.highlights?.get("writer-additional-selection") ?? []) {
+      if (candidate instanceof Range && host.contains(candidate.startContainer)) {
+        range = candidate;
+        break;
       }
     }
   }
-  return false;
+  if (!range) return false;
+  // findtxt.cxx exchanges point and mark for backward searches. MakeSelVisible
+  // tracks the point, even when the selected text spans several physical pages.
+  const point = range.cloneRange();
+  point.collapse(backward);
+  const caret = writerTextCaretRect(point, backward);
+  if (caret) revealWriterRect(canvas, caret, point.startContainer);
+  else {
+    const lines = range.getClientRects();
+    const line = lines[backward ? 0 : lines.length - 1];
+    if (line) revealWriterRect(canvas, line, point.startContainer);
+  }
+  return true;
 }
 
 /** Reveals completed search results without moving focus out of the search controls. @param feedback - Current native search operation feedback. @param host - Editing surface. @returns Nothing. */
@@ -125,7 +135,7 @@ export function useWriterSearchCursorReveal(
         feedback.command === SvxSearchCmd.REPLACE_ALL
       )
         return;
-      return queueWriterCursorReveal(host);
+      return queueWriterCursorReveal(host, feedback.backward ? "match-start" : "match-end");
     },
     [feedback, host],
   );

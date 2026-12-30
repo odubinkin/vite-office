@@ -185,3 +185,58 @@ test("Writer Replace All keeps the distant insertion point and canvas origin", /
   await page.keyboard.type("!");
   await expect(body).toContainText("substitution last!");
 });
+
+test("Writer follows the active end of a long Find match across pages", /** Verifies directional reveal without stealing focus from the Find bar. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 570 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  const match = "FirstWord " + "wrapped text ".repeat(610) + "LastWord";
+  await page.keyboard.insertText("Prefix " + match + " suffix");
+  await expect(body.locator("[data-writer-page]").nth(1)).toBeVisible();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("Control+f");
+  const query = page
+    .getByRole("toolbar", { name: "Find", exact: true })
+    .getByRole("combobox", { name: "Find", exact: true });
+  await query.fill(match);
+  for (const backwards of [false, true, false]) {
+    await query.press(backwards ? "Shift+Enter" : "Enter");
+    await expect(query).toBeFocused();
+    await expect
+      .poll(
+        /** Reads only the first or last painted line of the actual highlight. @returns Whether that line fits. */ () =>
+          canvas.evaluate(
+            /** Measures the requested endpoint. @param frame - Writer viewport. @param start - Use the leading edge. @returns Visibility. */ (
+              frame,
+              start,
+            ) => {
+              const highlight = CSS.highlights.get("writer-additional-selection");
+              const range = highlight?.values().next().value;
+              if (!(range instanceof Range)) return "missing";
+              const rects = Array.from(range.getClientRects());
+              const rect = start ? rects[0] : rects.at(-1);
+              const clip = frame.getBoundingClientRect();
+              if (!rect) return "empty";
+              return rect.top >= clip.top && rect.bottom <= clip.bottom
+                ? "visible"
+                : [rect.top, rect.bottom, clip.top, clip.bottom, frame.scrollTop];
+            },
+            backwards,
+          ),
+        { timeout: 2500 },
+      )
+      .toBe("visible");
+  }
+  await query.press("Escape");
+  await expect(body).toBeFocused();
+  const last = body.locator("[data-writer-paragraph-id]").last();
+  await expect(last).toBeInViewport();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("!");
+  await expect(last).toContainText("LastWord suffix!");
+  await expect(last).toBeInViewport();
+});
