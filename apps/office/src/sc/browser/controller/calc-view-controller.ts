@@ -588,14 +588,17 @@ export class CalcViewController {
     const old: [number, number] = data.IsRefMode()
       ? [data.GetRefEndX(), data.GetRefEndY()]
       : [data.GetCurX(), data.GetCurY()];
-    if (this.IsRefInputMode()) {
+    const reference = this.IsRefInputMode();
+    if (reference) {
       if (
         !this.viewShell.CanSelectCell(column, row) ||
         !this.PointReference(new ScAddress(column, row, data.CurrentTabForData()), false, false)
       )
         return false;
     } else if (!this.Select(column, row, false, true)) return false;
-    if (this.gridViewport.FollowCursor(data, old, [column, row], "line")) this.PublishView(true);
+    const scrolled = this.gridViewport.FollowCursor(data, old, [column, row], "line");
+    if (!reference) data.SetRefStart(column, row, data.CurrentTabForData());
+    if (scrolled) this.PublishView(true);
     return true;
   }
   /** Implements Navigator SetCurrentCell before opening a comment. @param position - Comment address. @returns Whether the destination is available. */

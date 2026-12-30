@@ -1499,3 +1499,36 @@ test("Calc Shift End stops at the same formula endpoint as End on a tall merge",
   await page.keyboard.press("Escape");
   await expect(name).toHaveValue("F3");
 });
+
+test("Calc follows Ctrl+End from the column reached across a hidden merge neighbor", /** Checks the last input address and distinguishes vertical and diagonal jumps. @param fixtures - Browser fixtures. @param fixtures.page - Calc grid. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 640 });
+  await prepareMergedGrid(page);
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const grid = page.getByRole("grid");
+  await name.fill("F80");
+  await name.press("Enter");
+  await page.keyboard.type("end");
+  await page.keyboard.press("Enter");
+  const target = grid.getByRole("gridcell", { name: /^F80(?:\s|$)/ });
+  for (const diagonal of [true, false]) {
+    await page.keyboard.press("Control+Home");
+    await grid.getByRole("gridcell", { name: "B4", exact: true }).click();
+    await page.keyboard.press("ArrowRight");
+    await expect(name).toHaveValue("C3:D4");
+    if (!diagonal) {
+      await page.keyboard.press("ArrowRight");
+      await expect(name).toHaveValue("F4");
+    }
+    await page.keyboard.press("Control+End");
+    await expect(name).toHaveValue("F80");
+    await expect(target).toBeInViewport({ ratio: 0.99 });
+    const body = await grid.boundingBox(),
+      cell = await target.boundingBox();
+    if (!body || !cell) throw Error("Missing grid or endpoint");
+    const offset = cell.y + cell.height / 2 - body.y;
+    if (diagonal) expect(offset).toBeGreaterThan(body.height * 0.8);
+    else expect(Math.abs(offset - body.height / 2)).toBeLessThan(cell.height * 2);
+  }
+});

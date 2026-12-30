@@ -20,6 +20,7 @@ export function Navigate(
   const old: [number, number] = [this.viewData.GetCurX(), this.viewData.GetCurY()];
   let target: [number, number];
   let moved = true;
+  let updateRefStart = false;
   if (extend === "endpoint") {
     // ExecutePage uses MoveCursorRel and SetCursorAtCell even with Shift held.
     if (!this.Commit()) return false;
@@ -31,6 +32,7 @@ export function Navigate(
     view.PublishBlock();
     this.SelectionChanged();
     target = point;
+    updateRefStart = true;
   } else if (extend || locked & KEY_SHIFT) {
     if ((!columns && !rows) || !this.Commit()) return false;
     moved = view.ExpandBlock(columns, rows);
@@ -55,6 +57,7 @@ export function Navigate(
     const [column, row] = point;
     if (!keepSelection && !(locked & KEY_MOD1)) {
       if (!this.Select(column, row, false, true)) return false;
+      updateRefStart = true;
     } else {
       if (!this.Commit() || !view.CanSelectCell(column, row)) return false;
       view.MoveCursorKeepingSelection(column, row);
@@ -63,8 +66,12 @@ export function Navigate(
     }
     target = [this.viewData.GetCurX(), this.viewData.GetCurY()];
   }
-  if (this["gridViewport"].FollowCursor(this.viewData, old, target, mode))
-    this["PublishView"](true);
+  // MoveCursorAbs aligns against the previous reference before SetCursorAtCell
+  // records the destination. ExpandBlock and keep-selection bypass that step.
+  const data = this.viewData;
+  const scrolled = this["gridViewport"].FollowCursor(data, old, target, mode);
+  if (updateRefStart) data.SetRefStart(...target, data.CurrentTabForData());
+  if (scrolled) this["PublishView"](true);
   return moved;
 }
 

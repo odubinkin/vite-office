@@ -156,3 +156,24 @@ it("does not restore a former Ctrl block over a command replacement", /** Comman
     c.Close();
   }
 });
+
+it("updates the reference start for ordinary cursor travel but not block expansion or retained marks", /** Checks the anchor used for Ctrl+End following. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  const data = c.viewData;
+  const anchor = () => [data.GetRefStartX(), data.GetRefStartY(), data.GetRefStartZ()];
+  try {
+    gesture(c, new ScAddress(1, 3, 0));
+    expect(c.Navigate(1, 0)).toBe(true);
+    expect(anchor()).toEqual([2, 3, 0]);
+    expect(c.Navigate(0, 1, true)).toBe(true);
+    expect(anchor()).toEqual([2, 3, 0]);
+    expect(c.Navigate(0, 1, false, false, "line", true)).toBe(true);
+    expect(anchor()).toEqual([2, 3, 0]);
+    expect(c.Navigate(2, 0, "endpoint")).toBe(true);
+    expect(anchor()).toEqual([4, 4, 0]);
+    expect(c.NavigateScreen(4, 9)).toBe(true);
+    expect(anchor()).toEqual([4, 9, 0]);
+  } finally {
+    c.Close();
+  }
+});
