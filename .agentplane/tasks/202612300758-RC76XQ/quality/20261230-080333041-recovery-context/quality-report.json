@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300758-RC76XQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:03:33.041Z",
+  "verdict": "pass",
+  "summary": "Follow focused dialog responses in shared Office action rows",
+  "evaluated_sha": "6ebd85524a1f44f7e20bd945012219e51f3ec5a3",
+  "blueprint_digest": "61708ca3d327c6925c4b04a8aa6556b95dba3fd81608212d1774e38835f829ab",
+  "findings": [
+    "Passed 22 Calc and one Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300758-RC76XQ/README.md",
+    "6ebd85524a1f44f7e20bd945012219e51f3ec5a3"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
