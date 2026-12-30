@@ -3,7 +3,9 @@ import { ScSortListsPage, ScSortListsPrompt, type SortListsPrompt } from "./ScSo
 import type { ScTpUserLists } from "../../../source/ui/optdlg/tpusrlst";
 import { ScGeneralPage } from "./ScGeneralPage";
 import type { ScTpLayoutOptions } from "../../../source/ui/optdlg/tplayout";
-import { useReducer, useState } from "react";
+import { useReducer, useRef, useState, type KeyboardEvent } from "react";
+import plus from "../../../../icon-themes/colibre_svg/res/plus.svg";
+import minus from "../../../../icon-themes/colibre_svg/res/minus.svg";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { FormulaGrammar, type AddressConvention } from "../../../../formula/inc/grammar";
 import { ScCalcConfig } from "../../../source/core/tool/calcconfig";
@@ -27,7 +29,9 @@ const criteria = [
   ["literal", "No wildcards or regular expressions in formulas"],
 ] as const;
 /** Pages contributed by Calc to the Options tree. */
-type Page = "General" | "View" | "Calculate" | "Formula" | "Sort Lists";
+const pages = ["General", "View", "Calculate", "Formula", "Sort Lists"] as const;
+/** Name of a connected Calc options page. */
+type Page = (typeof pages)[number];
 
 /** Options request with drafts and native modal responses. */
 interface Props {
@@ -55,6 +59,9 @@ export function ScCalcOptionsDialog({
   const [details, setDetails] = useState(false);
   const [sortPrompt, setSortPrompt] = useState<SortListsPrompt>();
   const [expanded, setExpanded] = useState(true);
+  const [category, setCategory] = useState(false);
+  const tree = useRef<HTMLDivElement>(null);
+  const cursor = category ? 0 : pages.indexOf(page) + 1;
   const [, refresh] = useReducer(
     /** Advances the revision to refresh the native options view. @param value - Previous revision. @returns New render revision. */ (
       value: number,
@@ -68,10 +75,64 @@ export function ScCalcOptionsDialog({
     const next = calculate.Validate();
     setError(next);
     if (next) {
+      setCategory(false);
       setPage("Calculate");
       setExpanded(true);
     }
     return !next;
+  }
+
+  /** Selecting a category keeps the current page open. Only a page change deactivates its draft. @param index - Visible row, starting with the category. @returns Nothing. */
+  function selectRow(index: number): void {
+    const rows = tree.current?.querySelectorAll<HTMLButtonElement>('[role="treeitem"]');
+    if (!rows?.[index]) return;
+    const next = pages[index - 1];
+    if (next && next !== page) {
+      if (!validate()) {
+        rows[pages.indexOf(page) + 1]?.focus();
+        return;
+      }
+      if (page === "Sort Lists") sortLists.ApplyDraft();
+      setPage(next);
+    }
+    setCategory(index === 0);
+    rows[index].focus();
+  }
+
+  /** Follows SvImpLBox travel in this single, fully visible category. @param event - Tree key. @returns Nothing. */
+  function navigate(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.nativeEvent.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
+    switch (event.key) {
+      case "ArrowUp":
+        selectRow(cursor - 1);
+        break;
+      case "ArrowDown":
+        selectRow(cursor + 1);
+        break;
+      case "Home":
+      case "PageUp":
+        selectRow(0);
+        break;
+      case "End":
+      case "PageDown":
+        selectRow(expanded ? pages.length : 0);
+        break;
+      case "ArrowLeft":
+        if (category) setExpanded(false);
+        else selectRow(0);
+        break;
+      case "ArrowRight":
+      case "+":
+        if (category) setExpanded(true);
+        break;
+      case "-":
+        if (category) setExpanded(false);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   return (
@@ -105,50 +166,68 @@ export function ScCalcOptionsDialog({
         <DialogHeader title={title} onClose={onCancel} />
         <div className="office-dialog-body grid grid-cols-1 items-start gap-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
           <div
+            ref={tree}
             role="tree"
             aria-label="Options categories"
+            onKeyDown={navigate}
             className="rounded border border-slate-200 p-2"
           >
-            <div role="treeitem" aria-expanded={expanded}>
-              <button
-                type="button"
-                aria-label="LibreOffice Calc"
-                autoFocus
-                className="rounded px-1 text-left font-medium"
-                onClick={
-                  /** Updates the expanded. @returns Nothing. */ () => setExpanded(!expanded)
+            <button
+              type="button"
+              role="treeitem"
+              aria-level={1}
+              aria-expanded={expanded}
+              aria-selected={category}
+              tabIndex={category ? 0 : -1}
+              className="flex w-full items-center gap-1 rounded px-1 text-left font-medium aria-selected:bg-slate-100"
+              onClick={
+                /** A single click on the node image toggles the branch. @param event - Row activation. @returns Nothing. */ (
+                  event,
+                ) => {
+                  selectRow(0);
+                  if (event.target instanceof HTMLImageElement && event.detail < 2)
+                    setExpanded(!expanded);
                 }
-              >
-                <span aria-hidden="true">{expanded ? "▾" : "▸"} </span>LibreOffice Calc
-              </button>
-              {expanded && (
-                <div role="group" className="ml-3 space-y-1">
-                  {(["General", "View", "Calculate", "Formula", "Sort Lists"] as const).map(
-                    /** Renders a page in the Calc options tree. @param name - Page caption. @returns Tree item. */
-                    (name) => (
-                      <button
-                        key={name}
-                        type="button"
-                        role="treeitem"
-                        aria-selected={name === page}
-                        className="block w-full rounded px-1 text-left aria-selected:bg-slate-100"
-                        onClick={
-                          /** Selects the requested page after validating the current draft. @returns Nothing. */
-                          () => {
-                            if (name !== page && validate()) {
-                              if (page === "Sort Lists") sortLists.ApplyDraft();
-                              setPage(name);
-                            }
-                          }
-                        }
-                      >
-                        {name}
-                      </button>
-                    ),
-                  )}
-                </div>
+              }
+              onDoubleClick={
+                /** Double clicking the category caption operates its branch. @param event - Row double click. @returns Nothing. */ (
+                  event,
+                ) => {
+                  if (!(event.target instanceof HTMLImageElement)) setExpanded(!expanded);
+                }
+              }
+            >
+              <img
+                src={expanded ? minus : plus}
+                alt=""
+                width={11}
+                height={11}
+                className="shrink-0"
+              />
+              LibreOffice Calc
+            </button>
+            {expanded &&
+              pages.map(
+                /** Renders a page in the Calc options tree. @param name - Page caption. @param index - Page position. @returns Tree item. */
+                (name, index) => (
+                  <button
+                    key={name}
+                    type="button"
+                    role="treeitem"
+                    aria-level={2}
+                    aria-selected={cursor === index + 1}
+                    autoFocus={cursor === index + 1}
+                    tabIndex={cursor === index + 1 ? 0 : -1}
+                    className="mt-1 block w-full rounded pl-4 pr-1 text-left aria-selected:bg-slate-100"
+                    onClick={
+                      /** Selects the requested page. @returns Nothing. */
+                      () => selectRow(index + 1)
+                    }
+                  >
+                    {name}
+                  </button>
+                ),
               )}
-            </div>
           </div>
           <div className="min-w-0 space-y-2">
             {page === "General" ? (

@@ -66,3 +66,60 @@ test("colors the actual formula and paints one hint marker at the merged cell ed
     )
     .toBe(true);
 });
+
+test("Options tree keeps one tab stop and navigates visible pages with VCL keys", /** Checks keyboard and mouse travel in the live Calc dialog. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Options/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Options" });
+  const tree = dialog.getByRole("tree");
+  const root = tree.getByRole("treeitem", { name: "LibreOffice Calc", exact: true });
+  const calculate = tree.getByRole("treeitem", { name: "Calculate" });
+  const view = tree.getByRole("treeitem", { name: "View" });
+  const last = tree.getByRole("treeitem", { name: "Sort Lists" });
+  await expect(calculate).toBeFocused({ timeout: 2000 });
+  await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
+  await page.keyboard.press("ArrowUp");
+  await expect(view).toBeFocused();
+  await expect(dialog.getByRole("checkbox", { name: "Value highlighting" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(root).toBeFocused();
+  await expect(dialog.getByRole("checkbox", { name: "Value highlighting" })).toBeVisible();
+  const icon = root.locator("img");
+  await expect(icon).toHaveCSS("width", "11px");
+  const minus = await icon.getAttribute("src");
+  await page.keyboard.press("ArrowLeft");
+  await expect(view).toBeHidden();
+  await expect(icon).not.toHaveAttribute("src", minus ?? "");
+  await page.keyboard.press("End");
+  await expect(root).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(root).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(last).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(root).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(tree.getByRole("treeitem", { name: "General" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(view).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(tree.locator(":focus")).toHaveCount(0);
+  await icon.click();
+  await expect(view).toBeHidden();
+  await root.dblclick();
+  await expect(view).toBeVisible();
+  await page.keyboard.press("-");
+  await expect(view).toBeHidden();
+  await page.keyboard.press("+");
+  await expect(view).toBeVisible();
+  await page.keyboard.press("PageDown");
+  await expect(last).toBeFocused();
+  await page.keyboard.press("PageUp");
+  await expect(root).toBeFocused();
+  await calculate.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

@@ -60,6 +60,12 @@ it("validates Calculate before leaving the page, resets controls and applies doc
     "true",
   );
 
+  const current = dialog.getByRole("treeitem", { name: "Calculate" });
+  expect(current).toHaveFocus();
+  fireEvent.keyDown(current, { key: "ArrowDown" });
+  expect(current).toHaveFocus();
+  expect(current).toHaveAttribute("aria-selected", "true");
+  expect(dialog.getByRole("alert")).toHaveTextContent("Invalid increment");
   fireEvent.click(dialog.getByRole("button", { name: "Reset" }));
   expect(dialog.getByRole("checkbox", { name: "Iterations" })).not.toBeChecked();
   expect(dialog.queryByRole("alert")).toBeNull();
