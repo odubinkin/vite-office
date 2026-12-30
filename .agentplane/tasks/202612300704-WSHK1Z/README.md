@@ -1,10 +1,11 @@
 ---
 id: "202612300704-WSHK1Z"
 title: "Verify Writer and Calc toolbar overflow against VCL"
-status: "DOING"
+result_summary: "Restore toolbar overflow mnemonics and document focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1440e94dc3a55bf29b08d642d02b3b183f3c8307"
   findings:
     - "Passed 14 shared unit tests, 19 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1440e94dc3a55bf29b08d642d02b3b183f3c8307"
+  message: "🐛 WSHK1Z code: Restore toolbar overflow mnemonics and document focus"
 comments:
   -
     author: "CODER"
     body: "Start: Verify clipped command resources and restore native overflow menu key dispatch."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 shared unit tests, 19 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 shared unit tests, 19 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T07:15:52.480Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 shared unit tests, 19 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T07:11:04.693Z"
+doc_updated_at: "2026-12-30T07:15:52.483Z"
 doc_updated_by: "CODER"
 description: "Check rendered command graphics and access to clipped controls, fix confirmed overflow divergences in existing command surfaces, and verify both modules."
 sections:
