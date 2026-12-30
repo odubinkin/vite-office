@@ -1,10 +1,11 @@
 ---
 id: "202612300317-JJZKHT"
 title: "Align Calc range validation alerts with native dialogs"
-status: "DOING"
+result_summary: "Use modal Calc warnings for invalid label and database ranges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8b872970ead326478c4630a1e246becff9be73cc"
   findings:
     - "Passed 8 targeted Chrome scenarios, 17 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8b872970ead326478c4630a1e246becff9be73cc"
+  message: "🐛 JJZKHT code: Use modal Calc warnings for invalid label and database ranges"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc range validation dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 8 targeted Chrome scenarios, 17 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 8 targeted Chrome scenarios, 17 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:21:54.993Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 8 targeted Chrome scenarios, 17 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:20:48.190Z"
+doc_updated_at: "2026-12-30T03:21:54.994Z"
 doc_updated_by: "CODER"
 description: "Check existing database and label range validation against pinned Calc. Correct modal presentation, focus and response handling and verify invalid drafts in Chrome and unit tests."
 sections:
