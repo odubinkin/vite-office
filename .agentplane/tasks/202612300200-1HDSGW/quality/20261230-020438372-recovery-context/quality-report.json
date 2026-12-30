@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300200-1HDSGW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:04:38.372Z",
+  "verdict": "pass",
+  "summary": "Restore Writer merged cell traversal position through undo and redo",
+  "evaluated_sha": "a0c22faf6f570d66420cece9b39379df9ff222d1",
+  "blueprint_digest": "e8c2a3c60986619153c25667613a2be8d68192742d2ec6f5a5d0ea88db81bf15",
+  "findings": [
+    "Passed 67 targeted Writer tests, 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300200-1HDSGW/README.md",
+    "a0c22faf6f570d66420cece9b39379df9ff222d1"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
