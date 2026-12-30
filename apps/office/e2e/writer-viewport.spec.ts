@@ -1437,3 +1437,68 @@ for (const tab of ["Background", "Borders"]) {
     }
   });
 }
+
+for (const command of ["Header Rows Repeat Across Pages", "Row to Break Across Pages"]) {
+  test(`Writer reveals the current cell for pagination command ${command} and history`, /** Checks the table menu and history on a later page. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor } = await laterTable(page);
+    await page.keyboard.press("Home");
+    const toggle = page.getByRole("menuitemcheckbox", { name: command, exact: true });
+    for (const action of [command, "Undo", "Redo"]) {
+      await canvas.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await expect(anchor).not.toBeInViewport();
+      if (action === command) {
+        await openBrowserMenu(page, "Table");
+        await expect(toggle).toHaveAttribute("aria-checked", "true");
+        await toggle.click();
+      } else await page.getByRole("button", { name: action, exact: true }).click();
+      await expect(body).toBeFocused();
+      await expect.soft(anchor, action).toBeInViewport({ timeout: 1600 });
+      await openBrowserMenu(page, "Table");
+      await expect(toggle).toHaveAttribute("aria-checked", String(action === "Undo"));
+      await page.keyboard.press("Escape");
+    }
+  });
+}
+
+for (const selection of ["Select Column", "Select Table"]) {
+  test(`Writer reveals mixed row pagination after ${selection}`, /** Checks a mixed selection even when its active row already allows splitting. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body, anchor } = await laterTable(page);
+    const toggle = page.getByRole("menuitemcheckbox", {
+      name: "Row to Break Across Pages",
+      exact: true,
+    });
+    if (selection === "Select Column")
+      await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+    await openBrowserMenu(page, "Table");
+    await toggle.click();
+    await anchor.click();
+    await openBrowserMenu(page, "Table");
+    await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Select", exact: true }));
+    await page.getByRole("menuitem", { name: selection, exact: true }).click();
+    for (const action of ["Apply", "Undo", "Redo"]) {
+      await canvas.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      await expect(anchor).not.toBeInViewport();
+      if (action === "Apply") {
+        await openBrowserMenu(page, "Table");
+        await toggle.click();
+      } else await page.getByRole("button", { name: action, exact: true }).click();
+      await expect(body.locator('[data-writer-editor-selected="true"]')).toHaveCount(
+        selection === "Select Column" ? 2 : 4,
+      );
+      await expect.soft(anchor, action).toBeInViewport({ timeout: 1600 });
+      await openBrowserMenu(page, "Table");
+      await expect(toggle).toHaveAttribute("aria-checked", String(action !== "Undo"), {
+        timeout: 1400,
+      });
+      await page.keyboard.press("Escape");
+    }
+  });
+}

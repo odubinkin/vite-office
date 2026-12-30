@@ -907,14 +907,9 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Applies native row splitting through document-owned current or selected rows. @param split - Whether rows may split. @param cursorState - Original displayed cursor before temporary selection. @returns Whether admitted. */
   public SetRowSplit(split: SwFormatRowSplit, cursorState?: SwUndoCursorState): boolean {
-    return this.RunNotificationTransaction(
-      /** Forwards actual native selection and pending history attributes. @returns Whether admitted. */
-      () =>
-        this.GetDoc().SetRowSplit(
-          this.getShellCursor(),
-          split,
-          cursorState ?? this.CaptureCursorState(),
-        ),
+    return this.RunTableFormatCommand(
+      (cursor) => this.GetDoc().SetRowSplit(this.getShellCursor(), split, cursor),
+      cursorState,
     );
   }
 
