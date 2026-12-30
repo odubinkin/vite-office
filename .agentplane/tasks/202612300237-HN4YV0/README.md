@@ -1,10 +1,11 @@
 ---
 id: "202612300237-HN4YV0"
 title: "Audit connected Writer and Calc toolbar command images"
-status: "DOING"
+result_summary: "Draw the VCL More indicator consistently in Writer and Calc menu bars"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "82790023cbf98a5e6cc1d6bf4dc991c40123ede4"
   findings:
     - "Passed 95 targeted unit tests, 30 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "82790023cbf98a5e6cc1d6bf4dc991c40123ede4"
+  message: "🐛 HN4YV0 code: Draw the VCL More indicator consistently in Writer and Calc menu bars"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect command images on existing toolbars in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 95 targeted unit tests, 30 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 95 targeted unit tests, 30 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:43:42.524Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 95 targeted unit tests, 30 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:42:37.121Z"
+doc_updated_at: "2026-12-30T02:43:42.524Z"
 doc_updated_by: "CODER"
 description: "Compare rendered toolbar commands against pinned UI definitions and distinguish required labels from accidental text or missing images. Correct verified mismatches and cover the presentation in Chrome."
 sections:
