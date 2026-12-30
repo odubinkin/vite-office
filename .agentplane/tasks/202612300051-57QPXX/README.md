@@ -1,10 +1,11 @@
 ---
 id: "202612300051-57QPXX"
 title: "Align Calc Zoom and Fill Series keyboard travel with VCL"
-status: "DOING"
+result_summary: "Align Calc Zoom and Fill Series focus, navigation and shortcuts with VCL"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "aae597d89e6387bc0fe6e229d65f328785622e5c"
   findings:
     - "Passed 14 targeted Calc unit tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "aae597d89e6387bc0fe6e229d65f328785622e5c"
+  message: "🐛 57QPXX code: Align Calc Zoom and Fill Series focus, navigation and shortcuts with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: Align existing Zoom and Fill Series dialogs with pinned VCL and verify resulting worksheet changes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 targeted Calc unit tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 targeted Calc unit tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:56:07.714Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 targeted Calc unit tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:55:01.798Z"
+doc_updated_at: "2026-12-30T00:56:07.715Z"
 doc_updated_by: "CODER"
 description: "Review existing radio navigation, modal focus and confirmation in Zoom and Fill Series. Test sheet effects with targeted browser coverage."
 sections:
