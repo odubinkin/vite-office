@@ -1,10 +1,11 @@
 ---
 id: "202612301029-K5FTKQ"
 title: "Preserve Scroll Lock through Calc keep-selection cursor dispatch"
-status: "DOING"
+result_summary: "Honor Scroll Lock during Calc keep-selection navigation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e44fb174989a18655e4005e2909af85300bc8f6e"
   findings:
     - "Passed 45 targeted Calc tests and 2 Chrome Scroll Lock scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e44fb174989a18655e4005e2909af85300bc8f6e"
+  message: "🐛 K5FTKQ code: Honor Scroll Lock during Calc keep-selection navigation"
 comments:
   -
     author: "CODER"
     body: "Start: compare native Scroll Lock handling for keep-selection commands and add targeted regression coverage."
+  -
+    author: "CODER"
+    body: "Verified: Passed 45 targeted Calc tests and 2 Chrome Scroll Lock scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 45 targeted Calc tests and 2 Chrome Scroll Lock scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:31:59.673Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 45 targeted Calc tests and 2 Chrome Scroll Lock scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:30:47.010Z"
+doc_updated_at: "2026-12-30T10:31:59.674Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc Ctrl+Alt+Shift cursor and page commands with native TabKeyInput and ExecuteCursor. Honor Scroll Lock without changing cursor, marks or persistent modifiers, and verify unlocked travel. Targeted checks only."
 sections:
