@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300340-APXJC2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:46:22.852Z",
+  "verdict": "pass",
+  "summary": "Keep Calc validation buttons anchored to the original merged row and column",
+  "evaluated_sha": "ff974e36ab4523e6a739169ad132bf43f62a6a69",
+  "blueprint_digest": "4b9341052a3426396f92d7886f53655897b39834976a53835414454cd8255b39",
+  "findings": [
+    "Passed 11 targeted Chrome scenarios, 9 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300340-APXJC2/README.md",
+    "ff974e36ab4523e6a739169ad132bf43f62a6a69"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
