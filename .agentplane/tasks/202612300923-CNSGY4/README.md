@@ -1,10 +1,11 @@
 ---
 id: "202612300923-CNSGY4"
 title: "Audit connected toolbar visuals in Writer and Calc"
-status: "DOING"
+result_summary: "Use native Colibre border presets and keyboard travel in Writer and Calc"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "dc6c4851e66663decf91ce0e680b18002ce0265b"
   findings:
     - "Passed 98 targeted tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
-commit: null
+commit:
+  hash: "dc6c4851e66663decf91ce0e680b18002ce0265b"
+  message: "🐛 CNSGY4 code: Use native Colibre border presets and keyboard travel in Writer and Calc"
 comments:
   -
     author: "CODER"
     body: "Start: Check toolbar visuals and compact button behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 98 targeted tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 98 targeted tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:30:24.127Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 98 targeted tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:29:16.706Z"
+doc_updated_at: "2026-12-30T09:30:24.127Z"
 doc_updated_by: "CODER"
 description: "Inspect existing toolbar and dialog button visuals against pinned UI resources. Correct confirmed text substitutes and compact layout problems with existing application icons and focused browser tests."
 sections:
