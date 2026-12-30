@@ -132,3 +132,96 @@ for (const bottom of [false, true]) {
     await expect(grid).toBeFocused();
   });
 }
+
+for (const mode of ["Stop", "Warning", "Information"]) {
+  test(
+    "Calc cell validation alert preserves " +
+      mode +
+      " defaults, keyboard cancellation and long messages",
+    /** Checks actual sheet commits and default responses. @param fixtures - Browser fixtures. @param fixtures.page - Calc worksheet. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      page.setDefaultTimeout(4500);
+      const grid = page.getByRole("grid");
+      const cell = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+      await cell.click();
+      await page.keyboard.type("Alpha");
+      await page.keyboard.press("Enter");
+      await cell.click();
+      await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+      await page.getByRole("menuitem", { name: /^Validity/ }).click();
+      const panel = page.getByRole("dialog", { name: "Validity", exact: true });
+      await panel
+        .getByRole("combobox", { name: "Allow", exact: true })
+        .selectOption("literal-list");
+      await panel.getByRole("textbox", { name: "Entries", exact: true }).fill("Alpha\nBeta");
+      await panel.getByRole("tab", { name: "Error Alert" }).click();
+      await panel
+        .getByRole("combobox", { name: "Action", exact: true })
+        .selectOption({ label: mode });
+      const title =
+        mode === "Stop" ? "Vite Office Calc" : "InventoryValidationForTheNorthernSalesRegion";
+      const message = "Select an allowed product.\n" + "Inventory_Product_Code_".repeat(6) + "End";
+      if (mode !== "Stop")
+        await panel.getByRole("textbox", { name: "Title", exact: true }).fill(title);
+      await panel.getByRole("textbox", { name: "Error message", exact: true }).fill(message);
+      await panel.getByRole("button", { name: "OK", exact: true }).click();
+      const alert = page.getByRole("alertdialog", { name: title });
+      const primary = alert.getByRole("button", {
+        name: mode === "Information" ? "OK" : "Cancel",
+        exact: true,
+      });
+      /** Enters a value absent from the literal list. @returns Completion. */
+      async function invalidEdit() {
+        await cell.click();
+        await page.keyboard.type("Other");
+        await page.keyboard.press("Enter");
+        await expect(primary).toBeFocused({ timeout: 2500 });
+      }
+      await invalidEdit();
+      await page.keyboard.down("Enter");
+      await page.keyboard.down("Enter");
+      await expect(primary).toBeFocused({ timeout: 1100 });
+      await page.keyboard.press("Escape");
+      await page.keyboard.up("Enter");
+      await expect(primary).toBeFocused({ timeout: 1100 });
+      await page.setViewportSize({ width: 320, height: 320 });
+      await expect(primary).toBeInViewport({ ratio: 1, timeout: 1100 });
+      await expect(alert.locator("p")).toHaveText(message);
+      for (const node of [alert, alert.locator("p"), alert.locator("h2")]) {
+        expect(
+          await node.evaluate(
+            /** Checks each text container for unreachable characters. @param el - Rendered element. @returns Overflow. */
+            (el) => el.scrollWidth - el.clientWidth,
+          ),
+        ).toBeLessThanOrEqual(1);
+      }
+      await page.keyboard.press("Tab");
+      await expect(alert.locator(":focus")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(grid).toBeFocused({ timeout: 1800 });
+      const address = page.getByRole("textbox", { name: "Name Box", exact: true });
+      await expect(address).toHaveValue("A2");
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.keyboard.press("ArrowUp");
+      await expect(address).toHaveValue("A1");
+      await expect(cell).toHaveText("Alpha");
+      await invalidEdit();
+      await page.keyboard.press("Enter");
+      await expect(grid).toBeFocused({ timeout: 1800 });
+      await expect(cell).toHaveText(mode === "Information" ? "Other" : "Alpha");
+      if (mode === "Warning") {
+        await invalidEdit();
+        await page.keyboard.press("ArrowLeft");
+        await expect(alert.getByRole("button", { name: "OK" })).toBeFocused({ timeout: 1200 });
+        await page.keyboard.press("Space");
+        await expect(cell).toHaveText("Other");
+      }
+      if (mode !== "Stop") {
+        await page.keyboard.press("Control+z");
+        await expect(cell).toHaveText("Alpha");
+      }
+    },
+  );
+}

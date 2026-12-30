@@ -23,5 +23,5 @@ export function CheckInputValidation(
   const [show, title, message, style] = rule.GetErrMsg();
   if (!show || rule.IsDataValid(input, pos)) return true;
   if (style === ScValidErrorStyle.None || style === ScValidErrorStyle.Macro) return false;
-  return { style, title: title || "Calc", message: message || "Invalid value." };
+  return { style, title: title || "Vite Office Calc", message: message || "Invalid value." };
 }

@@ -1,5 +1,6 @@
 /** @fileoverview Browser message dialog for native Calc input validation. */
 import { useId } from "react";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { SfxDialogRequest } from "../../../sfx2/source/dialog/basedlgs";
 import { ScValidErrorStyle } from "../../source/core/data/validat";
@@ -14,7 +15,6 @@ export function ScInputValidationAlert({
   readonly controller: CalcViewController;
   readonly alert: SfxDialogRequest<ScValidityAlert> | undefined;
 }): React.JSX.Element | null {
-  const description = useId();
   if (!alert)
     return controller.error ? (
       <p
@@ -25,6 +25,18 @@ export function ScInputValidationAlert({
       </p>
     ) : null;
 
+  return <ValidationQuestion key={alert.id} alert={alert} controller={controller} />;
+}
+
+/** Keeps a held response local to its originating validation request. @param props - Sheet controller and request. @returns Modal question. */
+function ValidationQuestion({
+  alert,
+  controller,
+}: {
+  readonly controller: CalcViewController;
+  readonly alert: SfxDialogRequest<ScValidityAlert>;
+}): React.JSX.Element {
+  const description = useId();
   const { title, message, style } = alert.request;
   const warning = style === ScValidErrorStyle.Warning;
   const stop = style === ScValidErrorStyle.Stop;
@@ -35,23 +47,16 @@ export function ScInputValidationAlert({
       controller.inputHandler.validityAlerts.Complete(alert.id, accept);
     };
   const cancel = /** Discards the invalid draft. @returns Nothing. */ () => respond(false);
+  const { handlers, heldCancel } = useDialogButtonKeys(cancel);
   return (
     <form
+      {...handlers}
+      data-office-modal-panel="true"
       role="alertdialog"
       aria-modal="true"
       aria-label={title}
       aria-describedby={description}
-      className="office-dialog-panel fixed left-1/2 top-1/3 z-50 w-96 max-w-[calc(100vw-2rem)] -translate-x-1/2"
-      onKeyDown={
-        /** Dismisses a native validity alert with Escape. @param event - Key event. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          event.stopPropagation();
-          cancel();
-        }
-      }
+      className="office-dialog-panel fixed left-1/2 z-[62] w-96 [overflow-wrap:anywhere]"
       onSubmit={
         /** Applies the default button response. @param event - Submit event. @returns Nothing. */ (
           event,
@@ -62,14 +67,16 @@ export function ScInputValidationAlert({
       }
     >
       <DialogHeader title={title} onClose={cancel} />
-      <p id={description} className="whitespace-pre-wrap px-4 py-3">
+      <p id={description} className="office-dialog-content whitespace-pre-wrap">
         {message}
       </p>
       <div className="office-dialog-actions">
         {!stop && (
           <button
             type={warning ? "button" : "submit"}
-            className="office-dialog-primary"
+            value="accept"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            data-held={heldCancel === false}
             autoFocus={!warning}
             onClick={
               warning
@@ -81,7 +88,12 @@ export function ScInputValidationAlert({
           </button>
         )}
         {(warning || stop) && (
-          <button type="submit" className="office-dialog-secondary" autoFocus>
+          <button
+            type="submit"
+            className="office-dialog-secondary data-[held=true]:brightness-90"
+            data-held={heldCancel}
+            autoFocus
+          >
             Cancel
           </button>
         )}
