@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300030-4EZ1Z7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:34:58.606Z",
+  "verdict": "pass",
+  "summary": "Reveal the active Calc caret in overflowing single-line cell inputs",
+  "evaluated_sha": "19134faac7f4700142f8d8430eb9c7b078d9ffcc",
+  "blueprint_digest": "954696a1bb20e30847bc6ed281dbf78ea3f969ef8929b42a565e3792d1fa7146",
+  "findings": [
+    "Passed 28 Calc input and layout tests, 29 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300030-4EZ1Z7/README.md",
+    "19134faac7f4700142f8d8430eb9c7b078d9ffcc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
