@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300740-353NK6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T07:51:50.597Z",
+  "verdict": "pass",
+  "summary": "Preserve Writer table drafts and restore dialog keyboard focus",
+  "evaluated_sha": "60eccfb4a50effbc86c284d2878d18bc9175cecf",
+  "blueprint_digest": "59f31e2921edbb490fa2be621435e0b4e7279fcdc3fca1bdc4cb391e774f969d",
+  "findings": [
+    "Passed 31 Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300740-353NK6/README.md",
+    "60eccfb4a50effbc86c284d2878d18bc9175cecf"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
