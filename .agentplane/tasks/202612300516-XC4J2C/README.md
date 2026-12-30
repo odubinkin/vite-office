@@ -1,10 +1,11 @@
 ---
 id: "202612300516-XC4J2C"
 title: "Audit remaining text substitutes in connected office toolbar controls"
-status: "DOING"
+result_summary: "Restore Colibre icons and quick help for Calc AutoFilter current-item actions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e73f8d7573b65f65fb49905a54647e39d79a51a7"
   findings:
     - "Passed both asset comparisons, 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e73f8d7573b65f65fb49905a54647e39d79a51a7"
+  message: "🐛 XC4J2C code: Restore Colibre icons and quick help for Calc AutoFilter current-item actions"
 comments:
   -
     author: "CODER"
     body: "Start: restore the two confirmed text substitutes on the AutoFilter action row using the pinned Colibre glyphs and existing control styles."
+  -
+    author: "CODER"
+    body: "Verified: Passed both asset comparisons, 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed both asset comparisons, 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:20:22.399Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed both asset comparisons, 29 targeted Calc tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:19:04.005Z"
+doc_updated_at: "2026-12-30T05:20:22.399Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer and Calc command surfaces to pinned references and restore missing native icons without expanding connected actions."
 sections:
