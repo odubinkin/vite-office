@@ -1,10 +1,11 @@
 ---
 id: "202612301032-CVYWH9"
 title: "Keep Calc formula references stable when scrolling by keyboard"
-status: "DOING"
+result_summary: "Preserve typed Calc references during Scroll Lock navigation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f9ae9588e48b2d9ae4568d3cb1a6d7ffc8f143de"
   findings:
     - "Passed 59 targeted Calc tests and 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f9ae9588e48b2d9ae4568d3cb1a6d7ffc8f143de"
+  message: "🐛 CVYWH9 code: Preserve typed Calc references during Scroll Lock navigation"
 comments:
   -
     author: "CODER"
     body: "Start: verify typed formula keyboard ScCellShell routing and reproduce unwanted reference edits."
+  -
+    author: "CODER"
+    body: "Verified: Passed 59 targeted Calc tests and 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 59 targeted Calc tests and 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:35:09.097Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 59 targeted Calc tests and 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:34:11.617Z"
+doc_updated_at: "2026-12-30T10:35:09.098Z"
 doc_updated_by: "CODER"
 description: "Align existing typed formula cursor commands with native ScCellShell Scroll Lock dispatch, preserving formula text and focus while scrolling and retaining Shift reference extension."
 sections:
