@@ -1,10 +1,11 @@
 ---
 id: "202612300322-FB1HDS"
 title: "Align Calc What-If input warnings and focus with upstream"
-status: "DOING"
+result_summary: "Keep Calc what-if warning responses pending until key release"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "55f3fa1d69b32540dbb2784275ae6b7e48bada19"
   findings:
     - "Passed 11 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "55f3fa1d69b32540dbb2784275ae6b7e48bada19"
+  message: "🐛 FB1HDS code: Keep Calc what-if warning responses pending until key release"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc what-if input warnings."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:26:21.324Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:25:15.071Z"
+doc_updated_at: "2026-12-30T03:26:21.325Z"
 doc_updated_by: "CODER"
 description: "Compare existing Goal Seek and Multiple Operations validation dialogs to pinned Calc. Fix confirmed modal, keyboard and correction focus differences and exercise both workflows."
 sections:
