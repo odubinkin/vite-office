@@ -1,6 +1,7 @@
 /** @fileoverview Presents native border-page widgets without owning their draft or item deltas. */
 import { SvxShadowLocation as Shadow } from "../../../editeng/inc/svxenum";
 import type { MetricSpinButtonProps } from "../../../svtools/browser/control/MetricSpinButton";
+import { convert, Length, toTwips } from "../../../o3tl/inc/unit_conversion";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import { Color } from "../../../tools/inc/color";
 import { useState, type ComponentType } from "react";
@@ -8,6 +9,63 @@ import type { SvxBorderTabPage } from "../../source/tabpages/border";
 import { FrameSelectorView } from "../../../svx/browser/dialog/FrameSelectorView";
 import type { SvxBorderLine } from "../../../editeng/source/items/borderline";
 import { SvxBorderLineStyle as Style } from "../../../editeng/source/items/borderline";
+
+/** Maps module units to the native spacing fields, including Calc's one-point cell margin. @param page - Border owner. @param unit - Module display unit. @returns Field unit. */
+function distanceUnit(page: SvxBorderTabPage, unit: FieldUnit): FieldUnit {
+  if (unit === FieldUnit.M || unit === FieldUnit.KM) return FieldUnit.MM;
+  if (page.UsesMarginItem()) {
+    if (unit === FieldUnit.CM) return FieldUnit.MM;
+    if ([FieldUnit.PICA, FieldUnit.INCH, FieldUnit.FOOT, FieldUnit.MILE].includes(unit))
+      return FieldUnit.POINT;
+  }
+  return unit === FieldUnit.FOOT || unit === FieldUnit.MILE ? FieldUnit.INCH : unit;
+}
+
+/** Configures borderpage.ui distance adjustments, preserving native millimetre precision. @param page - Border owner. @param requested - Module unit. @param shadow - Apply the shadow minimum. @returns Storage unit and display parameters. */
+function distanceSettings(page: SvxBorderTabPage, requested: FieldUnit, shadow = false) {
+  const unit = distanceUnit(page, requested);
+  const margin = page.UsesMarginItem();
+  const storage = unit === FieldUnit.MM ? (margin ? Length.mm100 : Length.mm10) : Length.twip;
+  const adjustment =
+    unit === FieldUnit.MM ? { digits: margin ? 2 : 1, step: 50n, page: 500n } : undefined;
+  return {
+    storage,
+    field: {
+      unit,
+      adjustment,
+      minimum: shadow ? Number(convert(5n, Length.mm10, storage)) : 0,
+      maximum: Number(convert(50n, Length.mm, storage)),
+    },
+  };
+}
+
+/** Binds shadow distances without rewriting untouched twip values. @param props - Border owner, physical value and input binding. @returns Shadow spin control. */
+export function ShadowDistance({
+  page,
+  unit,
+  MetricSpinButton,
+  value,
+  onValueChange,
+  ...input
+}: MetricSpinButtonProps & {
+  page: SvxBorderTabPage;
+  unit: FieldUnit;
+  MetricSpinButton: ComponentType<MetricSpinButtonProps>;
+}): React.JSX.Element {
+  const { storage, field } = distanceSettings(page, unit, true);
+  return (
+    <MetricSpinButton
+      {...input}
+      {...field}
+      value={value === undefined ? undefined : Number(convert(BigInt(value), Length.twip, storage))}
+      onValueChange={
+        /** Converts edits to document units. @param scaled - Field value. @returns Nothing. */ (
+          scaled,
+        ) => onValueChange(Number(toTwips(BigInt(scaled), storage)))
+      }
+    />
+  );
+}
 
 // borderpage.ui adjustment1 stores hundredths of a point.
 const widthAdjustment = { digits: 2, step: 25n, page: 100n } as const;
@@ -248,8 +306,14 @@ export function BorderTabPage({
   formatLine: (line: SvxBorderLine | undefined) => string;
   MetricSpinButton: ComponentType<MetricSpinButtonProps>;
 }>): React.JSX.Element {
-  const displayUnit = unit === FieldUnit.M || unit === FieldUnit.KM ? FieldUnit.MM : unit;
-  const unitLabel = displayUnit === FieldUnit.INCH ? "in" : FieldUnit[displayUnit].toLowerCase();
+  const { storage, field } = distanceSettings(page, unit);
+  const displayUnit = field.unit;
+  const unitLabel =
+    displayUnit === FieldUnit.INCH
+      ? "in"
+      : displayUnit === FieldUnit.POINT
+        ? "pt"
+        : FieldUnit[displayUnit].toLowerCase();
   const color = "#" + (page.GetLineColor().toUInt32() & 0xffffff).toString(16).padStart(6, "0");
   return (
     <div className="grid min-w-0 gap-3">
@@ -394,22 +458,20 @@ export function BorderTabPage({
               edge,
               name,
             ]) => {
-              const value = page.GetDistance(edge);
+              const value = page.GetDistance(edge, storage);
               return (
                 <label key={edge} className="grid gap-1 text-sm">
                   {name}
                   <MetricSpinButton
+                    {...field}
                     aria-label={`${name} padding (${unitLabel})`}
                     className="min-w-0 rounded border px-2 py-1"
-                    unit={displayUnit}
                     resetKey={resetKey}
-                    minimum={0}
-                    maximum={Math.round((50 * 1440) / 25.4)}
                     value={value}
                     onValueChange={
-                      /** Dispatches physical padding and native synchronization. @param twips - Native distance. @returns Nothing. */
-                      (twips) => {
-                        page.ModifyDistanceHdl_Impl(edge, twips);
+                      /** Dispatches padding with the original field precision. @param scaled - Distance. @returns Nothing. */
+                      (scaled) => {
+                        page.ModifyDistanceHdl_Impl(edge, scaled, storage);
                         onChange();
                       }
                     }

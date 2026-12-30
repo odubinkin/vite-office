@@ -1,4 +1,5 @@
 /** @fileoverview Owns the represented native border tab page and separate item-set deltas. */
+import { convert, Length, toTwips } from "../../../o3tl/inc/unit_conversion";
 import { Color } from "../../../tools/inc/color";
 import {
   SvxBoxItem,
@@ -84,6 +85,8 @@ export class SvxBorderTabPage {
   private readonly vertical: boolean;
   private readonly distanceVisible: boolean;
   private readonly distances: (number | undefined)[] = [0, 0, 0, 0];
+  // Retain normalized Calc edits for synchronization. One twip is larger than 0.01 mm.
+  private readonly marginHundredths: (number | undefined)[] = [];
   private readonly savedDistances: (number | undefined)[] = [0, 0, 0, 0];
   private readonly modified: boolean[] = [false, false, false, false];
   private minimumDistance = 0;
@@ -136,6 +139,7 @@ export class SvxBorderTabPage {
         (!this.oldInfo?.IsValid(Valid.DISABLE) ? FrameSelFlags.DontCare : 0),
     );
     this.modified.fill(false);
+    this.marginHundredths.length = 0;
     this.minimumDistance = this.oldInfo?.GetDefDist() ?? 0;
     this.distances.fill(this.minimumDistance);
     if (this.oldBox !== undefined && this.oldInfo !== undefined) {
@@ -249,13 +253,21 @@ export class SvxBorderTabPage {
   public GetPreset(): number | undefined {
     return this.preset;
   }
+  /** Determines whether the border page uses the separate cell margin item. @returns Native margin mode. */
+  public UsesMarginItem(): boolean {
+    return this.options.marginWhich !== undefined;
+  }
   /** Reads padding visibility from native info. @returns Visibility. */
   public IsDistanceVisible(): boolean {
     return this.distanceVisible;
   }
-  /** Reads one native padding field. @param edge - Box edge. @returns Twips. */
-  public GetDistance(edge: number): number | undefined {
-    return this.distances[edge];
+  /** Reads a native padding field at display precision. @param edge - Box edge. @param unit - Numeric storage unit. @returns Scaled field value. */
+  public GetDistance(edge: number, unit: Length = Length.twip): number | undefined {
+    const value = this.distances[edge];
+    if (value === undefined || unit === Length.twip) return value;
+    if (unit === Length.mm100 && this.marginHundredths[edge] !== undefined)
+      return this.marginHundredths[edge];
+    return Number(convert(BigInt(value), Length.twip, unit));
   }
   /** Reads native Synchronize. @returns Checked state. */
   public IsSynchronized(): boolean {
@@ -265,11 +277,16 @@ export class SvxBorderTabPage {
   public SyncHdl_Impl(checked: boolean): void {
     this.sync = checked;
   }
-  /** Edits one native metric and source synchronization. @param edge - Box edge. @param value - Native twips. @returns Nothing. */
-  public ModifyDistanceHdl_Impl(edge: number, value: number): void {
-    this.distances[edge] = Math.max(0, Math.min(Math.round((50 * 1440) / 25.4), Math.round(value)));
+  /** Synchronizes the edited field before rounding to document units. @param edge - Box edge. @param value - Scaled field value. @param unit - Numeric storage unit. @returns Nothing. */
+  public ModifyDistanceHdl_Impl(edge: number, value: number, unit: Length = Length.twip): void {
+    const scaled = Math.max(0, Math.min(Number(convert(50n, Length.mm, unit)), Math.round(value)));
     this.modified[edge] = true;
-    if (this.sync) this.distances.fill(this.distances[edge]);
+    const twips = Number(toTwips(BigInt(scaled), unit));
+    for (let i = 0; i < 4; i++) {
+      if (!this.sync && i !== edge) continue;
+      this.distances[i] = twips;
+      this.marginHundredths[i] = unit === Length.mm100 ? scaled : undefined;
+    }
   }
   /** Selects predefined width or opens custom spinner without overwriting its value. @param value - Hundredths of a point or -1 for custom. @returns Nothing. */
   public ModifyWidthLBHdl_Impl(value: number): void {

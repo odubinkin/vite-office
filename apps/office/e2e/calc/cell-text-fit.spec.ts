@@ -678,7 +678,10 @@ test("Calc shadow position persists across focus and distinguishes mixed cells",
     const right = group.getByRole("button", { name: "Cast Shadow to Bottom Right" });
     const color = dialog.getByLabel("Shadow color");
     const distance = dialog.getByRole("spinbutton", { name: "Shadow distance" });
+    const left = dialog.getByRole("spinbutton", { name: /^Left padding/ });
+    const bottom = dialog.getByRole("spinbutton", { name: /^Bottom padding/ });
     if (address === "A1:A2") {
+      await expect(left).toHaveValue("");
       await expect(group.getByRole("button", { pressed: true })).toHaveCount(0);
       await expect(color).toBeDisabled();
       await expect(distance).toBeDisabled();
@@ -690,10 +693,26 @@ test("Calc shadow position persists across focus and distinguishes mixed cells",
       await expect(right).toHaveAttribute("aria-pressed", "true");
       await expect(color).toBeEnabled();
       await expect(distance).toBeEnabled();
+      await expect(distance).toHaveValue(/ pt$/, { timeout: 1500 });
+      await expect(left).toHaveAccessibleName("Left padding (pt)");
+      await left.fill("1 pt");
+      await left.press("ArrowUp");
+      await expect(bottom).toHaveValue("2.0 pt");
+      await distance.fill("0");
+      await distance.press("Tab");
+      await expect(distance).toHaveValue("1.4 pt");
+      await distance.fill("4 pt");
+      await distance.press("ArrowUp");
+      await expect(distance).toHaveValue("5.0 pt");
       await expect(buttons.last()).toBeInViewport({ ratio: 1 });
       await dialog.getByRole("button", { name: "OK", exact: true }).click();
       continue;
-    } else await expect(right).toHaveAttribute("aria-pressed", "true");
+    } else {
+      await expect(right).toHaveAttribute("aria-pressed", "true");
+      await expect(distance).toHaveValue("5.0 pt");
+      await expect(left).toHaveValue("2.0 pt");
+      await expect(bottom).toHaveValue("2.0 pt");
+    }
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   }
 });

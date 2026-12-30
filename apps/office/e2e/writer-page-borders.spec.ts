@@ -28,6 +28,15 @@ test("Writer Page Style paints the authored page border and shadow and undoes bo
   await page.keyboard.press("ArrowRight");
   const topRight = dialog.getByRole("button", { name: "Cast Shadow to Top Right" });
   await expect(topRight).toBeFocused();
+  const distance = dialog.getByRole("spinbutton", { name: "Distance", exact: true });
+  await distance.fill("0");
+  await distance.press("Tab");
+  await expect(distance).toHaveValue(/^(0\.02″|0\.05 cm)$/, { timeout: 1500 });
+  await distance.fill("99 cm");
+  await distance.press("Tab");
+  await expect(distance).toHaveValue(/^(1\.97″|5\.00 cm)$/);
+  await distance.fill("2.54 cm");
+  await distance.press("Tab");
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
   await expect(border).toHaveCSS("border-top-style", "solid");
   await expect(border).toHaveCSS("box-shadow", /-[\d.]+px 0px 0px/);
@@ -37,6 +46,7 @@ test("Writer Page Style paints the authored page border and shadow and undoes bo
   await expect(border).toHaveCSS("border-top-style", "solid");
 
   await open();
+  await expect(distance).toHaveValue(/^(1\.00″|2\.54 cm)$/);
   await expect(topRight).toHaveAttribute("aria-pressed", "true");
   await dialog.getByRole("button", { name: "No Borders" }).click();
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();

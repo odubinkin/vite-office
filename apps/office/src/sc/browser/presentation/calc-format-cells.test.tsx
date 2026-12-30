@@ -1,4 +1,5 @@
 /** @fileoverview Format Cells tests over the real Calc frame, imported formatting and undo owners. */
+import { setConfiguredSystemLanguage } from "../../../i18nlangtag/source/isolang/mslangid";
 import { afterEach, assert, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { implementations } from "../../../desktop/browser/app/uno-components";
@@ -1009,4 +1010,36 @@ it("ignores number format syntax errors without losing other tab edits", /** Che
   expect(doc.GetNumberFormat(0, 0, 0)).toBe(key);
   const pattern = doc.GetPattern(new ScAddress(0, 0));
   expect((pattern?.GetItem(ATTR_LINEBREAK) as ScLineBreakCell).GetValue()).toBe(true);
+});
+
+it("keeps synchronized millimetre padding at field precision until Calc applies it", /** Checks native metric units, synchronized edits and the separate cell margin. @returns Completion. */ async () => {
+  setConfiguredSystemLanguage(1031);
+  try {
+    const { controller } = mount();
+    open();
+    const modal = dialog();
+    fireEvent.click(modal.getByRole("tab", { name: "Borders" }));
+    const left = modal.getByRole("spinbutton", { name: "Left padding (mm)" });
+    const top = modal.getByRole("spinbutton", { name: "Top padding (mm)" });
+    expect(modal.getByRole("spinbutton", { name: "Shadow distance" })).toHaveAttribute(
+      "aria-valuetext",
+      expect.stringMatching(/ mm$/),
+    );
+    fireEvent.change(left, { target: { value: "0,50 mm" } });
+    fireEvent.blur(left);
+    expect(left).toHaveValue("0,50 mm");
+    expect(top).toHaveValue("0,50 mm");
+    fireEvent.keyDown(top, { key: "ArrowUp" });
+    expect(left).toHaveValue("1,00 mm");
+    expect(top).toHaveValue("1,00 mm");
+    await accept();
+    const margin = controller.shell
+      .GetDocument()
+      .GetPattern(new ScAddress())
+      ?.GetItem(ATTR_MARGIN) as SvxMarginItem;
+    expect(margin.GetLeftMargin()).toBe(57);
+    expect(margin.GetTopMargin()).toBe(57);
+  } finally {
+    setConfiguredSystemLanguage(0);
+  }
 });

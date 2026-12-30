@@ -1,6 +1,6 @@
 /** @fileoverview Connects shared Writer frame border and shadow controls to their pooled item exchange. */
 import { useState } from "react";
-import { ShadowPosition } from "../../../cui/browser/tabpages/BorderTabPage";
+import { ShadowPosition, ShadowDistance } from "../../../cui/browser/tabpages/BorderTabPage";
 import type { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
 import { SvxShadowLocation } from "../../../editeng/inc/svxenum";
 import { SvxShadowItem } from "../../../editeng/source/items/frmitems.shadow";
@@ -101,7 +101,9 @@ export function WriterFrameBorderPage({
           />
           <label className="grid gap-1">
             {label("shadow-distance", "Distance")}
-            <MetricSpinButton
+            <ShadowDistance
+              page={page}
+              MetricSpinButton={MetricSpinButton}
               aria-label={label("shadow-distance", "Distance")}
               unit={unit}
               disabled={!hasShadow}

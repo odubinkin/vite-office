@@ -1,5 +1,9 @@
 /** @fileoverview Calc border binding for the shared SvxBorderTabPage and original cell shadow item. */
-import { BorderTabPage, ShadowPosition } from "../../../../cui/browser/tabpages/BorderTabPage";
+import {
+  BorderTabPage,
+  ShadowPosition,
+  ShadowDistance,
+} from "../../../../cui/browser/tabpages/BorderTabPage";
 import type { SvxBorderLine } from "../../../../editeng/source/items/borderline";
 import { SvxShadowItem } from "../../../../editeng/source/items/frmitems.shadow";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
@@ -88,12 +92,12 @@ export function CellBordersTabPage({
         </label>
         <label className="grid gap-1 text-sm">
           Distance
-          <MetricSpinButton
+          <ShadowDistance
+            page={model.borders}
+            MetricSpinButton={MetricSpinButton}
             aria-label="Shadow distance"
             className="rounded border px-2 py-1"
             unit={unit}
-            minimum={0}
-            maximum={2880}
             value={shadow?.GetWidth()}
             resetKey={resetKey}
             disabled={!location}

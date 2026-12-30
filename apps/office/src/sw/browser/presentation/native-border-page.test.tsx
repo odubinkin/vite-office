@@ -336,6 +336,8 @@ it("projects large metric units to the native millimetre border-padding field", 
   const top = screen.getByRole("spinbutton", { name: "Top padding (mm)" });
   fireEvent.change(top, { target: { value: "1 mm" } });
   expect(changed).toHaveBeenCalled();
+  fireEvent.blur(top);
+  expect(top).toHaveValue("1.0 mm");
   const output = new SfxItemSet(f.input);
   expect(f.page.FillItemSet(output)).toBe(true);
   expect((output.Get(1) as SvxBoxItem).GetDistance(0)).toBe(57);
