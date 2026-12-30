@@ -1,10 +1,11 @@
 ---
 id: "202612300930-Y4KW4V"
 title: "Align shared border shadow controls with native icon views"
-status: "DOING"
+result_summary: "Use native shadow position icons in Writer and Calc border dialogs"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "13778a5962703f05a7755963a3eed8a8c5ca7288"
   findings:
     - "Passed 49 targeted tests and 11 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
-commit: null
+commit:
+  hash: "13778a5962703f05a7755963a3eed8a8c5ca7288"
+  message: "🐛 Y4KW4V code: Use native shadow position icons in Writer and Calc border dialogs"
 comments:
   -
     author: "CODER"
     body: "Start: Check shadow icon controls in Writer and Calc."
+  -
+    author: "CODER"
+    body: "Verified: Passed 49 targeted tests and 11 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 49 targeted tests and 11 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:37:46.203Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 49 targeted tests and 11 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:36:39.773Z"
+doc_updated_at: "2026-12-30T09:37:46.203Z"
 doc_updated_by: "CODER"
 description: "Audit connected Writer and Calc shadow position controls against pinned CUI. Share existing border icon navigation, use native Colibre assets, preserve mixed states, focus and draft semantics. Cover affected consumers with targeted checks."
 sections:
