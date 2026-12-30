@@ -136,6 +136,7 @@ export function setCellInputSelection(
     end = Math.max(anchor, focus);
   if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
     editor.setSelectionRange(start, end, anchor > focus ? "backward" : "forward");
+    if (editor instanceof HTMLInputElement) revealPlainInput(editor, focus);
     return;
   }
   const doc = editor.ownerDocument;
@@ -226,9 +227,8 @@ export function GetInputTyping(event: InputEvent): [] | [ScInputTyping] {
   return event.inputType === "insertText" ? [true] : [];
 }
 
-/** Reproduces textarea wrapping for DOM range measurements. @param editor - Input line. @returns Detached measurement surface. */
-function inputMirror(editor: HTMLTextAreaElement): HTMLDivElement {
-  // The textarea has no DOM range. Measure its wrapped lines with the same text metrics.
+/** Reproduces text metrics for controls without DOM ranges. @param editor - Input line or plain cell. @returns Detached measurement surface. */
+function inputMirror(editor: HTMLTextAreaElement | HTMLInputElement): HTMLDivElement {
   const doc = editor.ownerDocument;
   const style = getComputedStyle(editor);
   const mirror = doc.createElement("div");
@@ -252,6 +252,37 @@ function inputMirror(editor: HTMLTextAreaElement): HTMLDivElement {
     direction: style.direction,
   });
   return mirror;
+}
+
+/** Reveals the moving endpoint when preventScroll or a keyboard command bypasses native scrolling.
+ * @param editor - Single-line cell input.
+ * @param focus - Active UTF-16 offset.
+ * @returns Nothing.
+ */
+function revealPlainInput(editor: HTMLInputElement, focus: number): void {
+  if (
+    !editor.clientWidth ||
+    editor.scrollWidth <= editor.clientWidth ||
+    editor.dataset.calcComposing
+  )
+    return;
+  if (focus === 0 || focus === editor.value.length) {
+    const rtl = getComputedStyle(editor).direction === "rtl";
+    editor.scrollLeft = focus === 0 ? 0 : rtl ? -editor.scrollWidth : editor.scrollWidth;
+    return;
+  }
+  const mirror = inputMirror(editor);
+  mirror.style.whiteSpace = "pre";
+  mirror.style.overflow = "hidden";
+  mirror.textContent = editor.value;
+  editor.ownerDocument.body.append(mirror);
+  try {
+    mirror.scrollLeft = editor.scrollLeft;
+    revealCellSelection(mirror, cellTextRange(mirror, focus, focus), focus, focus, false);
+    editor.scrollLeft = mirror.scrollLeft;
+  } finally {
+    mirror.remove();
+  }
 }
 
 const travel = new WeakMap<HTMLElement, { focus: number; text: string; x: number }>();

@@ -537,3 +537,73 @@ test("Calc reveals the final empty line in an overflowing draft", /** Checks the
   await page.keyboard.type("X");
   await expect(line).toHaveValue("row\n".repeat(80) + "end\nX");
 });
+
+for (const rtl of [false, true])
+  test(`Calc reveals the active selection in a single-line draft rtl=${rtl}`, /** Verifies both text edges during keyboard selection without moving the grid. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const word = (rtl ? "שלום" : "word").repeat(85);
+    const text = word + " " + word;
+    await enter(page, text);
+    await page.getByRole("gridcell", { name: /^A1 / }).click();
+    const grid = page.getByRole("grid");
+    const origin = await grid.evaluate((el) => [el.scrollLeft, el.scrollTop]);
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveCSS("direction", rtl ? "rtl" : "ltr");
+    expect(await editor.evaluate((el) => el instanceof HTMLInputElement)).toBe(true);
+    expect(await editor.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(500);
+    for (const [key, end] of [
+      ["F2", true],
+      ["Home", false],
+      ["Shift+End", true],
+      ["Home", false],
+      ["End", true],
+      ["Shift+Home", false],
+    ] as const) {
+      if (key !== "F2") await page.keyboard.press(key);
+      await expect
+        .poll(
+          () =>
+            editor.evaluate((el, atEnd) => {
+              const input = el as HTMLInputElement;
+              const focus =
+                input.selectionDirection === "backward" ? input.selectionStart : input.selectionEnd;
+              return {
+                offset: focus,
+                gap: Math.round(
+                  (atEnd ? el.scrollWidth - el.clientWidth : 0) - Math.abs(el.scrollLeft),
+                ),
+              };
+            }, end),
+          { message: key, timeout: 1600 },
+        )
+        .toEqual({ offset: end ? text.length : 0, gap: 0 });
+    }
+    await page.keyboard.press("Home");
+    await page.keyboard.press(rtl ? "Control+Shift+ArrowLeft" : "Control+Shift+ArrowRight");
+    // Word commands can switch a plain input to the EditEngine surface.
+    await expect
+      .poll(
+        () =>
+          editor.evaluate((el) =>
+            el instanceof HTMLInputElement
+              ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0)
+              : getSelection()?.toString(),
+          ),
+        { timeout: 1800 },
+      )
+      .toBe(word + " ");
+    const gap = await editor.evaluate((el) => [
+      Math.abs(el.scrollLeft),
+      el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft),
+    ]);
+    expect(Math.min(...gap)).toBeGreaterThan(100);
+    await page.keyboard.press("End");
+    await page.keyboard.press("Shift+Home");
+    expect(await grid.evaluate((el) => [el.scrollLeft, el.scrollTop])).toEqual(origin);
+    await page.keyboard.insertText("X");
+    await expect(page.getByRole("textbox", { name: "Input line", exact: true })).toHaveValue("X");
+  });
