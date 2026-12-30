@@ -1,10 +1,11 @@
 ---
 id: "202612300311-99XR4X"
 title: "Keep long object names readable in Calc confirmations"
-status: "DOING"
+result_summary: "Show complete range names in modal Calc deletion questions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a1defd3cd0c2cf67878b818c143f567ea676c303"
   findings:
     - "Passed 7 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a1defd3cd0c2cf67878b818c143f567ea676c303"
+  message: "🐛 99XR4X code: Show complete range names in modal Calc deletion questions"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc confirmations with long names."
+  -
+    author: "CODER"
+    body: "Verified: Passed 7 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 7 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:16:37.973Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 7 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:15:32.918Z"
+doc_updated_at: "2026-12-30T03:16:37.974Z"
 doc_updated_by: "CODER"
 description: "Audit connected Calc range and scenario questions for clipped names, message fidelity and focus return. Correct confirmed defects with targeted coverage."
 sections:
