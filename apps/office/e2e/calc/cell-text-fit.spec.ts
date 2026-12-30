@@ -404,7 +404,14 @@ for (const middle of ["", "春"])
     if (middle) await page.keyboard.insertText(middle);
     await page.keyboard.press("Control+Enter");
     await page.keyboard.insertText("春夏秋冬");
-    for (const key of ["Control+Home", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowLeft"])
+    for (const key of [
+      "Control+Home",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowLeft",
+      middle ? "Meta" : "Alt",
+      "ArrowLeft",
+    ])
       await page.keyboard.press(key);
     await page.keyboard.insertText("東");
     await expect(line).toHaveValue(`漢字仮名\n${middle}\n春夏東秋冬`, { timeout: 1500 });

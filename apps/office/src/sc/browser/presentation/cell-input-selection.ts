@@ -6,6 +6,11 @@ import type { CalcViewController } from "../controller/calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 
+/** VCL delivers standalone modifiers as ModKeyChange without moving the EditEngine caret. @param key - Browser key. @returns Whether this is a modifier change. */
+export function isCalcInputModifier(key: string): boolean {
+  return ["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(key);
+}
+
 /** Reads the active browser selection as UTF-16 offsets in displayed text. @param editor - Actual in-cell editable region. @param directional - Retain original anchor and focus ordering. @returns Current selection or null when it is outside the editor. */
 export function readSelection(
   editor: HTMLElement,
@@ -412,7 +417,7 @@ function visualLineTarget(
       function resetIfNeeded(event: Event): void {
         if (
           event instanceof KeyboardEvent &&
-          (event.key === "Control" || event.key === "Shift" || lineKeys.includes(event.key))
+          (isCalcInputModifier(event.key) || lineKeys.includes(event.key))
         )
           return;
         reset();

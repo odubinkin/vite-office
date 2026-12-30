@@ -23,6 +23,7 @@ import {
   cellEditOffsetAtPoint,
   InsertCalcInputParagraph,
   handleCellLineBoundary,
+  isCalcInputModifier,
   handleCellWordKey,
   focusCellFormattingTarget,
   readSelection,
@@ -335,9 +336,7 @@ export function CalcWorkbench({
   }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
-    if (event.nativeEvent.isComposing) return;
-    // A browser sends a separate keydown for Shift before the range extension key.
-    if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(event.key)) return;
+    if (event.nativeEvent.isComposing || isCalcInputModifier(event.key)) return;
     if (sizeKey(event)) return;
     if (HandleAutoInputKey(controller, event) || InsertCalcInputParagraph(controller, event))
       return;

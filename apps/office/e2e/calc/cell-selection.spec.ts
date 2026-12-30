@@ -1304,13 +1304,17 @@ test("Calc EditEngine word movement reveals intermediate input lines", /** Check
 });
 
 for (const top of [false, true])
-  for (const modifier of ["", "Control+"])
-    test(`Calc EditEngine vertical travel in ${top ? "the input line" : "a cell"} with ${modifier || "plain"} arrows`, /** Verifies a stable column across an empty paragraph and both outer limits. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  for (const [modifier, middle] of [
+    ["", ""],
+    ["Control+", ""],
+    ["", "1"],
+  ] as const)
+    test(`Calc EditEngine vertical travel in ${top ? "the input line" : "a cell"} with ${modifier || "plain"} arrows through a ${middle ? "short" : "blank"} line`, /** Verifies a stable column across a short or empty paragraph and both outer limits. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
       page,
     }) => {
       await page.goto("/calc");
       const line = page.getByRole("textbox", { name: "Input line" });
-      await line.fill("12345\n\n12345");
+      await line.fill(`12345\n${middle}\n12345`);
       await line.press("Enter");
       await page.keyboard.press("ArrowUp");
       await page.keyboard.press(top ? "Control+Shift+F2" : "F2");
@@ -1321,12 +1325,13 @@ for (const top of [false, true])
         "ArrowRight",
         modifier + "ArrowUp",
         modifier + "ArrowDown",
+        top ? "Alt" : "Meta",
         modifier + "ArrowDown",
         modifier + "Shift+ArrowDown",
       ])
         await page.keyboard.press(key);
       await page.keyboard.type("X");
-      await expect(line).toHaveValue("12345\n\n12X345", { timeout: 1500 });
+      await expect(line).toHaveValue(`12345\n${middle}\n12X345`, { timeout: 1500 });
       for (const key of ["Shift+ArrowUp", "Shift+ArrowUp", "Shift+ArrowUp"])
         await page.keyboard.press(modifier + key);
       await page.keyboard.type("Y");
