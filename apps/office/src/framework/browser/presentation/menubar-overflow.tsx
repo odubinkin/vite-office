@@ -6,6 +6,25 @@ export const MENUBAR_OVERFLOW_ID = "office-hidden-menus";
 /** Actual Writer trigger geometry shared by measured labels and rendered controls. */
 export const menuBarTriggerClassName =
   "rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 data-[menubar-highlighted]:bg-slate-100";
+
+/** Draws the five scanlines of VCL menu.cxx lclDrawMoreIndicator independently of the menu font. @returns Two chevrons shared by measurement and display. */
+export function MenuBarMoreIndicator(): React.JSX.Element {
+  const chevron = "M0 0h2v1h1v1h1v1H3v1H2v1H0V4h1V3h1V2H1V1H0Z";
+  return (
+    <svg
+      aria-hidden="true"
+      className="inline-block align-middle"
+      width="8"
+      height="5"
+      viewBox="0 0 8 5"
+      fill="currentColor"
+    >
+      <path d={chevron} />
+      <path d={chevron} transform="translate(4)" />
+    </svg>
+  );
+}
+
 /** Projects hidden trailing roots without copying command state or changing their original submenu identities. @param props - Original resources,labels and actual menu renderer. @returns Measured menubar. */
 export function MenuBarOverflow({
   menus,
@@ -100,7 +119,9 @@ export function MenuBarOverflow({
             </span>
           ),
         )}
-        <span className={menuBarTriggerClassName}>»</span>
+        <span className={menuBarTriggerClassName}>
+          <MenuBarMoreIndicator />
+        </span>
       </div>
       {children(projected)}
     </div>

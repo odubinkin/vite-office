@@ -46,7 +46,7 @@ it("retains unmeasured or empty sources and observes container/font extents", /*
       if (this.tagName !== "SPAN") return new DOMRect(0, 0, available, 32);
       if (!measured) return new DOMRect();
       const index = [...(this.parentElement as HTMLElement).children].indexOf(this);
-      return new DOMRect(index * 64, 0, this.textContent === "»" ? 40 : 60.25, 32);
+      return new DOMRect(index * 64, 0, this.querySelector("svg") ? 40 : 60.25, 32);
     },
   );
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
@@ -163,7 +163,8 @@ it("renders the original More indicator over actual hidden-root submenu entries"
     />,
   );
   const more = screen.getByRole("menuitem", { name: "More menus" });
-  expect(more).toHaveTextContent("»");
+  expect(more.textContent).toBe("");
+  expect(more.querySelector('svg[aria-hidden="true"]')).toHaveAttribute("viewBox", "0 0 8 5");
   fireEvent.click(more);
   for (const label of ["File", "Edit", "Help"])
     expect(screen.getByRole("menuitem", { name: label })).toHaveAttribute("aria-haspopup", "menu");

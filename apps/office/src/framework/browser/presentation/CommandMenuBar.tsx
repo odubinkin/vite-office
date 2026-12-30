@@ -25,7 +25,12 @@ import {
   selectedMenuItem,
   type MenuPopupPointerOwner,
 } from "./menu-popup-pointer";
-import { MenuBarOverflow, MENUBAR_OVERFLOW_ID, menuBarTriggerClassName } from "./menubar-overflow";
+import {
+  MenuBarMoreIndicator,
+  MenuBarOverflow,
+  MENUBAR_OVERFLOW_ID,
+  menuBarTriggerClassName,
+} from "./menubar-overflow";
 
 import {
   type BrowserCommandSurfaceProps,
@@ -718,7 +723,7 @@ function CommandMenuBarContent({
                 tabIndex={index === activeTriggerIndex ? 0 : -1}
                 type="button"
               >
-                {menu.id === MENUBAR_OVERFLOW_ID ? <span aria-hidden="true">»</span> : label}
+                {menu.id === MENUBAR_OVERFLOW_ID ? <MenuBarMoreIndicator /> : label}
               </button>
               {openMenuIndex === index ? (
                 <CommandMenuPopup
