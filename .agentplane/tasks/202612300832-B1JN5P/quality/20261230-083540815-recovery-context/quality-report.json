@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300832-B1JN5P",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:35:40.815Z",
+  "verdict": "pass",
+  "summary": "Reveal stationary Writer hyperlink selections on formatting and history",
+  "evaluated_sha": "e7f14a1368e7df284c36880e0640f1ea79ea0ecc",
+  "blueprint_digest": "94953914c83a5ba8a5f8da285a681b155849584eb88fdb5b9f2349c56fdcb204",
+  "findings": [
+    "Passed 94 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300832-B1JN5P/README.md",
+    "e7f14a1368e7df284c36880e0640f1ea79ea0ecc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
