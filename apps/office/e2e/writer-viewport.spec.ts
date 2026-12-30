@@ -1197,6 +1197,72 @@ for (const title of ["Column Width", "Row Height"]) {
     }
   });
 
+  test(`Writer table metric responses in ${title} follow the focused button`, /** Exercises VCL key release, disarming, stock mnemonics and compact help. @param fixtures - Browser fixtures. @param fixtures.page - Writer document. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    const dialog = await openTableDimension(page, title);
+    const field = dialog.getByRole("spinbutton", { name: /^(Width|Height)/u });
+    const original = await field.inputValue();
+    const ok = dialog.getByRole("button", { name: "OK", exact: true });
+    const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+    const help = dialog.getByRole("button", { name: "Help", exact: true });
+    await field.fill("2 cm");
+    await page.keyboard.down("Enter");
+    await expect(ok).toHaveAttribute("data-held", "true", { timeout: 1500 });
+    await page.keyboard.press("Escape");
+    await page.keyboard.up("Enter");
+    await expect(field).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 260 });
+    await expect(field).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await expect(ok).toBeInViewport({ ratio: 1 });
+    await page.keyboard.down("Alt");
+    await expect(dialog.locator(".office-dialog-actions u")).toHaveText(["H", "C", "O"], {
+      timeout: 1500,
+    });
+    if (title === "Row Height") await expect(dialog.locator("fieldset u")).toHaveText("F");
+    await page.keyboard.up("Alt");
+    await page.keyboard.press("Alt+h");
+    await expect(help).toBeFocused();
+    await expect(dialog.getByRole("note")).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await page.keyboard.press("Shift+Tab");
+    if (title === "Row Height") await page.keyboard.press("Shift+Tab");
+    await expect(field).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(field).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await page.keyboard.press("Alt+h");
+    await expect(dialog.getByRole("note")).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("ArrowRight");
+    await expect(cancel).toBeFocused();
+    await expect(cancel).toHaveClass(/office-dialog-primary/);
+    await expect(ok).not.toHaveClass(/office-dialog-primary/);
+    await page.keyboard.down("Space");
+    await expect(cancel).toHaveAttribute("data-held", "true");
+    await page.keyboard.press("Escape");
+    await page.keyboard.up("Space");
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press("Alt+c");
+    await expect(dialog).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(
+      page.getByRole("menubar").getByRole("menuitem", { name: "Table", exact: true }),
+    ).toBeVisible();
+    await openTableDimension(page, title);
+    await expect(field).toHaveValue(original);
+    await field.fill("2 cm");
+    await page.keyboard.press("Alt+o");
+    await expect(dialog).toBeHidden();
+    await openTableDimension(page, title);
+    await expect(field).toHaveValue("2.00 cm");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+z");
+    await openTableDimension(page, title);
+    await expect(field).toHaveValue(original);
+    await page.keyboard.press("Escape");
+  });
+
   test(`Writer table metric keys in ${title} on a compact screen`, /** Checks spin boundaries, keyboard toggles and compact geometry. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
     page,
   }) => {

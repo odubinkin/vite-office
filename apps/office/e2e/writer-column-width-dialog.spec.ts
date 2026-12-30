@@ -58,6 +58,11 @@ for (const viewport of [1280, 390])
           .boundingBox();
       if (!columnBounds || !widthBounds) throw new Error("Missing source grid geometry");
       expect(columnBounds.x).toBe(widthBounds.x);
+      const arrows = await dialog
+        .getByRole("button", { name: "Increase Width", exact: true })
+        .boundingBox();
+      if (!arrows) throw new Error("Missing width spin arrows");
+      expect(arrows.x + arrows.width).toBeCloseTo(columnBounds.x + columnBounds.width, 0);
       await page.screenshot({ path: info.outputPath("column-width-dialog.png") });
       await dialog.getByRole("button", { name: "OK", exact: true }).click();
       const column = page

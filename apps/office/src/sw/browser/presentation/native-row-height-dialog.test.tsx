@@ -50,6 +50,11 @@ for (const selected of [false, true])
           fireEvent.keyDown(height, { key: "Tab" });
           if (cancel) {
             fireEvent.keyDown(height, { key: "Escape" });
+            expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute(
+              "data-held",
+              "true",
+            );
+            fireEvent.keyUp(height, { key: "Escape" });
             expect(screen.queryByRole("dialog", { name: "Row Height" })).toBeNull();
             expect(rows[0]?.GetFrameSize().GetHeight()).toBe(600);
             expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);

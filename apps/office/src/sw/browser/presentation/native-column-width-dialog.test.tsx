@@ -91,8 +91,11 @@ it.each(["Cancel", "Escape", "Close"])(
       dialog = open(),
       width = dialog.getByRole("spinbutton", { name: "Width" });
     fireEvent.change(width, { target: { value: "2 cm" } });
-    if (mode === "Escape") fireEvent.keyDown(width, { key: "Escape" });
-    else fireEvent.click(dialog.getByRole("button", { name: mode }));
+    if (mode === "Escape") {
+      fireEvent.keyDown(width, { key: "Escape" });
+      expect(dialog.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-held", "true");
+      fireEvent.keyUp(width, { key: "Escape" });
+    } else fireEvent.click(dialog.getByRole("button", { name: mode }));
     expect(screen.queryByRole("dialog", { name: "Column Width" })).not.toBeInTheDocument();
     expect(f.table.GetColumnWidths()).toEqual([1000, 2000, 3000]);
     expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);

@@ -1,8 +1,7 @@
 /** @fileoverview Presents the native SwTableHeightDlg controls from Writer rowheight.ui. */
-import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import { FieldUnit } from "../../../tools/inc/fldunit";
-import { WriterDialogHeader } from "./WriterDialogHeader";
+import { WriterTableSizeDialog } from "./WriterTableSizeDialog";
 import { useState } from "react";
 import { SwTableHeightDlg } from "../../source/ui/table/rowht";
 
@@ -19,40 +18,17 @@ export function WriterRowHeightDialog({
   onSubmit: () => void;
 }>): React.JSX.Element {
   const [, refresh] = useState(0);
-  const [help, setHelp] = useState(false);
-  const { handlers } = useDialogButtonKeys();
   return (
-    <div
-      role="dialog"
-      aria-label="Row Height"
-      aria-modal="true"
-      data-writer-modal="true"
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4 max-sm:p-2"
-      onKeyDown={
-        /** Cancels the unaccepted draft with Escape. @param event - Dialog key event. @returns Nothing. */
-        (event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            onCancel();
-          }
-        }
-      }
+    <WriterTableSizeDialog
+      title="Row Height"
+      helpText="Changes the height of the selected row(s). Fit to size automatically adjusts the row height to match the contents of the cells."
+      onCancel={onCancel}
+      onSubmit={onSubmit}
     >
-      <form
-        {...handlers}
-        data-writer-modal-panel="true"
-        className="office-dialog-panel w-full max-w-sm!"
-        onSubmit={
-          /** Accepts the native draft through its owner. @param event - Form event. @returns Nothing. */
-          (event) => {
-            event.preventDefault();
-            onSubmit();
-          }
-        }
-      >
-        <WriterDialogHeader title="Row Height" onClose={onCancel} />
-        <div className="office-dialog-content @container">
+      {
+        /** Renders the native Fit mnemonic. @param caption - Label renderer. @returns Row height controls. */ (
+          caption,
+        ) => (
           <fieldset className="grid gap-3 rounded border p-3">
             <legend className="px-1 font-bold">Height</legend>
             <MetricSpinButton
@@ -88,6 +64,7 @@ export function WriterRowHeightDialog({
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                aria-label="Fit to size"
                 aria-keyshortcuts="Alt+F"
                 checked={draft.fit}
                 title="Automatically adjusts the row height to match the contents of the cells."
@@ -103,35 +80,11 @@ export function WriterRowHeightDialog({
                   }
                 }
               />
-              Fit to size
+              {caption("Fit to size", "F")}
             </label>
           </fieldset>
-          {help ? (
-            <p role="note" className="text-sm">
-              Changes the height of the selected row(s). Fit to size automatically adjusts the row
-              height to match the contents of the cells.
-            </p>
-          ) : null}
-        </div>
-        <div className="office-dialog-actions">
-          <button
-            type="button"
-            className="mr-auto rounded border px-3 py-1"
-            onClick={
-              /** Displays the resource's contextual height help. @returns Nothing. */ () =>
-                setHelp(true)
-            }
-          >
-            Help
-          </button>
-          <button type="button" className="rounded border px-3 py-1" onClick={onCancel}>
-            Cancel
-          </button>
-          <button type="submit" className="writer-dialog-primary">
-            OK
-          </button>
-        </div>
-      </form>
-    </div>
+        )
+      }
+    </WriterTableSizeDialog>
   );
 }
