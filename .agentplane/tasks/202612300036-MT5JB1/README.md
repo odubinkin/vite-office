@@ -1,10 +1,11 @@
 ---
 id: "202612300036-MT5JB1"
 title: "Audit Calc delete dialog keyboard behavior and layout"
-status: "DOING"
+result_summary: "Honor modified arrows within dialog checkbox and response groups"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cc802248fe4626d42f695f202167240f5e48d1f8"
   findings:
     - "Passed 23 Calc unit tests, 21 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "cc802248fe4626d42f695f202167240f5e48d1f8"
+  message: "🐛 MT5JB1 code: Honor modified arrows within dialog checkbox and response groups"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing dialog group navigation and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 Calc unit tests, 21 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 Calc unit tests, 21 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:41:03.091Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 Calc unit tests, 21 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:40:10.666Z"
+doc_updated_at: "2026-12-30T00:41:03.092Z"
 doc_updated_by: "CODER"
 description: "Check connected Delete Contents and Delete Sheet dialogs against pinned resources and VCL. Correct verified focus, keyboard or layout discrepancies and test document effects and compact display."
 sections:
