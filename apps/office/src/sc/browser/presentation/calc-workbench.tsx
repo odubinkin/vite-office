@@ -518,9 +518,9 @@ export function CalcWorkbench({
         <div className="contents" inert={referenceOpen}>
           <OfficeWorkspaceHeader
             focusDocument={
-              /** Honor SID_CANCEL before toolbar Escape returns focus to the sheet. @returns Nothing. */
-              () => {
-                controller.CancelFormatPaintbrush();
+              /** Honor SID_CANCEL only for toolbar Escape. @param reason - Focus transfer. @returns Nothing. */
+              (reason) => {
+                if (reason === "escape") controller.CancelFormatPaintbrush();
                 focusToolbarClient();
               }
             }

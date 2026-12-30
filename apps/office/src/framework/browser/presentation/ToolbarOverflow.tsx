@@ -2,7 +2,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useMenuDragRelease } from "./use-menu-drag-release";
 import { CommandMenuPopup } from "./CommandMenuBar";
-import { focusPopupEntry, popupDestination } from "./menu-popup-navigation";
+import type { ToolbarDocumentFocus } from "./OfficeToolbar";
+import { isMnemonicKey, menuMnemonicMatch } from "./menu-mnemonics";
+import { focusPopupEntry, popupDestination, popupEntries } from "./menu-popup-navigation";
 import { clipped, toolbarPlacement, toolbarCommands, fitToolbarEdges } from "./toolbar-clipping";
 
 import indicator from "../../../icon-themes/colibre_svg/sfx2/res/chevron.svg";
@@ -11,8 +13,14 @@ import { glyph } from "./colibre-icon";
 
 const MoreIndicator = glyph(indicator);
 
-/** Projects clipped command buttons in placement order. @param props - Mounted controls. @param props.children - Source row. @returns Scroll port and native More indicator. */
-export function ToolbarOverflow({ children }: { children: ReactNode }): React.JSX.Element {
+/** Projects clipped command buttons in placement order. @param props - Mounted controls. @param props.children - Source row. @param props.focusDocument - Restore the editor for direct commands. @returns Scroll port and native More indicator. */
+export function ToolbarOverflow({
+  children,
+  focusDocument,
+}: {
+  children: ReactNode;
+  focusDocument?: ToolbarDocumentFocus | undefined;
+}): React.JSX.Element {
   const host = useRef<HTMLDivElement>(null),
     row = useRef<HTMLDivElement>(null),
     more = useRef<HTMLButtonElement>(null);
@@ -155,14 +163,21 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
           }}
           onKeyDown={(event) => {
             const menu = event.currentTarget;
+            if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+            const current = menu.querySelector<HTMLElement>(":focus") ?? undefined;
+            if (isMnemonicKey(event.nativeEvent)) {
+              const match = menuMnemonicMatch(popupEntries(menu), event.key, current, event.code);
+              if (!match) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if (match.unique) match.entry.click();
+              else focusPopupEntry(menu, match.entry);
+              return;
+            }
             if (event.key === " ") event.preventDefault();
             if (["Home", "End", "ArrowUp", "ArrowDown"].includes(event.key)) {
               event.preventDefault();
-              const next = popupDestination(
-                menu,
-                event.key,
-                menu.querySelector<HTMLElement>(":focus") ?? undefined,
-              );
+              const next = popupDestination(menu, event.key, current);
               if (next) focusPopupEntry(menu, next);
             } else if (
               event.key === "Escape" ||
@@ -188,6 +203,7 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
                 type="button"
                 key={index}
                 role={checked === null ? "menuitem" : "menuitemcheckbox"}
+                data-menu-label={item.getAttribute("aria-label")}
                 aria-checked={checked === null ? undefined : checked === "true"}
                 aria-disabled={item.matches(":disabled,[aria-disabled=true]")}
                 onAuxClick={(event) => {
@@ -207,6 +223,9 @@ export function ToolbarOverflow({ children }: { children: ReactNode }): React.JS
                   if (item.hasAttribute("aria-expanded") || item.tagName === "SUMMARY") {
                     toolbarPlacement(item).scrollIntoView({ block: "nearest", inline: "nearest" });
                     item.focus({ preventScroll: true });
+                  } else {
+                    // Restore the client before dispatch so a newly opened dialog owns focus.
+                    focusDocument?.("command");
                   }
                   item.click();
                 }}

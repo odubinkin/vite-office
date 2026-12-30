@@ -1,5 +1,5 @@
 /** @fileoverview Shared office workspace header extracted from Writer without changing title,menu or toolbar layout and styles. */
-import { OfficeToolbar } from "./OfficeToolbar";
+import { OfficeToolbar, type ToolbarDocumentFocus } from "./OfficeToolbar";
 import { useId, useState, type ReactNode } from "react";
 /** Suite resources and actual semantic actions injected into identical office chrome. */
 export interface OfficeWorkspaceHeaderProps {
@@ -10,7 +10,7 @@ export interface OfficeWorkspaceHeaderProps {
   readonly subtitle: string;
   readonly standardToolbarLabel: string;
   readonly formattingToolbarLabel: string;
-  readonly focusDocument?: (() => void) | undefined;
+  readonly focusDocument?: ToolbarDocumentFocus | undefined;
   readonly menuBar: ReactNode;
   readonly toolbar: ReactNode;
   readonly formattingToolbar?: ReactNode;

@@ -474,6 +474,11 @@ for (const suite of ["Writer", "Calc"]) {
       await expect(bold).not.toBeChecked();
       await page.keyboard.press("Enter");
       await expect(menu).toHaveCount(0);
+      const client =
+        suite === "Writer"
+          ? page.locator("[data-writer-editing-host]").first()
+          : page.getByRole("grid");
+      await expect(client).toBeFocused();
       await more.click();
       await expect(bold).toBeChecked();
       await bold.focus();
@@ -659,6 +664,61 @@ for (const suite of ["Writer", "Calc"]) {
       await expect(font).toHaveJSProperty("selectionStart", prefix.length);
       await page.keyboard.press("Enter");
       await expect(font).toHaveValue(name);
+    },
+  );
+}
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " overflow dispatches mnemonic commands back to the document",
+    /** Checks the real clipped labels, images and keyboard owner. @param fixtures - Browser fixtures. @param fixtures.page - Document window. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 270, height: 640 });
+      await page.goto("/" + suite.toLowerCase());
+      const editor =
+        suite === "Writer"
+          ? page.locator("[data-writer-editing-host]").first()
+          : page.getByRole("grid");
+      for (const name of ["standard", "formatting"]) {
+        const bar = page.getByRole("toolbar", { name: suite + " " + name + " toolbar" });
+        const more = bar.getByRole("button", { name: "More Commands" });
+        await more.press("Space");
+        const menu = bar.getByRole("menu", { name: "More Commands" });
+        await expect(menu).toBeFocused();
+        const missing = await menu.locator('[role^="menuitem"]').evaluateAll(
+          /** Checks every command image including disabled commands. @param items - Overflow rows. @returns Labels lacking decoded images. */ async (
+            items,
+          ) => {
+            const failed = [];
+            for (const item of items) {
+              const image = item.querySelector("img");
+              if (image) await image.decode();
+              if (!image?.naturalWidth || image.width !== 16 || image.height !== 16)
+                failed.push(item.textContent);
+            }
+            return failed;
+          },
+        );
+        expect(missing).toEqual([]);
+        if (name === "standard") {
+          if (suite === "Writer") {
+            await page.keyboard.press("u");
+            await expect(menu).toBeFocused();
+          }
+          await page.keyboard.press("Escape");
+          continue;
+        }
+        const bold = bar.getByRole("button", { name: "Bold", exact: true });
+        await page.keyboard.press("b");
+        await expect(menu).toBeHidden({ timeout: 2000 });
+        await expect(bold).toHaveAttribute("aria-pressed", "true");
+        await expect(editor).toBeFocused({ timeout: 2000 });
+        await more.click();
+        await menu.getByRole("menuitemcheckbox", { name: "Bold", exact: true }).click();
+        await expect(bold).toHaveAttribute("aria-pressed", "false");
+        await expect(editor).toBeFocused();
+      }
     },
   );
 }

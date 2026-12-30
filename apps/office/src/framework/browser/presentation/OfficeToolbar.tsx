@@ -9,6 +9,9 @@ import {
   validToolbarItem,
 } from "./toolbar-focus";
 import { ToolbarOverflow } from "./ToolbarOverflow";
+/** Restores the editing client, distinguishing Escape from command completion. */
+export type ToolbarDocumentFocus = (reason: "escape" | "command") => void;
+
 /** Renders one existing toolbox without maintaining a separate list of commands. @param props - Toolbar region. @param props.label - Accessible name. @param props.children - Existing command placements. @param props.className - Layout styles. @param props.focusDocument - Current document client. @returns Toolbar region. */
 export function OfficeToolbar({
   label,
@@ -19,7 +22,7 @@ export function OfficeToolbar({
   label: string;
   children: ReactNode;
   className: string;
-  focusDocument?: (() => void) | undefined;
+  focusDocument?: ToolbarDocumentFocus | undefined;
 }): React.JSX.Element {
   /** Keep the current editor through a command or until a toolbox popup can save its focus. @param event - Toolbox press. @returns Nothing. */
   function mouseDown(event: MouseEvent<HTMLDivElement>): void {
@@ -56,7 +59,7 @@ export function OfficeToolbar({
     if (event.key === "Escape") {
       if (focusDocument) {
         event.preventDefault();
-        focusDocument();
+        focusDocument("escape");
       }
       return;
     }
@@ -103,7 +106,9 @@ export function OfficeToolbar({
       onKeyDown={keyDown}
       onMouseDown={mouseDown}
     >
-      <ToolbarOverflow key={label}>{children}</ToolbarOverflow>
+      <ToolbarOverflow key={label} focusDocument={focusDocument}>
+        {children}
+      </ToolbarOverflow>
     </div>
   );
 }
