@@ -1,5 +1,7 @@
 /** @fileoverview Presents CUI insertrowcolumn.ui for the Writer table shell. */
 import { useId, useState } from "react";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import type { WriterInsertRowColumnResult } from "../../source/uibase/dialog/writer-dialog-controller";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 
@@ -22,6 +24,8 @@ export function WriterInsertRowColumnDialog({
   function cancel(): void {
     onClose();
   }
+  const { handlers, heldCancel, heldButtonValue } = useDialogButtonKeys(cancel);
+  const { caption, onKeyDown, onKeyUp } = useDialogMnemonics();
   return (
     <div
       role="dialog"
@@ -29,21 +33,13 @@ export function WriterInsertRowColumnDialog({
       aria-modal="true"
       data-writer-modal="true"
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
-      onKeyDown={
-        /** Cancels insertion before dispatch. @param event - Dialog key. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            onClose();
-          }
-        }
-      }
     >
       <form
+        {...handlers}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
         data-writer-modal-panel="true"
-        className="w-full max-w-sm bg-white"
+        className="office-dialog-panel writer-table-operation w-full max-w-sm!"
         onSubmit={
           /** Returns the original insertion count and position. @param event - Form submission. @returns Nothing. */ (
             event,
@@ -54,19 +50,26 @@ export function WriterInsertRowColumnDialog({
         }
       >
         <WriterDialogHeader title={title} onClose={cancel} />
-        <div className="writer-dialog-content">
-          <fieldset className="grid gap-2 rounded border p-3">
+        <div className="office-dialog-content">
+          <fieldset onFocus={revealDialogOption} className="grid min-w-0 gap-2 rounded border p-3">
             <legend className="px-1 font-bold">Insert</legend>
             <label className="flex items-center gap-3 text-sm">
-              Number
+              {caption("Number:", "N")}
               <input
                 autoFocus
                 type="number"
+                aria-label="Number"
+                aria-keyshortcuts="Alt+N"
+                onFocus={
+                  /** Select the spin value for keyboard replacement. @param event - Focused count. @returns Nothing. */ (
+                    event,
+                  ) => event.currentTarget.select()
+                }
                 min={1}
                 max={200}
                 step={1}
                 required
-                className="w-24 rounded border px-2 py-1"
+                className="min-w-0 w-24 rounded border px-2 py-1"
                 value={count}
                 onChange={
                   /** Keeps the native spin field's current edit. @param event - Count change. @returns Nothing. */ (
@@ -76,7 +79,7 @@ export function WriterInsertRowColumnDialog({
               />
             </label>
           </fieldset>
-          <fieldset className="grid gap-2 rounded border p-3">
+          <fieldset onFocus={revealDialogOption} className="grid min-w-0 gap-2 rounded border p-3">
             <legend className="px-1 font-bold">Position</legend>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -103,19 +106,38 @@ export function WriterInsertRowColumnDialog({
             </p>
           )}
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button
             type="button"
-            className="mr-auto rounded border px-3 py-1"
+            value="help"
+            data-held={heldButtonValue === "help"}
+            className="mr-auto data-[held=true]:brightness-90"
+            aria-keyshortcuts="Alt+H"
+            aria-label="Help"
             onClick={/** Opens help for this mode. @returns Nothing. */ () => setHelp(true)}
           >
-            Help
+            {caption("Help", "H")}
           </button>
-          <button type="button" className="rounded border px-3 py-1" onClick={cancel}>
-            Cancel
+          <button
+            type="button"
+            aria-label="Cancel"
+            aria-keyshortcuts="Alt+C"
+            className="data-[held=true]:brightness-90"
+            data-held={heldCancel && heldButtonValue !== "help"}
+            onClick={cancel}
+          >
+            {caption("Cancel", "C")}
           </button>
-          <button type="submit" className="writer-dialog-primary" disabled={!valid}>
-            OK
+          <button
+            type="submit"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            value="accept"
+            aria-label="OK"
+            data-held={heldCancel === false}
+            aria-keyshortcuts="Alt+O"
+            disabled={!valid}
+          >
+            {caption("OK", "O")}
           </button>
         </div>
       </form>

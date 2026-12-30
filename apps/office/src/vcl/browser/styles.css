@@ -425,9 +425,46 @@ body:has([aria-label="Writer workspace"]) {
   }
 }
 
+/* Keep the count and all direction options visible on short Writer viewports. */
+@media (max-height: 420px) {
+  [data-writer-modal]:has(> .writer-table-operation) {
+    padding: 0.5rem;
+  }
+
+  .office-dialog-panel.writer-table-operation {
+    max-height: calc(100dvh - 1rem);
+
+    & > .office-dialog-header {
+      align-items: center;
+
+      & button {
+        padding: 0.125rem;
+      }
+    }
+
+    & > .office-dialog-content {
+      gap: 0.25rem;
+      scrollbar-gutter: auto;
+
+      & fieldset {
+        gap: 0.125rem;
+        padding: 0.125rem 0.5rem 0.25rem;
+      }
+
+      & label {
+        line-height: 1.25;
+      }
+
+      & input[type="number"] {
+        padding-block: 0.125rem;
+      }
+    }
+  }
+}
+
 /* Keep the question readable above the default action at large text sizes. */
 @media (max-height: 420px) {
-  .office-dialog-panel.office-sheet-question {
+  .office-dialog-panel:is(.office-sheet-question, .writer-table-operation) {
     --office-dialog-chrome-padding: 0.25rem 0.5rem;
     --office-dialog-content-padding: 0.25rem 0.5rem;
 

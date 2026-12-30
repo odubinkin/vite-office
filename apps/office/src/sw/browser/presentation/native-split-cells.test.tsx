@@ -1,4 +1,5 @@
 /** @fileoverview Verifies native SplitCell dispatch, dialog state and table structure in mounted Writer. */
+import infoIcon from "../../../icon-themes/colibre_svg/vcl/res/infobox.svg";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
@@ -214,6 +215,7 @@ it("shows the native width message without splitting a narrower selected cell", 
       },
     );
     const error = await screen.findByRole("alertdialog");
+    expect(within(error).getByRole("presentation")).toHaveAttribute("src", infoIcon);
     expect(within(error).getByText("Cells cannot be further split.")).toBeVisible();
     fireEvent.click(within(error).getByRole("button", { name: "OK" }));
     await waitFor(

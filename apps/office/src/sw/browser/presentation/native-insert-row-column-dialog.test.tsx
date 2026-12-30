@@ -88,9 +88,11 @@ it("cancels Columns without history and accepts two columns before the active ce
     expect(fields.getByRole("radio", { name: "Before selection" })).toBeChecked();
     const count = fields.getByRole("spinbutton", { name: "Number" });
     fireEvent.change(count, { target: { value: "3" } });
+    fireEvent.keyDown(count, { key: "Escape" });
+    expect(fields.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-held", "true");
     await act(
       /** Cancels the request at its focused count field. @returns Completion. */ async () => {
-        fireEvent.keyDown(count, { key: "Escape" });
+        fireEvent.keyUp(count, { key: "Escape" });
       },
     );
     expect(screen.queryByRole("dialog", { name: "Insert Columns" })).toBeNull();

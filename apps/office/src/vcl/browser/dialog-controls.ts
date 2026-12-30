@@ -178,7 +178,11 @@ function isDialogButton(target: EventTarget): target is HTMLButtonElement {
 
 /** Tracks checkbox presses and optionally holds button responses until key release. @param onCancel - Enables response handling for simple confirmation forms. @returns Form handlers and visual button state. */
 export function useDialogButtonKeys(onCancel?: () => void) {
-  const [pressed, setPressed] = useState<{ key: string; cancel?: boolean }>();
+  const [pressed, setPressed] = useState<{
+    key: string;
+    cancel?: boolean;
+    buttonValue?: string | undefined;
+  }>();
   /** Tracks Space on checkboxes and buttons until release or cancellation. @param event - Dialog key. @returns Whether to handle the response here. */
   function responseKey(event: KeyboardEvent<HTMLFormElement>): boolean {
     if (event.key === " " && event.target instanceof HTMLInputElement)
@@ -193,6 +197,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
   }
   return {
     heldCancel: pressed?.cancel,
+    heldButtonValue: pressed?.buttonValue,
     handlers: {
       /** Escape disarms either held button without answering the question. @param event - Dialog key. @returns Nothing. */
       onKeyDownCapture(event: KeyboardEvent<HTMLFormElement>) {
@@ -213,7 +218,10 @@ export function useDialogButtonKeys(onCancel?: () => void) {
         }
         const cancel =
           key === "Escape" || (isDialogButton(event.target) && event.target.value !== "accept");
-        setPressed(key === "Escape" && pressed ? undefined : { key, cancel });
+        // Escape targets Cancel even when an auxiliary button such as Help has focus.
+        const buttonValue =
+          key !== "Escape" && isDialogButton(event.target) ? event.target.value : undefined;
+        setPressed(key === "Escape" && pressed ? undefined : { key, cancel, buttonValue });
       },
       /** Losing focus cancels a pending click. @returns Nothing. */
       onBlur() {
