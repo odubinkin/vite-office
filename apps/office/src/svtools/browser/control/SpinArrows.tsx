@@ -44,6 +44,7 @@ export function SpinArrows(props: SpinArrowsProps) {
     if (
       !input ||
       input.disabled ||
+      input.readOnly ||
       input.ownerDocument.activeElement !== input ||
       !event.deltaY ||
       event.ctrlKey ||

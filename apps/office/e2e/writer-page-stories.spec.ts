@@ -56,3 +56,36 @@ test("Writer Page Style enables both stories and confirms removal of an existing
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(header).toHaveCount(1);
 });
+
+test("Writer Page Style margin arrows repeat while held and stop outside the button", /** Checks VCL spin capture and actual margin feedback. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.locator("[data-writer-paragraph-id]").first().click();
+  await openBrowserMenu(page, "Format");
+  await page.getByRole("menuitem", { name: /^Page Style…?$/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Page Style", exact: true });
+  await dialog.getByRole("tab", { name: "Page", exact: true }).click();
+  const input = dialog.getByRole("spinbutton", { name: /^Left \(/ });
+  const up = dialog.getByRole("button", { name: /^Increase Left \(/ });
+  await expect(up.locator('svg[aria-hidden="true"]')).toBeVisible({ timeout: 2500 });
+  const before = await input.inputValue();
+  await up.hover();
+  let held: string;
+  await page.mouse.down();
+  try {
+    await expect(input).toBeFocused();
+    await expect(input).not.toHaveValue(before, { timeout: 2500 });
+    await input.hover();
+    held = await input.inputValue();
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(input).toHaveValue(held);
+  await input.press("ArrowUp");
+  await expect(input).not.toHaveValue(held);
+  await dialog.getByRole("button", { name: /^Decrease Left \(/ }).click();
+  await expect(input).toHaveValue(held);
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toBeHidden();
+});

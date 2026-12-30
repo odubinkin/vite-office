@@ -161,6 +161,15 @@ test("Calc Page Style keeps controls visible and restores each page when switchi
   await expect(dialog.getByRole("tab", { name: "Page", exact: true })).toBeFocused({
     timeout: 2000,
   });
+  const left = panel.getByRole("spinbutton", { name: "Left", exact: true });
+  const initial = await left.inputValue();
+  await expect(
+    panel.getByRole("button", { name: "Increase Left", exact: true }).locator("svg"),
+  ).toBeVisible();
+  await left.press("Control+PageDown");
+  await expect(dialog.getByRole("tab", { name: "Borders", exact: true })).toBeFocused();
+  await page.keyboard.press("Control+PageUp");
+  await expect(left).toHaveValue(initial);
   await panel.evaluate(
     /** Scrolls down the page. @param element - Active panel. @returns Offset. */ (element) =>
       (element.scrollTop = 100),

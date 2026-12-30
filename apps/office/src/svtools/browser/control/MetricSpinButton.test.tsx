@@ -86,6 +86,10 @@ it("uses native signed range and tenth/whole display-unit stepping", /** Checks 
     fireEvent.keyDown(f, { key });
     expect(screen.getByTestId("physical").textContent).toBe(String(expected));
   }
+  for (const modifier of ["ctrlKey", "metaKey", "shiftKey", "altKey", "isComposing"]) {
+    expect(fireEvent.keyDown(f, { key: "PageUp", [modifier]: true })).toBe(true);
+    expect(screen.getByTestId("physical").textContent).toBe("1440");
+  }
   fireEvent.change(f, { target: { value: "-5 in" } });
   expect(screen.getByTestId("physical").textContent).toBe("-1440");
   fireEvent.keyDown(f, { key: "PageDown" });
@@ -168,6 +172,10 @@ it("presents clickable native spin arrows with focus retention and range sensiti
     field = screen.getByRole("spinbutton"),
     up = screen.getByRole("button", { name: "Increase Length" }),
     down = screen.getByRole("button", { name: "Decrease Length" });
+  for (const arrow of [up, down]) {
+    expect(arrow.textContent).toBe("");
+    expect(arrow.querySelector('svg[aria-hidden="true"] path')).toBeInTheDocument();
+  }
   fireEvent.mouseDown(up);
   fireEvent.click(up);
   expect(field).toHaveFocus();
@@ -282,4 +290,19 @@ it("aligns sidebar steps on both sides of zero and consumes the wheel only in th
   expect(field).toHaveValue("-2.50 cm");
   expect(fireEvent.wheel(field, { deltaY: 1, ctrlKey: true })).toBe(true);
   expect(field).toHaveValue("-2.50 cm");
+});
+
+it("reserves wheel steps for a focused editable dialog metric", /** Verifies pointer and keyboard ownership without sidebar formatting. @returns Nothing. */ () => {
+  const mounted = render(<Binding unit={U.INCH} />);
+  const field = screen.getByRole("spinbutton");
+  expect(fireEvent.wheel(field, { deltaY: -1 })).toBe(true);
+  field.focus();
+  expect(fireEvent.wheel(field, { deltaY: -1 })).toBe(false);
+  expect(screen.getByTestId("physical")).toHaveTextContent("1469");
+  mounted.rerender(<Binding unit={U.INCH} readOnly />);
+  expect(field).toHaveFocus();
+  expect(fireEvent.wheel(field, { deltaY: -1 })).toBe(true);
+  expect(fireEvent.keyDown(field, { key: "ArrowUp" })).toBe(true);
+  expect(screen.getByRole("button", { name: "Increase Length" })).toBeDisabled();
+  expect(screen.getByTestId("physical")).toHaveTextContent("1469");
 });

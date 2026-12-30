@@ -27,7 +27,7 @@ export interface MetricSpinButtonProps extends Omit<
   /** Native page Reset/assignment identity;ordinary twip notifications do not reset normalized input. */
   readonly resetKey?: unknown;
   readonly sidebar?: boolean;
-  /** Use VCL FormattedField stepping and SpinField pointer controls. */
+  /** Use VCL FormattedField stepping and endpoints. */
   readonly formatted?: boolean;
 }
 
@@ -59,6 +59,7 @@ export function MetricSpinButton({
     },
     [binding, value, unit, minimum, maximum, decimal, alternate, resetKey],
   );
+  const inactive = disabled || Boolean(attributes.readOnly);
   const snapshot = useSyncExternalStore(
     binding.Subscribe,
     binding.GetSnapshot,
@@ -101,12 +102,12 @@ export function MetricSpinButton({
             onKeyDown?.(event);
             if (
               event.defaultPrevented ||
-              (formatted &&
-                (event.nativeEvent.isComposing ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.altKey ||
-                  event.metaKey))
+              inactive ||
+              event.nativeEvent.isComposing ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.metaKey
             )
               return;
             const key = event.key;
@@ -122,60 +123,17 @@ export function MetricSpinButton({
           }
         }
       />
-      {formatted ? (
-        <SpinArrows
-          input={input}
-          label={attributes["aria-label"] ?? "value"}
-          disableUp={disabled || snapshot.value === undefined || snapshot.value >= snapshot.maximum}
-          disableDown={
-            disabled || snapshot.value === undefined || snapshot.value <= snapshot.minimum
-          }
-          step={
-            /** Applies the native normalized step. @param direction - Spin direction. @returns Nothing. */ (
-              direction,
-            ) => onValueChange(binding.Step(direction, false, true))
-          }
-        />
-      ) : (
-        <span className="grid shrink-0 grid-rows-2">
-          {([1n, -1n] as const).map(
-            /** Presents native increase/decrease buttons. @param direction - Step sign. @returns Spin arrow. */ (
-              direction,
-            ) => (
-              <button
-                key={String(direction)}
-                type="button"
-                tabIndex={-1}
-                aria-label={
-                  (direction > 0n ? "Increase " : "Decrease ") +
-                  (attributes["aria-label"] ?? "value")
-                }
-                disabled={
-                  disabled ||
-                  snapshot.value === undefined ||
-                  (direction > 0n
-                    ? snapshot.value >= snapshot.maximum
-                    : snapshot.value <= snapshot.minimum)
-                }
-                className="border border-slate-300 px-1 text-[9px] leading-none disabled:text-slate-300"
-                onMouseDown={
-                  /** Retains entry focus during native spinner use. @param event - Pointer down. @returns Nothing. */ (
-                    event,
-                  ) => event.preventDefault()
-                }
-                onClick={
-                  /** Applies a configured native step in the mounted entry. @returns Nothing. */ () => {
-                    (input.current as HTMLInputElement).focus();
-                    onValueChange(binding.Step(direction > 0n ? 1 : -1));
-                  }
-                }
-              >
-                {direction > 0n ? "▴" : "▾"}
-              </button>
-            ),
-          )}
-        </span>
-      )}
+      <SpinArrows
+        input={input}
+        label={attributes["aria-label"] ?? "value"}
+        disableUp={inactive || snapshot.value === undefined || snapshot.value >= snapshot.maximum}
+        disableDown={inactive || snapshot.value === undefined || snapshot.value <= snapshot.minimum}
+        step={
+          /** Applies the native normalized step. @param direction - Spin direction. @returns Nothing. */ (
+            direction,
+          ) => onValueChange(binding.Step(direction, false, formatted))
+        }
+      />
     </span>
   );
 }
