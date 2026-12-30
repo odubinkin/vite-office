@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300023-SKRYPG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:28:37.942Z",
+  "verdict": "pass",
+  "summary": "Reveal overflowing Calc cell selections on both axes",
+  "evaluated_sha": "77c7e2fda22a7cee5be61ecab653315e0d94e306",
+  "blueprint_digest": "83b021b41d254b9891da1a795897fe11df19b4e9082a3f09e73efd3247c350a8",
+  "findings": [
+    "Passed 28 Calc input and layout tests, 24 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300023-SKRYPG/README.md",
+    "77c7e2fda22a7cee5be61ecab653315e0d94e306"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
