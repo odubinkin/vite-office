@@ -1,10 +1,11 @@
 ---
 id: "202612301036-TD6MF6"
 title: "Keep Writer cursor and search matches clear of the Find and Replace dialog"
-status: "DOING"
+result_summary: "Scroll Writer matches clear of the Find and Replace dialog"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "be4ef1e01c878a0f1e8fe9a1c2f7f0bb4932e6aa"
   findings:
     - "Passed 30 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "be4ef1e01c878a0f1e8fe9a1c2f7f0bb4932e6aa"
+  message: "🐛 TD6MF6 code: Scroll Writer matches clear of the Find and Replace dialog"
 comments:
   -
     author: "CODER"
     body: "Start: Compare pinned Writer CareChildWin and Scroll logic, reproduce obscured results, apply measured search panel bounds when revealing cursor points, test placement, focus and unchanged visible results, verify and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 30 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 30 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T10:41:00.786Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 30 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T10:39:45.366Z"
+doc_updated_at: "2026-12-30T10:41:00.786Z"
 doc_updated_by: "CODER"
 description: "Implement existing SwView::Scroll care dialog geometry on the paged Writer surface for Find and Replace; avoid unnecessary scrolling and preserve focus and search semantics."
 sections:
