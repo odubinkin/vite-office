@@ -1,10 +1,11 @@
 ---
 id: "202612300134-J6Z5VA"
 title: "Audit compact toolbar and panel button images in Calc and Writer"
-status: "DOING"
+result_summary: "Restore native Writer table column paging arrows and descriptions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c846bbea34fc7d1a2fb1a2290b55a4037cacef89"
   findings:
     - "Passed 75 targeted Writer unit tests, six Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c846bbea34fc7d1a2fb1a2290b55a4037cacef89"
+  message: "🐛 J6Z5VA code: Restore native Writer table column paging arrows and descriptions"
 comments:
   -
     author: "CODER"
     body: "Start: Compare existing compact toolbar button artwork with upstream and verify rendering."
+  -
+    author: "CODER"
+    body: "Verified: Passed 75 targeted Writer unit tests, six Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 75 targeted Writer unit tests, six Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:37:54.001Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 75 targeted Writer unit tests, six Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:36:47.233Z"
+doc_updated_at: "2026-12-30T01:37:54.002Z"
 doc_updated_by: "CODER"
 description: "Check connected compact controls against pinned UI definitions, restore missing images and accessible names where needed, and test actual rendering."
 sections:
