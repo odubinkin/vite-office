@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300317-JJZKHT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:20:48.672Z",
+  "verdict": "pass",
+  "summary": "Use modal Calc warnings for invalid label and database ranges",
+  "evaluated_sha": "8b872970ead326478c4630a1e246becff9be73cc",
+  "blueprint_digest": "04494f015916187feedd7c145c72a42671954dd707d1c5cb4952dd20aa848f5f",
+  "findings": [
+    "Passed 8 targeted Chrome scenarios, 17 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300317-JJZKHT/README.md",
+    "8b872970ead326478c4630a1e246becff9be73cc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
