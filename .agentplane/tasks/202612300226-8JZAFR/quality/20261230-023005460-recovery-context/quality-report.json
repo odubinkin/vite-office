@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300226-8JZAFR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:30:05.460Z",
+  "verdict": "pass",
+  "summary": "Reveal selected Writer and Calc tabs after resizing or clicking a clipped label",
+  "evaluated_sha": "8f5138109aa239de6a6032c7f4519baa3668f819",
+  "blueprint_digest": "4fe678182f4ad6dbe922a048c639e58f374cddbd0a634dcda45e28d6e345edce",
+  "findings": [
+    "Passed nine targeted Chrome scenarios, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300226-8JZAFR/README.md",
+    "8f5138109aa239de6a6032c7f4519baa3668f819"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
