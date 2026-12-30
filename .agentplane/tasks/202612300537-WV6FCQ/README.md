@@ -1,10 +1,11 @@
 ---
 id: "202612300537-WV6FCQ"
 title: "Align Calc Calculate spin controls and precision toggling with upstream"
-status: "DOING"
+result_summary: "Restore Calc iteration and decimal spin controls with VCL boundary keys"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5a97d09aa231197732e2861b83f8faa3c3f14c01"
   findings:
     - "Passed 63 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5a97d09aa231197732e2861b83f8faa3c3f14c01"
+  message: "🐛 WV6FCQ code: Restore Calc iteration and decimal spin controls with VCL boundary keys"
 comments:
   -
     author: "CODER"
     body: "Start: align the existing Calc iteration count and general precision entries with the pinned integer spin controls and adjustment bounds."
+  -
+    author: "CODER"
+    body: "Verified: Passed 63 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 63 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:43:23.326Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 63 targeted Calc tests, 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:42:11.954Z"
+doc_updated_at: "2026-12-30T05:43:23.326Z"
 doc_updated_by: "CODER"
 description: "Compare iteration count and general decimal precision controls with Calc and VCL. Restore native draft, bounds and focus behavior for existing settings."
 sections:
