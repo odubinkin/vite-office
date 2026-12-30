@@ -1,10 +1,11 @@
 ---
 id: "202612300837-70NJN9"
 title: "Keep keyboard focus and response handling inside Writer Hyperlink"
-status: "DOING"
+result_summary: "Keep Writer Hyperlink focus and key responses inside the dialog"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "43a465ac8451d1de3d3979f0f239cb0dea8c7563"
   findings:
     - "Passed 46 Writer tests, six targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "43a465ac8451d1de3d3979f0f239cb0dea8c7563"
+  message: "🐛 70NJN9 code: Keep Writer Hyperlink focus and key responses inside the dialog"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Writer hyperlink controls with the pinned Internet page and VCL key handlers."
+  -
+    author: "CODER"
+    body: "Verified: Passed 46 Writer tests, six targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 46 Writer tests, six targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:41:42.228Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 46 Writer tests, six targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:40:26.772Z"
+doc_updated_at: "2026-12-30T08:41:42.229Z"
 doc_updated_by: "CODER"
 description: "Align existing Writer hyperlink fields, keyboard access, cancellation and response buttons with VCL while preserving document selection and dialog scope."
 sections:
