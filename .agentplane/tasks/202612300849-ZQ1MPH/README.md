@@ -1,10 +1,11 @@
 ---
 id: "202612300849-ZQ1MPH"
 title: "Keep active Writer and Calc dialog tabs visible through resize"
-status: "DOING"
+result_summary: "Keep active dialog tabs visible across both layout directions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "15ac343e996ae1180f8f3a87641a6e3ae4216d44"
   findings:
     - "Passed 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "15ac343e996ae1180f8f3a87641a6e3ae4216d44"
+  message: "🐛 ZQ1MPH code: Keep active dialog tabs visible across both layout directions"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce selected tab clipping while resizing and compare focus and navigation with VCL."
+  -
+    author: "CODER"
+    body: "Verified: Passed 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:57:30.952Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 19 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:56:13.661Z"
+doc_updated_at: "2026-12-30T08:57:30.953Z"
 doc_updated_by: "CODER"
 description: "Audit existing scrollable notebook strips. Preserve the current page and field focus across compact and desktop layouts and support vertical travel in displayed side tabs."
 sections:
