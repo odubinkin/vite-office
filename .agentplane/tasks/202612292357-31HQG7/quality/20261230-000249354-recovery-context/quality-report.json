@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612292357-31HQG7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:02:49.354Z",
+  "verdict": "pass",
+  "summary": "Respect the Writer Navigator selection for keyboard actions",
+  "evaluated_sha": "d3bf3c57dea8858df9b4b6dcccc0a51f672d38da",
+  "blueprint_digest": "6355f6ba6dab17833f52372a3052398e13df4b4a137ac95abd6a4db2aa156ceb",
+  "findings": [
+    "Passed 36 Writer Navigator unit tests, 21 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612292357-31HQG7/README.md",
+    "d3bf3c57dea8858df9b4b6dcccc0a51f672d38da"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
