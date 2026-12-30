@@ -1,10 +1,11 @@
 ---
 id: "202612300046-DQ5Q96"
 title: "Match VCL default dialog activation from radio choices"
-status: "DOING"
+result_summary: "Release the default Calc dialog action on Enter from radio choices"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4c724c6fa88b8885c0aac3339a5f27e5b65d0b09"
   findings:
     - "Passed 21 Calc unit tests, 16 Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4c724c6fa88b8885c0aac3339a5f27e5b65d0b09"
+  message: "🐛 DQ5Q96 code: Release the default Calc dialog action on Enter from radio choices"
 comments:
   -
     author: "CODER"
     body: "Start: Check VCL default response from a radio choice and restore press and release behavior in shared Calc dialogs."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 Calc unit tests, 16 Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 Calc unit tests, 16 Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:51:17.490Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 Calc unit tests, 16 Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:50:10.892Z"
+doc_updated_at: "2026-12-30T00:51:17.491Z"
 doc_updated_by: "CODER"
 description: "Review Enter and default responses in connected Calc dialogs against pinned VCL. Cover resulting sheet operations and focus with targeted browser tests."
 sections:
