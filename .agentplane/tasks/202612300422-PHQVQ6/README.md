@@ -1,10 +1,11 @@
 ---
 id: "202612300422-PHQVQ6"
 title: "Align Writer table formatting cursor reveal for mixed selections"
-status: "DOING"
+result_summary: "Reveal the Writer cursor when formatting mixed table selections"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4781ebfedaeef87adb66c92b0ba12656cf0afa6d"
   findings:
     - "Passed 11 targeted Chrome scenarios, 38 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4781ebfedaeef87adb66c92b0ba12656cf0afa6d"
+  message: "🐛 PHQVQ6 code: Reveal the Writer cursor when formatting mixed table selections"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer table formatting on later pages."
+  -
+    author: "CODER"
+    body: "Verified: Passed 11 targeted Chrome scenarios, 38 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 11 targeted Chrome scenarios, 38 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:29:21.082Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 11 targeted Chrome scenarios, 38 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:28:00.092Z"
+doc_updated_at: "2026-12-30T04:29:21.083Z"
 doc_updated_by: "CODER"
 description: "Audit existing cell alignment, background and border commands on later pages when the active cell already has the requested attributes. Fix confirmed cursor reveal and history differences."
 sections:
