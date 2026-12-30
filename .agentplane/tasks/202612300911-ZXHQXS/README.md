@@ -1,10 +1,11 @@
 ---
 id: "202612300911-ZXHQXS"
 title: "Audit Writer dialog focus and scroll during document changes"
-status: "DOING"
+result_summary: "Reveal Writer bookmark destinations while retaining dialog focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e94ad66277ffc45a10a96fc075e5199b171fb196"
   findings:
     - "Passed 41 targeted Writer tests and 7 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e94ad66277ffc45a10a96fc075e5199b171fb196"
+  message: "🐛 ZXHQXS code: Reveal Writer bookmark destinations while retaining dialog focus"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer dialog focus and viewport handling."
+  -
+    author: "CODER"
+    body: "Verified: Passed 41 targeted Writer tests and 7 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 41 targeted Writer tests and 7 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:17:13.382Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 41 targeted Writer tests and 7 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:16:05.784Z"
+doc_updated_at: "2026-12-30T09:17:13.383Z"
 doc_updated_by: "CODER"
 description: "Trace existing Writer dialogs and document focus in long documents. Correct confirmed upstream mismatches when returning to the editor or applying edits and verify with targeted tests."
 sections:
