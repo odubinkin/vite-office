@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300429-Y26A35",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:33:06.327Z",
+  "verdict": "pass",
+  "summary": "Reveal mixed Writer table selections after changing row splitting",
+  "evaluated_sha": "48e6eeed929dedfc9f021bb9621c03f9f97659ad",
+  "blueprint_digest": "e9d691d57ee708797e9233b3ce72534b25173ee526c641ffa0299c75a09579bb",
+  "findings": [
+    "Passed 4 targeted Chrome scenarios, 120 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300429-Y26A35/README.md",
+    "48e6eeed929dedfc9f021bb9621c03f9f97659ad"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
