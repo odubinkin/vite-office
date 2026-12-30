@@ -1121,3 +1121,64 @@ test("Writer word arrows follow editing punctuation across cells", /** Verifies 
   await page.keyboard.press("Control+Delete");
   await expect(first).toHaveText("_.txt");
 });
+
+for (const selected of [false, true])
+  test(`Writer word deletion at a cell edge selected=${selected}`, /** Checks the resulting text, undo and the next insertion at an internal cell edge. @param fixtures - Browser inputs. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    await first.click();
+    await page.keyboard.type("last");
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("next");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("End");
+    if (selected) {
+      await page.keyboard.press("Home");
+      await page.keyboard.press("Control+Shift+ArrowRight");
+      expect(
+        await page.evaluate(
+          /** Reads the selected word. @returns Selected text. */ () => getSelection()?.toString(),
+        ),
+      ).toBe("last");
+    } else {
+      await page.keyboard.insertText("\u00a0\u00a0");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("Control+ArrowRight");
+      expect(
+        await page.evaluate(
+          /** Reads the end of the trailing spaces. @returns Caret index. */ () =>
+            getSelection()?.focusOffset,
+        ),
+      ).toBe(6);
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("ArrowLeft");
+    }
+    await page.keyboard.press("Control+Delete");
+    await expect
+      .poll(
+        /** Reads spaces without text normalization. @returns First cell. */ () =>
+          first.textContent(),
+        { timeout: 2000 },
+      )
+      .toBe("last");
+    expect(
+      await page.evaluate(
+        /** Checks for a stale selection. @returns Whether collapsed. */ () =>
+          getSelection()?.isCollapsed,
+      ),
+    ).toBe(true);
+    if (!selected) {
+      await page.keyboard.press("Control+z");
+      await expect
+        .poll(/** Verifies restored spaces. @returns First cell. */ () => first.textContent())
+        .toBe("last\u00a0\u00a0");
+    } else {
+      await page.keyboard.type("!");
+      await expect(first).toHaveText("last!");
+    }
+    await expect(second).toHaveText("next");
+  });

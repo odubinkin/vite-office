@@ -643,7 +643,7 @@ export class SwEditWin {
     return this.Complete(this.m_rView.GetWrtShell().DelRight());
   }
 
-  /** Applies keyboard or input-method word deletion. @param forward - Logical direction. @returns Whether content changed. */
+  /** Applies keyboard or input-method word deletion. @param forward - Logical direction. @returns Whether content or selection changed. */
   public DeleteWord(forward: boolean): boolean {
     return this.Complete(this.m_rView.GetWrtShell().DeleteWord(forward));
   }

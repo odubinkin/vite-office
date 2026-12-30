@@ -6,7 +6,7 @@ import { CH_TXTATR_INWORD } from "../../../inc/hintids";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { GetDeletedTextRanges } from "../../core/txtnode/txtedt";
 import { g_pBreakIt } from "../../core/bastyp/breakit";
-import { SwPosition } from "../../core/crsr/pam";
+import { GoNextPos, GoPreviousPos, SwPosition } from "../../core/crsr/pam";
 import { GetRedlineMerge } from "../../core/text/redlnitr";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwWrtShell } from "./wrtsh1";
@@ -158,7 +158,15 @@ function wordEndpoint(node: SwTextNode, index: number, forward: boolean): SwPosi
     .GetNodes()
     .at(edge.GetIndex() + (forward ? 1 : -1))
     ?.GetTextNode();
-  if (!adjacent || adjacent.StartOfSectionNode() !== node.StartOfSectionNode()) return;
+  if (!adjacent || adjacent.StartOfSectionNode() !== node.StartOfSectionNode()) {
+    // A second NxtWrdForDelete may stop at a box or story boundary.
+    // Keep the trailing whitespace already traversed by the first step.
+    if (forward && offset < text.length)
+      return merge
+        ? new SwPosition(...merge.MapViewToModel(text.length))
+        : new SwPosition(node, text.length);
+    return;
+  }
   const other = GetRedlineMerge(adjacent);
   const value = other?.text ?? adjacent.GetText();
   let end = forward ? 0 : value.length;
@@ -176,7 +184,7 @@ function wordEndpoint(node: SwTextNode, index: number, forward: boolean): SwPosi
   return other ? new SwPosition(...other.MapViewToModel(end)) : new SwPosition(adjacent, end);
 }
 
-/** Runs the temporary mark through the regular undo and change-tracking path. @param shell - Writer owner. @param forward - Delete direction. @returns Whether the document changed. */
+/** Runs the temporary mark through the regular undo and change-tracking path. @param shell - Writer owner. @param forward - Delete direction. @returns Whether the document or selection changed. */
 export function deleteWriterWord(shell: SwWrtShell, forward: boolean): boolean {
   if (shell.HasReadonlySel() || shell.GetSelectedFlyFrame()) return false;
   const cursor = shell.getShellCursor();
@@ -184,11 +192,27 @@ export function deleteWriterWord(shell: SwWrtShell, forward: boolean): boolean {
     node = point.GetNode().GetTextNode();
   if (!node) return false;
   const target = wordEndpoint(node, point.GetContentIndex(), forward);
-  if (!target) return false;
+  const selected = cursor.HasMark() || cursor.IsMultiSelection() || shell.IsTableMode();
+  if (!target) {
+    if (!selected) return false;
+    // DelNxtWord and DelPrvWord return before EnterStdMode only at the
+    // document boundary. A blocked step between cells still drops the mark.
+    const end = node.GetNodes().GetEndOfContent();
+    const probe = new SwPosition(forward ? end : end.StartOfSectionNode(), 0);
+    try {
+      const edge = forward ? GoPreviousPos(probe) : GoNextPos(probe);
+      if (edge === node && point.GetContentIndex() === (forward ? node.Len() : 0)) return false;
+    } finally {
+      probe.Dispose();
+    }
+    shell.EnterStdMode();
+    shell.NotifySelectionChanged();
+    return true;
+  }
   const anchor = new SwPosition(node, point.GetContentIndex());
   try {
     // SwWrtShell::EnterStdMode clears the old mark before creating a motion range.
-    if (cursor.HasMark() || cursor.IsMultiSelection() || shell.IsTableMode()) shell.EnterStdMode();
+    if (selected) shell.EnterStdMode();
     if (!shell.SetPaM(target, anchor)) return false;
     if (forward ? shell.DelRight() : shell.DelLeft()) return true;
     shell.SetPaM(anchor);

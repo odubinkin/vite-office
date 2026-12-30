@@ -691,7 +691,7 @@ export class SwWrtShell extends SwFEShell {
       ? DeleteSelectedFly(this)
       : !this.HasReadonlySel() && DeleteAtCursor(this, "delete");
   }
-  /** Deletes to the native word boundary while publishing only the final cursor. @param forward - Logical direction. @returns Whether content changed. */
+  /** Deletes to the native word boundary while publishing only the final cursor. @param forward - Logical direction. @returns Whether content or selection changed. */
   public DeleteWord(forward: boolean): boolean {
     return this.RunNotificationTransaction(
       /** Keeps the temporary mark internal. @returns Whether deleted. */ () =>

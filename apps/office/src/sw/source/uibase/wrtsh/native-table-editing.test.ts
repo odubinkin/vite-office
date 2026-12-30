@@ -278,6 +278,8 @@ describe("native table cell editing owners", /** Registers real-owner table edit
 });
 
 it.each([
+  ["one  ", 3, true, "one", 3],
+  ["one\u00a0\u200b", 3, true, "one", 3],
   ["one two three", 0, true, "two three", 0],
   ["one two three", 3, true, "onethree", 3],
   ["one two three", 5, true, "one t three", 5],
@@ -374,6 +376,37 @@ it("deletes the next visible word across a hidden change and undoes each recorde
     expect(GetRedlineMerge(owner.node)?.text).toBe("one two three");
     expect(owner.edit.Undo()).toBe(true);
     expect(GetRedlineMerge(owner.node)).toBeUndefined();
+  } finally {
+    owner.shell.Close();
+  }
+});
+
+it("clears a blocked word selection between cells but retains it at document boundaries", /** Checks both directions without generating edit history. @returns Nothing. */ () => {
+  const owner = fixture();
+  try {
+    for (const forward of [true, false]) {
+      const node = forward ? owner.node : owner.neighbor;
+      const offset = forward ? node.Len() : 0;
+      expect(
+        owner.edit.SetSelection({
+          point: { nodeIndex: node.GetIndex(), contentIndex: offset },
+          mark: { nodeIndex: node.GetIndex(), contentIndex: 2 },
+        }),
+      ).toBe(true);
+      expect(owner.edit.DeleteWord(forward)).toBe(true);
+      expect(owner.shell.getShellCursor().HasMark()).toBe(false);
+      expect(owner.shell.getShellCursor().GetPoint().GetContentIndex()).toBe(offset);
+      const boundary = forward ? owner.neighbor : owner.body;
+      expect(
+        owner.edit.SetSelection({
+          point: { nodeIndex: boundary.GetIndex(), contentIndex: forward ? boundary.Len() : 0 },
+          mark: { nodeIndex: boundary.GetIndex(), contentIndex: 2 },
+        }),
+      ).toBe(true);
+      expect(owner.edit.DeleteWord(forward)).toBe(false);
+      expect(owner.shell.getShellCursor().HasMark()).toBe(true);
+    }
+    expect(owner.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
   } finally {
     owner.shell.Close();
   }
