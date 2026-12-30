@@ -592,18 +592,20 @@ test("Calc paste confirmation keeps its warning and buttons reachable", /** Chec
     },
   );
   await cell.click();
-  await grid.evaluate(
-    /** Pastes the original range. @param el - Worksheet. @param clipboardData - Page-local transfer. @returns Nothing. */ (
-      el,
-      clipboardData,
-    ) => {
-      el.dispatchEvent(
-        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
-      );
-    },
-    transfer,
-  );
-  await transfer.dispose();
+  /** Issues the same paste again to compare rejection and acceptance. @returns Event completion. */
+  const paste = () =>
+    grid.evaluate(
+      /** Pastes the original range. @param el - Worksheet. @param clipboardData - Page-local transfer. @returns Nothing. */ (
+        el,
+        clipboardData,
+      ) => {
+        el.dispatchEvent(
+          new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+        );
+      },
+      transfer,
+    );
+  await paste();
   const panel = page.getByRole("alertdialog", { name: "Paste" });
   const yes = panel.getByRole("button", { name: "Yes" });
   await expect(yes).toBeFocused();
@@ -614,8 +616,33 @@ test("Calc paste confirmation keeps its warning and buttons reachable", /** Chec
     await panel.getByRole("checkbox").scrollIntoViewIfNeeded();
     await expect(yes).toBeInViewport({ ratio: 1 });
   }
-  await panel.getByRole("button", { name: "No" }).click();
+  await page.keyboard.press("Tab");
+  const warn = panel.getByRole("checkbox");
+  await expect(warn).toBeFocused({ timeout: 1500 });
+  await page.keyboard.down("Space");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(warn).toBeChecked();
+  await page.keyboard.press("Shift+Tab");
+  await expect(yes).toBeFocused();
+  await page.keyboard.down("Enter");
+  await expect(yes).toHaveAttribute("data-held", "true");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(yes).toBeFocused();
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(panel.getByRole("button", { name: "No" })).toBeFocused();
+  await page.keyboard.press("Alt+n");
+  await expect(panel).toHaveCount(0);
   await expect(cell).toHaveText("41");
+  await cell.click();
+  await paste();
+  await transfer.dispose();
+  await expect(yes).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("Alt+y");
+  await expect(grid.getByRole("gridcell", { name: "A1 42", exact: true })).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(cell).toBeVisible();
 });
 
 test("Calc delete contents keeps keyboard focus and applies only accepted choices", /** Exercises VCL keyboard navigation and checkbox mnemonics from the sheet. @param fixtures - Browser page. @returns Completion. */ async ({
@@ -2747,4 +2774,101 @@ test("Calc Paste Special wraps Tab to immediate presets and accepts Values Only"
   await page.keyboard.press("Space");
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole("gridcell", { name: "C1 42", exact: true })).toBeVisible();
+});
+
+test("Calc clipboard format keeps native list travel and accepts the selected text", /** Checks modal wrap, held response, paste and undo. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await page.evaluate(
+    /** Supplies a local plain text clipboard. @returns Nothing. */ () => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          /** Reads the test cell. @returns Clipboard text. */ readText: () =>
+            Promise.resolve("Portable"),
+        },
+      });
+    },
+  );
+  await page.keyboard.press("Control+Shift+v");
+  const panel = page.getByRole("dialog", { name: "Paste Special", exact: true });
+  const list = panel.getByRole("listbox", { name: "Selection" });
+  await expect(list).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  await expect(panel).toHaveCount(0);
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
+  await page.keyboard.press("Control+Shift+v");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { selected: true })).toHaveText("Use text import dialog");
+  await page.keyboard.press("Shift+Tab");
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  await expect(ok).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.down("Enter");
+  await expect(ok).toHaveAttribute("data-held", "true");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(list).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 280 });
+  await checkPanel(panel);
+  await page.keyboard.press("Enter");
+  await expect(panel).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole("gridcell", { name: "A1 Portable", exact: true })).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
+});
+
+test("Calc paste confirmation defaults to No for a larger copied range", /** Checks the size warning and keyboard rejection. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await page.keyboard.type("Source");
+  await page.keyboard.press("Enter");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("A1:A3");
+  await name.press("Enter");
+  const transfer = await grid.evaluateHandle(
+    /** Copies a local three-row range. @param el - Grid. @returns Copied data. */ (el) => {
+      const clipboardData = new DataTransfer();
+      el.dispatchEvent(
+        new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }),
+      );
+      return clipboardData;
+    },
+  );
+  await name.fill("C1:C2");
+  await name.press("Enter");
+  await grid.evaluate(
+    /** Pastes into two rows. @param el - Grid. @param clipboardData - Local payload. @returns Nothing. */ (
+      el,
+      clipboardData,
+    ) => {
+      el.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+      );
+    },
+    transfer,
+  );
+  await transfer.dispose();
+  const panel = page.getByRole("alertdialog", { name: "Paste" });
+  const no = panel.getByRole("button", { name: "No" });
+  await expect(no).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(panel.getByRole("button", { name: "Yes" })).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(no).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(panel).toHaveCount(0);
+  await expect(grid.getByRole("gridcell", { name: "C1", exact: true })).toBeVisible();
 });

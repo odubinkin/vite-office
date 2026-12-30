@@ -1,5 +1,6 @@
 /** @fileoverview Browser host for the source clipboard confirmation and overwrite warning. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { scPasteResourcesEnglish } from "../../inc/globstr";
 import type {
@@ -16,6 +17,11 @@ interface Props {
 /** Presents the source clipboard question with its native default response. @param props - Pending paste confirmation. @returns Warning dialog. */
 export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.Element {
   const [warnAgain, setWarnAgain] = useState(true);
+  /** Rejects this paste while retaining the current warning preference. @returns Nothing. */
+  function cancel() {
+    onRespond({ accepted: false, warnAgain });
+  }
+  const { handlers, heldCancel } = useDialogButtonKeys(cancel);
   const replace = kind === "replace";
   const dialog = useRef<HTMLDialogElement>(null);
   const defaultButton = useRef<HTMLButtonElement>(null);
@@ -44,11 +50,12 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
           event,
         ) => {
           event.preventDefault();
-          onRespond({ accepted: false, warnAgain });
+          cancel();
         }
       }
     >
       <form
+        {...handlers}
         data-office-modal-panel="true"
         className="office-dialog-form"
         onSubmit={
@@ -60,13 +67,7 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
           }
         }
       >
-        <DialogHeader
-          title={title}
-          onClose={
-            /** Reports the dialog result. @returns Nothing. */ () =>
-              onRespond({ accepted: false, warnAgain })
-          }
-        />
+        <DialogHeader title={title} onClose={cancel} />
         <div className="office-dialog-content space-y-2 px-4 py-3">
           {replace ? (
             <>
@@ -101,20 +102,20 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
           )}
           <button
             type={replace ? "button" : "submit"}
-            className="office-dialog-secondary"
+            className="office-dialog-secondary data-[held=true]:brightness-90"
+            aria-keyshortcuts="Alt+N"
+            data-held={heldCancel}
             ref={replace ? undefined : defaultButton}
-            onClick={
-              replace
-                ? /** Rejects the paste and preserves the chosen warning preference. @returns Nothing. */ () =>
-                    onRespond({ accepted: false, warnAgain })
-                : undefined
-            }
+            onClick={replace ? cancel : undefined}
           >
             No
           </button>
           <button
             type={replace ? "submit" : "button"}
-            className="office-dialog-primary"
+            value="accept"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            aria-keyshortcuts="Alt+Y"
+            data-held={heldCancel === false}
             ref={replace ? defaultButton : undefined}
             onClick={
               replace
