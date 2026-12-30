@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612301032-CVYWH9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T10:34:12.173Z",
+  "verdict": "pass",
+  "summary": "Preserve typed Calc references during Scroll Lock navigation",
+  "evaluated_sha": "f9ae9588e48b2d9ae4568d3cb1a6d7ffc8f143de",
+  "blueprint_digest": "2d8a1c15bd79c10ab66a013c7cc600073a532daf0f0b2f988c96ae9259e1f031",
+  "findings": [
+    "Passed 59 targeted Calc tests and 3 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612301032-CVYWH9/README.md",
+    "f9ae9588e48b2d9ae4568d3cb1a6d7ffc8f143de"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
