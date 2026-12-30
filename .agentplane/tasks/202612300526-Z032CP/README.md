@@ -1,10 +1,11 @@
 ---
 id: "202612300526-Z032CP"
 title: "Align Calc Options page restoration across repeat openings"
-status: "DOING"
+result_summary: "Restore the last active Calc Options page and native section title"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d168756599f55beb33492faef9d63f7adb5130d0"
   findings:
     - "Passed 62 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d168756599f55beb33492faef9d63f7adb5130d0"
+  message: "🐛 Z032CP code: Restore the last active Calc Options page and native section title"
 comments:
   -
     author: "CODER"
     body: "Start: restore the Calc Options selection and header across openings, retaining only the page identifier and respecting validation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 62 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 62 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:31:08.980Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 62 targeted Calc tests, 4 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:29:54.768Z"
+doc_updated_at: "2026-12-30T05:31:08.981Z"
 doc_updated_by: "CODER"
 description: "Compare native Options page retention with the existing Calc dialog. Preserve last active page and reset drafts on reopening without adding pages."
 sections:
