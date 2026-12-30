@@ -1,10 +1,11 @@
 ---
 id: "202612300326-52Z47J"
 title: "Align Calc cell validation alert presentation and keyboard responses"
-status: "DOING"
+result_summary: "Keep Calc validation messages readable and defer responses until key release"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "3201ce389ce1d4a94fb9051e8b796f844c68a58e"
   findings:
     - "Passed 6 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "3201ce389ce1d4a94fb9051e8b796f844c68a58e"
+  message: "🐛 52Z47J code: Keep Calc validation messages readable and defer responses until key release"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc validation responses and sheet keyboard behavior in all three alert modes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 6 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 6 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:34:39.804Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 6 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:33:34.649Z"
+doc_updated_at: "2026-12-30T03:34:39.804Z"
 doc_updated_by: "CODER"
 description: "Audit Stop, Warning and Information for existing cell validation. Correct confirmed dialog, keyboard and focus mismatches and verify cell results against pinned Calc."
 sections:
