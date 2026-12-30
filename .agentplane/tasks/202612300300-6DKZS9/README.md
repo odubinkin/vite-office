@@ -1,10 +1,11 @@
 ---
 id: "202612300300-6DKZS9"
 title: "Align existing toolbar style completion and acceptance with LibreOffice"
-status: "DOING"
+result_summary: "Complete Writer paragraph style names in both style selectors"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "724c1ac116f58b4c7fff123c81154d7a8986608a"
   findings:
     - "Passed 12 Chrome Writer style scenarios, 33 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "724c1ac116f58b4c7fff123c81154d7a8986608a"
+  message: "🐛 6DKZS9 code: Complete Writer paragraph style names in both style selectors"
 comments:
   -
     author: "CODER"
     body: "Start: Check style selector typing and keyboard acceptance."
+  -
+    author: "CODER"
+    body: "Verified: Passed 12 Chrome Writer style scenarios, 33 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 12 Chrome Writer style scenarios, 33 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:05:34.310Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 12 Chrome Writer style scenarios, 33 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:04:28.756Z"
+doc_updated_at: "2026-12-30T03:05:34.311Z"
 doc_updated_by: "CODER"
 description: "Trace connected style selectors against pinned SvxStyleBox, correct prefix handling and acceptance, and verify keyboard behavior in targeted browser and unit tests."
 sections:
