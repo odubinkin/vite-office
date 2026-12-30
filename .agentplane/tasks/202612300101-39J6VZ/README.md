@@ -1,10 +1,11 @@
 ---
 id: "202612300101-39J6VZ"
 title: "Restore keyboard travel in Calc clipboard format and paste confirmation dialogs"
-status: "DOING"
+result_summary: "Restore Calc clipboard format and confirmation keyboard responses"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4366886e218e4df90db1260e78688cc2226dbebc"
   findings:
     - "Passed 38 focused Calc unit tests, 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4366886e218e4df90db1260e78688cc2226dbebc"
+  message: "🐛 39J6VZ code: Restore Calc clipboard format and confirmation keyboard responses"
 comments:
   -
     author: "CODER"
     body: "Start: Restore VCL response and focus travel in the existing clipboard dialogs and check sheet effects."
+  -
+    author: "CODER"
+    body: "Verified: Passed 38 focused Calc unit tests, 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 38 focused Calc unit tests, 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:06:26.519Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 38 focused Calc unit tests, 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:05:21.042Z"
+doc_updated_at: "2026-12-30T01:06:26.520Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc clipboard format selection and confirmation dialogs to upstream. Check focus, keyboard response, cancellation and worksheet effects."
 sections:
