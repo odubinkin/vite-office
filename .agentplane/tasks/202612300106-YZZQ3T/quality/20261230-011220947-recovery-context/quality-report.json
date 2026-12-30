@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300106-YZZQ3T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:12:20.947Z",
+  "verdict": "pass",
+  "summary": "Match Calc text import preview column selection and format assignment",
+  "evaluated_sha": "00bf5ebe4467eb2b8c2d52b1a74431fed8cb870d",
+  "blueprint_digest": "5df949c5c4847b525efe8cf18c9500a1bcfdaff1582e782dbe5d15065645f8dc",
+  "findings": [
+    "Passed 32 targeted Calc unit tests, 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300106-YZZQ3T/README.md",
+    "00bf5ebe4467eb2b8c2d52b1a74431fed8cb870d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
