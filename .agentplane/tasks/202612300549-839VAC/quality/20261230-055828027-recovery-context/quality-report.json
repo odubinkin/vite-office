@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300549-839VAC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:58:28.027Z",
+  "verdict": "pass",
+  "summary": "Align Calc question highlighting with the focused response and restore native cues",
+  "evaluated_sha": "72fcb9136897f1eac604f633201a8d2e32468079",
+  "blueprint_digest": "1bb75dd788d34d3732c37177daaba974089fe5a1b9689266461d06f9e93b9016",
+  "findings": [
+    "Passed Colibre comparison, 45 targeted Calc tests, 25 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300549-839VAC/README.md",
+    "72fcb9136897f1eac604f633201a8d2e32468079"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
