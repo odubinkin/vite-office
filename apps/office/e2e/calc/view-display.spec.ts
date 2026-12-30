@@ -198,3 +198,61 @@ test("Options tree returns to the minimum change field after a rejected page swi
   await calc.click();
   await expect(field).toHaveValue("0.00025");
 });
+
+test("Options tree Calculate spin fields normalize entries and honor VCL boundaries", /** Verifies step, precision and persisted limits through the worksheet. @param fixtures - Browser fixtures. @param fixtures.page - Calc session. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const dialog = page.getByRole("dialog", { name: "Options", exact: true });
+  /** Opens Calculate using the normal commands. @returns Completion. */
+  async function openCalculate() {
+    await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+    await page.getByRole("menuitem", { name: /^Options/ }).click();
+    await dialog.getByRole("treeitem", { name: "Calculate" }).click();
+  }
+  await openCalculate();
+  const steps = dialog.getByRole("spinbutton", { name: "Steps", exact: true });
+  const digits = dialog.getByRole("spinbutton", { name: "Decimal places", exact: true });
+  const limit = dialog.getByRole("checkbox", { name: "Limit decimals for general number format" });
+  await expect(steps).toBeDisabled();
+  await dialog.getByRole("checkbox", { name: "Iterations" }).check();
+  await steps.fill("48000");
+  await steps.press("Tab");
+  await expect(steps).toHaveValue("32767", { timeout: 2000 });
+  await steps.press("PageDown");
+  await expect(steps).toHaveValue("1");
+  await expect(dialog.getByRole("button", { name: "Decrease Steps" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Increase Steps" }).click();
+  await expect(steps).toBeFocused();
+  await expect(steps).toHaveValue("2");
+  await steps.press("ArrowDown");
+  await expect(steps).toHaveValue("1");
+  await steps.press("PageUp");
+  await expect(steps).toHaveValue("32767");
+  await steps.fill("17.6");
+  await steps.press("Tab");
+  await expect(steps).toHaveValue("18");
+  await expect(digits).toBeDisabled();
+  await limit.check();
+  await digits.press("PageUp");
+  await expect(digits).toHaveValue("20");
+  await digits.press("ArrowDown");
+  await expect(digits).toHaveValue("19");
+  await digits.hover();
+  await page.mouse.wheel(0, 100);
+  await expect(digits).toHaveValue("18");
+  await limit.uncheck();
+  await expect(digits).toBeDisabled();
+  await limit.check();
+  await expect(digits).toHaveValue("18");
+  await digits.fill("4");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await openCalculate();
+  await expect(steps).toHaveValue("18");
+  await expect(digits).toHaveValue("4");
+  await digits.fill("-3");
+  await digits.press("Tab");
+  await expect(digits).toHaveValue("0");
+  await dialog.getByRole("button", { name: "Reset" }).click();
+  await expect(digits).toHaveValue("4");
+});

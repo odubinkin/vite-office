@@ -1,6 +1,7 @@
 /** @fileoverview Native HTML host for the Calc contribution to the Options tree. */
 import { ScSortListsPage, ScSortListsPrompt, type SortListsPrompt } from "./ScSortListsPage";
 import type { ScTpUserLists } from "../../../source/ui/optdlg/tpusrlst";
+import { ScOptionSpin } from "./ScOptionSpin";
 import { ScGeneralPage } from "./ScGeneralPage";
 import type { ScTpLayoutOptions } from "../../../source/ui/optdlg/tplayout";
 import { useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent, type Ref } from "react";
@@ -611,25 +612,13 @@ function CalculatePage({
         >
           Limit decimals for general number format
         </Check>
-        <label className="flex items-center gap-2">
-          Decimal places
-          <input
-            type="number"
-            min={0}
-            max={20}
-            className={`${inputClass} w-16`}
-            value={model.decimalPlaces}
-            disabled={!model.limitDecimals}
-            onChange={
-              /** Applies a change from the `model.decimalPlaces` control. @param event - Browser event. @returns Nothing. */ (
-                event,
-              ) => {
-                model.SetDecimalPlaces(event.target.value);
-                refresh();
-              }
-            }
-          />
-        </label>
+        <ScOptionSpin
+          label="Decimal places"
+          field="decimalPlaces"
+          model={model}
+          disabled={!model.limitDecimals}
+          refresh={refresh}
+        />
       </fieldset>
       <fieldset className={groupClass}>
         <legend className="font-medium">Iterative References</legend>
@@ -646,25 +635,13 @@ function CalculatePage({
         >
           Iterations
         </Check>
-        <label className="flex items-center gap-2">
-          Steps
-          <input
-            type="number"
-            min={1}
-            max={32767}
-            className={`${inputClass} w-20`}
-            value={model.steps}
-            disabled={!values.IsIter()}
-            onChange={
-              /** Applies a change from the `model.steps` control. @param event - Browser event. @returns Nothing. */ (
-                event,
-              ) => {
-                model.SetSteps(event.target.value);
-                refresh();
-              }
-            }
-          />
-        </label>
+        <ScOptionSpin
+          label="Steps"
+          field="steps"
+          model={model}
+          disabled={!values.IsIter()}
+          refresh={refresh}
+        />
         <label className="flex items-center gap-2">
           Minimum change
           <input

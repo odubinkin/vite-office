@@ -644,6 +644,10 @@ it("uses the configured decimal and grouping separators for minimum change", /**
     fireEvent.click(dialog.getByRole("checkbox", { name: "Iterations" }));
     const field = dialog.getByLabelText("Minimum change");
     expect(field).toHaveValue("0,001");
+    const steps = dialog.getByRole("spinbutton", { name: "Steps" });
+    fireEvent.change(steps, { target: { value: "12,5" } });
+    fireEvent.blur(steps);
+    expect(steps).toHaveValue("13");
     fireEvent.change(field, { target: { value: " 1.234,5e-6 " } });
     fireEvent.click(dialog.getByRole("treeitem", { name: "Formula" }));
     expect(dialog.getByRole("treeitem", { name: "Formula" })).toHaveFocus();
@@ -651,6 +655,7 @@ it("uses the configured decimal and grouping separators for minimum change", /**
       /** Accepts the already validated Calculate draft. @returns Completion. */ async () =>
         fireEvent.click(dialog.getByRole("button", { name: "OK" })),
     );
+    expect(controller.shell.GetDocument().GetDocOptions().GetIterCount()).toBe(13);
     expect(controller.shell.GetDocument().GetDocOptions().GetIterEps()).toBeCloseTo(0.0012345, 12);
   } finally {
     setConfiguredSystemLanguage(previous);
