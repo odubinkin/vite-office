@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300148-QRZRDM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:52:16.357Z",
+  "verdict": "pass",
+  "summary": "Reveal the active end of multi-page Writer search matches",
+  "evaluated_sha": "cac87a57934a55bbffdc893bd1d151a4aee77ea8",
+  "blueprint_digest": "9090572b4bde005a9a01f8f4e7d6e775a6dbec685a9e62fd7747cb2448dd4e32",
+  "findings": [
+    "Passed 37 targeted Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300148-QRZRDM/README.md",
+    "cac87a57934a55bbffdc893bd1d151a4aee77ea8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
