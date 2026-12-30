@@ -4,6 +4,8 @@ import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
 import { SfxFrame } from "../../../sfx2/source/view/frame";
 import { HyperlinkInternetTP } from "../../../cui/source/dialogs/hyperlinkinternettabpage";
 import type { WriterHyperlink } from "../../source/core/txtnode/fmtatr2";
@@ -23,6 +25,15 @@ export function WriterHyperlinkDialog({
 }: WriterHyperlinkDialogProps): React.JSX.Element {
   const localization = useBrowserLocalization();
   const title = localization.GetText("writer.hyperlink.title", "Hyperlink");
+  const { handlers, heldCancel } = useDialogButtonKeys(onCancel);
+  const { caption, ...mnemonics } = useDialogMnemonics();
+  const textLabel = localization.GetText("writer.hyperlink.text", "Text");
+  const queryLabel = localization.GetText(
+    "hyperlinkinternetpage.removequerystring",
+    "Remove query string",
+  );
+  const cancelLabel = localization.GetText("writer.common.cancel", "Cancel");
+  const applyLabel = localization.GetText("writer.common.apply", "Apply");
   const [internet] = useState(
     /** Creates original represented entry/toggle state for this request. @returns Internet page. */ () =>
       new HyperlinkInternetTP(initialHyperlink?.url ?? ""),
@@ -53,19 +64,11 @@ export function WriterHyperlinkDialog({
       aria-modal="true"
       data-writer-modal="true"
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
-      onKeyDown={
-        /** Cancels this original request from its own modal. @param event - Native key. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            onCancel();
-          }
-        }
-      }
       role="dialog"
     >
       <form
+        {...handlers}
+        {...mnemonics}
         data-writer-modal-panel="true"
         className="w-full max-w-md bg-white"
         onSubmit={
@@ -99,8 +102,10 @@ export function WriterHyperlinkDialog({
             <legend className="px-1 text-sm font-semibold">Hyperlink Settings</legend>
             {initialHyperlink === undefined ? (
               <label className="grid gap-1 text-sm font-semibold text-slate-700">
-                {localization.GetText("writer.hyperlink.text", "Text")}
+                {caption(textLabel, "X")}
                 <input
+                  aria-label={textLabel}
+                  aria-keyshortcuts="Alt+X"
                   className="rounded-md border border-slate-300 px-3 py-2 font-normal"
                   onChange={
                     /** Updates optional inserted text. @param event - Input change. @returns Nothing. */
@@ -136,6 +141,8 @@ export function WriterHyperlinkDialog({
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                aria-label={queryLabel}
+                aria-keyshortcuts="Alt+Q"
                 checked={removeQuery}
                 onChange={
                   /** Applies the source checkbox immediately;unchecking does not restore deleted text. @param event - Native toggle. @returns Nothing. */ (
@@ -147,18 +154,16 @@ export function WriterHyperlinkDialog({
                   }
                 }
               />
-              {localization.GetText(
-                "hyperlinkinternetpage.removequerystring",
-                "Remove query string",
-              )}
+              {caption(queryLabel, "Q")}
             </label>
           </fieldset>
           <fieldset className="grid gap-3 border border-slate-300 p-3">
             <legend className="px-1 text-sm font-semibold">Further Settings</legend>
             <label className="grid gap-1 text-sm font-semibold text-slate-700">
-              {localization.GetText("writer.hyperlink.target", "Frame")}
+              {caption(localization.GetText("writer.hyperlink.target", "Frame"), "R")}
               <input
                 aria-label="Target"
+                aria-keyshortcuts="Alt+R"
                 list={targetListId}
                 className="rounded-md border border-slate-300 px-3 py-2 font-normal"
                 value={targetFrame}
@@ -179,8 +184,10 @@ export function WriterHyperlinkDialog({
               </datalist>
             </label>
             <label className="grid gap-1 text-sm font-semibold text-slate-700">
-              Name
+              {caption("Name", "A")}
               <input
+                aria-label="Name"
+                aria-keyshortcuts="Alt+A"
                 className="rounded-md border border-slate-300 px-3 py-2 font-normal"
                 onChange={
                   /** Updates the hyperlink name. @param event - Name input event. @returns Nothing. */ (
@@ -192,16 +199,26 @@ export function WriterHyperlinkDialog({
             </label>
           </fieldset>
         </div>
-        <div className="writer-dialog-actions">
+        <div className="office-dialog-actions">
           <button
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold"
+            className="office-dialog-secondary data-[held=true]:brightness-90"
+            aria-label={cancelLabel}
+            aria-keyshortcuts="Alt+C"
+            data-held={heldCancel}
             onClick={onCancel}
             type="button"
           >
-            {localization.GetText("writer.common.cancel", "Cancel")}
+            {caption(cancelLabel, "C")}
           </button>
-          <button className="writer-dialog-primary" type="submit">
-            {localization.GetText("writer.common.apply", "Apply")}
+          <button
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            type="submit"
+            value="accept"
+            aria-label={applyLabel}
+            aria-keyshortcuts="Alt+A"
+            data-held={heldCancel === false}
+          >
+            {caption(applyLabel, "A")}
           </button>
         </div>
       </form>

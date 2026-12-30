@@ -63,8 +63,12 @@ it("uses source target order and raw Name/custom Frame metadata without touching
   fireEvent.change(url, { target: { value: "   " } });
   fireEvent.submit(url.closest("form") as HTMLFormElement);
   expect(submit).toHaveBeenCalledTimes(2);
-  fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowDown" });
-  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  fireEvent.keyDown(url, { key: "Escape", isComposing: true });
+  fireEvent.keyUp(url, { key: "Escape", isComposing: true });
+  expect(cancel).not.toHaveBeenCalled();
+  fireEvent.keyDown(url, { key: "Escape" });
+  expect(cancel).not.toHaveBeenCalled();
+  fireEvent.keyUp(url, { key: "Escape" });
   expect(cancel).toHaveBeenCalledOnce();
 });
 it("removes queries immediately,keeps fragments and remembers checkbox preference even after cancel", /** Cancellation belongs to the document request,not the native module preference. @returns Nothing. */ () => {
