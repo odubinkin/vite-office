@@ -1,10 +1,11 @@
 ---
 id: "202612300129-EAJNDS"
 title: "Audit Calc area navigation through hidden data"
-status: "DOING"
+result_summary: "Check Calc area navigation across hidden data and visible gaps"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a35c61bfb24b3c21c6b965c471d2d6f1e96846dd"
   findings:
     - "Passed 84 targeted Calc unit tests, 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a35c61bfb24b3c21c6b965c471d2d6f1e96846dd"
+  message: "🧪 EAJNDS code: Check Calc area navigation across hidden data and visible gaps"
 comments:
   -
     author: "CODER"
     body: "Start: Audit existing area movement and selection through hidden data and verify both axes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 84 targeted Calc unit tests, 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 84 targeted Calc unit tests, 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:33:37.229Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 84 targeted Calc unit tests, 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:33:07.574Z"
+doc_updated_at: "2026-12-30T01:33:37.230Z"
 doc_updated_by: "CODER"
 description: "Compare connected area travel and selection to pinned Calc and fix discrepancies involving hidden rows or columns."
 sections:
