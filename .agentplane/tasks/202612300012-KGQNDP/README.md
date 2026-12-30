@@ -1,10 +1,11 @@
 ---
 id: "202612300012-KGQNDP"
 title: "Align Writer forward word commands in table cells"
-status: "DOING"
+result_summary: "Preserve Writer word deletion and release selections at internal cell edges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e15becefb9452efecf7805f0cd5d4f76badf00d7"
   findings:
     - "Passed 45 Writer geometry and cell editing tests, 14 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e15becefb9452efecf7805f0cd5d4f76badf00d7"
+  message: "🐛 KGQNDP code: Preserve Writer word deletion and release selections at internal cell edges"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Writer table word commands and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 45 Writer geometry and cell editing tests, 14 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 45 Writer geometry and cell editing tests, 14 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:17:28.523Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 45 Writer geometry and cell editing tests, 14 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:16:22.561Z"
+doc_updated_at: "2026-12-30T00:17:28.523Z"
 doc_updated_by: "CODER"
 description: "Compare existing forward word navigation, selection and deletion with pinned Writer. Correct confirmed boundary mismatches, verify real edits and undo in Writer tables."
 sections:
