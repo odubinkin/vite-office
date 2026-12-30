@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300454-ESW3R4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:58:41.500Z",
+  "verdict": "pass",
+  "summary": "Exclude filtered Calc rows from text formatting button state",
+  "evaluated_sha": "4a645781b1155e4beda6c8a7f296d10e572223d5",
+  "blueprint_digest": "fd13c2ac70ee8ce5444265dc76e9b4fd7ef6ad0ec7d216fe48f50f3300f9af19",
+  "findings": [
+    "Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300454-ESW3R4/README.md",
+    "4a645781b1155e4beda6c8a7f296d10e572223d5"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
