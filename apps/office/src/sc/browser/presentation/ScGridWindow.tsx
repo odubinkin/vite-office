@@ -941,7 +941,18 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         <ScValidationOverlay
                           key={`validation-${cellId}`}
                           lastColumn={lastCol}
-                          rowHeight={merge ? yAxis.Extent(firstRow, firstRow) : height}
+                          firstRowBounds={{
+                            x: headerWidth + left,
+                            y: headerHeight + top,
+                            width,
+                            height: merge ? yAxis.Extent(firstRow, firstRow) : height,
+                          }}
+                          paneBounds={{
+                            start: headerWidth + x.clipStart,
+                            end: headerWidth + xAxis.PaneEnd(x),
+                            top: headerHeight + band.clipStart,
+                            bottom: headerHeight + yAxis.PaneEnd(band),
+                          }}
                           cellId={cellId}
                           data={viewData}
                           rtl={sheetRtl}

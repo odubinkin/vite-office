@@ -289,3 +289,76 @@ for (const method of ["cursor", "pointer", "prefix"]) {
     },
   );
 }
+
+for (const direction of ["vertical", "horizontal"]) {
+  test(
+    "Calc merged validation stays anchored across " + direction + " clipping",
+    /** Checks real merged cell geometry and selection after restoring the pane. @param fixtures - Browser fixtures. @param fixtures.page - Calc worksheet. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const grid = page.getByRole("grid");
+      const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+      await name.fill("A1:E8");
+      await name.press("Enter");
+      await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+      const cell = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+      await expect(cell).toHaveAttribute("aria-rowspan", "8");
+      await cell.click();
+      await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+      await page.getByRole("menuitem", { name: /^Validity/ }).click();
+      const panel = page.getByRole("dialog", { name: "Validity", exact: true });
+      await panel
+        .getByRole("combobox", { name: "Allow", exact: true })
+        .selectOption("literal-list");
+      await panel.getByRole("textbox", { name: "Entries", exact: true }).fill("Alpha\nBeta");
+      await panel.getByRole("button", { name: "OK", exact: true }).click();
+      const button = page.getByRole("button", { name: "Selection list", exact: true });
+      const next = grid.getByRole("gridcell", { name: /^F1(?:\s|$)/ });
+      const neighbor = await next.boundingBox();
+      const anchor = await button.boundingBox();
+      if (!neighbor || !anchor) throw Error("Missing validation button or adjacent cell");
+      expect(anchor.x).toBeCloseTo(neighbor.x, 0);
+      expect(anchor.y + anchor.height).toBeCloseTo(neighbor.y + neighbor.height, 0);
+      if (direction === "vertical") {
+        await grid.evaluate(
+          /** Scrolls the first rows behind the header. @param node - Grid. @returns Nothing. */
+          (node) => {
+            node.scrollTop = 2;
+          },
+        );
+        await expect(next).not.toBeInViewport({ timeout: 1600 });
+      } else {
+        await page.setViewportSize({ width: 320, height: 650 });
+        await expect(next).not.toBeInViewport({ timeout: 1600 });
+      }
+      await expect(cell).toBeInViewport();
+      await expect(button).not.toBeInViewport({ timeout: 1600 });
+      const list = page.getByRole("listbox", { name: "Selection list values" });
+      await page.keyboard.press("Alt+ArrowDown");
+      await expect(list).toBeFocused({ timeout: 1800 });
+      await expect(list).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Escape");
+      await expect(grid).toBeFocused();
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await grid.evaluate(
+        /** Reveals the entire merge. @param node - Grid. @returns Nothing. */
+        (node) => {
+          node.scrollTop = 0;
+          node.scrollLeft = 0;
+        },
+      );
+      await expect(button).toBeInViewport({ ratio: 1, timeout: 1800 });
+      await button.click();
+      await expect(list).toBeFocused();
+      const popup = await list.boundingBox(),
+        merged = await cell.boundingBox();
+      if (!popup || !merged) throw Error("Missing selection list or merge");
+      expect(popup.y).toBeGreaterThanOrEqual(merged.y + merged.height);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(grid).toBeFocused();
+      await expect(cell).toHaveText("Beta");
+    },
+  );
+}

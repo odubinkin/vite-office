@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardE
 import { ScAddress } from "../../inc/address";
 import { ScViewData } from "../../source/ui/inc/viewdata";
 import { TestHintWindow } from "../../source/ui/view/tabview3";
+import { paneClip } from "./calc-grid-axis";
 import { searchValidationList } from "./validation-list-search";
 import { ExecDataSelect } from "../../source/ui/view/gridwin";
 
@@ -92,14 +93,16 @@ export function ScValidationOverlay({
   cell,
   cellId,
   lastColumn,
-  rowHeight,
+  firstRowBounds,
+  paneBounds,
   rtl,
 }: {
   readonly data: ScViewData;
   readonly cell: CellBounds;
   readonly cellId: string;
   readonly lastColumn: number;
-  readonly rowHeight: number;
+  readonly firstRowBounds: CellBounds;
+  readonly paneBounds: Readonly<{ start: number; end: number; top: number; bottom: number }>;
   readonly rtl: boolean;
 }): React.JSX.Element | null {
   const validation = TestHintWindow(data);
@@ -250,10 +253,17 @@ export function ScValidationOverlay({
   const outside = next <= doc.MaxCol();
   const available = outside
     ? ScViewData.ToPixel(doc.GetColWidth(next, pos.Tab()), data.GetZoomedPixelsPerTwip())
-    : cell.width;
+    : firstRowBounds.width;
+  // Clip the actual button at pane edges without relocating it onto a different row or column.
   const width = Math.min(20, available);
-  const height = Math.min(20, rowHeight, cell.height);
-  const edge = cell.x + cell.width - (outside ? 0 : width);
+  const height = Math.min(20, firstRowBounds.height);
+  const edge = firstRowBounds.x + firstRowBounds.width - (outside ? 0 : width);
+  const top = firstRowBounds.y + firstRowBounds.height - height;
+  const visible =
+    edge < paneBounds.end &&
+    edge + width > paneBounds.start &&
+    top < paneBounds.bottom &&
+    top + height > paneBounds.top;
   return (
     <>
       {validation?.hint && (
@@ -267,7 +277,7 @@ export function ScValidationOverlay({
           {validation.hint.message}
         </div>
       )}
-      {validation?.rule.HasSelectionList() && (
+      {visible && validation?.rule.HasSelectionList() && (
         <button
           type="button"
           aria-label="Selection list"
@@ -276,8 +286,15 @@ export function ScValidationOverlay({
           aria-controls={popup ? id : undefined}
           className="absolute z-20 grid place-items-center overflow-hidden rounded-sm"
           style={{
-            insetInlineStart: `min(${edge}px, 100% - ${width}px)`,
-            top: cell.y + Math.min(rowHeight, cell.height) - height,
+            insetInlineStart: edge,
+            top,
+            clipPath: paneClip(
+              Math.max(0, paneBounds.top - top),
+              Math.max(0, edge + width - paneBounds.end),
+              Math.max(0, top + height - paneBounds.bottom),
+              Math.max(0, paneBounds.start - edge),
+              rtl,
+            ),
             width,
             height,
             backgroundColor: "ButtonFace",
