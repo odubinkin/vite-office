@@ -1,10 +1,11 @@
 ---
 id: "202612300600-NB6S72"
 title: "Align Calc paste and validation responses with native message dialogs"
-status: "DOING"
+result_summary: "Align Calc paste and validation message icons and focused responses"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "21a341ce4185d77ef91baaf1a3e959a2070d95d7"
   findings:
     - "Passed 39 targeted Calc tests across runs, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "21a341ce4185d77ef91baaf1a3e959a2070d95d7"
+  message: "🐛 NB6S72 code: Align Calc paste and validation message icons and focused responses"
 comments:
   -
     author: "CODER"
     body: "Start: align connected Calc paste and validation responses with native keyboard behavior and message presentation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 39 targeted Calc tests across runs, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 39 targeted Calc tests across runs, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:06:14.784Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 39 targeted Calc tests across runs, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:04:48.507Z"
+doc_updated_at: "2026-12-30T06:06:14.785Z"
 doc_updated_by: "CODER"
 description: "Audit connected confirmation and warning dialogs for pointer and keyboard response, focused answer feedback, icon semantics and compact layout. Repair evidenced differences without new commands."
 sections:
