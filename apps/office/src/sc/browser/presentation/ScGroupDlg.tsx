@@ -1,6 +1,6 @@
 /** @fileoverview Native groupdialog.ui and ungroupdialog.ui presentation. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Original dialog choices and response callbacks. */
@@ -12,6 +12,7 @@ export interface ScGroupDlgProps {
 
 /** Renders the source Include or Deactivate for fieldset with Rows selected. @param props - Original dialog request. @returns Modal. */
 export function ScGroupDlg({ ungroup, onCancel, onSubmit }: ScGroupDlgProps): React.JSX.Element {
+  const { handlers, heldCancel } = useDialogButtonKeys();
   const title = ungroup ? "Ungroup" : "Group";
   const choice = useId(),
     first = useRef<HTMLInputElement>(null);
@@ -39,7 +40,7 @@ export function ScGroupDlg({ ungroup, onCancel, onSubmit }: ScGroupDlgProps): Re
       }
     >
       <form
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         data-office-modal-panel="true"
         className="office-dialog-form w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onSubmit={
@@ -84,7 +85,11 @@ export function ScGroupDlg({ ungroup, onCancel, onSubmit }: ScGroupDlgProps): Re
           <button type="button" className="office-dialog-secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className="office-dialog-primary">
+          <button
+            type="submit"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            data-held={heldCancel === false}
+          >
             OK
           </button>
         </div>

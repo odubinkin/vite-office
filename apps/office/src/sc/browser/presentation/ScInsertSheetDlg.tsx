@@ -111,7 +111,7 @@ export function ScInsertSheetDlg({
     }
   }
 
-  const { handlers } = useDialogButtonKeys();
+  const { handlers, heldCancel } = useDialogButtonKeys();
   return (
     <>
       <form
@@ -293,7 +293,8 @@ export function ScInsertSheetDlg({
           </button>
           <button
             type="submit"
-            className="office-dialog-primary"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            data-held={heldCancel === false}
             disabled={
               fromFile && (pending || !selected.length || selected.length > request.maximum)
             }

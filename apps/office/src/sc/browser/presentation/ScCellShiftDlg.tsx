@@ -1,6 +1,6 @@
 /** @fileoverview Browser radio and spin controls from the native Insert Cells and Delete Cells resources. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { ScDeleteCellDlg } from "../../source/ui/miscdlgs/delcldlg";
 import {
@@ -48,6 +48,7 @@ function ScCellShiftDlg({
   readonly onCancel: () => void;
   readonly onSubmit: (result: ScCellShiftAnswer) => void;
 }): React.JSX.Element {
+  const { handlers, heldCancel } = useDialogButtonKeys();
   const group = useId();
   const focus = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState(model.GetSelection());
@@ -75,7 +76,7 @@ function ScCellShiftDlg({
       }
     >
       <form
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         data-office-modal-panel="true"
         className="office-dialog-form w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onSubmit={
@@ -144,7 +145,11 @@ function ScCellShiftDlg({
           <button type="button" className="office-dialog-secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className="office-dialog-primary">
+          <button
+            type="submit"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            data-held={heldCancel === false}
+          >
             OK
           </button>
         </div>

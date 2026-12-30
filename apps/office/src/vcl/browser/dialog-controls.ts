@@ -149,6 +149,20 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   if (next) focusDialogControl(next);
 }
 
+/** Identifies Enter from a radio choice, regardless of modifiers. @param event - Form key. @returns Whether VCL routes this to the default button. */
+function radioReturn(event: KeyboardEvent<HTMLFormElement>): boolean {
+  return (
+    event.key === "Enter" &&
+    event.target instanceof HTMLInputElement &&
+    event.target.type === "radio"
+  );
+}
+
+/** Finds the enabled default response for radio activation. @param form - Owning dialog form. @returns The available submit button. */
+function defaultResponse(form: HTMLFormElement) {
+  return form.querySelector<HTMLButtonElement>('button[type="submit"]:enabled');
+}
+
 /** Tracks checkbox presses and optionally holds button responses until key release. @param onCancel - Enables response handling for simple confirmation forms. @returns Form handlers and visual button state. */
 export function useDialogButtonKeys(onCancel?: () => void) {
   const [pressed, setPressed] = useState<{ key: string; cancel?: boolean }>();
@@ -157,6 +171,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
     if (event.key === " " && event.target instanceof HTMLInputElement)
       return event.target.type === "checkbox";
     if (event.key === "Escape") return Boolean(pressed || onCancel);
+    if (radioReturn(event)) return true;
     // Forms with editable fields keep their existing submission and cancellation logic.
     return (
       Boolean(onCancel) &&
@@ -174,6 +189,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
         event.stopPropagation();
         if (event.repeat) return;
         const key = event.key;
+        if (radioReturn(event) && !defaultResponse(event.currentTarget)) return;
         if (key === " ") {
           if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
           if (event.target instanceof HTMLInputElement) {
@@ -204,6 +220,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
           (event.key === " " && event.target instanceof HTMLInputElement)
         )
           event.target.click();
+        else if (radioReturn(event)) defaultResponse(event.currentTarget)?.click();
         else event.currentTarget.requestSubmit();
       },
     },

@@ -2066,6 +2066,12 @@ test("Calc sheet name and position follow insertion shortcuts and count changes"
   await page.keyboard.press("Alt+f");
   await expect(dialog.getByRole("listbox")).toBeEnabled();
   await expect(count).toBeDisabled();
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await expect(ok).toBeDisabled();
+  await page.keyboard.down("Enter");
+  await expect(ok).not.toHaveAttribute("data-held", "true");
+  await page.keyboard.up("Enter");
+  await expect(dialog.getByRole("radio", { name: "From file" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("listbox")).toBeFocused();
   await page.keyboard.press("Tab");
@@ -2506,4 +2512,39 @@ test("Calc radio travel skips disabled directions during disjoint cell deletion"
   await expect(choices.nth(3)).toBeChecked({ timeout: 1200 });
   await page.keyboard.press("Escape");
   await expect(grid).toBeFocused();
+});
+
+test("Calc radio response waits for Enter release and Escape disarms the default", /** Confirms one reversible shift from the selected radio. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1\b/ }).click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Enter");
+  const first = grid.getByRole("gridcell", { name: "A1 Keep", exact: true });
+  await first.click();
+  await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Insert Cells/u }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Cells" });
+  await page.keyboard.press("Alt+r");
+  const right = dialog.getByRole("radio", { name: "Shift cells right" });
+  await expect(right).toBeFocused();
+  const ok = dialog.getByRole("button", { name: "OK", exact: true });
+  await page.keyboard.down("Enter");
+  await expect(ok).toHaveAttribute("data-held", "true");
+  await page.keyboard.press("Escape");
+  await expect(ok).not.toHaveAttribute("data-held", "true");
+  await page.keyboard.up("Enter");
+  await expect(right).toBeFocused({ timeout: 1500 });
+  await expect(first).toBeVisible();
+  await page.keyboard.down("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.up("Enter");
+  await expect(grid.getByRole("gridcell", { name: "B1 Keep", exact: true })).toBeVisible({
+    timeout: 2000,
+  });
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("Control+z");
+  await expect(first).toBeVisible();
 });

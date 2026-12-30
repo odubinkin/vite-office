@@ -1,7 +1,7 @@
 /** @fileoverview Browser radio controls and illustrations for the original Calc Merge Cells dialog. */
 import { ArrowRight } from "lucide-react";
 import { useId, useState } from "react";
-import { handleDialogControls, revealDialogOption } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import {
   ScMergeCellsOption,
@@ -35,6 +35,7 @@ interface Props {
 
 /** Shows the original occupied-cell question and three mutually exclusive policies. @param props - Native request and handlers. @returns Dialog. */
 export function ScMergeCellsDialog({ model, onCancel, onSubmit }: Props): React.JSX.Element {
+  const { handlers, heldCancel } = useDialogButtonKeys();
   const [choice, setChoice] = useState(model.initialOption);
   const group = useId(),
     message = useId();
@@ -58,7 +59,7 @@ export function ScMergeCellsDialog({ model, onCancel, onSubmit }: Props): React.
       }
     >
       <form
-        onKeyDownCapture={handleDialogControls}
+        {...handlers}
         data-office-modal-panel="true"
         className="office-dialog-form w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onSubmit={
@@ -121,7 +122,12 @@ export function ScMergeCellsDialog({ model, onCancel, onSubmit }: Props): React.
           <button type="button" className="office-dialog-secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit" className="office-dialog-primary" autoFocus>
+          <button
+            type="submit"
+            className="office-dialog-primary data-[held=true]:brightness-90"
+            data-held={heldCancel === false}
+            autoFocus
+          >
             OK
           </button>
         </div>
