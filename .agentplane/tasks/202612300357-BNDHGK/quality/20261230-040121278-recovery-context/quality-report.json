@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300357-BNDHGK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:01:21.278Z",
+  "verdict": "pass",
+  "summary": "Clip Calc formula reference outlines to the selected portion of merged cells",
+  "evaluated_sha": "90e33da410c6c410b924c93125140384ecd5fbfc",
+  "blueprint_digest": "839df23c70609930bcab46c160ec117f02f6afd3d807a4a83a2468b6974d6d01",
+  "findings": [
+    "Passed 11 targeted Chrome scenarios, 61 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300357-BNDHGK/README.md",
+    "90e33da410c6c410b924c93125140384ecd5fbfc"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
