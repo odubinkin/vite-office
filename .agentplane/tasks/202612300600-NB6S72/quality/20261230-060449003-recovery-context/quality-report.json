@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300600-NB6S72",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T06:04:49.003Z",
+  "verdict": "pass",
+  "summary": "Align Calc paste and validation message icons and focused responses",
+  "evaluated_sha": "21a341ce4185d77ef91baaf1a3e959a2070d95d7",
+  "blueprint_digest": "263c1773e96fb5d9743a9cfb1915a3f11f76b61deed971d7ddf2cc077ed74ca7",
+  "findings": [
+    "Passed 39 targeted Calc tests across runs, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300600-NB6S72/README.md",
+    "21a341ce4185d77ef91baaf1a3e959a2070d95d7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
