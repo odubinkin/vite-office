@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300353-JG1VEC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:56:04.606Z",
+  "verdict": "pass",
+  "summary": "Use Calc Home and End destinations for shifted formula references",
+  "evaluated_sha": "ab07b56cde4a2babccfd463b6a8a3f0568db9286",
+  "blueprint_digest": "e2caa018057ee7eac413afb246755b8766b2b3d3eb70ef762a65f27d2fb0f0ab",
+  "findings": [
+    "Passed 3 targeted Chrome tests, 79 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300353-JG1VEC/README.md",
+    "ab07b56cde4a2babccfd463b6a8a3f0568db9286"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
