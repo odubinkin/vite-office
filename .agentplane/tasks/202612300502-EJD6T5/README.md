@@ -1,10 +1,11 @@
 ---
 id: "202612300502-EJD6T5"
 title: "Align Calc AutoFilter keyboard navigation and submenu focus"
-status: "DOING"
+result_summary: "Restore keyboard travel in Calc AutoFilter submenus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c9765418bab94e865bb7c74721d29e8241b3288a"
   findings:
     - "Passed 29 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "c9765418bab94e865bb7c74721d29e8241b3288a"
+  message: "🐛 EJD6T5 code: Restore keyboard travel in Calc AutoFilter submenus"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc AutoFilter keyboard navigation and focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 29 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 29 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:06:49.668Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 29 targeted Calc tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:05:40.220Z"
+doc_updated_at: "2026-12-30T05:06:49.668Z"
 doc_updated_by: "CODER"
 description: "Compare keyboard movement and focus in existing AutoFilter conditions and colors with pinned Calc. Fix confirmed discrepancies and verify filtered grid arrow travel and popup dismissal."
 sections:
