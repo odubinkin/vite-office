@@ -1,10 +1,11 @@
 ---
 id: "202612300148-QRZRDM"
 title: "Audit Writer viewport stability after edits on later pages"
-status: "DOING"
+result_summary: "Reveal the active end of multi-page Writer search matches"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cac87a57934a55bbffdc893bd1d151a4aee77ea8"
   findings:
     - "Passed 37 targeted Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "cac87a57934a55bbffdc893bd1d151a4aee77ea8"
+  message: "🐛 QRZRDM code: Reveal the active end of multi-page Writer search matches"
 comments:
   -
     author: "CODER"
     body: "Start: Audit Writer edit and focus restoration on later pages."
+  -
+    author: "CODER"
+    body: "Verified: Passed 37 targeted Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 37 targeted Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:53:20.882Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 37 targeted Writer tests, seven Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:52:15.885Z"
+doc_updated_at: "2026-12-30T01:53:20.883Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer editor focus, scrolling and caret restoration on multi-page edits with pinned Writer, fix confirmed jumps and add regression coverage."
 sections:
