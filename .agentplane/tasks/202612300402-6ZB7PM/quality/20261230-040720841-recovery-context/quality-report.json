@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300402-6ZB7PM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:07:20.841Z",
+  "verdict": "pass",
+  "summary": "Track repeated Calc reference drags and mirror inclusive RTL grip pixels",
+  "evaluated_sha": "69de7833cee26041c79d9e4ea485c69e5bde9e26",
+  "blueprint_digest": "1d3c642e33c9a851a6e32dbade8d5cb7a40f46a453963fafcc88906c08da1517",
+  "findings": [
+    "Passed 6 targeted Chrome scenarios, 17 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300402-6ZB7PM/README.md",
+    "69de7833cee26041c79d9e4ea485c69e5bde9e26"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
