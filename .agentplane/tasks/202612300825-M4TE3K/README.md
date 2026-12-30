@@ -1,10 +1,11 @@
 ---
 id: "202612300825-M4TE3K"
 title: "Keep Calc EditEngine line travel across modifier changes"
-status: "DOING"
+result_summary: "Preserve Calc edit cursor coordinates through modifier changes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a7daa35a98a265d237016f3aad4d3ed4895ce825"
   findings:
     - "Passed 33 targeted Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a7daa35a98a265d237016f3aad4d3ed4895ce825"
+  message: "🐛 M4TE3K code: Preserve Calc edit cursor coordinates through modifier changes"
 comments:
   -
     author: "CODER"
     body: "Start: Replay modifier changes during Calc line movement and correct the remembered coordinate against EditEngine."
+  -
+    author: "CODER"
+    body: "Verified: Passed 33 targeted Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 33 targeted Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:30:54.244Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 33 targeted Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:29:14.439Z"
+doc_updated_at: "2026-12-30T08:30:54.247Z"
 doc_updated_by: "CODER"
 description: "Compare VCL and EditEngine preferred coordinates with browser Calc input in the grid, formula bar and vertical text. Verify real command resets after standalone modifier presses."
 sections:
