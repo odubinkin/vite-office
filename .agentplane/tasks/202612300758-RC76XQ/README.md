@@ -1,10 +1,11 @@
 ---
 id: "202612300758-RC76XQ"
 title: "Match Calc dialog response highlighting to keyboard focus"
-status: "DOING"
+result_summary: "Follow focused dialog responses in shared Office action rows"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6ebd85524a1f44f7e20bd945012219e51f3ec5a3"
   findings:
     - "Passed 22 Calc and one Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6ebd85524a1f44f7e20bd945012219e51f3ec5a3"
+  message: "🐛 RC76XQ code: Follow focused dialog responses in shared Office action rows"
 comments:
   -
     author: "CODER"
     body: "Start: Verify focused Calc response colors and align shared action rows with VCL without changing command bindings."
+  -
+    author: "CODER"
+    body: "Verified: Passed 22 Calc and one Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 22 Calc and one Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:09:58.766Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 22 Calc and one Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:03:30.891Z"
+doc_updated_at: "2026-12-30T08:09:58.770Z"
 doc_updated_by: "CODER"
 description: "Audit connected Calc dialog action rows against VCL default button updates, including Delete Contents, and test focus transitions without changing commands."
 sections:
