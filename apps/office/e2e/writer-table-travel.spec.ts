@@ -3512,3 +3512,53 @@ test("Writer retains the merged paragraph row after deleting a selected break", 
   await travel(page, "Control+y", "Master");
   await travel(page, "Tab", "Right1");
 });
+
+test("Writer Go to Page uses physical boundaries and releases responses over a table", /** Checks dialog keys and the actual destination. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { tables } = await openPagedTable(page);
+  await tables.first().getByText("R1C1", { exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Go to Page", exact: true });
+  const input = dialog.getByRole("spinbutton");
+  await page.keyboard.press("Control+g");
+  await expect(input).toHaveValue("1");
+  const last = Number(await input.getAttribute("max"));
+  expect(last).toBeGreaterThan(2);
+  await page.setViewportSize({ width: 360, height: 240 });
+  await expect(dialog.locator("form")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(input).toBeInViewport({ ratio: 1 });
+  await input.press("PageUp");
+  await expect(input).toHaveValue(String(last));
+  await input.press("PageDown");
+  await expect(input).toHaveValue("1");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("2");
+  await page.keyboard.down("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Tab");
+  const cancel = dialog.getByRole("button", { name: "Cancel" });
+  await expect(cancel).toBeFocused();
+  await expect(cancel).toHaveClass(/office-dialog-primary/);
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Alt+c");
+  await expect(dialog).toBeHidden();
+  await page.setViewportSize({ width: 1100, height: 660 });
+  await page.keyboard.press("Control+g");
+  await expect(input).toHaveValue("1");
+  await input.press("PageUp");
+  await input.press("Alt+o");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator(`[data-writer-page="${last}"]`)).toBeInViewport();
+  await page.keyboard.press("Control+g");
+  await expect(input).toHaveValue(String(last));
+  await page.keyboard.down("Escape");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.up("Escape");
+  await expect(dialog).toBeHidden();
+});
