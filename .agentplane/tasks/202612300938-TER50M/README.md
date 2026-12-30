@@ -1,10 +1,11 @@
 ---
 id: "202612300938-TER50M"
 title: "Align Writer and Calc frame selector keyboard interaction"
-status: "DOING"
+result_summary: "Align Writer and Calc border preview markers and cell hit regions"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "97c91da1b973e45f1c6ff6db36e77af604112473"
   findings:
     - "Passed 49 focused tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "97c91da1b973e45f1c6ff6db36e77af604112473"
+  message: "🐛 TER50M code: Align Writer and Calc border preview markers and cell hit regions"
 comments:
   -
     author: "CODER"
     body: "Start: Check frame selector focus, markers and hit regions in Writer and Calc."
+  -
+    author: "CODER"
+    body: "Verified: Passed 49 focused tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 49 focused tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T09:45:21.370Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 49 focused tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T09:44:14.211Z"
+doc_updated_at: "2026-12-30T09:45:21.371Z"
 doc_updated_by: "CODER"
 description: "Check native border preview focus, edge navigation and keyboard edits in existing border dialogs. Correct discrepancies and cover them with targeted tests."
 sections:
