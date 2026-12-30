@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300704-WSHK1Z",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T07:11:05.382Z",
+  "verdict": "pass",
+  "summary": "Restore toolbar overflow mnemonics and document focus",
+  "evaluated_sha": "1440e94dc3a55bf29b08d642d02b3b183f3c8307",
+  "blueprint_digest": "478c9cd28facdab07c3702464223e343e59f4f8d69437aa0f2bed70bab505b2b",
+  "findings": [
+    "Passed 14 shared unit tests, 19 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300704-WSHK1Z/README.md",
+    "1440e94dc3a55bf29b08d642d02b3b183f3c8307"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
