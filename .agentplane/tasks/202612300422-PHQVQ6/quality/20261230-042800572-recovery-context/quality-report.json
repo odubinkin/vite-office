@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300422-PHQVQ6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:28:00.572Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer cursor when formatting mixed table selections",
+  "evaluated_sha": "4781ebfedaeef87adb66c92b0ba12656cf0afa6d",
+  "blueprint_digest": "9e9c50d98761983861cb8cd420442c2b86621d91496e2db6bd33f3d5467d2c77",
+  "findings": [
+    "Passed 11 targeted Chrome scenarios, 38 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300422-PHQVQ6/README.md",
+    "4781ebfedaeef87adb66c92b0ba12656cf0afa6d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
