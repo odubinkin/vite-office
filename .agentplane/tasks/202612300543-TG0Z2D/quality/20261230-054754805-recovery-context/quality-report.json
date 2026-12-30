@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300543-TG0Z2D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T05:47:54.805Z",
+  "verdict": "pass",
+  "summary": "Show native Calc Delete Contents mnemonic letters and accessible descriptions",
+  "evaluated_sha": "b2486ccb96cc3bc67c50bfef320ad8d2e59e69ce",
+  "blueprint_digest": "539a895aa19d0295c29ea2ceaa2d97e29d5f8b8b79970e9fc0683a342454a4f8",
+  "findings": [
+    "Passed all 9 pinned description comparisons, 25 targeted Calc tests, 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300543-TG0Z2D/README.md",
+    "b2486ccb96cc3bc67c50bfef320ad8d2e59e69ce"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
