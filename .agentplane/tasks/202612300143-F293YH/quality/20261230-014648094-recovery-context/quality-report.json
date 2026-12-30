@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300143-F293YH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T01:46:48.094Z",
+  "verdict": "pass",
+  "summary": "Fit Calc data selection lists to the grid and page through visible choices",
+  "evaluated_sha": "1cc86a6d77556a6f2b629e3394afc8d27f9f8221",
+  "blueprint_digest": "e80fff11f6e019fdfde7f81029517bf00e1fc19b55528c835d256bfd4312965a",
+  "findings": [
+    "Passed nine targeted Calc tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300143-F293YH/README.md",
+    "1cc86a6d77556a6f2b629e3394afc8d27f9f8221"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
