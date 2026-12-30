@@ -1,10 +1,10 @@
 ---
 id: "202612300326-52Z47J"
 title: "Align Calc cell validation alert presentation and keyboard responses"
-status: "TODO"
+status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 4
+revision: 5
 origin:
   system: "manual"
 depends_on: []
@@ -23,11 +23,21 @@ verification:
   note: null
   attempts: 0
 commit: null
-comments: []
-events: []
+comments:
+  -
+    author: "CODER"
+    body: "Start: Check Calc validation responses and sheet keyboard behavior in all three alert modes."
+events:
+  -
+    type: "status"
+    at: "2026-12-30T03:27:08.371Z"
+    author: "CODER"
+    from: "TODO"
+    to: "DOING"
+    note: "Start: Check Calc validation responses and sheet keyboard behavior in all three alert modes."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:26:59.572Z"
-doc_updated_by: "PLANNER"
+doc_updated_at: "2026-12-30T03:27:08.371Z"
+doc_updated_by: "CODER"
 description: "Audit Stop, Warning and Information for existing cell validation. Correct confirmed dialog, keyboard and focus mismatches and verify cell results against pinned Calc."
 sections:
   Summary: |-
