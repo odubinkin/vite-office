@@ -45,3 +45,90 @@ test("Calc anchors the validity dropdown to the row bottom and opens on press", 
   await expect(cell).toContainText("Beta");
   await expect(grid).toBeFocused();
 });
+
+for (const bottom of [false, true]) {
+  test(`Calc keeps a long validity dropdown inside the grid at the ${bottom ? "bottom" : "top"} edge`, /** Checks native row limits, page travel and the sheet scroll position. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 720 });
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
+    const anchor = await grid.evaluate(
+      /** Finds the last fully visible column on the requested row. @param element - Worksheet. @param lower - Choose the last row. @returns Anchor id. */ (
+        element,
+        lower,
+      ) => {
+        const frame = element.getBoundingClientRect();
+        const cells = [...element.querySelectorAll<HTMLElement>('[role="gridcell"]')].filter(
+          /** Excludes virtual rows and partly clipped columns. @param node - Candidate. @returns Fully visible. */ (
+            node,
+          ) => {
+            const rect = node.getBoundingClientRect();
+            return (
+              rect.bottom <= frame.bottom - 16 &&
+              rect.right <= frame.right - 16 &&
+              rect.top >= frame.top
+            );
+          },
+        );
+        return (lower ? cells.at(-1) : cells[0])?.id;
+      },
+      bottom,
+    );
+    if (!anchor) throw Error("Missing visible cell");
+    const cell = page.locator("#" + anchor);
+    await cell.click();
+    await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+    await page.getByRole("menuitem", { name: /^Validity/ }).click();
+    const panel = page.getByRole("dialog", { name: "Validity", exact: true });
+    await panel.getByRole("combobox", { name: "Allow", exact: true }).selectOption("literal-list");
+    const entries = Array.from(
+      { length: 30 },
+      /** Supplies unique long choices. @param _ - Unused. @param index - Row. @returns Label. */ (
+        _,
+        index,
+      ) => "Value " + String(index + 1).padStart(2, "0") + " with an extended label",
+    );
+    await panel.getByRole("textbox", { name: "Entries", exact: true }).fill(entries.join("\n"));
+    await panel.getByRole("button", { name: "OK", exact: true }).click();
+    const bounds = await cell.boundingBox(),
+      frame = await grid.boundingBox();
+    if (!bounds || !frame) throw Error("Missing sheet bounds");
+    await page.keyboard.press("Alt+ArrowDown");
+    const list = page.getByRole("listbox", { name: "Selection list values" });
+    await expect(list).toBeFocused({ timeout: 2500 });
+    const rows = list.getByRole("option");
+    await expect(rows).toHaveCount(30);
+    const box = await list.boundingBox(),
+      row = await rows.first().boundingBox();
+    if (!box || !row) throw Error("Missing list geometry");
+    expect(box.x).toBeGreaterThanOrEqual(frame.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    if (bottom) expect(box.y + box.height).toBeLessThanOrEqual(bounds.y);
+    else expect(box.y).toBeGreaterThanOrEqual(bounds.y + bounds.height);
+    expect(box.height).toBe(12 * row.height + 4);
+    await page.keyboard.press("PageDown");
+    await expect(rows.nth(10)).toHaveAttribute("aria-selected", "true", { timeout: 1500 });
+    await page.keyboard.press("PageUp");
+    await expect(rows.first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("End");
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await expect(cell).toBeInViewport();
+    expect(await cell.boundingBox()).toEqual(bounds);
+    if (!bottom) {
+      await page.setViewportSize({ width: 390, height: 420 });
+      await expect(list).toBeInViewport({ ratio: 1 });
+      await expect(rows.last()).toBeInViewport({ ratio: 1 });
+      await expect(rows.last()).toHaveAttribute("aria-selected", "true");
+      await page.keyboard.press("Tab");
+      await expect(list).toBeFocused();
+      await page.keyboard.press("PageUp");
+      await expect(rows.last()).toHaveAttribute("aria-selected", "false");
+      await page.keyboard.press("End");
+    }
+    await page.keyboard.press("Enter");
+    await expect(cell).toContainText("Value 30 with an extended label");
+    await expect(grid).toBeFocused();
+  });
+}

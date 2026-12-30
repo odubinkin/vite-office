@@ -53,6 +53,38 @@ function hintPosition(cell: CellBounds, frame: HTMLElement, hint: HTMLElement) {
   );
 }
 
+/** Fits the native twelve-row ShowFilterMenu request into the grid overlay. @param cell - Anchor in sheet coordinates. @param box - Rendered selection list. @returns Nothing. */
+function positionList(cell: CellBounds, box: HTMLUListElement): void {
+  const frame = box.parentElement;
+  const row = box.firstElementChild;
+  if (!frame || !(row instanceof HTMLElement)) return;
+  const { x, y, width, height } = cell;
+  const limit = Math.min(12, box.childElementCount) * row.offsetHeight + 4;
+  const below = frame.clientHeight - y - height;
+  const above = y;
+  const available = Math.max(above, below);
+  const left = x;
+  const right = frame.clientWidth - x - width;
+  box.style.maxHeight = Math.min(limit, frame.clientHeight) + "px";
+  box.style.minWidth = Math.min(frame.clientWidth, Math.min(300, width) + 4) + "px";
+  const size = box.getBoundingClientRect();
+  // FloatingWindow::ImplCalcPos prefers below, above, then either side.
+  let top = y + height;
+  let start = Math.min(x - 2, x + width + 2 - size.width);
+  if (size.height > below) {
+    if (size.height <= above) top = y - size.height;
+    else if (size.width <= right || size.width <= left) {
+      start = size.width <= right ? x + width : x - size.width;
+      top = y;
+    } else if (available >= row.offsetHeight + 4) {
+      box.style.maxHeight = available + "px";
+      if (above > below) top = 0;
+    }
+  }
+  box.style.insetInlineStart = Math.max(0, Math.min(start, frame.clientWidth - size.width)) + "px";
+  box.style.top = Math.max(0, Math.min(top, frame.clientHeight - box.offsetHeight)) + "px";
+}
+
 /** Paints help and opens the native data selection list for the visible active cell. @param props - Active view and cell bounds. @returns Validation controls. */
 export function ScValidationOverlay({
   data,
@@ -91,15 +123,23 @@ export function ScValidationOverlay({
         element.style.insetInlineStart = `${position.x}px`;
         element.style.top = `${position.y}px`;
       }
-      if (popup) list.current?.focus({ preventScroll: true });
+      if (popup && list.current) {
+        positionList(cell, list.current);
+        list.current.focus({ preventScroll: true });
+      }
     },
     [cell, popup, rtl],
   );
   useLayoutEffect(
-    /** Keeps the keyboard cursor visible in a scrollable list. @returns Nothing. */ () => {
-      list.current?.children[cursor]?.scrollIntoView?.({ block: "nearest" });
+    /** Scrolls only the list so revealing an option never shifts its sheet anchor. @returns Nothing. */ () => {
+      const box = list.current;
+      const row = box?.children[cursor];
+      if (!box || !(row instanceof HTMLElement)) return;
+      const bottom = row.offsetTop + row.offsetHeight;
+      if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
+      else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
     },
-    [popup, cursor],
+    [popup, cursor, cell],
   );
   if (!validation && !popup) return null;
 
@@ -139,6 +179,18 @@ export function ScValidationOverlay({
       case "ArrowUp":
         setSelected({ popup, index: Math.max(cursor - 1, 0) });
         break;
+      case "PageDown":
+      case "PageUp": {
+        if (event.ctrlKey || event.metaKey) break;
+        const box = event.currentTarget;
+        const row = box.children[cursor];
+        if (!(row instanceof HTMLElement) || !row.offsetHeight) break;
+        // SvImpLBox retains two visible rows between pages.
+        const page = Math.max(1, Math.floor((box.clientHeight - 2) / row.offsetHeight) - 2);
+        const index = cursor + (event.key === "PageDown" ? page : -page);
+        setSelected({ popup, index: Math.max(0, Math.min(index, popup.choices.length - 1)) });
+        break;
+      }
       case "Home":
         setSelected({ popup, index: 0 });
         break;
@@ -244,8 +296,7 @@ export function ScValidationOverlay({
           aria-activedescendant={`${id}-${cursor}`}
           tabIndex={0}
           dir={rtl ? "rtl" : "ltr"}
-          className="absolute z-30 max-h-48 min-w-32 overflow-auto rounded border border-slate-300 bg-white py-1 shadow-lg outline-none"
-          style={{ top: cell.y + cell.height, insetInlineStart: `min(${cell.x}px, 100% - 8rem)` }}
+          className="absolute z-30 w-max max-w-full overflow-auto overscroll-contain rounded border border-slate-300 bg-white py-px shadow-lg outline-none"
           onKeyDown={handleKey}
           onBlur={
             /** Closes the list when navigation returns outside. @returns Nothing. */ () =>
