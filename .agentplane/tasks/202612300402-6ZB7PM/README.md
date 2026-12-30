@@ -1,10 +1,11 @@
 ---
 id: "202612300402-6ZB7PM"
 title: "Align Calc formula range finder handles and dragging across merged cells"
-status: "DOING"
+result_summary: "Track repeated Calc reference drags and mirror inclusive RTL grip pixels"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "69de7833cee26041c79d9e4ea485c69e5bde9e26"
   findings:
     - "Passed 6 targeted Chrome scenarios, 17 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "69de7833cee26041c79d9e4ea485c69e5bde9e26"
+  message: "🐛 6ZB7PM code: Track repeated Calc reference drags and mirror inclusive RTL grip pixels"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc range finder gestures and geometry."
+  -
+    author: "CODER"
+    body: "Verified: Passed 6 targeted Chrome scenarios, 17 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 6 targeted Chrome scenarios, 17 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:08:31.555Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 6 targeted Chrome scenarios, 17 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:07:20.320Z"
+doc_updated_at: "2026-12-30T04:08:31.555Z"
 doc_updated_by: "CODER"
 description: "Compare existing range finder painting, hit testing and drag updates with pinned Calc, including merged cells and corner resize. Repair confirmed UI mismatches."
 sections:
