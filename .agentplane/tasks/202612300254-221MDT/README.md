@@ -1,10 +1,11 @@
 ---
 id: "202612300254-221MDT"
 title: "Align toolbar font name keyboard editing with upstream"
-status: "DOING"
+result_summary: "Complete typed font names and select only the suggested suffix"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "81c72d4dda0ef438afabbb68d59cec9df0ca0a5a"
   findings:
     - "Passed 14 Chrome toolbar scenarios, 32 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "81c72d4dda0ef438afabbb68d59cec9df0ca0a5a"
+  message: "🐛 221MDT code: Complete typed font names and select only the suggested suffix"
 comments:
   -
     author: "CODER"
     body: "Start: Check font name typing and keyboard acceptance."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 Chrome toolbar scenarios, 32 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 Chrome toolbar scenarios, 32 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:59:42.073Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 Chrome toolbar scenarios, 32 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:58:48.588Z"
+doc_updated_at: "2026-12-30T02:59:42.073Z"
 doc_updated_by: "CODER"
 description: "Verify typed font names, list travel, confirmation and cancellation in the existing Writer and Calc toolbar against pinned sources. Correct confirmed discrepancies with targeted tests."
 sections:
