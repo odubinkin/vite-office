@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300917-YE64EH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T09:21:55.726Z",
+  "verdict": "pass",
+  "summary": "Clear retired Writer bookmark names and respect list order",
+  "evaluated_sha": "6abbc70245552eec859f9d33143ee0cfd5dedb50",
+  "blueprint_digest": "b9f681e122f5cf5dcd9d7a07079f208a50396447f5aa890cf1316811591d7ab8",
+  "findings": [
+    "Passed 31 targeted Writer tests and 6 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300917-YE64EH/README.md",
+    "6abbc70245552eec859f9d33143ee0cfd5dedb50"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
