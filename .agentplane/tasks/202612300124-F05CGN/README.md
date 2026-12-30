@@ -1,10 +1,11 @@
 ---
 id: "202612300124-F05CGN"
 title: "Audit Calc cursor and selection travel across merged and hidden cells"
-status: "DOING"
+result_summary: "Verify Calc selection travel at hidden sheet boundaries and merged ranges"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2a81581216990d193aa7703bcaf1a9dd936900c9"
   findings:
     - "Passed 83 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "2a81581216990d193aa7703bcaf1a9dd936900c9"
+  message: "🧪 F05CGN code: Verify Calc selection travel at hidden sheet boundaries and merged ranges"
 comments:
   -
     author: "CODER"
     body: "Start: Verify native selection edge movement across hidden runs and correct any lost visible progress."
+  -
+    author: "CODER"
+    body: "Verified: Passed 83 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 83 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:29:28.640Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 83 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:28:59.436Z"
+doc_updated_at: "2026-12-30T01:29:28.640Z"
 doc_updated_by: "CODER"
 description: "Compare existing worksheet arrow and selection navigation with pinned ScTabView. Reproduce and correct discrepancies in cell travel, checking keyboard outcomes in Calc."
 sections:
