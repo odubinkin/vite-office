@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc string input dialog and sheet-name warning. */
+import { ScWarningDlg } from "./ScWarningDlg";
 import { useLayoutEffect, useRef, useState } from "react";
 import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
@@ -101,40 +102,5 @@ export function ScInvalidSheetNameWarning({
 }: {
   readonly onDismiss: () => void;
 }): React.JSX.Element {
-  return (
-    <form
-      onKeyDownCapture={handleDialogControls}
-      onSubmit={
-        /** Accepts only the warning, leaving the underlying draft open. @param event - Warning response. @returns Nothing. */
-        (event) => {
-          event.preventDefault();
-          onDismiss();
-        }
-      }
-      className="office-dialog-panel fixed left-1/2 top-1/3 z-[62] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
-      role="alertdialog"
-      aria-label="Invalid sheet name."
-      aria-modal="true"
-      data-office-modal-panel="true"
-      onKeyDown={
-        /** Dismisses only the warning on Escape. @param event - Warning key. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            onDismiss();
-          }
-        }
-      }
-    >
-      <DialogHeader title="Invalid sheet name." onClose={onDismiss} />
-      <p className="office-dialog-content whitespace-pre-wrap text-sm">{invalidName}</p>
-      <div className="office-dialog-actions">
-        <button type="submit" autoFocus className="office-dialog-primary">
-          OK
-        </button>
-      </div>
-    </form>
-  );
+  return <ScWarningDlg title="Invalid sheet name." message={invalidName} onDismiss={onDismiss} />;
 }

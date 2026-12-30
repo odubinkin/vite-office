@@ -1,4 +1,5 @@
 /** @fileoverview Modeless Calc Define Database Range controls and reference field. */
+import { ScWarningDlg } from "../ScWarningDlg";
 import {
   useId,
   useImperativeHandle,
@@ -54,16 +55,22 @@ export function ScDbNameDlg({
   const [invalid, setInvalid] = useState<ReturnType<Model["Add"]>>();
   const name = useRef<HTMLInputElement>(null);
   const assignment = useRef<HTMLInputElement>(null);
+  const correction = useRef<HTMLInputElement | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   useLayoutEffect(
-    /** Returns to Delete on cancellation and Name after removing the definition. @returns Nothing. */
+    /** Restores selection after warnings or returns to the deletion opener. @returns Nothing. */
     () => {
-      if (!confirm) {
+      if (confirm || invalid) return;
+      if (correction.current) {
+        correction.current.focus();
+        correction.current.select();
+        correction.current = null;
+      } else {
         if (opener.current && !opener.current.disabled) opener.current.focus();
         else name.current?.focus();
       }
     },
-    [confirm],
+    [confirm, invalid],
   );
   const list = useId();
   const anchor = useRef<
@@ -117,17 +124,14 @@ export function ScDbNameDlg({
     setInvalid(error);
     onReference(undefined);
     redraw();
-    if (error) {
-      const field = error === "name" ? name.current : assignment.current;
-      field?.focus();
-      field?.select();
-    } else if (close) onAccept();
+    if (error) return;
+    if (close) onAccept();
     else name.current?.focus();
   }
 
   const editor = (
     <form
-      inert={confirm}
+      inert={confirm || !!invalid}
       role="dialog"
       aria-label="Define Database Range"
       className="office-dialog-panel fixed right-4 top-24 z-50 max-h-[calc(100dvh-7rem)] w-[28rem] max-w-[calc(100vw-2rem)] overflow-auto"
@@ -136,7 +140,7 @@ export function ScDbNameDlg({
           event,
         ) => {
           event.preventDefault();
-          if (!collapsed && !confirm) add(true);
+          if (!collapsed && !confirm && !invalid) add(true);
         }
       }
       onKeyDown={
@@ -167,7 +171,6 @@ export function ScDbNameDlg({
                   event,
                 ) => {
                   model.SetName(event.currentTarget.value);
-                  setInvalid(undefined);
                   onReference(undefined);
                   redraw();
                 }
@@ -203,7 +206,6 @@ export function ScDbNameDlg({
                   event,
                 ) => {
                   model.SetAssignment(event.currentTarget.value);
-                  setInvalid(undefined);
                   onReference(undefined);
                   redraw();
                 }
@@ -270,9 +272,6 @@ export function ScDbNameDlg({
                 <div>Operations:{selected ? " " + selected.GetOperations() : ""}</div>
               </fieldset>
             </details>
-            {invalid && (
-              <p role="alert">{invalid === "name" ? "Invalid name." : "Invalid range"}</p>
-            )}
           </>
         )}
       </div>
@@ -294,6 +293,18 @@ export function ScDbNameDlg({
   return (
     <>
       {editor}
+      {invalid && (
+        <ScWarningDlg
+          title="Define Database Range"
+          message={invalid === "name" ? "Invalid name." : "Invalid range"}
+          onDismiss={
+            /** Selects the rejected text once the underlying form becomes interactive. @returns Nothing. */ () => {
+              correction.current = invalid === "name" ? name.current : assignment.current;
+              setInvalid(undefined);
+            }
+          }
+        />
+      )}
       {confirm && (
         <ScSheetQuestionDlg
           title="Delete Database Range"

@@ -1,4 +1,5 @@
 /** @fileoverview Native HTML presentation of Calc's source label range reference dialog. */
+import { ScInvalidSheetNameWarning } from "../ScRenameSheetDlg";
 import { ScSheetQuestionDlg } from "../ScSheetQuestionDlg";
 import { ScReferenceRow } from "../ScReferenceRow";
 import {
@@ -54,12 +55,12 @@ export function ScColRowNameRangesDlg({
   useLayoutEffect(
     /** Waits for the inert editor to become interactive before restoring keyboard ownership. @returns Nothing. */
     () => {
-      if (!confirm) {
+      if (!confirm && !invalid) {
         restoreFocus.current?.focus();
         restoreFocus.current = null;
       }
     },
-    [confirm],
+    [confirm, invalid],
   );
   const listRef = useRef<HTMLSelectElement>(null);
   useLayoutEffect(
@@ -129,7 +130,7 @@ export function ScColRowNameRangesDlg({
 
   const editor = (
     <form
-      inert={confirm}
+      inert={confirm || !!invalid}
       role="dialog"
       aria-label="Define Label Range"
       className="office-dialog-panel fixed right-4 top-24 z-50 w-[32rem]"
@@ -147,8 +148,7 @@ export function ScColRowNameRangesDlg({
         ) => {
           if (event.key !== "Escape") return;
           event.stopPropagation();
-          if (invalid) setInvalid(undefined);
-          else if (collapsed) setCollapsed(undefined);
+          if (collapsed) setCollapsed(undefined);
           else onCancel();
         }
       }
@@ -276,29 +276,6 @@ export function ScColRowNameRangesDlg({
             )}
           </fieldset>
         )}
-        {invalid && (
-          <div
-            role="alertdialog"
-            aria-label="Invalid range"
-            className="rounded-lg border border-slate-200 bg-white p-3"
-          >
-            <p>Invalid range.</p>
-            <button
-              autoFocus
-              type="button"
-              className="office-dialog-secondary"
-              onClick={
-                /** Activates the "OK" control. @returns Nothing. */ () => {
-                  if (invalid.accept) onAccept();
-                  else refs.current[invalid.field]?.focus();
-                  setInvalid(undefined);
-                }
-              }
-            >
-              OK
-            </button>
-          </div>
-        )}
       </div>
       {!collapsed && (
         <div className="office-dialog-actions">
@@ -334,6 +311,17 @@ export function ScColRowNameRangesDlg({
   return (
     <>
       {editor}
+      {invalid && (
+        <ScInvalidSheetNameWarning
+          onDismiss={
+            /** Native OkBtnHdl continues after the Add warning and commits only valid pairs. @returns Nothing. */ () => {
+              if (invalid.accept) onAccept();
+              else restoreFocus.current = refs.current[invalid.field] ?? null;
+              setInvalid(undefined);
+            }
+          }
+        />
+      )}
       {confirm && (
         <ScSheetQuestionDlg
           title="Delete label range"

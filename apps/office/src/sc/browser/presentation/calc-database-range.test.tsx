@@ -245,7 +245,9 @@ it("picks a range in the modeless dialog and rejects invalid input without commi
   dataCommand("Define Range…");
   enter("C3");
   await respond();
-  expect(define().getByRole("alert")).toHaveTextContent("Invalid name.");
+  const warning = screen.getByRole("alertdialog", { description: "Invalid name." });
+  fireEvent.click(within(warning).getByRole("button", { name: "OK" }));
+  expect(define().getByRole("combobox", { name: "Name" })).toHaveFocus();
   enter("Items");
   const target = screen.getByRole("gridcell", { name: /^B2(?: |$)/u });
   fireEvent.pointerDown(target, { pointerId: 1, button: 0 });

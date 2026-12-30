@@ -291,16 +291,34 @@ test("Calc name dialogs keep actions visible and preserve grid picking", /** Exe
     }
     if (title === "Define Label Range") {
       await page.setViewportSize({ width: 640, height: 360 });
-      await panel.getByRole("textbox", { name: "Range", exact: true }).fill("A1:C1");
+      const labelRange = panel.getByRole("textbox", { name: "Range", exact: true });
+      await labelRange.fill("D1:F1");
+      await panel.getByRole("button", { name: "Add", exact: true }).click();
+      await labelRange.fill("A1:C1");
       await panel.getByRole("textbox", { name: "For data range" }).fill("???");
       await panel.getByRole("button", { name: "OK", exact: true }).click();
-      const warning = panel.getByRole("alertdialog", { name: "Invalid range" });
+      const warning = page.getByRole("alertdialog", { name: "Invalid sheet name." });
+      await expect(warning).toHaveAttribute("aria-modal", "true", { timeout: 1800 });
+      await expect(panel).toHaveJSProperty("inert", true);
+      await checkPanel(warning);
       await expect(warning.getByRole("button", { name: "OK" })).toBeInViewport({
         ratio: 1,
         timeout: 2000,
       });
       await page.keyboard.press("Escape");
       await expect(warning).toBeHidden();
+      await expect(panel).toBeHidden({ timeout: 1800 });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Named Ranges and Expressions" }).click();
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+      const entries = panel
+        .getByRole("listbox", { name: "Label ranges" })
+        .locator("option:enabled");
+      await expect(entries).toHaveCount(1, { timeout: 2000 });
+      await expect(entries).toContainText("$D$1:$F$1");
+      await panel.getByRole("button", { name: "Cancel", exact: true }).click();
+      continue;
     }
     if (title === "Paste Names") {
       await panel.getByRole("button", { name: "Paste", exact: true }).click();
@@ -3229,3 +3247,38 @@ for (const labels of [false, true]) {
     },
   );
 }
+
+test("Calc invalid database definitions return to the selected input after the modal warning", /** Exercises both native error paths. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Define Range…", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "Define Database Range" });
+  const name = editor.getByRole("combobox", { name: "Name", exact: true });
+  const range = editor.getByRole("textbox", { name: "Range", exact: true });
+  await name.fill("C3");
+  for (const [field, text, message, key] of [
+    [name, "C3", "Invalid name.", "Escape"],
+    [range, "???", "Invalid range", "Enter"],
+  ] as const) {
+    await field.fill(text);
+    await editor.getByRole("button", { name: "OK", exact: true }).click();
+    const warning = page.getByRole("alertdialog", { name: "Define Database Range" });
+    await expect(warning).toHaveAccessibleDescription(message, { timeout: 1800 });
+    await expect(editor).toHaveJSProperty("inert", true);
+    await page.setViewportSize({ width: 320, height: 360 });
+    await checkPanel(warning);
+    await expect(warning.getByRole("button", { name: "OK" })).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(field).toBeFocused({ timeout: 1800 });
+    await expect(field).toHaveValue(text);
+    await expect(field).toHaveJSProperty("selectionStart", 0);
+    await expect(field).toHaveJSProperty("selectionEnd", text.length);
+    await page.keyboard.insertText(field === name ? "Inventory" : "A1:B3");
+  }
+  await expect(name).toHaveValue("Inventory");
+  await expect(range).toHaveValue("A1:B3");
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(editor).toBeHidden();
+});
