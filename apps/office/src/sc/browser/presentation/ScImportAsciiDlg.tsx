@@ -24,6 +24,7 @@ import {
   SC_COL_ENGLISH,
 } from "../../source/ui/dbgui/asciiopt";
 import { ReadCsvLine, ScImportExport } from "../../source/ui/docshell/impex";
+import type { CsvColumn } from "./csv-splits";
 import { ScCsvRuler } from "./ScCsvRuler";
 import type {
   PasteTextRequest,
@@ -245,6 +246,21 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
     ),
   );
   const type = selectedTypes.size === 1 ? selectedTypes.values().next().value : "";
+
+  /** Commits the ruler and both preview state projections together. @param columns - Column states after the edit. @returns Nothing. */
+  function applyColumns(columns: readonly CsvColumn[]) {
+    const nextSplits: number[] = [];
+    const nextTypes = new Map<number, number>();
+    const nextSelection = new Set<number>();
+    for (const [index, column] of columns.entries()) {
+      if (index > 0) nextSplits.push(column.start);
+      nextTypes.set(column.start, column.type);
+      if (column.selected) nextSelection.add(index + 1);
+    }
+    setSplits(nextSplits);
+    setFixedTypes(nextTypes);
+    preview.replaceSelection(nextSelection);
+  }
 
   /** Applies one native option to an independent dialog draft. @param next - Changed options. @returns Nothing. */
   function update(next: Partial<ScAsciiOptions>): void {
@@ -601,7 +617,20 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
             </select>
           </label>
           <div className="max-h-32 overflow-auto">
-            {fixed && <ScCsvRuler width={rulerWidth} splits={splits} onChange={setSplits} />}
+            {fixed && (
+              <ScCsvRuler
+                width={rulerWidth}
+                columns={fixedStarts.map(
+                  /** Projects the complete column state for split edits. @param start - Visual offset. @param index - Column index. @returns Ruler column. */
+                  (start, index) => ({
+                    start,
+                    type: fixedTypes.get(start) ?? SC_COL_STANDARD,
+                    selected: preview.selected.has(index + 1),
+                  }),
+                )}
+                onChange={applyColumns}
+              />
+            )}
             <table
               aria-label="Import preview"
               {...preview.handlers}

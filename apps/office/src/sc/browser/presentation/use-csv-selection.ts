@@ -101,6 +101,7 @@ export function useCsvSelection(
   return {
     current,
     selected,
+    replaceSelection: setSelection,
     reset,
     handlers: {
       onKeyDown,

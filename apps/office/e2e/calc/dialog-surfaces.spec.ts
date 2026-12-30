@@ -2940,3 +2940,61 @@ test("Calc text import preview assigns types to ranges and disjoint columns", /*
   await page.keyboard.press("Control+z");
   await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
 });
+
+test("Calc fixed ruler keeps column formats and selection during split edits", /** Checks type inheritance, crossing, keyboard moves and the pasted data. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await grid.evaluate(
+    /** Sends two local fixed-width records. @param el - Grid. @returns Nothing. */ (el) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", "120034\n560078");
+      el.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+      );
+    },
+  );
+  const dialog = page.getByRole("dialog", { name: "Text Import" });
+  await dialog.getByRole("radio", { name: "Fixed width" }).click({ timeout: 3000 });
+  const ruler = dialog.getByRole("button", { name: "Fixed width ruler" });
+  const table = dialog.getByRole("table", { name: "Import preview" });
+  const headers = table.getByRole("button");
+  await ruler.press("Insert");
+  await headers.nth(1).click();
+  await page.keyboard.press("Control+2");
+  await ruler.press("Control+Shift+ArrowRight");
+  await expect(headers).toHaveText(["Standard", "Text"], { timeout: 1500 });
+  await expect(headers.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await ruler.press("ArrowRight");
+  await ruler.press("Insert");
+  await expect(headers).toHaveText(["Standard", "Text", "Text"]);
+  await ruler.press("Control+Home");
+  await expect(ruler).toHaveAttribute("aria-description", "Column 2");
+  await ruler.press("Control+Shift+ArrowRight");
+  await expect(ruler).toHaveAttribute("aria-description", "Column 4");
+  await expect(headers).toHaveText(["Standard", "Text", "Text"]);
+  await ruler.press("Shift+Delete");
+  await expect(headers).toHaveText(["Standard"]);
+  await ruler.press("Home");
+  await ruler.press("Insert");
+  await expect(headers).toHaveText(["Standard", "Standard"]);
+  await headers.nth(1).click();
+  await page.keyboard.press("Control+2");
+  await ruler.scrollIntoViewIfNeeded();
+  const box = await ruler.boundingBox();
+  if (!box) throw new Error("Fixed ruler is not visible");
+  await page.mouse.move(box.x + box.width / 6, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect(ruler).toHaveAttribute("aria-description", "Column 2");
+  await expect(headers).toHaveText(["Standard", "Text"]);
+  await expect(headers.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  for (const name of ["A1 12", "B1 0034", "A2 56", "B2 0078"])
+    await expect(grid.getByRole("gridcell", { name, exact: true })).toBeVisible({ timeout: 2000 });
+  await page.keyboard.press("Control+z");
+  await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
+});

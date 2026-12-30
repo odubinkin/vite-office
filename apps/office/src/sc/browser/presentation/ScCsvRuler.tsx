@@ -1,9 +1,12 @@
 /** @fileoverview Native web ruler for the Calc fixed-width import preview. */
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { insertSplit, removeSplit, moveSplit, type CsvColumn } from "./csv-splits";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 /** One fixed-width split drag, with the initial state for toggling or cancellation. */
 interface SplitDrag {
-  readonly original: readonly number[];
+  readonly original: readonly CsvColumn[];
+  live: readonly CsvColumn[];
+  current: number;
   readonly start: number;
   moved: boolean;
 }
@@ -11,25 +14,42 @@ interface SplitDrag {
 /** Native visual-column ruler for the fixed-width preview. @param props - Visual width, split positions and their update port. @returns Ruler. */
 export function ScCsvRuler({
   width,
-  splits,
+  columns,
   onChange,
 }: {
   readonly width: number;
-  readonly splits: readonly number[];
-  readonly onChange: (splits: readonly number[]) => void;
+  readonly columns: readonly CsvColumn[];
+  readonly onChange: (columns: readonly CsvColumn[]) => void;
 }): React.JSX.Element {
   const [position, setPosition] = useState(1);
   const drag = useRef<SplitDrag | null>(null);
   const end = Math.max(1, width - 1);
   const current = Math.min(position, end);
 
-  /** Inserts one valid position in the same order as the source ruler. @param positions - Existing positions. @param next - New split. @returns Updated positions. */
-  function insert(positions: readonly number[], next: number): readonly number[] {
-    return [...new Set([...positions, next])].sort(
-      /** Orders values numerically in ascending order. @param left - First value. @param right - Second value. @returns Numeric comparison. */ (
-        left,
-        right,
-      ) => left - right,
+  const caret = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(
+    /** Keep the ruler cursor visible without moving the worksheet or dialog. @returns Nothing. */
+    () => {
+      const marker = caret.current;
+      const pane = marker?.parentElement?.parentElement;
+      if (!marker || !pane || marker.parentElement !== document.activeElement) return;
+      const bounds = marker.getBoundingClientRect();
+      const view = pane.getBoundingClientRect();
+      if (bounds.left < view.left) pane.scrollLeft += bounds.left - view.left;
+      else if (bounds.right > view.right) pane.scrollLeft += bounds.right - view.right;
+    },
+    [current],
+  );
+
+  const splits = columns.slice(1).map(
+    /** Reads a movable boundary. @param column - Preview field. @returns Visual offset. */
+    (column) => column.start,
+  );
+
+  /** Toggles only the current boundary. @returns Nothing. */
+  function toggle() {
+    onChange(
+      splits.includes(current) ? removeSplit(columns, current) : insertSplit(columns, current),
     );
   }
 
@@ -42,52 +62,54 @@ export function ScCsvRuler({
 
   /** Routes the source ruler's keyboard movement and split commands. @param event - Ruler key event. @returns Nothing. */
   function keyDown(event: KeyboardEvent<HTMLButtonElement>): void {
-    const { key, shiftKey, ctrlKey, metaKey } = event;
+    const { key, shiftKey, ctrlKey, metaKey, altKey } = event;
     const primary = ctrlKey || metaKey;
-    const direction = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
-    if (direction) {
-      let next = Math.max(1, Math.min(end, current + direction));
-      if (primary && !shiftKey) {
-        next =
-          direction < 0
-            ? (splits
-                .filter(
-                  /** Checks whether `split` is less than `current`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                    split,
-                  ) => split < current,
-                )
-                .at(-1) ?? 1)
-            : (splits.find(
-                /** Checks whether `split` is greater than `current`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                  split,
-                ) => split > current,
-              ) ?? end);
-      } else if (primary && shiftKey && splits.includes(current))
-        onChange(
-          insert(
-            splits.filter(
-              /** Checks whether `split` differs from `current`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                split,
-              ) => split !== current,
-            ),
-            next,
-          ),
-        );
-      setPosition(next);
-    } else if (key === "Home" || key === "End") setPosition(key === "Home" ? 1 : end);
-    else if (key === "Insert") onChange(insert(splits, current));
-    else if (key === "Delete")
-      onChange(
-        shiftKey
-          ? []
-          : splits.filter(
-              /** Checks whether `split` differs from `current`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                split,
-              ) => split !== current,
-            ),
-      );
-    else return;
+    const step =
+      key === "ArrowLeft" || key === "Home" ? -1 : key === "ArrowRight" || key === "End" ? 1 : 0;
+    const edge = key === "Home" || key === "End";
+    if (
+      !step &&
+      !["Insert", "Delete", " ", "ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)
+    )
+      return;
     event.preventDefault();
+    event.stopPropagation();
+    if (altKey || event.nativeEvent.isComposing) return;
+    if (step) {
+      const limit = step < 0 ? 1 : end;
+      if (primary && shiftKey) {
+        if (!splits.includes(current)) return;
+        const occupied = new Set(splits);
+        const delta = edge ? -step : step;
+        let next = edge ? limit : current + delta;
+        while (occupied.has(next) && next !== current) next += delta;
+        if (next >= 1 && next <= end && next !== current) {
+          onChange(moveSplit(columns, current, next));
+          setPosition(next);
+        }
+      } else if (primary) {
+        const ordered = step < 0 ? [...splits].reverse() : splits;
+        const next = edge
+          ? ordered.at(-1)
+          : ordered.find(
+              /** Finds the next boundary in the travel direction. @param split - Candidate offset. @returns Whether it is ahead. */
+              (split) => (split - current) * step > 0,
+            );
+        if (next !== undefined) setPosition(next);
+      } else if (!shiftKey) setPosition(edge ? limit : Math.max(1, Math.min(end, current + step)));
+    } else if (!primary && shiftKey && key === "Delete") onChange(columns.slice(0, 1));
+    else if (!primary && !shiftKey) {
+      if (key === "Insert") onChange(insertSplit(columns, current));
+      else if (key === "Delete") onChange(removeSplit(columns, current));
+      else if (key === " ") toggle();
+      else {
+        const body = event.currentTarget.parentElement;
+        if (!body) return;
+        const row = body.querySelector("tbody tr")?.getBoundingClientRect().height ?? 0;
+        const distance = key.startsWith("Page") ? Math.max(row, body.clientHeight - row) : row;
+        body.scrollTop += key.endsWith("Up") ? -distance : distance;
+      }
+    }
   }
 
   return (
@@ -97,7 +119,7 @@ export function ScCsvRuler({
       aria-description={`Column ${current}`}
       aria-pressed={splits.includes(current)}
       disabled={width < 2}
-      className="relative block h-6 border-b border-slate-400 bg-slate-100 text-left font-mono focus-visible:outline-sky-600"
+      className="sticky top-0 z-10 block h-6 border-b border-slate-400 bg-slate-100 text-left font-mono focus-visible:outline-sky-600"
       style={{
         width: `${width}ch`,
         backgroundImage:
@@ -108,62 +130,50 @@ export function ScCsvRuler({
         /** Activates the "Fixed width ruler" control. @param event - Browser event. @returns Nothing. */ (
           event,
         ) => {
-          if (event.detail !== 0) return;
-          onChange(
-            splits.includes(current)
-              ? splits.filter(
-                  /** Checks whether `split` differs from `current`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                    split,
-                  ) => split !== current,
-                )
-              : insert(splits, current),
-          );
+          if (event.detail === 0) toggle();
         }
       }
       onPointerDown={
         /** Starts pointer interaction on the "Fixed width ruler" control. @param event - Browser event. @returns Nothing. */ (
           event,
         ) => {
-          if (event.button !== 0) return;
+          if (event.button !== 0 || !event.isPrimary) return;
           const start = pointerPosition(event);
-          drag.current = { original: splits, start, moved: false };
+          const live = insertSplit(columns, start);
+          drag.current = { original: columns, live, start, current: start, moved: false };
           event.currentTarget.setPointerCapture(event.pointerId);
           setPosition(start);
-          onChange(insert(splits, start));
+          onChange(live);
         }
       }
       onPointerMove={
-        /** Updates the pointer interaction on the "Fixed width ruler" control. @param event - Browser event. @returns Nothing. */ (
-          event,
-        ) => {
+        /** Keeps a preexisting split when dragging across it. @param event - Pointer move. @returns Nothing. */
+        (event) => {
           const tracking = drag.current;
           if (!tracking) return;
           const next = pointerPosition(event);
-          if (next !== tracking.start) tracking.moved = true;
+          if (next === tracking.current) return;
+          const pinned =
+            tracking.current !== tracking.start &&
+            tracking.original.some(
+              /** Checks for an existing boundary at the previous location. @param column - Original column. @returns Whether it was already present. */
+              (column) => column.start === tracking.current,
+            );
+          tracking.live = pinned
+            ? insertSplit(tracking.live, next)
+            : moveSplit(tracking.live, tracking.current, next);
+          tracking.current = next;
+          tracking.moved = true;
           setPosition(next);
-          onChange(
-            insert(
-              tracking.original.filter(
-                /** Checks whether `split` differs from `tracking.start`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                  split,
-                ) => split !== tracking.start,
-              ),
-              next,
-            ),
-          );
+          onChange(tracking.live);
         }
       }
       onPointerUp={
-        /** Finishes the pointer interaction on the "Fixed width ruler" control. @returns Nothing. */ () => {
+        /** A click without travel toggles an existing split. @returns Nothing. */
+        () => {
           const tracking = drag.current;
-          if (tracking && !tracking.moved && tracking.original.includes(tracking.start))
-            onChange(
-              tracking.original.filter(
-                /** Checks whether `split` differs from `tracking.start`. @param split - Candidate entry. @returns Whether the condition holds. */ (
-                  split,
-                ) => split !== tracking.start,
-              ),
-            );
+          if (tracking && !tracking.moved && tracking.live === tracking.original)
+            onChange(removeSplit(tracking.original, tracking.start));
           drag.current = null;
         }
       }
@@ -188,6 +198,7 @@ export function ScCsvRuler({
       )}
       <span
         aria-hidden="true"
+        ref={caret}
         className="absolute bottom-0 h-2 w-1 bg-slate-700"
         style={{ left: `${current}ch` }}
       />
