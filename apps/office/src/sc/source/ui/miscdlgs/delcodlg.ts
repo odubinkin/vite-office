@@ -3,13 +3,56 @@ import { InsertDeleteFlags as F } from "../../../inc/global";
 
 /** The original checkbox group from deletecontents.ui. */
 export const deleteContentsChecks = [
-  { id: "text", mnemonic: "T", label: "Text", flag: F.STRING },
-  { id: "numbers", mnemonic: "N", label: "Numbers", flag: F.VALUE },
-  { id: "datetime", mnemonic: "D", label: "Date & time", flag: F.DATETIME },
-  { id: "formulas", mnemonic: "F", label: "Formulas", flag: F.FORMULA },
-  { id: "comments", mnemonic: "C", label: "Comments", flag: F.NOTE },
-  { id: "formats", mnemonic: "M", label: "Formats", flag: F.ATTRIB },
-  { id: "objects", mnemonic: "O", label: "Objects", flag: F.OBJECTS },
+  {
+    id: "text",
+    description: "Deletes text only. Formats, formulas, numbers and dates are not affected.",
+    mnemonic: "T",
+    label: "Text",
+    flag: F.STRING,
+  },
+  {
+    id: "numbers",
+    description: "Deletes numbers only. Formats and formulas remain unchanged.",
+    mnemonic: "N",
+    label: "Numbers",
+    flag: F.VALUE,
+  },
+  {
+    id: "datetime",
+    description:
+      "Deletes date and time values. Formats, text, numbers and formulas remain unchanged.",
+    mnemonic: "D",
+    label: "Date & time",
+    flag: F.DATETIME,
+  },
+  {
+    id: "formulas",
+    description: "Deletes formulas. Text, numbers, formats, dates and times remain unchanged.",
+    mnemonic: "F",
+    label: "Formulas",
+    flag: F.FORMULA,
+  },
+  {
+    id: "comments",
+    description: "Deletes comments added to cells. All other elements remain unchanged.",
+    mnemonic: "C",
+    label: "Comments",
+    flag: F.NOTE,
+  },
+  {
+    id: "formats",
+    description: "Deletes format attributes applied to cells. All cell content remains unchanged.",
+    mnemonic: "M",
+    label: "Formats",
+    flag: F.ATTRIB,
+  },
+  {
+    id: "objects",
+    description: "Deletes objects. All cell content remains unchanged.",
+    mnemonic: "O",
+    label: "Objects",
+    flag: F.OBJECTS,
+  },
 ] as const;
 
 /** Independent master and individual choices retained by the original dialog. */

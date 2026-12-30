@@ -677,6 +677,49 @@ test("Calc paste confirmation keeps its warning and buttons reachable", /** Chec
   await expect(cell).toBeVisible();
 });
 
+test("Calc delete contents exposes category descriptions and shows shortcut letters while Alt is held", /** Checks the native access keys without moving the checkbox labels. @param fixtures - Browser fixtures. @param fixtures.page - Calc workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("grid").press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  await expect(dialog).toHaveAccessibleDescription(
+    "Specifies the contents to be deleted from the active cell or from a selected cell range.",
+    { timeout: 2000 },
+  );
+  const formats = dialog.getByRole("checkbox", { name: "Formats", exact: true });
+  await expect(formats).toHaveAccessibleDescription(
+    "Deletes format attributes applied to cells. All cell content remains unchanged.",
+  );
+  const labels = dialog.locator("fieldset label");
+  const cues = labels.locator("u");
+  const geometry =
+    /** Captures the option positions before and after modifier changes. @returns Row rectangles. */ () =>
+      labels.evaluateAll(
+        /** Reads the entire label rectangle. @param rows - Labels. @returns Positions. */ (rows) =>
+          rows.map(
+            /** Reads one label. @param row - Label. @returns Rectangle. */ (row) =>
+              row.getBoundingClientRect().toJSON(),
+          ),
+      );
+  const before = await geometry();
+  await expect(cues).toHaveCount(0);
+  await page.keyboard.down("Alt");
+  await expect(cues).toHaveText(["a", "T", "N", "D", "F", "C", "m", "O"]);
+  await expect(cues.first()).toHaveCSS("text-decoration-line", "underline");
+  expect(await geometry()).toEqual(before);
+  await page.keyboard.press("m");
+  await expect(formats).toBeFocused();
+  await expect(formats).toBeChecked();
+  await page.keyboard.press("a");
+  await expect(formats).toBeDisabled();
+  await expect(cues).toHaveCount(8);
+  await page.keyboard.up("Alt");
+  await expect(cues).toHaveCount(0);
+  await expect(dialog.locator("input[type=checkbox][aria-description]")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+});
+
 test("Calc delete contents keeps keyboard focus and applies only accepted choices", /** Exercises VCL keyboard navigation and checkbox mnemonics from the sheet. @param fixtures - Browser page. @returns Completion. */ async ({
   page,
 }) => {
