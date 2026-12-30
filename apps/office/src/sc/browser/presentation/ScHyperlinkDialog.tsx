@@ -33,6 +33,7 @@ export function ScHyperlinkDialog({
   const [initialPath, initialMark] = documentLink ? initial.url.split(/#(.*)/su) : [];
   const {
     activeTab: page,
+    orientation,
     setActiveTab: setPage,
     list,
     panel,
@@ -40,20 +41,9 @@ export function ScHyperlinkDialog({
     onKeyDownCapture,
   } = useDialogTabs<Page>(isMail ? "Mail" : documentLink ? "Document" : "Internet", false);
   const destinationInput = useRef<HTMLInputElement>(null);
-  const [vertical, setVertical] = useState(false);
   useLayoutEffect(
-    /** HyperlinkDialog::Activate focuses the destination only on opening. @returns Media listener cleanup. */ () => {
+    /** HyperlinkDialog::Activate focuses the destination only on opening. @returns Nothing. */ () => {
       destinationInput.current?.focus();
-      const wide = window.matchMedia?.("(min-width: 40rem)");
-      if (!wide) return;
-      /** Follow the shared dialog tab layout. @returns Nothing. */
-      function updateOrientation(): void {
-        setVertical(wide.matches);
-      }
-      updateOrientation();
-      wide.addEventListener("change", updateOrientation);
-      return /** Detaches the orientation listener. @returns Nothing. */ () =>
-        wide.removeEventListener("change", updateOrientation);
     },
     [],
   );
@@ -143,7 +133,7 @@ export function ScHyperlinkDialog({
           <div
             ref={list}
             role="tablist"
-            aria-orientation={vertical ? "vertical" : "horizontal"}
+            aria-orientation={orientation}
             data-dialog-cursor=""
             className="office-dialog-tablist flex shrink-0 border-b sm:w-36 sm:flex-col sm:border-b-0 sm:border-r"
             aria-label="Hyperlink type"

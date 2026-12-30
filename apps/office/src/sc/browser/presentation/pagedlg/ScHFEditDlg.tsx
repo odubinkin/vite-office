@@ -1,5 +1,5 @@
 /** @fileoverview Browser presentation for the Calc header and footer content dialog. */
-import { handleTabControlKey } from "../../../../vcl/browser/tab-control";
+import { handleTabControlKey, useTabVisibility } from "../../../../vcl/browser/tab-control";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { assert } from "../../../../sal/inc/cassert";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
@@ -100,6 +100,8 @@ export function ScHFEditDlg({ model, onCancel, onSubmit }: Props): React.JSX.Ele
   const [files, setFiles] = useState(false);
   const [attributes, setAttributes] = useState(false);
   const [attributeTab, setAttributeTab] = useState(0);
+  useTabVisibility(variants, tab);
+  useTabVisibility(formats, attributes ? attributeTab : -1);
   const page = at(model.pages, tab);
   const title = model.layout.title + " (Page Style: " + model.name + ")";
 

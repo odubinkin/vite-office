@@ -1,5 +1,5 @@
 /** @fileoverview Presents the section Indents and Background pages from formatsectiondialog.ui. */
-import { handleTabControlKey } from "../../../vcl/browser/tab-control";
+import { handleTabControlKey, useTabVisibility } from "../../../vcl/browser/tab-control";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
@@ -44,6 +44,7 @@ export function WriterSectionOptionsDialog({
   const [draft, setDraft] = useState(options);
   const [resetKey, setResetKey] = useState(0);
   const tabs = useRef<HTMLDivElement>(null);
+  const orientation = useTabVisibility(tabs, page);
   const title = section
     ? localization.GetText("writer.sections.insert-title", "Insert Section")
     : localization.GetText("writer.sections.options", "Options");
@@ -66,7 +67,7 @@ export function WriterSectionOptionsDialog({
       className="fixed inset-0 z-[51] grid place-items-center bg-slate-950/40 p-4"
       onKeyDownCapture={
         /** Routes notebook shortcuts before metric controls. @param event - Keyboard event. @returns Nothing. */
-        (event) => handleTabControlKey(event, tabs.current)
+        (event) => handleTabControlKey(event, tabs.current, true)
       }
       onKeyDown={
         /** Returns to the outer draft on Escape. @param event - Native key. @returns Nothing. */
@@ -96,7 +97,7 @@ export function WriterSectionOptionsDialog({
               ref={tabs}
               aria-label={title}
               role="tablist"
-              aria-orientation="vertical"
+              aria-orientation={orientation}
               className="writer-dialog-tablist flex shrink-0 border-b sm:w-36 sm:flex-col sm:border-b-0 sm:border-r"
             >
               {pageIds.map(

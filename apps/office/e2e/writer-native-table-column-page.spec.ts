@@ -207,6 +207,10 @@ test("Table Properties keyboard navigation respects name validation and page scr
   const dialog = page.getByRole("dialog", { name: "Table Properties" });
   const table = dialog.getByRole("tab", { name: "Table", exact: true });
   await table.click();
+  await table.press("ArrowDown");
+  await expect(dialog.getByRole("tab", { name: "Text Flow" })).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("ArrowUp");
+  await expect(table).toBeFocused();
   await page.setViewportSize({ width: 390, height: 480 });
   const name = dialog.getByRole("textbox", { name: "Name", exact: true });
   await name.fill("Invalid name");

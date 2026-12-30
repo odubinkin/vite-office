@@ -219,6 +219,7 @@ function WriterTablePropertiesDialog({
     activeTab,
     setActiveTab,
     list: tabList,
+    orientation,
     panel: tabPanel,
     onKeyDownCapture,
   } = useDialogTabs<"table" | "columns" | "text-flow" | "borders" | "background">("table");
@@ -399,6 +400,7 @@ function WriterTablePropertiesDialog({
               className="writer-dialog-tablist flex shrink-0 border-b border-slate-300 sm:w-36 sm:flex-col sm:border-b-0 sm:border-r"
               data-dialog-cursor=""
               ref={tabList}
+              aria-orientation={orientation}
               role="tablist"
             >
               {(

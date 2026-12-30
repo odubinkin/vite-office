@@ -9,15 +9,17 @@ import {
 } from "react";
 import { tabControlDirection } from "../source/control/tabctrl";
 
-/** Activates the next native page using its existing click handler. @param event - Key from a page or tab. @param list - Notebook that owns page changes. @returns Nothing. */
+/** Activates the next native page using its existing click handler. @param event - Key from a page or tab. @param list - Notebook that owns page changes. @param verticalKeys - Preserve Up and Down shortcuts even in a collapsed sidebar. @returns Nothing. */
 export function handleTabControlKey(
   event: KeyboardEvent<HTMLElement>,
   list: HTMLElement | null,
+  verticalKeys = false,
 ): void {
   if (!list || event.defaultPrevented) return;
   const focused =
     event.target instanceof HTMLElement && event.target.closest('[role="tablist"]') === list;
-  const vertical = focused && list.getAttribute("aria-orientation") === "vertical";
+  const vertical =
+    focused && (verticalKeys || list.getAttribute("aria-orientation") === "vertical");
   const key =
     vertical && event.key === "ArrowDown"
       ? "ArrowRight"
@@ -58,11 +60,12 @@ export function handleTabControlKey(
   next.click();
 }
 
-/** Keeps the selected page label in its own scroll strip without focusing it. @param list - Notebook header. @param activeTab - Current page identifier. @returns Nothing. */
+/** Keeps the selected page label in its own scroll strip without focusing it. @param list - Notebook header. @param activeTab - Current page identifier. @returns The rendered tab direction. */
 export function useTabVisibility(
   list: RefObject<HTMLDivElement | null>,
   activeTab: string | number,
-): void {
+): "vertical" | "horizontal" {
+  const [orientation, setOrientation] = useState<"vertical" | "horizontal">("horizontal");
   useLayoutEffect(
     /** Recheck the selected tab when its strip or label changes size. @returns Observer cleanup. */ () => {
       const strip = list.current;
@@ -72,14 +75,18 @@ export function useTabVisibility(
       if (!strip || !selected) return;
       /** Scrolls only the tab strip so the document and page retain their positions. @returns Nothing. */
       const reveal = (): void => {
-        if (strip.scrollWidth <= strip.clientWidth) return;
-        const left = strip.getBoundingClientRect().left + strip.clientLeft;
+        const vertical = getComputedStyle(strip).flexDirection === "column";
+        setOrientation(vertical ? "vertical" : "horizontal");
+        const size = vertical ? strip.clientHeight : strip.clientWidth;
+        if (!size || (vertical ? strip.scrollHeight : strip.scrollWidth) <= size) return;
+        const bounds = strip.getBoundingClientRect();
+        const origin = vertical ? bounds.top + strip.clientTop : bounds.left + strip.clientLeft;
         const rect = selected.getBoundingClientRect();
-        const inset = Math.min(4, Math.max(0, (strip.clientWidth - rect.width) / 2));
-        const start = rect.left - left - inset;
-        const end = rect.right - left - strip.clientWidth + inset;
-        if (start < 0) strip.scrollBy(Math.floor(start), 0);
-        else if (end > 0) strip.scrollBy(Math.ceil(end), 0);
+        const inset = Math.min(4, Math.max(0, (size - (vertical ? rect.height : rect.width)) / 2));
+        const start = (vertical ? rect.top : rect.left) - origin - inset;
+        const end = (vertical ? rect.bottom : rect.right) - origin - size + inset;
+        const delta = start < 0 ? Math.floor(start) : end > 0 ? Math.ceil(end) : 0;
+        if (delta) strip.scrollBy(vertical ? 0 : delta, vertical ? delta : 0);
       };
       reveal();
       if (typeof ResizeObserver === "undefined") return;
@@ -91,6 +98,7 @@ export function useTabVisibility(
     },
     [list, activeTab],
   );
+  return orientation;
 }
 
 /** Keeps a single shared panel at the last scroll position of each notebook page. @param initial - Opening page. @param focusTab - Whether this hook owns focus instead of dialog-specific fields. @returns Page state and bindings for the dialog. */
@@ -98,7 +106,7 @@ export function useDialogTabs<Page extends string>(initial: Page, focusTab = tru
   const tabIdentity = useId();
   const [activeTab, select] = useState<Page>(initial);
   const list = useRef<HTMLDivElement>(null);
-  useTabVisibility(list, activeTab);
+  const orientation = useTabVisibility(list, activeTab);
   const panel = useRef<HTMLDivElement>(null);
   const offsets = useRef(new Map<Page, number>());
   useLayoutEffect(
@@ -120,5 +128,5 @@ export function useDialogTabs<Page extends string>(initial: Page, focusTab = tru
   function onKeyDownCapture(event: KeyboardEvent<HTMLElement>): void {
     handleTabControlKey(event, list.current);
   }
-  return { tabIdentity, activeTab, setActiveTab, list, panel, onKeyDownCapture };
+  return { tabIdentity, orientation, activeTab, setActiveTab, list, panel, onKeyDownCapture };
 }

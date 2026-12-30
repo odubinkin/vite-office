@@ -211,6 +211,8 @@ test("Calc Page Style routes shortcuts to the innermost header and character tab
   await attributes.getByRole("textbox", { name: "Font Name" }).focus();
   await page.keyboard.press("Control+PageUp");
   await expect(attributes.getByRole("tab", { name: "Position" })).toBeFocused();
+  await page.setViewportSize({ width: 280, height: 480 });
+  await expect(attributes.getByRole("tab", { name: "Position" })).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("ArrowRight");
   await expect(attributes.getByRole("tab", { name: "Font", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");

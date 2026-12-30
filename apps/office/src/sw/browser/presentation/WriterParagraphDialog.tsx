@@ -157,6 +157,7 @@ export function WriterParagraphDialog({
     activeTab,
     setActiveTab,
     list: tabList,
+    orientation,
     panel: tabPanel,
     onKeyDownCapture,
   } = useDialogTabs<WriterParagraphPage>(style?.page ?? "spacing");
@@ -328,6 +329,7 @@ export function WriterParagraphDialog({
               aria-label="Paragraph settings"
               className="writer-dialog-tablist flex shrink-0 border-b border-slate-300 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r"
               ref={tabList}
+              aria-orientation={orientation}
               role="tablist"
             >
               {tabIds.map(

@@ -261,6 +261,10 @@ test("Writer section notebook retains name and indentation at compact sizes", /*
   await name.fill("MySection");
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
+    await expect(dialog.getByRole("tablist")).toHaveAttribute(
+      "aria-orientation",
+      width >= 640 ? "vertical" : "horizontal",
+    );
     const insert = dialog.getByRole("button", { name: "Insert", exact: true });
     await expect(insert).toBeInViewport({ ratio: 1 });
     await checkSectionPage();
@@ -281,4 +285,53 @@ test("Writer section notebook retains name and indentation at compact sizes", /*
   }
   await dialog.getByRole("button", { name: "Insert", exact: true }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("Writer keeps the active page visible when resizing Fields and Paragraph", /** Checks both tab strip directions without moving the document or focus. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await editor.fill("Draft");
+  await page.keyboard.press("Control+F2");
+  const fields = page.getByRole("dialog", { name: "Fields", exact: true });
+  const info = fields.getByRole("tab", { name: "DocInformation" });
+  await info.click();
+  const type = fields.getByRole("listbox", { name: "Type", exact: true });
+  await type.focus();
+  await page.setViewportSize({ width: 320, height: 600 });
+  await expect.soft(info).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await expect(type).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(fields).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openBrowserMenu(page, "Format");
+  await page.getByRole("menuitem", { name: "Paragraph…", exact: true }).click();
+  const paragraph = page.getByRole("dialog", { name: "Paragraph", exact: true });
+  const tabs = paragraph.getByRole("tablist", { name: "Paragraph settings" });
+  const last = tabs.getByRole("tab").last();
+  await last.click();
+  const cancel = paragraph.getByRole("button", { name: "Cancel", exact: true });
+  await cancel.focus();
+  await page.setViewportSize({ width: 900, height: 330 });
+  await expect(last).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await expect(cancel).toBeFocused();
+  await expect(tabs).toHaveAttribute("aria-orientation", "vertical");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const position = await canvas.evaluate(
+    /** Reads the document offset. @param element - Canvas. @returns Scroll position. */ (
+      element,
+    ) => element.scrollTop,
+  );
+  await last.press("ArrowDown");
+  await expect(tabs.getByRole("tab").first()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(canvas).toHaveJSProperty("scrollTop", position);
+  await page.setViewportSize({ width: 320, height: 600 });
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(tabs).toHaveAttribute("aria-orientation", "horizontal");
+  await cancel.click();
+  await expect(editor).toHaveText("Draft");
 });

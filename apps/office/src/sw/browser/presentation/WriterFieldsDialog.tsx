@@ -1,5 +1,5 @@
 /** @fileoverview Browser controls for the represented native Fields pages and Input list editor. */
-import { handleTabControlKey } from "../../../vcl/browser/tab-control";
+import { handleTabControlKey, useTabVisibility } from "../../../vcl/browser/tab-control";
 import { useEffect, useId, useRef, useState } from "react";
 import { pageNumberingOptions } from "../../../cui/source/tabpages/page";
 import { SvxNumType as Numbering } from "../../../editeng/inc/svxenum";
@@ -680,6 +680,7 @@ export function WriterFieldsDialog({
     ? page
     : "document";
   const tabs = useRef<HTMLDivElement>(null);
+  useTabVisibility(tabs, active);
   const initialTabId = useRef(`${id}-${active}`);
   useEffect(
     /** Focuses the current tab when the child opens. @returns Nothing. */ () => {
