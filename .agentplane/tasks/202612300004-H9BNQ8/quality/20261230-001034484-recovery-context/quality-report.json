@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300004-H9BNQ8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:10:34.484Z",
+  "verdict": "pass",
+  "summary": "Continue Writer backward word travel across leading whitespace in table cells",
+  "evaluated_sha": "5ccbc569144052aab6956f8833e329e6ba502b0c",
+  "blueprint_digest": "554b6f01efbe63d1ebcdd7c518f00fc619c41e1ea5789e30ce2ba63a7be48a3b",
+  "findings": [
+    "Passed 16 Writer geometry unit tests, 12 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300004-H9BNQ8/README.md",
+    "5ccbc569144052aab6956f8833e329e6ba502b0c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
