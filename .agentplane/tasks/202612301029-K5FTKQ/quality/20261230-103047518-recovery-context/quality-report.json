@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612301029-K5FTKQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T10:30:47.518Z",
+  "verdict": "pass",
+  "summary": "Honor Scroll Lock during Calc keep-selection navigation",
+  "evaluated_sha": "e44fb174989a18655e4005e2909af85300bc8f6e",
+  "blueprint_digest": "f476f44cc70a5dd02d0317f34020239ee163397f09702ee277a4d690c3720864",
+  "findings": [
+    "Passed 45 targeted Calc tests and 2 Chrome Scroll Lock scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612301029-K5FTKQ/README.md",
+    "e44fb174989a18655e4005e2909af85300bc8f6e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
