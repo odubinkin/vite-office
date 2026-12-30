@@ -1,10 +1,11 @@
 ---
 id: "202612300606-XR8FF0"
 title: "Align Calc warning messages with native response and layout conventions"
-status: "DOING"
+result_summary: "Unify Calc warnings and default subtotal deletion to No"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4dc96355422f7fa55e5a5753fdc26f279c846811"
   findings:
     - "Passed 83 targeted Calc tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4dc96355422f7fa55e5a5753fdc26f279c846811"
+  message: "🐛 XR8FF0 code: Unify Calc warnings and default subtotal deletion to No"
 comments:
   -
     author: "CODER"
     body: "Start: align existing Calc warnings and subtotal confirmation with native behavior and shared modal layout."
+  -
+    author: "CODER"
+    body: "Verified: Passed 83 targeted Calc tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 83 targeted Calc tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T06:13:33.324Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 83 targeted Calc tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T06:12:17.526Z"
+doc_updated_at: "2026-12-30T06:13:33.325Z"
 doc_updated_by: "CODER"
 description: "Review connected Calc warning dialogs against the pinned sources and correct presentation and keyboard discrepancies with targeted regressions."
 sections:
