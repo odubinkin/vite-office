@@ -1,8 +1,7 @@
 /** @fileoverview Original Calc sheet and scenario Yes or No question. */
-import { useId, useState } from "react";
-import { useDialogMnemonics } from "../../../vcl/browser/dialog-mnemonics";
+import { useId } from "react";
 import queryImage from "../../../icon-themes/colibre_svg/vcl/res/querybox.svg";
-import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import { useMessageActions } from "./useMessageActions";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Presents a native Yes or No question with the original caller-supplied default response. @param props - Native message and replies. @returns Confirmation dialog. */
@@ -20,9 +19,10 @@ export function ScSheetQuestionDlg({
   readonly onCancel: () => void;
 }): React.JSX.Element {
   const messageId = useId();
-  const { caption, onKeyDown, onKeyUp } = useDialogMnemonics();
-  const [highlightNo, setHighlightNo] = useState(defaultNo);
-  const { heldCancel, handlers } = useDialogButtonKeys(onCancel);
+  const { actions, handlers, heldCancel, buttonClass, caption } = useMessageActions(
+    onCancel,
+    defaultNo,
+  );
   return (
     <form
       {...handlers}
@@ -41,12 +41,11 @@ export function ScSheetQuestionDlg({
           else onAccept();
         }
       }
-      onKeyUp={onKeyUp}
       onKeyDown={
         /** Keeps worksheet shortcuts outside the native question. @param event - Keyboard event. @returns Nothing. */ (
           event,
         ) => {
-          onKeyDown(event);
+          handlers.onKeyDown(event);
           event.stopPropagation();
         }
       }
@@ -60,26 +59,14 @@ export function ScSheetQuestionDlg({
         <img src={queryImage} width={32} height={32} alt="" />
         <span>{message}</span>
       </p>
-      <div
-        className="office-dialog-actions"
-        onFocus={
-          /** VCL shows the focused response as the default. @param event - Focused answer. @returns Nothing. */
-          (event) => setHighlightNo(event.target.getAttribute("value") !== "accept")
-        }
-        onBlur={
-          /** Restore the caller default when leaving the actions. @param event - Focus change. @returns Nothing. */
-          (event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setHighlightNo(defaultNo);
-          }
-        }
-      >
+      <div className="office-dialog-actions" {...actions}>
         <button
           type={defaultNo ? "submit" : "button"}
           aria-label="No"
           aria-keyshortcuts="Alt+N"
           autoFocus={defaultNo}
           onClick={defaultNo ? undefined : onCancel}
-          className={`${highlightNo ? "office-dialog-primary" : "office-dialog-secondary"} data-[held=true]:brightness-90`}
+          className={buttonClass(true)}
           data-held={heldCancel}
         >
           {caption("No", "N")}
@@ -90,7 +77,7 @@ export function ScSheetQuestionDlg({
           aria-keyshortcuts="Alt+Y"
           autoFocus={!defaultNo}
           onClick={defaultNo ? onAccept : undefined}
-          className={`${!highlightNo ? "office-dialog-primary" : "office-dialog-secondary"} data-[held=true]:brightness-90`}
+          className={buttonClass(false)}
           value="accept"
           data-held={heldCancel === false}
         >

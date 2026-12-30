@@ -1,6 +1,9 @@
 /** @fileoverview Browser message dialog for native Calc input validation. */
+import errorImage from "../../../icon-themes/colibre_svg/vcl/res/errorbox.svg";
+import infoImage from "../../../icon-themes/colibre_svg/vcl/res/infobox.svg";
 import { useId } from "react";
-import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import warningImage from "../../../icon-themes/colibre_svg/vcl/res/warningbox.svg";
+import { useMessageActions } from "./useMessageActions";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import type { SfxDialogRequest } from "../../../sfx2/source/dialog/basedlgs";
 import { ScValidErrorStyle } from "../../source/core/data/validat";
@@ -47,7 +50,10 @@ function ValidationQuestion({
       controller.inputHandler.validityAlerts.Complete(alert.id, accept);
     };
   const cancel = /** Discards the invalid draft. @returns Nothing. */ () => respond(false);
-  const { handlers, heldCancel } = useDialogButtonKeys(cancel);
+  const { actions, handlers, heldCancel, buttonClass, caption } = useMessageActions(
+    cancel,
+    warning || stop,
+  );
   return (
     <form
       {...handlers}
@@ -56,7 +62,7 @@ function ValidationQuestion({
       aria-modal="true"
       aria-label={title}
       aria-describedby={description}
-      className="office-dialog-panel fixed left-1/2 z-[62] w-96 [overflow-wrap:anywhere]"
+      className="office-dialog-panel office-sheet-question fixed left-1/2 z-[62] w-96 [overflow-wrap:anywhere]"
       onSubmit={
         /** Applies the default button response. @param event - Submit event. @returns Nothing. */ (
           event,
@@ -67,15 +73,27 @@ function ValidationQuestion({
       }
     >
       <DialogHeader title={title} onClose={cancel} />
-      <p id={description} className="office-dialog-content whitespace-pre-wrap">
-        {message}
+      <p
+        id={description}
+        className="office-dialog-content grid-cols-[auto_minmax(0,1fr)] whitespace-pre-wrap text-sm"
+        style={{ columnGap: 12 }}
+      >
+        <img
+          src={stop ? errorImage : warning ? warningImage : infoImage}
+          width={32}
+          height={32}
+          alt=""
+        />
+        <span>{message}</span>
       </p>
-      <div className="office-dialog-actions">
+      <div className="office-dialog-actions" {...actions}>
         {!stop && (
           <button
             type={warning ? "button" : "submit"}
             value="accept"
-            className="office-dialog-primary data-[held=true]:brightness-90"
+            aria-label="OK"
+            aria-keyshortcuts="Alt+O"
+            className={buttonClass(false)}
             data-held={heldCancel === false}
             autoFocus={!warning}
             onClick={
@@ -84,17 +102,19 @@ function ValidationQuestion({
                 : undefined
             }
           >
-            OK
+            {caption("OK", "O")}
           </button>
         )}
         {(warning || stop) && (
           <button
             type="submit"
-            className="office-dialog-secondary data-[held=true]:brightness-90"
+            aria-label="Cancel"
+            aria-keyshortcuts="Alt+C"
+            className={buttonClass(true)}
             data-held={heldCancel}
             autoFocus
           >
-            Cancel
+            {caption("Cancel", "C")}
           </button>
         )}
       </div>

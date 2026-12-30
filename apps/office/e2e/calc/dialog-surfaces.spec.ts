@@ -641,6 +641,12 @@ test("Calc paste confirmation keeps its warning and buttons reachable", /** Chec
   const panel = page.getByRole("alertdialog", { name: "Paste" });
   const yes = panel.getByRole("button", { name: "Yes" });
   await expect(yes).toBeFocused();
+  await expect(yes).toHaveClass(/office-dialog-primary/, { timeout: 1500 });
+  await expect(panel.locator('img[alt=""]')).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.down("Alt");
+  await expect(panel.locator(".office-dialog-actions u")).toHaveText(["N", "Y"], { timeout: 1500 });
+  await page.keyboard.up("Alt");
+  await expect(panel.locator(".office-dialog-actions u")).toHaveCount(0);
   for (const [width, height] of [[360, 280], ...dialogSizes] as const) {
     await page.setViewportSize({ width, height });
     await expect(yes).toBeInViewport({ ratio: 1, timeout: 1500 });
@@ -2960,7 +2966,15 @@ test("Calc paste confirmation defaults to No for a larger copied range", /** Che
   const panel = page.getByRole("alertdialog", { name: "Paste" });
   const no = panel.getByRole("button", { name: "No" });
   await expect(no).toBeFocused({ timeout: 2000 });
+  await expect(no).toHaveClass(/office-dialog-primary/, { timeout: 1500 });
+  await expect(panel.locator('img[alt=""]')).toBeInViewport({ ratio: 1, timeout: 1500 });
+  await page.keyboard.down("Alt");
+  await expect(panel.locator(".office-dialog-actions u")).toHaveText(["N", "Y"], { timeout: 1500 });
+  await page.keyboard.up("Alt");
+  await expect(panel.locator(".office-dialog-actions u")).toHaveCount(0);
   await page.keyboard.press("ArrowRight");
+  await expect(no).toHaveClass(/office-dialog-secondary/);
+  await expect(panel.getByRole("button", { name: "Yes" })).toHaveClass(/office-dialog-primary/);
   await expect(panel.getByRole("button", { name: "Yes" })).toBeFocused({ timeout: 1500 });
   await page.keyboard.press("Tab");
   await expect(no).toBeFocused();

@@ -1,6 +1,8 @@
 /** @fileoverview Browser host for the source clipboard confirmation and overwrite warning. */
+import queryImage from "../../../icon-themes/colibre_svg/vcl/res/querybox.svg";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
+import warningImage from "../../../icon-themes/colibre_svg/vcl/res/warningbox.svg";
+import { useMessageActions } from "./useMessageActions";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { scPasteResourcesEnglish } from "../../inc/globstr";
 import type {
@@ -21,8 +23,11 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
   function cancel() {
     onRespond({ accepted: false, warnAgain });
   }
-  const { handlers, heldCancel } = useDialogButtonKeys(cancel);
   const replace = kind === "replace";
+  const { actions, handlers, heldCancel, buttonClass, caption } = useMessageActions(
+    cancel,
+    !replace,
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const defaultButton = useRef<HTMLButtonElement>(null);
   const message = useId();
@@ -68,33 +73,39 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
         }
       >
         <DialogHeader title={title} onClose={cancel} />
-        <div className="office-dialog-content space-y-2 px-4 py-3">
-          {replace ? (
-            <>
-              <div id={message} className="space-y-2">
-                <p>You are pasting data into cells that already contain data.</p>
-                <p>Do you really want to overwrite the existing data?</p>
-              </div>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={warnAgain}
-                  onChange={
-                    /** Updates the warn again. @param event - Control change event. @returns Nothing. */ (
-                      event,
-                    ) => setWarnAgain(event.target.checked)
-                  }
-                />
-                Warn me about this in the future.
-              </label>
-            </>
-          ) : (
-            <p id={message} className="whitespace-pre-line">
-              {scPasteResourcesEnglish.STR_PASTE_BIGGER}
-            </p>
-          )}
+        <div
+          className="office-dialog-content grid-cols-[auto_minmax(0,1fr)] text-sm [overflow-wrap:anywhere]"
+          style={{ columnGap: 12 }}
+        >
+          <img src={replace ? warningImage : queryImage} width={32} height={32} alt="" />
+          <div className="space-y-2">
+            {replace ? (
+              <>
+                <div id={message} className="space-y-2">
+                  <p>You are pasting data into cells that already contain data.</p>
+                  <p>Do you really want to overwrite the existing data?</p>
+                </div>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={warnAgain}
+                    onChange={
+                      /** Updates the warn again. @param event - Control change event. @returns Nothing. */ (
+                        event,
+                      ) => setWarnAgain(event.target.checked)
+                    }
+                  />
+                  Warn me about this in the future.
+                </label>
+              </>
+            ) : (
+              <p id={message} className="whitespace-pre-line">
+                {scPasteResourcesEnglish.STR_PASTE_BIGGER}
+              </p>
+            )}
+          </div>
         </div>
-        <div className="office-dialog-actions">
+        <div className="office-dialog-actions" {...actions}>
           {replace && (
             <button type="button" className="office-dialog-secondary mr-auto" disabled>
               Help
@@ -102,18 +113,20 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
           )}
           <button
             type={replace ? "button" : "submit"}
-            className="office-dialog-secondary data-[held=true]:brightness-90"
+            className={buttonClass(true)}
+            aria-label="No"
             aria-keyshortcuts="Alt+N"
             data-held={heldCancel}
             ref={replace ? undefined : defaultButton}
             onClick={replace ? cancel : undefined}
           >
-            No
+            {caption("No", "N")}
           </button>
           <button
             type={replace ? "submit" : "button"}
             value="accept"
-            className="office-dialog-primary data-[held=true]:brightness-90"
+            className={buttonClass(false)}
+            aria-label="Yes"
             aria-keyshortcuts="Alt+Y"
             data-held={heldCancel === false}
             ref={replace ? defaultButton : undefined}
@@ -124,7 +137,7 @@ export function ScPasteConfirmationDlg({ kind, onRespond }: Props): React.JSX.El
                     onRespond({ accepted: true, warnAgain })
             }
           >
-            Yes
+            {caption("Yes", "Y")}
           </button>
         </div>
       </form>

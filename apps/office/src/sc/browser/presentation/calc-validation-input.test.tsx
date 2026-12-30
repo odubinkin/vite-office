@@ -1,6 +1,9 @@
 /** @fileoverview Native input completion with validation decisions in the actual Calc grid. */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
+import errorImage from "../../../icon-themes/colibre_svg/vcl/res/errorbox.svg";
+import infoImage from "../../../icon-themes/colibre_svg/vcl/res/infobox.svg";
+import warningImage from "../../../icon-themes/colibre_svg/vcl/res/warningbox.svg";
 import { FormulaGrammar } from "../../../formula/inc/grammar";
 import { SfxUInt32Item } from "../../../svl/inc/intitem";
 import { ScAddress } from "../../inc/address";
@@ -67,6 +70,8 @@ it("discards a Stop edit without history and resumes the original Enter movement
   const alert = within(screen.getByRole("alertdialog", { name: "Whole number" }));
   expect(alert.getByText("Enter an integer greater than ten.")).toBeVisible();
   expect(alert.queryByRole("button", { name: "OK" })).toBeNull();
+  expect(alert.getByRole("button", { name: "Cancel" })).toHaveClass("office-dialog-primary");
+  expect(alert.getByRole("presentation")).toHaveAttribute("src", errorImage);
   expect(controller.shell.GetDocument().GetValue(pos)).toBe(12);
   expect(controller.CanUndo()).toBe(false);
   fireEvent.click(alert.getByRole("button", { name: "Cancel" }));
@@ -90,9 +95,19 @@ it.each([ScValidErrorStyle.Warning, ScValidErrorStyle.Info])(
     enter("=3+4");
     const alert = within(screen.getByRole("alertdialog", { name: "Whole number" }));
     expect(controller.shell.GetDocument().GetValue(pos)).toBe(12);
-    if (style === ScValidErrorStyle.Warning)
-      expect(alert.getByRole("button", { name: "Cancel" })).toHaveFocus();
-    fireEvent.click(alert.getByRole("button", { name: "OK" }));
+    const warning = style === ScValidErrorStyle.Warning;
+    expect(alert.getByRole("presentation")).toHaveAttribute(
+      "src",
+      warning ? warningImage : infoImage,
+    );
+    const initial = alert.getByRole("button", { name: warning ? "Cancel" : "OK" });
+    expect(initial).toHaveFocus();
+    expect(initial).toHaveClass("office-dialog-primary");
+    if (warning) fireEvent.keyDown(initial, { key: "ArrowLeft" });
+    const ok = alert.getByRole("button", { name: "OK" });
+    expect(ok).toHaveFocus();
+    expect(ok).toHaveClass("office-dialog-primary");
+    fireEvent.keyDown(ok, { key: "o", altKey: true });
     await waitFor(
       /** Verifies the accepted formula reaches the native model. @returns Nothing. */ () => {
         expect(controller.shell.GetDocument().GetValue(pos)).toBe(7);
