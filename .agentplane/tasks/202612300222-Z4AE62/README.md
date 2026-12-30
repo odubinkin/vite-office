@@ -1,10 +1,11 @@
 ---
 id: "202612300222-Z4AE62"
 title: "Keep tabbed formatting dialogs usable on compact screens"
-status: "DOING"
+result_summary: "Keep formatting tabs and actions visible during keyboard travel on short screens"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2dae72822634701d1aadd56a6587d2fc76acbc4a"
   findings:
     - "Passed nine targeted Chrome scenarios, both expanded compact checks, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "2dae72822634701d1aadd56a6587d2fc76acbc4a"
+  message: "🐛 Z4AE62 code: Keep formatting tabs and actions visible during keyboard travel on short screens"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect formatting dialog tabs, fields and actions in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed nine targeted Chrome scenarios, both expanded compact checks, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed nine targeted Chrome scenarios, both expanded compact checks, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:26:28.161Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed nine targeted Chrome scenarios, both expanded compact checks, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:25:36.533Z"
+doc_updated_at: "2026-12-30T02:26:28.161Z"
 doc_updated_by: "CODER"
 description: "Audit Writer Character and Calc Format Cells layout, keyboard access and scrolling at compact sizes. Fix confirmed clipping within the connected formatting dialogs."
 sections:
