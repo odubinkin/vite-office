@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300041-KWGD7Q",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:45:18.317Z",
+  "verdict": "pass",
+  "summary": "Cycle enabled dialog radio options with modified arrow keys",
+  "evaluated_sha": "203350613eb7b97c8519e2c06f3553744253c203",
+  "blueprint_digest": "9d24772bde954e20bc35471e150b9854ab4afda8f0e2a61e6a7f2a845a56ea5f",
+  "findings": [
+    "Passed 21 Calc unit tests, 15 Calc and 2 Writer Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300041-KWGD7Q/README.md",
+    "203350613eb7b97c8519e2c06f3553744253c203"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
