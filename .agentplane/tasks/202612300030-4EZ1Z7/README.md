@@ -1,10 +1,11 @@
 ---
 id: "202612300030-4EZ1Z7"
 title: "Audit Calc single-line cell edit navigation and reveal"
-status: "DOING"
+result_summary: "Reveal the active Calc caret in overflowing single-line cell inputs"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "19134faac7f4700142f8d8430eb9c7b078d9ffcc"
   findings:
     - "Passed 28 Calc input and layout tests, 29 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "19134faac7f4700142f8d8430eb9c7b078d9ffcc"
+  message: "🐛 4EZ1Z7 code: Reveal the active Calc caret in overflowing single-line cell inputs"
 comments:
   -
     author: "CODER"
     body: "Start: Correct the existing Calc single-line editor and verify it against pinned resources."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 Calc input and layout tests, 29 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 28 Calc input and layout tests, 29 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T00:36:04.653Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 Calc input and layout tests, 29 Chrome editor scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T00:34:58.134Z"
+doc_updated_at: "2026-12-30T00:36:04.654Z"
 doc_updated_by: "CODER"
 description: "Check active plain cell edit travel and selection visibility against EditEngine ShowCursor. Fix observed discrepancies without changing worksheet scroll or adding commands. Test actual keyboard editing in Chrome."
 sections:
