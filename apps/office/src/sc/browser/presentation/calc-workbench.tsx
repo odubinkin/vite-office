@@ -53,6 +53,7 @@ import { CalcStandardToolbar } from "./CalcStandardToolbar";
 import type { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { getCalcAuditCell } from "../controller/calc-audit-mode";
 import { CalcCellContextMenu } from "./CalcCellContextMenu";
+import { ScWarningDlg } from "./ScWarningDlg";
 import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
@@ -149,6 +150,7 @@ export function CalcWorkbench({
           error instanceof Error ? error.message : String(error),
         ),
   });
+  const [positionError, setPositionError] = useState<string>();
   const [sheetPopup, setSheetPopup] = useState<CommandPopupMenuProps["position"]>();
   const closeSheetPopup = useCallback(
     /** Releases the shared popup owner. @returns Nothing. */ () => setSheetPopup(undefined),
@@ -175,6 +177,7 @@ export function CalcWorkbench({
     databaseDialog?.request.kind === "select" ||
     protectionDialog !== undefined ||
     pasteText !== undefined ||
+    positionError !== undefined ||
     validityAlert !== undefined;
   const root = useRef<HTMLElement>(null),
     previousModal = useRef(modal || referenceOpen),
@@ -575,6 +578,7 @@ export function CalcWorkbench({
             lines={view.GetFormulaBarLines()}
             positionBox={
               <ScPosWnd
+                reportError={setPositionError}
                 controller={controller}
                 commandSource={source}
                 releaseFocus={
@@ -1032,6 +1036,17 @@ export function CalcWorkbench({
           ) => setReferenceSelection({ owner, range, picking })
         }
       />
+      {positionError && (
+        <ScWarningDlg
+          kind="info"
+          title="Name Box"
+          message={positionError}
+          onDismiss={
+            /** Restores the worksheet through the shared modal lifecycle. @returns Nothing. */ () =>
+              setPositionError(undefined)
+          }
+        />
+      )}
       <ScInputValidationAlert controller={controller} alert={validityAlert} />
     </section>
   );

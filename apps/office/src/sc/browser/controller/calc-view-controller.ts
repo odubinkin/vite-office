@@ -555,21 +555,26 @@ export class CalcViewController {
       ? cellInputText(this.shell.GetDocument(), this.Position())
       : this.inputText;
   }
-  /** Sets a canonical cursor/mark range. @param col - Requested column. @param row - Requested row. @param extend - Extend from anchor. @param keepOld - Preserve a relative move's original merged-cell coordinates. @returns Whether accepted. */
-  Select(col: number, row: number, extend = false, keepOld = false): boolean {
+  /** Sets a canonical cursor/mark range. @param col - Requested column. @param row - Requested row. @param extend - Extend from anchor. @param mode - Relative travel retains merge coordinates. Address jumps clear them without forcing a same-cell notification. @returns Whether accepted. */
+  Select(
+    col: number,
+    row: number,
+    extend = false,
+    mode: "relative" | "address" | "refresh" = "refresh",
+  ): boolean {
     this.shell.EnsureOpen();
     const doc = this.shell.GetDocument();
     col = Math.max(0, Math.min(doc.MaxCol(), col));
     row = Math.max(0, Math.min(doc.MaxRow(), row));
     if (!this.Commit()) return false;
     if (!this.viewShell.CanSelectCell(col, row)) return false;
-    if (!keepOld) this.viewData.ResetOldCursor();
+    if (mode !== "relative") this.viewData.ResetOldCursor();
     this.viewShell.DoneBlockMode();
     this.viewShell.GetFunctionSet().SetAnchorFlag(false);
     this.viewShell.GetHeaderFunctionSet().SetAnchorFlag(false);
     // A clamped MoveCursorRel leaves the Tab origin intact. SetCursor
     // publishes CursorPosChanged only for an actual move or forced refresh.
-    this.viewShell.SetCursor(col, row, !keepOld);
+    this.viewShell.SetCursor(col, row, mode === "refresh");
     const pos = this.Position(),
       marks = this.viewData.GetMarkData();
     marks.ResetMark();
@@ -595,7 +600,7 @@ export class CalcViewController {
         !this.PointReference(new ScAddress(column, row, data.CurrentTabForData()), false, false)
       )
         return false;
-    } else if (!this.Select(column, row, false, true)) return false;
+    } else if (!this.Select(column, row, false, "relative")) return false;
     const scrolled = this.gridViewport.FollowCursor(data, old, [column, row], "line");
     if (!reference) data.SetRefStart(column, row, data.CurrentTabForData());
     if (scrolled) this.PublishView(true);
@@ -949,9 +954,9 @@ export class CalcViewController {
     this.addressText = value;
     this.Changed();
   }
-  /** Dispatches a name-box address, name or new definition. @returns Whether accepted. */
-  GoToAddress(): boolean {
-    return GoToAddress.call(this);
+  /** Dispatches a name-box address, name or new definition. @param report - Optional validation message owner. @returns Whether accepted. */
+  GoToAddress(report?: (message: string) => void): boolean {
+    return GoToAddress.call(this, report);
   }
   /** Source ScTabControl context admission and SwitchToPageId policy:already-selected keeps canonical active sheet/group;unselected selects only its target. @param tab - Real clicked/focused sheet. @returns Whether popup may open. */
   PrepareSheetContextMenu(tab?: number): boolean {

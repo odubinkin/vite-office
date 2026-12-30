@@ -25,8 +25,8 @@ export function PositionText(this: CalcViewController): string {
   return FormatNameReference(document, range, (ScRefFlags.VALID | flags) as ScRefFlags);
 }
 
-/** Resolves the typed address or name and runs the original position-box definition fallback. @param this - Calc view controller. @returns Whether accepted. */
-export function GoToAddress(this: CalcViewController): boolean {
+/** Resolves the typed address or name and runs the original position-box definition fallback. @param this - Calc view controller. @param report - Displays position box validation in its owning window. @returns Whether accepted. */
+export function GoToAddress(this: CalcViewController, report?: (message: string) => void): boolean {
   if (!this.Commit()) return false;
   const label = this.addressText;
   const doc = this.shell.GetDocument();
@@ -39,9 +39,13 @@ export function GoToAddress(this: CalcViewController): boolean {
     case "manage":
       return false;
     case "bad-name":
-      return fail(this, "Invalid cell address.");
+      return fail(
+        this,
+        "You must enter a valid reference or type a valid name for the selected range.",
+        report,
+      );
     case "bad-selection":
-      return fail(this, "Select a single range to define a name.");
+      return fail(this, "The selection needs to be rectangular in order to name it.", report);
     case "sheet":
       this.SelectTab(action.tab);
       return this.Position().Tab() === action.tab;
@@ -76,8 +80,11 @@ export function GoToAddress(this: CalcViewController): boolean {
     repeated = previous.equals(requested);
   }
   if (!repeated) {
-    if (!this.Select(column, row)) return false;
+    // MoveCursorAbs clears marks and the incoming merge axis. SetCursor
+    // only resets the starting Tab column when the cell actually changes.
+    if (!this.Select(column, row, false, "address")) return false;
     if (mark) this.GetViewShell().MarkRange(range, false);
+    else this.viewData.SetRefStart(start.Col(), start.Row(), start.Tab());
     this.SyncSheetView();
   } else {
     this.error = "";
@@ -111,8 +118,17 @@ function DefineRangeName(this: CalcViewController, label: string): boolean {
   return true;
 }
 
-/** Shows the existing position-box error status. @param controller - Active view. @param message - Validation error. @returns Failed selection. */
-function fail(controller: CalcViewController, message: string): false {
+/** Shows the existing position-box error status. @param controller - Active view. @param message - Validation error. @param report - Optional interactive message owner. @returns Failed selection. */
+function fail(
+  controller: CalcViewController,
+  message: string,
+  report?: (message: string) => void,
+): false {
+  if (report) {
+    controller.error = "";
+    report(message);
+    return false;
+  }
   controller.error = message;
   controller.ChangeAddress(controller.addressText);
   return false;

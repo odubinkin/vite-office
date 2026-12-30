@@ -24,10 +24,12 @@ export function ScPosWnd({
   controller,
   commandSource,
   releaseFocus,
+  reportError,
 }: {
   controller: CalcViewController;
   commandSource: BrowserCommandSource;
   releaseFocus: () => void;
+  reportError: (message: string) => void;
 }): React.JSX.Element {
   const [position, setPosition] = useState<{ x: number; y: number }>();
   const [tip, setTip] = useState<string>();
@@ -51,8 +53,16 @@ export function ScPosWnd({
       return;
     }
     if (value !== controller.addressText) controller.ChangeAddress(value);
-    controller.GoToAddress();
-    releaseFocus();
+    let reported = false;
+    controller.GoToAddress(
+      /** The modal returns focus after dismissal. @param message - Native diagnostic. @returns Nothing. */ (
+        message,
+      ) => {
+        reported = true;
+        reportError(message);
+      },
+    );
+    if (!reported) releaseFocus();
   }
 
   /** Reads the same ordered values for the closed entry and its popup. @returns Named ranges. */

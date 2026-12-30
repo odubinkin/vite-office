@@ -56,7 +56,7 @@ export function Navigate(
     if (!point) return view.CanSelectCell(...old);
     const [column, row] = point;
     if (!keepSelection && !(locked & KEY_MOD1)) {
-      if (!this.Select(column, row, false, true)) return false;
+      if (!this.Select(column, row, false, "relative")) return false;
       updateRefStart = true;
     } else {
       if (!this.Commit() || !view.CanSelectCell(column, row)) return false;

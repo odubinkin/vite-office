@@ -99,7 +99,11 @@ it("keeps canonical selection,sheet ownership,failed drafts and physical scrolli
   fireEvent(window, new Event("resize"));
   fireEvent.change(name, { target: { value: "bad!" } });
   fireEvent.keyDown(name, { key: "Enter" });
-  expect(screen.getByRole("alert")).toHaveTextContent("Invalid cell address.");
+  expect(screen.getByRole("alertdialog", { name: "Name Box" })).toHaveAccessibleDescription(
+    "You must enter a valid reference or type a valid name for the selected range.",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "OK" }));
+  expect(grid).toHaveFocus();
   fireEvent.keyDown(name, { key: "Escape" });
   expect(name).toHaveValue("AA1000");
   fireEvent.keyDown(name, { key: "a" });

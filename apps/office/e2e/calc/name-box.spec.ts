@@ -1,5 +1,6 @@
 /** @fileoverview Calc name box keyboard travel through the live formula toolbar. */
 import { expect, test } from "@playwright/test";
+import { expectDialogPanel } from "../shared/dialog-panel";
 
 test("Name Box separates list travel from direct picks", /** Uses a named cell and a different cursor position. @param fixtures - Fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
   page,
@@ -123,3 +124,108 @@ for (const mode of ["direct", "repeat", "sheet"]) {
     ).toEqual(before);
   });
 }
+
+test("Name Box preserves the Tab origin only for a repeated cell", /** Checks row return and replacement of a selection. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box" });
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "B3", exact: true }).click();
+  await grid.press("Tab");
+  await expect(name).toHaveValue("C3");
+  await name.fill("$C$3");
+  await name.press("Enter");
+  await grid.press("Enter");
+  await expect(name).toHaveValue("B4", { timeout: 2000 });
+  await grid.press("Tab");
+  await name.fill("D4");
+  await name.press("Enter");
+  await grid.press("Enter");
+  await expect(name).toHaveValue("D5");
+  await grid.press("Shift+ArrowLeft");
+  await expect(name).toHaveValue("C5:D5");
+  await name.fill("D5");
+  await name.press("Enter");
+  await expect(name).toHaveValue("D5");
+  await grid.press("ArrowDown");
+  await expect(name).toHaveValue("D6");
+});
+
+test("Name Box sets the Ctrl+End alignment origin after a direct jump", /** Checks vertical travel after moving directly into the final column. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box" });
+  const grid = page.getByRole("grid");
+  await name.fill("F100");
+  await name.press("Enter");
+  await page.keyboard.type("last");
+  await page.keyboard.press("Enter");
+  await grid.press("Control+Home");
+  await name.fill("F2");
+  await name.press("Enter");
+  await grid.press("Control+End");
+  await expect(name).toHaveValue("F100");
+  const target = grid.getByRole("gridcell", { name: /^F100\b/ });
+  await expect(target).toBeInViewport();
+  const body = await grid.boundingBox();
+  const cell = await target.boundingBox();
+  if (!body || !cell) throw Error("Missing grid or endpoint");
+  expect(Math.abs(cell.y + cell.height / 2 - body.y - body.height / 2)).toBeLessThan(
+    cell.height * 2,
+  );
+});
+
+test("Name Box reports invalid input without changing the selection", /** Checks modal ownership and keyboard return. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box" });
+  const grid = page.getByRole("grid");
+  await name.fill("C3:D5");
+  await name.press("Enter");
+  await name.fill("bad!");
+  await name.press("Enter");
+  const dialog = page.getByRole("alertdialog");
+  await expectDialogPanel(dialog);
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await expect(dialog).toHaveAccessibleDescription(
+    "You must enter a valid reference or type a valid name for the selected range.",
+  );
+  const ok = dialog.getByRole("button", { name: "OK" });
+  await expect(ok).toBeFocused();
+  await expect(ok).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(grid).toBeFocused();
+  await grid.press("Tab");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-3-2$/);
+  await expect(name).toHaveValue("C3:D5");
+});
+
+test("Name Box reports disjoint marks before defining a range", /** Checks the rectangle requirement and keyboard dismissal. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box" });
+  const grid = page.getByRole("grid");
+  const first = grid.getByRole("gridcell", { name: "B2", exact: true });
+  const second = grid.getByRole("gridcell", { name: "F3", exact: true });
+  await first.click();
+  await second.click({ modifiers: ["ControlOrMeta"] });
+  await name.fill("Quarter");
+  await name.press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Name Box" });
+  await expectDialogPanel(dialog);
+  await expect(dialog).toHaveAccessibleDescription(
+    "The selection needs to be rectangular in order to name it.",
+    { timeout: 3000 },
+  );
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(grid).toBeFocused();
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await expect(second).toHaveAttribute("aria-selected", "true");
+});
