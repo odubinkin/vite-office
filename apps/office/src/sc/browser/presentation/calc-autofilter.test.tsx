@@ -916,6 +916,8 @@ it("retains pinned dates when a matched month or the entire result is cleared", 
   fireEvent.click(popup.getByRole("checkbox", { name: "Lock" }));
   filterSearch(search, "2024-01");
   const month = popup.getByRole("checkbox", { name: GetFilterMonthName(1) });
+  const expand = popup.getByRole("button", { name: `Expand ${GetFilterMonthName(1)}` });
+  fireEvent.click(expand);
   const locked = popup.getByRole("checkbox", { name: "10" });
   expect(locked).toBeDisabled();
   fireEvent.click(month);

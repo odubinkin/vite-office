@@ -13,7 +13,7 @@ interface DateTreeProps {
   readonly members: readonly ScCheckListMember[];
   readonly chosen: ReadonlySet<string>;
   readonly locked: ReadonlySet<string> | undefined;
-  readonly searching: boolean;
+  readonly initialLoad: boolean;
   readonly onFocus: (members: readonly ScCheckListMember[]) => void;
   readonly onToggle: (members: readonly ScCheckListMember[], check: boolean) => void;
   readonly renderLeaf: (member: ScCheckListMember) => ReactNode;
@@ -53,7 +53,7 @@ export function ScAutoFilterDates(props: DateTreeProps): React.JSX.Element {
   );
 }
 
-/** Browser projection of one native tri-state date branch. */
+/** Browser projection of one native date branch. */
 interface BranchProps extends Omit<DateTreeProps, "renderLeaf"> {
   readonly label: string;
   readonly year?: boolean;
@@ -67,7 +67,7 @@ function DateBranch({
   members,
   chosen,
   locked,
-  searching,
+  initialLoad,
   onFocus,
   onToggle,
   children,
@@ -86,16 +86,10 @@ function DateBranch({
       member,
     ) => chosen.has(member.id),
   );
-  const [opened, setOpened] = useState(Boolean(year && checked));
-  const [searchDisclosure, setSearchDisclosure] = useState<boolean>();
-  const expanded = searching ? (searchDisclosure ?? true) : opened;
+  // initMembers expands checked years once. ShowCheckEntry preserves existing
+  // rows and inserts collapsed branches when a search brings dates back.
+  const [expanded, setExpanded] = useState(Boolean(initialLoad && year && checked));
   const input = useRef<HTMLInputElement>(null);
-
-  /** Opens or closes the date group without changing its checks. @param expand - Expanded state. @returns Nothing. */
-  function disclose(expand: boolean): void {
-    if (searching) setSearchDisclosure(expand);
-    else setOpened(expand);
-  }
 
   return (
     <div
@@ -106,10 +100,10 @@ function DateBranch({
         (event) => {
           if (!(event.target instanceof HTMLInputElement) || event.nativeEvent.isComposing) return;
           if (event.key === "ArrowRight" && event.target === input.current) {
-            if (!expanded) disclose(true);
+            if (!expanded) setExpanded(true);
           } else if (event.key === "ArrowLeft") {
             if (event.target !== input.current) input.current?.focus();
-            else if (expanded) disclose(false);
+            else if (expanded) setExpanded(false);
             else return;
           } else return;
           event.preventDefault();
@@ -125,7 +119,7 @@ function DateBranch({
           aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`}
           onClick={
             /** Toggles this native disclosure without changing selected dates. @returns Nothing. */ () => {
-              disclose(!expanded);
+              setExpanded(!expanded);
             }
           }
         >

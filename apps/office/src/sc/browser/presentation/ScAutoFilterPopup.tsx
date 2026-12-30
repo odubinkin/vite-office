@@ -45,7 +45,7 @@ export function ScAutoFilterPopup({
         ),
       ),
   );
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState<string>();
   const [locked, setLocked] = useState<ReadonlySet<string>>();
   // LockCheckedHdl rebuilds the list before clearing the marks on unlock.
   const [retained, setRetained] = useState<ReadonlySet<string>>();
@@ -65,7 +65,7 @@ export function ScAutoFilterPopup({
   );
   const panel = useRef<HTMLFormElement>(null);
   const all = useRef<HTMLInputElement>(null);
-  const term = search.toLocaleLowerCase();
+  const term = search?.toLocaleLowerCase() ?? "";
   const visible: ScCheckListMember[] = [];
   const pinned: ScCheckListMember[] = [];
   let enabledCount = 0;
@@ -584,7 +584,7 @@ export function ScAutoFilterPopup({
             members={visible}
             chosen={chosen}
             locked={locked}
-            searching={search.length > 0}
+            initialLoad={search === undefined}
             onToggle={change}
             onFocus={focusMembers}
             renderLeaf={renderLeaf}

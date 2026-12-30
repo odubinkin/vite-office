@@ -356,7 +356,9 @@ test("AutoFilter starts on a whole year and toggles partially selected months", 
   await popup.getByRole("button", { name: "Show only the current item" }).click();
   await expect(year).toBeChecked();
   await expect(next).not.toBeChecked();
-  await popup.getByRole("searchbox").fill("2024-01");
+  const search = popup.getByRole("searchbox");
+  await search.fill("2024-01");
+  await expect(next).toBeHidden();
   const month = popup
     .getByRole("group", { name: "2024", exact: true })
     .getByRole("group")
@@ -364,6 +366,8 @@ test("AutoFilter starts on a whole year and toggles partially selected months", 
     .getByRole("checkbox")
     .first();
   const day = popup.getByRole("checkbox", { name: "10", exact: true });
+  await expect(day).toBeHidden({ timeout: 2000 });
+  await month.press("ArrowRight");
   await popup.getByRole("checkbox", { name: "20", exact: true }).click();
   await expect(day).toBeChecked();
   await expect(month).toBeChecked();
@@ -376,4 +380,15 @@ test("AutoFilter starts on a whole year and toggles partially selected months", 
   await expect(day).not.toBeChecked();
   await expect(year).not.toBeChecked();
   await expect(popup.getByRole("button", { name: "OK", exact: true })).toBeDisabled();
+  await search.clear();
+  await expect(next).toBeChecked();
+  await expect(popup.getByRole("button", { name: "Expand 2025" })).toBeVisible();
+  await expect(day).toBeVisible();
+  await expect(day).toBeChecked();
+  await year.press("ArrowLeft");
+  await search.fill("2024-01");
+  await expect(next).toBeHidden();
+  await expect(month).toBeHidden();
+  await year.press("ArrowRight");
+  await expect(day).toBeVisible();
 });
