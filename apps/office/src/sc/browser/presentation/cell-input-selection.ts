@@ -266,7 +266,10 @@ function visualLineTarget(
   }
   const surface = mirror ?? editor;
   try {
-    const origin = surface.getBoundingClientRect().left - surface.scrollLeft;
+    const vertical = editor.style.writingMode === "vertical-rl";
+    const inline = vertical ? "top" : "left";
+    const origin =
+      surface.getBoundingClientRect()[inline] - (vertical ? surface.scrollTop : surface.scrollLeft);
     /** Uses downstream affinity at soft breaks. @param index - Display offset. @returns Caret geometry. */
     function rect(index: number): DOMRect | undefined {
       if (!mirror && index === text.length && text.endsWith("\n"))
@@ -275,7 +278,6 @@ function visualLineTarget(
       return boxes?.[boxes.length - 1];
     }
     // A collapsed range has zero height in vertical writing and zero width otherwise.
-    const vertical = editor.style.writingMode === "vertical-rl";
     const current = rect(focus);
     if (!current || !(vertical ? current.width : current.height)) return null;
     if (key === "PageUp" || key === "PageDown") {
@@ -354,6 +356,8 @@ function visualLineTarget(
         : low;
     }
     const up = key === "ArrowUp";
+    const low = vertical ? "left" : "top";
+    const high = vertical ? "right" : "bottom";
     const last = travel.get(editor);
     if (!last) {
       /** An independent edit or pointer action starts a new vertical run. @returns Nothing. */
@@ -362,11 +366,12 @@ function visualLineTarget(
         for (const name of ["pointerdown", "blur", "input", "keydown"])
           editor.removeEventListener(name, resetIfNeeded);
       };
+      const lineKeys = vertical ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
       /** Retains the remembered column only for consecutive arrows. @param event - Native editor event. @returns Nothing. */
       function resetIfNeeded(event: Event): void {
         if (
           event instanceof KeyboardEvent &&
-          ["Control", "Shift", "ArrowUp", "ArrowDown"].includes(event.key)
+          (event.key === "Control" || event.key === "Shift" || lineKeys.includes(event.key))
         )
           return;
         reset();
@@ -374,7 +379,7 @@ function visualLineTarget(
       for (const name of ["pointerdown", "blur", "input", "keydown"])
         editor.addEventListener(name, resetIfNeeded);
     }
-    const x = last?.focus === focus && last.text === text ? last.x : current.left - origin;
+    const x = last?.focus === focus && last.text === text ? last.x : current[inline] - origin;
     let target: DOMRect | undefined;
     let best = focus;
     let distance = Infinity;
@@ -392,11 +397,11 @@ function visualLineTarget(
       if (!cluster) break;
       pos = up ? cluster.index : cluster.index + cluster.segment.length;
       const box = rect(pos);
-      if (!box?.height) continue;
-      if (box.bottom > current.top && box.top < current.bottom) continue;
+      if (!box || box[high] <= box[low]) continue;
+      if (box[high] > current[low] && box[low] < current[high]) continue;
       target ??= box;
-      if (box.bottom <= target.top || box.top >= target.bottom) break;
-      const delta = Math.abs(box.left - origin - x);
+      if (box[high] <= target[low] || box[low] >= target[high]) break;
+      const delta = Math.abs(box[inline] - origin - x);
       if (delta < distance) {
         best = pos;
         distance = delta;
@@ -541,33 +546,28 @@ export function handleCellLineBoundary(
   const wrapped = event.currentTarget.style.whiteSpace === "pre-wrap";
   let next = focus;
   const visualBoundary = wrapped && !whole && (key === "Home" || key === "End");
-  if (vertical && key.startsWith("Arrow")) {
-    // VCL maps down/up to logical forward/backward and left/right to
-    // next/previous line in top-to-bottom writing.
-    const forward = key === "ArrowDown" || key === "ArrowLeft";
-    const adjacent = forward
-      ? text.includes("\n", focus)
-      : focus > 0 && text.lastIndexOf("\n", focus - 1) >= 0;
-    if (!across || adjacent) {
-      const native = event.currentTarget.ownerDocument.getSelection();
-      if (!native?.modify) return false;
-      if (!across && !event.shiftKey && !whole && anchor !== focus)
-        native.collapse(native.focusNode, native.focusOffset);
-      native.modify(
-        event.shiftKey ? "extend" : "move",
-        forward ? "forward" : "backward",
-        across ? "line" : whole ? "word" : "character",
-      );
-      next = readSelection(event.currentTarget, true)?.[1] ?? focus;
-    }
+  if (vertical && arrow) {
+    const native = event.currentTarget.ownerDocument.getSelection();
+    if (!native?.modify) return false;
+    if (!event.shiftKey && !whole && anchor !== focus)
+      native.collapse(native.focusNode, native.focusOffset);
+    native.modify(
+      event.shiftKey ? "extend" : "move",
+      key === "ArrowDown" ? "forward" : "backward",
+      whole ? "word" : "character",
+    );
+    next = readSelection(event.currentTarget, true)?.[1] ?? focus;
   } else if (
+    across ||
     arrow ||
     page ||
     ((key === "Home" || key === "End") && event.currentTarget instanceof HTMLTextAreaElement)
   ) {
     if (event.metaKey) return false;
     if (!(event.currentTarget instanceof HTMLInputElement)) {
-      const destination = visualLineTarget(event.currentTarget, text, focus, key);
+      // VCL maps right to the preceding line in top-to-bottom, right-to-left writing.
+      const logical = key === "ArrowRight" ? "ArrowUp" : key === "ArrowLeft" ? "ArrowDown" : key;
+      const destination = visualLineTarget(event.currentTarget, text, focus, logical);
       if (destination === null) return false;
       next = destination;
     }

@@ -382,3 +382,36 @@ test("Calc number format Reset keeps the original custom format after OK", /** V
   await expect(remove).toBeEnabled();
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });
+
+for (const middle of ["", "春"])
+  test(`Calc remembers the caret height across vertical columns middle=${middle}`, /** Verifies an empty or short column during forward travel, reversal and replacement. @param fixtures - Browser inputs. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    await enter(page, "漢字仮名");
+    const cell = page.getByRole("gridcell", { name: "A1 漢字仮名", exact: true });
+    await cell.click();
+    const dialog = await alignment(page);
+    await dialog.getByRole("checkbox", { name: "Vertically stacked" }).check();
+    await dialog.getByRole("checkbox", { name: "Asian layout mode" }).check();
+    await dialog.getByRole("button", { name: "OK", exact: true }).click();
+    await cell.click();
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    const line = page.getByRole("textbox", { name: "Input line", exact: true });
+    await expect(editor).toHaveCSS("writing-mode", "vertical-rl");
+    await page.keyboard.press("Control+Enter");
+    if (middle) await page.keyboard.insertText(middle);
+    await page.keyboard.press("Control+Enter");
+    await page.keyboard.insertText("春夏秋冬");
+    for (const key of ["Control+Home", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowLeft"])
+      await page.keyboard.press(key);
+    await page.keyboard.insertText("東");
+    await expect(line).toHaveValue(`漢字仮名\n${middle}\n春夏東秋冬`, { timeout: 1500 });
+    for (const key of ["Shift+ArrowRight", "Shift+ArrowRight"]) await page.keyboard.press(key);
+    await page.keyboard.insertText("西");
+    await expect(line).toHaveValue("漢字仮西秋冬", { timeout: 1500 });
+    await expect(editor).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(cell).toHaveText("漢字仮名");
+  });
