@@ -1,10 +1,11 @@
 ---
 id: "202612300226-8JZAFR"
 title: "Reveal selected dialog tabs on pointer activation and resize"
-status: "DOING"
+result_summary: "Reveal selected Writer and Calc tabs after resizing or clicking a clipped label"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8f5138109aa239de6a6032c7f4519baa3668f819"
   findings:
     - "Passed nine targeted Chrome scenarios, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8f5138109aa239de6a6032c7f4519baa3668f819"
+  message: "🐛 8JZAFR code: Reveal selected Writer and Calc tabs after resizing or clicking a clipped label"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect active formatting tabs during resize and pointer input in Calc and Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed nine targeted Chrome scenarios, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed nine targeted Chrome scenarios, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T02:31:11.965Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed nine targeted Chrome scenarios, VCL tab unit test, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T02:30:04.960Z"
+doc_updated_at: "2026-12-30T02:31:11.966Z"
 doc_updated_by: "CODER"
 description: "Check visibility of existing Writer and Calc dialog tabs after mouse selection and viewport changes and correct clipping without moving focus out of fields."
 sections:
