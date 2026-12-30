@@ -56,35 +56,65 @@ function cellTextRange(editor: HTMLElement, start: number, end: number): Range {
   return range;
 }
 
+/** Follows ImpEditView::ShowCursor in the local edit area on both axes.
+ * @param editor - Cell editor or formula-line mirror.
+ * @param range - Ordered DOM endpoints.
+ * @param anchor - Fixed UTF-16 position.
+ * @param focus - Moving UTF-16 position.
+ * @param mirror - Keep short mirrored highlights fully visible.
+ * @returns Nothing.
+ */
+function revealCellSelection(
+  editor: HTMLElement,
+  range: Range,
+  anchor: number,
+  focus: number,
+  mirror: boolean,
+): void {
+  const width = editor.clientWidth,
+    height = editor.clientHeight;
+  if (!width || !height || (editor.scrollWidth <= width && editor.scrollHeight <= height)) return;
+  const visible = range.cloneRange();
+  if (!visible.collapsed) {
+    const span = mirror ? visible.getBoundingClientRect() : undefined;
+    if (!span || span.width > width || span.height > height) visible.collapse(focus < anchor);
+  }
+  // A trailing LF has no text box on the empty line. Vertical carets
+  // have width but no height, and can scroll in either direction.
+  const placeholder =
+    focus === editor.textContent?.length && editor.querySelector("br[data-edit-placeholder]");
+  const rect = placeholder ? placeholder.getBoundingClientRect() : visible.getBoundingClientRect();
+  if (!rect.width && !rect.height) return;
+  const bounds = editor.getBoundingClientRect();
+  const left = bounds.left + editor.clientLeft,
+    top = bounds.top + editor.clientTop;
+  // Return to the original view at the document start when the caret fits
+  // there. Otherwise keep the actual offset (e.g. a mixed-direction run).
+  if (
+    focus === 0 &&
+    rect.left + editor.scrollLeft >= left &&
+    rect.right + editor.scrollLeft <= left + width
+  )
+    editor.scrollLeft = 0;
+  else if (rect.left < left) editor.scrollLeft -= Math.ceil(left - rect.left);
+  else if (rect.right > left + width) editor.scrollLeft += Math.ceil(rect.right - left - width);
+  if (
+    focus === 0 &&
+    rect.top + editor.scrollTop >= top &&
+    rect.bottom + editor.scrollTop <= top + height
+  )
+    editor.scrollTop = 0;
+  else if (rect.top < top) editor.scrollTop -= Math.ceil(top - rect.top);
+  else if (rect.bottom > top + height) editor.scrollTop += Math.ceil(rect.bottom - top - height);
+}
+
 /** Mirrors ScInputHandler::SyncViews in the active grid pane while the formula line owns input. @param editor - Painted cell draft. @param selection - Input anchor and focus. @returns Cleanup for this highlight. */
 export function mirrorInputSelection(
   editor: HTMLElement,
   [anchor, focus]: readonly [number, number],
 ): (() => void) | undefined {
   const range = cellTextRange(editor, Math.min(anchor, focus), Math.max(anchor, focus));
-  // Keep a short selection entirely visible. For a longer selection follow
-  // its moving endpoint without scrolling the worksheet or the input line.
-  if (
-    editor.clientWidth &&
-    editor.clientHeight &&
-    (editor.scrollWidth > editor.clientWidth || editor.scrollHeight > editor.clientHeight)
-  ) {
-    const bounds = editor.getBoundingClientRect();
-    const visible = range.cloneRange();
-    const span = visible.getBoundingClientRect();
-    if (span.width > editor.clientWidth || span.height > editor.clientHeight)
-      visible.collapse(focus < anchor);
-    const rect = visible.getBoundingClientRect();
-    if (rect.height) {
-      if (rect.left < bounds.left) editor.scrollLeft -= Math.ceil(bounds.left - rect.left);
-      else if (rect.right > bounds.right) editor.scrollLeft += Math.ceil(rect.right - bounds.right);
-      if (rect.top < bounds.top) editor.scrollTop -= Math.ceil(bounds.top - rect.top);
-      else if (rect.bottom > bounds.bottom)
-        editor.scrollTop += Math.ceil(rect.bottom - bounds.bottom);
-    }
-    if (focus === editor.textContent?.length && editor.querySelector("br[data-edit-placeholder]"))
-      editor.scrollTop = editor.scrollHeight;
-  }
+  revealCellSelection(editor, range, anchor, focus, true);
   const registry = globalThis.CSS?.highlights;
   if (range.collapsed || !registry || typeof Highlight === "undefined") return;
   const key = "calc-input-selection";
@@ -122,27 +152,7 @@ export function setCellInputSelection(
     );
   else selection.addRange(range);
 
-  // ImpEditView::ShowCursor follows the moving endpoint. Scroll only the
-  // edit surface, never the worksheet or another pane containing this cell.
-  if (editor.clientHeight && editor.scrollHeight > editor.clientHeight && selection.focusNode) {
-    if (focus === 0) editor.scrollTop = 0;
-    else if (
-      focus === editor.textContent?.length &&
-      editor.querySelector("br[data-edit-placeholder]")
-    )
-      editor.scrollTop = editor.scrollHeight;
-    else {
-      const caret = doc.createRange();
-      caret.setStart(selection.focusNode, selection.focusOffset);
-      caret.collapse(true);
-      const rect = caret.getBoundingClientRect();
-      if (!rect.height) return;
-      const top = editor.getBoundingClientRect().top + editor.clientTop;
-      if (rect.top < top) editor.scrollTop -= Math.ceil(top - rect.top);
-      else if (rect.bottom > top + editor.clientHeight)
-        editor.scrollTop += Math.ceil(rect.bottom - top - editor.clientHeight);
-    }
-  }
+  revealCellSelection(editor, range, anchor, focus, false);
 }
 
 /** Maps the synthetic single click from ScGridWindow::MouseButtonUp to a UTF-16 offset after rendering the actual editor. @param editor - Focused edit view. @param x - Client X. @param y - Client Y. @returns Insertion point if the browser resolved a hit in this editor. */

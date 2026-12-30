@@ -415,3 +415,125 @@ for (const middle of ["", "春"])
     await page.keyboard.press("Escape");
     await expect(cell).toHaveText("漢字仮名");
   });
+
+for (const vertical of [false, true])
+  test(`Calc reveals the moving end of an overflowing draft vertical=${vertical}`, /** Measures the actual caret in a clipped edit view without scrolling the worksheet. @param fixtures - Browser inputs. @param fixtures.page - Calc window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 720 });
+    await page.goto("/calc");
+    const value = vertical
+      ? "春夏秋冬".repeat(40)
+      : "Start " + "word ".repeat(100) + "End\n" + "last ".repeat(100);
+    await enter(page, vertical ? value.slice(0, 4) : value);
+    const cell = page.getByRole("gridcell", { name: /^A1 / });
+    await cell.click();
+    if (vertical) {
+      const dialog = await alignment(page);
+      await dialog.getByRole("checkbox", { name: "Vertically stacked" }).check();
+      await dialog.getByRole("checkbox", { name: "Asian layout mode" }).check();
+      await dialog.getByRole("button", { name: "OK", exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+      await cell.click();
+    }
+    await page.keyboard.press("F2");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    const grid = page.getByRole("grid");
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveAttribute("contenteditable", "plaintext-only");
+    if (vertical) await page.keyboard.insertText(value.slice(4));
+    const origin = await grid.evaluate((el) => [el.scrollLeft, el.scrollTop]);
+    expect(
+      await editor.evaluate(
+        (el, v) => (v ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth),
+        vertical,
+      ),
+    ).toBeGreaterThan(100);
+    for (const key of ["Control+Home", "Shift+End", "Control+Shift+Home", "End", "Home"]) {
+      await page.keyboard.press(key);
+      await expect
+        .poll(
+          () =>
+            editor.evaluate((el) => {
+              const sel = getSelection();
+              if (!sel?.focusNode || !el.contains(sel.focusNode)) return false;
+              const range = document.createRange();
+              range.setStart(sel.focusNode, sel.focusOffset);
+              range.collapse(true);
+              const caret = range.getBoundingClientRect();
+              const bounds = el.getBoundingClientRect();
+              const x = bounds.left + el.clientLeft,
+                y = bounds.top + el.clientTop;
+              return (
+                caret.left >= x - 1 &&
+                caret.right <= x + el.clientWidth + 1 &&
+                caret.top >= y - 1 &&
+                caret.bottom <= y + el.clientHeight + 1
+              );
+            }),
+          { message: key, timeout: 1500 },
+        )
+        .toBe(true);
+    }
+    expect(await grid.evaluate((el) => [el.scrollLeft, el.scrollTop])).toEqual(origin);
+    await page.keyboard.insertText("X");
+    await expect(page.getByRole("textbox", { name: "Input line", exact: true })).toHaveValue(
+      "X" + value,
+    );
+    await page.keyboard.press("Control+Shift+F2");
+    const line = page.getByRole("textbox", { name: "Input line", exact: true });
+    await expect(line).toBeFocused();
+    const mirror = page.locator("[data-calc-edit-mirror]");
+    await line.press("Control+Home");
+    await line.press("Control+Shift+End");
+    await expect
+      .poll(() => mirror.evaluate((el, v) => (v ? el.scrollTop : el.scrollLeft), vertical))
+      .toBeGreaterThan(0);
+    await line.press("Control+Home");
+    await expect
+      .poll(() => mirror.evaluate((el, v) => (v ? el.scrollTop : el.scrollLeft), vertical))
+      .toBe(0);
+    expect(await grid.evaluate((el) => [el.scrollLeft, el.scrollTop])).toEqual(origin);
+  });
+
+test("Calc reveals the final empty line in an overflowing draft", /** Checks the terminal paragraph after a newline and after switching editor surfaces. @param fixtures - Browser inputs. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const line = page.getByRole("textbox", { name: "Input line", exact: true });
+  await line.fill("row\n".repeat(80) + "end");
+  await line.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("F2");
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("Control+Enter");
+  for (const surface of [
+    page.getByRole("textbox", { name: "Edit cell A1" }),
+    page.locator("[data-calc-edit-mirror]"),
+  ]) {
+    await expect(surface).toBeVisible();
+    await page.keyboard.press("Control+Home");
+    await expect(surface).toHaveJSProperty("scrollTop", 0);
+    await page.keyboard.press("Control+End");
+    await expect
+      .poll(
+        () =>
+          surface.evaluate((el) => {
+            const rect = el.querySelector("br[data-edit-placeholder]")?.getBoundingClientRect();
+            const top = el.getBoundingClientRect().top + el.clientTop;
+            return (
+              rect &&
+              el.scrollTop > 0 &&
+              rect.top >= top - 1 &&
+              rect.bottom <= top + el.clientHeight + 1
+            );
+          }),
+        { timeout: 1800 },
+      )
+      .toBe(true);
+    if (!(await line.evaluate((el) => el === document.activeElement)))
+      await page.keyboard.press("Control+Shift+F2");
+  }
+  await page.keyboard.type("X");
+  await expect(line).toHaveValue("row\n".repeat(80) + "end\nX");
+});
