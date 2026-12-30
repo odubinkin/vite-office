@@ -1,5 +1,6 @@
 /** @fileoverview Browser rendering of the original Calc Paste Special groups. */
 import { useState } from "react";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { InsCellCmd, InsertDeleteFlags as F, ScPasteFunc } from "../../inc/global";
 import {
@@ -20,7 +21,7 @@ const content = [
 ] as const;
 const fieldClass = "space-y-1 rounded border border-slate-300 px-3 pb-2";
 const labelClass = "flex items-center gap-2";
-const buttonClass = "office-dialog-secondary";
+const buttonClass = "office-dialog-secondary max-w-full whitespace-normal";
 
 /** Pending source options and dialog response. */
 interface Props {
@@ -37,6 +38,7 @@ export function ScInsertContentsDlg({
   fill = false,
   onRespond,
 }: Props): React.JSX.Element {
+  const { handlers, heldCancel } = useDialogButtonKeys();
   const [state, setState] = useState(initial);
   const [immediate, setImmediate] = useState(true);
   const title = fill ? "Fill Sheets" : "Paste Special";
@@ -47,6 +49,7 @@ export function ScInsertContentsDlg({
     ): void => onRespond({ accepted, selection: state });
   return (
     <form
+      {...handlers}
       role="dialog"
       aria-label={title}
       aria-modal="true"
@@ -77,8 +80,8 @@ export function ScInsertContentsDlg({
             close(false)
         }
       />
-      <div className="grid grid-cols-2 gap-3 px-4 py-3">
-        <fieldset className={fieldClass + " col-span-2"}>
+      <div className="office-dialog-body grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
+        <fieldset onFocus={revealDialogOption} className={fieldClass + " col-span-full"}>
           <legend>Presets</legend>
           <div className="flex flex-wrap gap-2">
             {pasteSpecialPresets.map(
@@ -88,6 +91,7 @@ export function ScInsertContentsDlg({
               }) => (
                 <button
                   key={label}
+                  data-dialog-preset=""
                   type="button"
                   className={buttonClass}
                   onClick={
@@ -116,11 +120,12 @@ export function ScInsertContentsDlg({
           </label>
         </fieldset>
         <div className="space-y-3">
-          <fieldset className={fieldClass}>
+          <fieldset onFocus={revealDialogOption} className={fieldClass}>
             <legend>Paste</legend>
             <label className={labelClass}>
               <input
                 type="checkbox"
+                autoFocus
                 checked={state.all}
                 onChange={
                   /** Updates the state. @param event - Control change event. @returns Nothing. */ (
@@ -157,7 +162,7 @@ export function ScInsertContentsDlg({
               ),
             )}
           </fieldset>
-          <fieldset className={fieldClass}>
+          <fieldset onFocus={revealDialogOption} className={fieldClass}>
             <legend>Shift Cells</legend>
             {(
               [
@@ -186,7 +191,7 @@ export function ScInsertContentsDlg({
           </fieldset>
         </div>
         <div className="space-y-3">
-          <fieldset className={fieldClass}>
+          <fieldset onFocus={revealDialogOption} className={fieldClass}>
             <legend>Options</legend>
             <label className={labelClass}>
               <input
@@ -226,7 +231,7 @@ export function ScInsertContentsDlg({
               Skip empty cells
             </label>
           </fieldset>
-          <fieldset className={fieldClass}>
+          <fieldset onFocus={revealDialogOption} className={fieldClass}>
             <legend>Operations</legend>
             {(
               [
@@ -272,7 +277,11 @@ export function ScInsertContentsDlg({
         >
           Cancel
         </button>
-        <button type="submit" className="office-dialog-primary" autoFocus>
+        <button
+          type="submit"
+          className="office-dialog-primary data-[held=true]:brightness-90"
+          data-held={heldCancel === false}
+        >
           OK
         </button>
       </div>

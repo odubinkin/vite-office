@@ -22,7 +22,7 @@ function focusDialogControl(control: HTMLElement): void {
 function dialogControls(root: HTMLElement): HTMLElement[] {
   return Array.from(
     root.querySelectorAll<HTMLElement>(
-      "input:enabled:not([type=hidden], [hidden]), select:enabled, textarea[aria-keyshortcuts]:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
+      "input:enabled:not([type=hidden], [hidden]), select:enabled, textarea[aria-keyshortcuts]:enabled, button[data-dialog-preset]:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
     ),
   );
 }
@@ -134,7 +134,9 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   } else if (target instanceof HTMLElement) {
     if (
       ((event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) &&
-        !target.matches('input[type="checkbox"], .office-dialog-actions button')) ||
+        !target.matches(
+          'input[type="checkbox"], button[data-dialog-preset], .office-dialog-actions button',
+        )) ||
       target.matches('select, [role="listbox"], [role="radio"]') ||
       (target instanceof HTMLInputElement && target.type !== "checkbox")
     )

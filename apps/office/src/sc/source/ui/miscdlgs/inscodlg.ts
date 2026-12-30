@@ -51,7 +51,7 @@ export const pasteSpecialPresets: readonly { label: string; selection: ScInsertC
     selection: {
       ...defaultPasteSpecial,
       all: true,
-      flags: values | F.FORMULA | F.ATTRIB,
+      flags: values | F.FORMULA | F.ATTRIB | F.NOTE,
       transpose: true,
     },
   },

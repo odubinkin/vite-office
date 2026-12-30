@@ -2632,3 +2632,119 @@ test("Calc zoom keyboard cycles factors and returns from custom to 100%", /** Ve
   await page.keyboard.press("Enter");
   await expect(normal).toBeVisible();
 });
+
+/** Copies a numeric cell inside the page and opens the native Calc dialog. @param page - Calc window. @param target - Optional initial destination value. @returns Paste Special modal. */
+async function openCellPasteSpecial(page: Page, target?: string) {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  if (target) {
+    await grid.getByRole("gridcell", { name: /^C1\b/ }).click();
+    await page.keyboard.type(target);
+    await page.keyboard.press("Enter");
+  }
+  await grid.getByRole("gridcell", { name: /^A1\b/ }).click();
+  await page.keyboard.type("42");
+  await page.keyboard.press("Enter");
+  await grid.getByRole("gridcell", { name: "A1 42", exact: true }).click();
+  await grid.evaluate(
+    /** Uses a private clipboard for this page. @param element - Worksheet. @returns Nothing. */ (
+      element,
+    ) => {
+      const clipboardData = new DataTransfer();
+      element.dispatchEvent(
+        new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }),
+      );
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          /** Preserves the private Calc type alongside the portable value. @returns Browser clipboard items. */
+          read: () =>
+            Promise.resolve([
+              new ClipboardItem(
+                Object.fromEntries(
+                  clipboardData.types.map(
+                    /** Wraps a custom clipboard flavor for Chrome. @param type - Native MIME type. @returns Browser format and payload. */
+                    (type) => [
+                      type === "text/plain" ? type : "web " + type,
+                      new Blob([clipboardData.getData(type)], { type }),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
+          /** Reads the copied value. @returns Portable text. */ readText: () =>
+            Promise.resolve(clipboardData.getData("text/plain")),
+        },
+      });
+    },
+  );
+  await grid.getByRole("gridcell", { name: /^C1\b/ }).click();
+  await page.keyboard.press("Control+Shift+v");
+  const dialog = page.getByRole("dialog", { name: "Paste Special", exact: true });
+  await expect(dialog).toBeVisible({ timeout: 3000 });
+  return dialog;
+}
+
+test("Calc Paste Special stages a preset and cycles enabled groups on a narrow screen", /** Checks deferred mode and paste undo. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openCellPasteSpecial(page, "8");
+  const all = dialog.getByRole("checkbox", { name: "All", exact: true });
+  await expect(all).toBeFocused({ timeout: 1500 });
+  await page.setViewportSize({ width: 320, height: 420 });
+  await checkPanel(dialog);
+  const body = dialog.locator(".office-dialog-body");
+  expect(
+    await body.evaluate(
+      /** Ensures preset labels and groups fit the scrolling panel. @param el - Dialog body. @returns Whether it fits horizontally. */
+      (el) => el.scrollWidth <= el.clientWidth,
+    ),
+  ).toBe(true);
+  await page.keyboard.press("Shift+Tab");
+  const run = dialog.getByRole("checkbox", { name: "Run immediately" });
+  await expect(run).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(run).not.toBeChecked();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "Transpose All" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(all).toBeChecked();
+  await expect(dialog.getByRole("checkbox", { name: "Numbers" })).toBeDisabled();
+  await expect(dialog.getByRole("checkbox", { name: "Comments" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(all).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("radio", { name: "Don't shift" })).toBeFocused();
+  await page.keyboard.press("Control+ArrowUp");
+  await expect(dialog.getByRole("radio", { name: "Right" })).toBeChecked();
+  await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("radio", { name: "None" })).toBeFocused();
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(dialog.getByRole("radio", { name: "Add" })).toBeChecked();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const grid = page.getByRole("grid");
+  await expect(grid).toBeFocused();
+  const pasted = grid.getByRole("gridcell", { name: "C1 50", exact: true });
+  await expect(pasted).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(grid.getByRole("gridcell", { name: "C1 8", exact: true })).toBeVisible();
+});
+
+test("Calc Paste Special wraps Tab to immediate presets and accepts Values Only", /** Checks immediate preset activation. @param fixtures - Browser fixtures. @param fixtures.page - Calc tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const dialog = await openCellPasteSpecial(page);
+  await dialog.getByRole("button", { name: "OK", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Values Only" })).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(dialog.getByRole("button", { name: "Values & Formats" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Space");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("gridcell", { name: "C1 42", exact: true })).toBeVisible();
+});
