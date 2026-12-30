@@ -1,10 +1,11 @@
 ---
 id: "202612300353-JG1VEC"
 title: "Align Calc formula Home and End selection with native cursor travel"
-status: "DOING"
+result_summary: "Use Calc Home and End destinations for shifted formula references"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ab07b56cde4a2babccfd463b6a8a3f0568db9286"
   findings:
     - "Passed 3 targeted Chrome tests, 79 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ab07b56cde4a2babccfd463b6a8a3f0568db9286"
+  message: "🐛 JG1VEC code: Use Calc Home and End destinations for shifted formula references"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc formula endpoints on Home and End."
+  -
+    author: "CODER"
+    body: "Verified: Passed 3 targeted Chrome tests, 79 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 3 targeted Chrome tests, 79 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T03:57:00.235Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 3 targeted Chrome tests, 79 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T03:56:04.115Z"
+doc_updated_at: "2026-12-30T03:57:00.236Z"
 doc_updated_by: "CODER"
 description: "Check formula reference endpoints at worksheet boundaries and merges for Home and End commands with and without Shift. Repair differences in existing keyboard paths."
 sections:
