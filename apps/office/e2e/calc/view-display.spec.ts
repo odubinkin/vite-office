@@ -161,3 +161,40 @@ test("Options tree restores the last page after Cancel and OK without retaining 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("Options tree returns to the minimum change field after a rejected page switch or OK", /** Exercises Calc warning focus and correction in the browser. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Options/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Options", exact: true });
+  const calc = dialog.getByRole("treeitem", { name: "Calculate" });
+  const formula = dialog.getByRole("treeitem", { name: "Formula" });
+  const field = dialog.getByLabel("Minimum change");
+  const alert = page.getByRole("alertdialog");
+  await calc.click();
+  await dialog.getByRole("checkbox", { name: "Iterations" }).check();
+  await field.fill("0");
+  await formula.click();
+  await expect(alert).toHaveAccessibleDescription("Invalid increment", { timeout: 2000 });
+  await expect(alert.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(calc).toHaveAttribute("aria-selected", "true");
+  await field.fill("1e-3x");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(alert).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("1e-3x");
+  await field.fill(" 2.5e-4 ");
+  await formula.click();
+  await expect(formula).toBeFocused();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Options/ }).click();
+  await calc.click();
+  await expect(field).toHaveValue("0.00025");
+});

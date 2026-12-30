@@ -1,4 +1,19 @@
 /** @fileoverview The source Calc Calculate tab exchanges a ScTpCalcItem with the options dialog. */
+import {
+  convertLanguageToLocale,
+  getConfiguredSystemLanguage,
+} from "../../../../i18nlangtag/source/isolang/mslangid";
+import { doubleToUStringBuffer, stringToDouble } from "../../../../sal/inc/rtl/math";
+import {
+  rtl_math_ConversionStatus as Status,
+  rtl_math_StringFormat as Format,
+} from "../../../../sal/inc/rtl/math-values";
+import { OUStringBuffer } from "../../../../sal/inc/rtl/ustrbuf";
+import {
+  getNumDecimalSep,
+  getNumDecimalSepAlt,
+  getNumThousandSep,
+} from "../../../../unotools/source/i18n/localedatawrapper";
 import { UNLIMITED_PRECISION } from "../../../../svl/source/numbers/zforlist.defaults";
 import { ScDocOptions, ScTpCalcItem, type ScDocOptionsConstReference } from "../../../inc/docoptio";
 
@@ -14,12 +29,36 @@ export const calcNullDates = [
 /** Original mutually exclusive formula criteria modes. */
 export type FormulaCriteriaMode = "wildcards" | "regexp" | "literal";
 
+/** Captures the application separators used by ScDoubleField. @returns UTF-16 separator units. */
+function incrementSeparators() {
+  const locale = convertLanguageToLocale(getConfiguredSystemLanguage(), false);
+  try {
+    const decimal = getNumDecimalSep(locale),
+      alternate = getNumDecimalSepAlt(locale),
+      group = getNumThousandSep(locale);
+    try {
+      return {
+        decimal: decimal.charAt(0),
+        alternate: alternate.isEmpty() ? 0 : alternate.charAt(0),
+        group: group.isEmpty() ? 0 : group.charAt(0),
+      };
+    } finally {
+      decimal.dispose();
+      alternate.dispose();
+      group.dispose();
+    }
+  } finally {
+    locale.dispose();
+  }
+}
+
 /** Owns the live page draft separately from the source item. */
 export class ScTpCalcOptions {
   readonly values: ScDocOptions;
   private readonly oldOptions: ScDocOptions;
   steps = "";
   minimumChange = "";
+  private readonly separators = incrementSeparators();
   decimalPlaces = "";
   limitDecimals = false;
 
@@ -34,7 +73,20 @@ export class ScTpCalcOptions {
   Reset(): void {
     this.values.assign(this.oldOptions);
     this.steps = String(this.values.GetIterCount());
-    this.minimumChange = String(this.values.GetIterEps());
+    const buffer = new OUStringBuffer();
+    try {
+      doubleToUStringBuffer(
+        buffer,
+        this.values.GetIterEps(),
+        Format.rtl_math_StringFormat_G,
+        6,
+        this.separators.decimal,
+        true,
+      );
+      this.minimumChange = String.fromCharCode(...buffer.view());
+    } finally {
+      buffer.dispose();
+    }
     this.limitDecimals = this.values.GetStdPrecision() !== UNLIMITED_PRECISION;
     this.decimalPlaces = this.limitDecimals ? String(this.values.GetStdPrecision()) : "0";
   }
@@ -73,9 +125,23 @@ export class ScTpCalcOptions {
 
   /** Validates the source minimum change field before leaving the page. @returns Validation error or empty string. */
   Validate(): string {
-    const epsilon = this.minimumChange.trim();
-    if (!epsilon || !Number.isFinite(Number(epsilon)) || Number(epsilon) <= 0)
+    const source = this.minimumChange.replace(/^ +| +$/gu, "");
+    const units = new Uint16Array(source.length);
+    for (let i = 0; i < source.length; i++) units[i] = source.charCodeAt(i);
+    const { decimal, alternate, group } = this.separators;
+    const end: [number] = [0],
+      status: [Status] = [Status.rtl_math_ConversionStatus_Ok];
+    let epsilon = stringToDouble(units, decimal, group, status, end);
+    if (alternate && units[end[0]] === alternate)
+      epsilon = stringToDouble(units, alternate, group, status, end);
+    if (
+      status[0] !== Status.rtl_math_ConversionStatus_Ok ||
+      end[0] !== source.length ||
+      !(epsilon > 0) ||
+      !Number.isFinite(epsilon)
+    )
       return "Invalid increment";
+    this.values.SetIterEps(epsilon);
     return "";
   }
 
@@ -83,7 +149,6 @@ export class ScTpCalcOptions {
   FillItemSet(): ScTpCalcItem | undefined {
     const options = new ScDocOptions(this.values);
     options.SetIterCount(Math.max(1, Math.min(32767, Math.trunc(Number(this.steps)) || 1)));
-    options.SetIterEps(Number(this.minimumChange));
     options.SetStdPrecision(
       this.limitDecimals
         ? Math.max(0, Math.min(20, Math.trunc(Number(this.decimalPlaces)) || 0))

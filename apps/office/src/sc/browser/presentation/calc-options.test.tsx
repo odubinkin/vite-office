@@ -1,6 +1,11 @@
 /** @fileoverview Calc native calculation options through the actual menu, document and formula pipeline. */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { LANGUAGE_GERMAN } from "../../../i18nlangtag/inc/lang";
+import {
+  getConfiguredSystemLanguage,
+  setConfiguredSystemLanguage,
+} from "../../../i18nlangtag/source/isolang/mslangid";
 import { SvxColorItem } from "../../../editeng/inc/colritem";
 import { Color } from "../../../tools/inc/color";
 import { decodeCalcDocument, encodeCalcDocument } from "../filter/xml/calc-document-codec";
@@ -55,21 +60,22 @@ it("validates Calculate before leaving the page, resets controls and applies doc
   fireEvent.click(dialog.getByRole("checkbox", { name: "Iterations" }));
   fireEvent.change(dialog.getByLabelText("Minimum change"), { target: { value: "0" } });
   fireEvent.click(dialog.getByRole("treeitem", { name: "Formula" }));
-  expect(dialog.getByRole("alert")).toHaveTextContent("Invalid increment");
-  expect(dialog.getByRole("treeitem", { name: "Calculate" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-
   const current = dialog.getByRole("treeitem", { name: "Calculate" });
-  expect(current).toHaveFocus();
+  const field = dialog.getByLabelText("Minimum change");
+  /** Checks the nested warning and acknowledges it. @returns Nothing. */
+  function dismissWarning(): void {
+    const warning = screen.getByRole("alertdialog");
+    expect(warning).toHaveAccessibleDescription("Invalid increment");
+    fireEvent.click(within(warning).getByRole("button", { name: "OK" }));
+    expect(field).toHaveFocus();
+    expect(current).toHaveAttribute("aria-selected", "true");
+  }
+  dismissWarning();
   fireEvent.keyDown(current, { key: "ArrowDown" });
-  expect(current).toHaveFocus();
-  expect(current).toHaveAttribute("aria-selected", "true");
-  expect(dialog.getByRole("alert")).toHaveTextContent("Invalid increment");
+  dismissWarning();
   fireEvent.click(dialog.getByRole("button", { name: "Reset" }));
   expect(dialog.getByRole("checkbox", { name: "Iterations" })).not.toBeChecked();
-  expect(dialog.queryByRole("alert")).toBeNull();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   fireEvent.click(dialog.getByRole("checkbox", { name: "Case sensitive" }));
   await act(
     /** Clicks the button named "Cancel". @returns Whether the event's default action is allowed, after dispatch. */ async () =>
@@ -625,5 +631,28 @@ it("uses the short comment timer only for adjacent notes and keyboard requests",
     expect(tip()).toBeNull();
   } finally {
     vi.useRealTimers();
+  }
+});
+
+it("uses the configured decimal and grouping separators for minimum change", /** Exercises the real Calc options exchange in German. @returns Completion. */ async () => {
+  const previous = getConfiguredSystemLanguage();
+  try {
+    setConfiguredSystemLanguage(LANGUAGE_GERMAN);
+    const controller = mount();
+    const dialog = options();
+    fireEvent.click(dialog.getByRole("treeitem", { name: "Calculate" }));
+    fireEvent.click(dialog.getByRole("checkbox", { name: "Iterations" }));
+    const field = dialog.getByLabelText("Minimum change");
+    expect(field).toHaveValue("0,001");
+    fireEvent.change(field, { target: { value: " 1.234,5e-6 " } });
+    fireEvent.click(dialog.getByRole("treeitem", { name: "Formula" }));
+    expect(dialog.getByRole("treeitem", { name: "Formula" })).toHaveFocus();
+    await act(
+      /** Accepts the already validated Calculate draft. @returns Completion. */ async () =>
+        fireEvent.click(dialog.getByRole("button", { name: "OK" })),
+    );
+    expect(controller.shell.GetDocument().GetDocOptions().GetIterEps()).toBeCloseTo(0.0012345, 12);
+  } finally {
+    setConfiguredSystemLanguage(previous);
   }
 });

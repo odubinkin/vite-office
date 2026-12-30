@@ -3,7 +3,8 @@ import { ScSortListsPage, ScSortListsPrompt, type SortListsPrompt } from "./ScSo
 import type { ScTpUserLists } from "../../../source/ui/optdlg/tpusrlst";
 import { ScGeneralPage } from "./ScGeneralPage";
 import type { ScTpLayoutOptions } from "../../../source/ui/optdlg/tplayout";
-import { useReducer, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useReducer, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { ScWarningDlg } from "../ScWarningDlg";
 import plus from "../../../../icon-themes/colibre_svg/res/plus.svg";
 import minus from "../../../../icon-themes/colibre_svg/res/minus.svg";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
@@ -60,6 +61,22 @@ export function ScCalcOptionsDialog({
 }: Props): React.JSX.Element {
   const [page, setPage] = useState<Page>(lastPage);
   const [error, setError] = useState("");
+  const minimumChange = useRef<HTMLInputElement>(null);
+  const correcting = useRef(false);
+  useLayoutEffect(
+    /** Return focus after the warning releases the inert parent. @returns Nothing. */ () => {
+      if (error || !correcting.current) return;
+      correcting.current = false;
+      const field = minimumChange.current;
+      if (field?.disabled)
+        field
+          .closest("fieldset")
+          ?.querySelector<HTMLInputElement>('input[type="checkbox"]')
+          ?.focus();
+      else field?.focus();
+    },
+    [error],
+  );
   const [details, setDetails] = useState(false);
   const [sortPrompt, setSortPrompt] = useState<SortListsPrompt>();
   const [expanded, setExpanded] = useState(true);
@@ -76,6 +93,7 @@ export function ScCalcOptionsDialog({
 
   /** Keeps the Calculate page visible on an invalid increment. @returns Whether to proceed. */
   function validate(): boolean {
+    if (page !== "Calculate") return true;
     const next = calculate.Validate();
     setError(next);
     if (next) {
@@ -92,10 +110,7 @@ export function ScCalcOptionsDialog({
     if (!rows?.[index]) return;
     const next = pages[index - 1];
     if (next && next !== page) {
-      if (!validate()) {
-        rows[pages.indexOf(page) + 1]?.focus();
-        return;
-      }
+      if (!validate()) return;
       if (page === "Sort Lists") sortLists.ApplyDraft();
       lastPage = next;
       setPage(next);
@@ -145,8 +160,8 @@ export function ScCalcOptionsDialog({
       <form
         role="dialog"
         aria-label={title}
-        aria-modal={!details && !sortPrompt}
-        inert={details || Boolean(sortPrompt)}
+        aria-modal={!details && !sortPrompt && !error}
+        inert={details || Boolean(sortPrompt || error)}
         className="office-dialog-panel w-[52rem]"
         noValidate
         onKeyDown={
@@ -240,7 +255,7 @@ export function ScCalcOptionsDialog({
             ) : page === "View" ? (
               <ViewPage model={view} refresh={refresh} />
             ) : page === "Calculate" ? (
-              <CalculatePage model={calculate} refresh={refresh} error={error} />
+              <CalculatePage model={calculate} refresh={refresh} minimumChange={minimumChange} />
             ) : page === "Sort Lists" ? (
               <ScSortListsPage model={sortLists} refresh={refresh} setPrompt={setSortPrompt} />
             ) : (
@@ -351,6 +366,18 @@ export function ScCalcOptionsDialog({
           </button>
         </div>
       </form>
+      {error && (
+        <ScWarningDlg
+          title="LibreOffice Calc"
+          message={error}
+          onDismiss={
+            /** Restore the invalid field once the message closes. @returns Nothing. */ () => {
+              correcting.current = true;
+              setError("");
+            }
+          }
+        />
+      )}
       {sortPrompt && (
         <ScSortListsPrompt
           prompt={sortPrompt}
@@ -505,11 +532,11 @@ function ViewPage({ model, refresh }: { model: ScTpContentOptions; refresh: () =
 function CalculatePage({
   model,
   refresh,
-  error,
+  minimumChange,
 }: {
   model: ScTpCalcOptions;
   refresh: () => void;
-  error: string;
+  minimumChange: Ref<HTMLInputElement>;
 }): React.JSX.Element {
   const values = model.values;
   const year: [number] = [0];
@@ -641,12 +668,11 @@ function CalculatePage({
         <label className="flex items-center gap-2">
           Minimum change
           <input
-            type="number"
-            step="any"
+            ref={minimumChange}
+            type="text"
             className={`${inputClass} w-24`}
             value={model.minimumChange}
             disabled={!values.IsIter()}
-            aria-invalid={Boolean(error)}
             onChange={
               /** Applies a change from the `model.minimumChange` control. @param event - Browser event. @returns Nothing. */ (
                 event,
@@ -657,11 +683,6 @@ function CalculatePage({
             }
           />
         </label>
-        {error && (
-          <p role="alert" className="text-red-700">
-            {error}
-          </p>
-        )}
       </fieldset>
       <fieldset className={groupClass}>
         <legend className="font-medium">Date</legend>
