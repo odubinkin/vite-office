@@ -1,10 +1,11 @@
 ---
 id: "202612300143-F293YH"
 title: "Keep Calc data selection popup usable at grid edges"
-status: "DOING"
+result_summary: "Fit Calc data selection lists to the grid and page through visible choices"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "1cc86a6d77556a6f2b629e3394afc8d27f9f8221"
   findings:
     - "Passed nine targeted Calc tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "1cc86a6d77556a6f2b629e3394afc8d27f9f8221"
+  message: "🐛 F293YH code: Fit Calc data selection lists to the grid and page through visible choices"
 comments:
   -
     author: "CODER"
     body: "Start: Audit and correct Calc data selection popup geometry and cursor travel."
+  -
+    author: "CODER"
+    body: "Verified: Passed nine targeted Calc tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed nine targeted Calc tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:47:52.895Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed nine targeted Calc tests, four Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:46:47.624Z"
+doc_updated_at: "2026-12-30T01:47:52.896Z"
 doc_updated_by: "CODER"
 description: "Audit existing Calc data selection popup sizing, placement, scrolling and keyboard travel against upstream. Correct confirmed discrepancies with focused coverage."
 sections:
