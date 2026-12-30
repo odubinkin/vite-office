@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300408-CC77WT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T04:14:30.127Z",
+  "verdict": "pass",
+  "summary": "Mirror Calc grid gestures at the last addressable RTL pixel",
+  "evaluated_sha": "3c927e079a7e599514e365b20ae3e2a672829ceb",
+  "blueprint_digest": "6656f33a136ded44244bbab8b8776d5e05b13e49c57e9436e010fe65c52e02c3",
+  "findings": [
+    "Passed 13 targeted Chrome scenarios, 82 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300408-CC77WT/README.md",
+    "3c927e079a7e599514e365b20ae3e2a672829ceb"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
