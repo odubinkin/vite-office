@@ -3100,3 +3100,59 @@ test("Calc text import modal cycles past the grid once and leaves local keys int
   });
   await expect(grid).toBeFocused();
 });
+
+test("Calc compact deletion keeps checkbox focus and actions visible with large text", /** Exercises a short window with large browser text. @param fixtures - Playwright fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.press("Backspace");
+  const dialog = page.getByRole("dialog", { name: "Delete Contents" });
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
+  await page.addStyleTag({ content: ":root{font-size:24px}" });
+  await page.setViewportSize({ width: 320, height: 260 });
+  for (const name of [
+    "Delete all",
+    "Text",
+    "Numbers",
+    "Date & time",
+    "Formulas",
+    "Comments",
+    "Formats",
+    "Objects",
+  ]) {
+    await page.keyboard.press("Tab");
+    const field = dialog.getByRole("checkbox", { name, exact: true });
+    await expect(field).toBeFocused();
+    await expect(field.locator("..")).toBeInViewport({ ratio: 1, timeout: 1200 });
+  }
+  await expect(dialog.getByRole("button", { name: "OK" })).toBeInViewport({
+    ratio: 1,
+    timeout: 1200,
+  });
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+});
+
+test("Calc compact deletion question exposes the full warning with large text", /** Checks the confirmation before accepting any destructive action. @param fixtures - Playwright fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { dialog, grid, sheet, yes } = await populatedSheetQuestion(page);
+  await page.addStyleTag({ content: ":root{font-size:24px}" });
+  await page.setViewportSize({ width: 320, height: 260 });
+  const message = dialog.locator("p");
+  await expect(yes).toBeInViewport({ ratio: 1, timeout: 1200 });
+  expect(
+    await message.evaluate(
+      /** Measures any hidden warning text. @param node - Message. @returns Clipped vertical extent. */
+      (node) => node.scrollHeight - node.clientHeight,
+    ),
+  ).toBeLessThanOrEqual(1);
+  await expect(dialog).toHaveAccessibleDescription(
+    "Are you sure you want to delete the selected sheet?",
+    { timeout: 1200 },
+  );
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+  await expect(sheet).toBeVisible();
+});

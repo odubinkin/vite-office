@@ -1,4 +1,5 @@
 /** @fileoverview Original Calc sheet and scenario Yes or No question. */
+import { useId } from "react";
 import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
@@ -16,13 +17,15 @@ export function ScSheetQuestionDlg({
   readonly onAccept: () => void;
   readonly onCancel: () => void;
 }): React.JSX.Element {
+  const messageId = useId();
   const { heldCancel, handlers } = useDialogButtonKeys(onCancel);
   return (
     <form
       {...handlers}
-      className="office-dialog-panel fixed left-1/2 top-1/3 z-[60] w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2"
+      className="office-dialog-panel office-sheet-question fixed left-1/2 z-[60] w-[26rem]"
       role="alertdialog"
       aria-label={title}
+      aria-describedby={messageId}
       aria-modal="true"
       data-office-modal-panel="true"
       onSubmit={
@@ -43,7 +46,9 @@ export function ScSheetQuestionDlg({
       }
     >
       <DialogHeader title={title} onClose={onCancel} />
-      <p className="office-dialog-content whitespace-pre-line text-sm">{message}</p>
+      <p id={messageId} className="office-dialog-content whitespace-pre-line text-sm">
+        {message}
+      </p>
       <div className="office-dialog-actions">
         <button
           type={defaultNo ? "submit" : "button"}

@@ -113,7 +113,12 @@ it("ports the native empty and populated single-sheet deletion interactions", /*
   expect(command).toBeEnabled();
   fireEvent.click(command);
   expect(doc.GetTableCount()).toBe(3);
-  const question = within(screen.getByRole("alertdialog", { name: "Delete Sheet" }));
+  const question = within(
+    screen.getByRole("alertdialog", {
+      name: "Delete Sheet",
+      description: "Are you sure you want to delete the selected sheet?",
+    }),
+  );
   expect(question.getByText("Are you sure you want to delete the selected sheet?")).toBeVisible();
   expect(question.getByRole("button", { name: "Yes" })).toHaveFocus();
   await respond("No");
