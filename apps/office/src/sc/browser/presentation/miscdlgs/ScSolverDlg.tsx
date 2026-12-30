@@ -1,6 +1,7 @@
 /** @fileoverview Browser projection of the original modeless Goal Seek widgets and warnings. */
 import { useLayoutEffect, useReducer, useRef, useState, type Ref } from "react";
 import { ScReferenceRow } from "../ScReferenceRow";
+import { ScWarningDlg } from "../ScWarningDlg";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import { ScRange } from "../../../inc/address";
 import type { ScSolveItem } from "../../../source/ui/app/uiitems.solve";
@@ -48,7 +49,7 @@ export function ScSolverDlg({
     /** Restores target focus after removing the modal warning. @returns Nothing. */ () => {
       if (!warning && acknowledgedWarning.current) {
         acknowledgedWarning.current = false;
-        target.current?.focus({ preventScroll: true });
+        target.current?.focus();
       }
     },
     [warning],
@@ -226,36 +227,7 @@ export function ScSolverDlg({
           </div>
         )}
       </form>
-      {warning && (
-        <div
-          role="alertdialog"
-          aria-label={title}
-          aria-modal="true"
-          onKeyDown={
-            /** Acknowledges warnings using the native Escape key. @param event - Dialog input. @returns Nothing. */
-            (event) => {
-              if (event.key !== "Escape") return;
-              event.preventDefault();
-              event.stopPropagation();
-              dismissWarning();
-            }
-          }
-          className="office-dialog-panel fixed left-1/2 top-1/3 z-[61] w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2"
-        >
-          <DialogHeader title={title} onClose={dismissWarning} />
-          <p className="office-dialog-content text-sm">{warning}</p>
-          <div className="office-dialog-actions">
-            <button
-              type="button"
-              autoFocus
-              className="office-dialog-primary"
-              onClick={dismissWarning}
-            >
-              OK
-            </button>
-          </div>
-        </div>
-      )}
+      {warning && <ScWarningDlg title={title} message={warning} onDismiss={dismissWarning} />}
     </>
   );
 }

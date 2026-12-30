@@ -1,6 +1,7 @@
 /** @fileoverview Browser projection of the original Multiple Operations reference dialog. */
 import { useLayoutEffect, useReducer, useRef, useState, type Ref } from "react";
 import { ScReferenceRow } from "../ScReferenceRow";
+import { ScWarningDlg } from "../ScWarningDlg";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
 import { ScTabOpItem } from "../../../source/ui/app/uiitems.table-op";
@@ -55,7 +56,7 @@ export function ScTabOpDlg({
   useLayoutEffect(
     /** Focuses the initial field or the field identified by validation. @returns Nothing. */ () => {
       if (!warning && restore.current) {
-        edits[restore.current].current?.focus({ preventScroll: true });
+        edits[restore.current].current?.focus();
         restore.current = undefined;
       }
     },
@@ -195,38 +196,12 @@ export function ScTabOpDlg({
         )}
       </form>
       {warning && (
-        <div
-          role="alertdialog"
-          aria-label={title}
-          aria-modal="true"
-          className="office-dialog-panel fixed left-1/2 top-1/3 z-[61] w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2"
-          onKeyDown={
-            /** Closes the validation warning on Escape. @param event - Warning key input. @returns Nothing. */ (
-              event,
-            ) => {
-              if (event.key !== "Escape") return;
-              event.preventDefault();
-              event.stopPropagation();
-              DismissWarning();
-            }
-          }
-        >
-          <DialogHeader title={title} onClose={DismissWarning} />
-          <p className="office-dialog-content text-sm">{warning.message}</p>
-          <div className="office-dialog-actions">
-            <button
-              type="button"
-              autoFocus
-              className="office-dialog-primary"
-              onClick={DismissWarning}
-            >
-              OK
-            </button>
-            <button type="button" className="office-dialog-secondary" onClick={DismissWarning}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <ScWarningDlg
+          title={title}
+          message={warning.message}
+          showCancel
+          onDismiss={DismissWarning}
+        />
       )}
     </>
   );

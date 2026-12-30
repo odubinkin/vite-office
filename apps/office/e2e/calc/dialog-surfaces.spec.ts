@@ -3282,3 +3282,73 @@ test("Calc invalid database definitions return to the selected input after the m
   await editor.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(editor).toBeHidden();
 });
+
+for (const goal of [true, false]) {
+  test(
+    "Calc what-if warning keeps " +
+      (goal ? "Goal Seek" : "Multiple operations") +
+      " corrections visible and waits for key release",
+    /** Checks real error navigation with clipped fields. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+      page,
+    }) => {
+      const title = goal ? "Goal Seek" : "Multiple operations";
+      if (goal) await openGoalSeek(page);
+      else {
+        await page.goto("/calc");
+        const grid = page.getByRole("grid");
+        await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/u }).click();
+        await grid.getByRole("gridcell", { name: /^C4(?:\s|$)/u }).click({ modifiers: ["Shift"] });
+        await page.getByRole("menuitem", { name: "Data", exact: true }).click();
+        await page.getByRole("menuitem", { name: /^Multiple Operations/u }).click();
+      }
+      const panel = page.getByRole("dialog", { name: title });
+      const formula = panel.getByRole("textbox", { name: /^Formula/ });
+      const correction = goal ? panel.getByRole("textbox", { name: /^Target value/ }) : formula;
+      if (goal) await correction.fill("bad");
+      else {
+        await formula.fill("bad!");
+        await panel.getByRole("textbox", { name: /^Row input/ }).fill("B2");
+      }
+      const draft = await formula.inputValue();
+      await page.setViewportSize({ width: 320, height: 280 });
+      const body = panel.locator(".office-dialog-body");
+      await body.evaluate(
+        /** Moves to the last edit before submission. @param node - Dialog scroll port. @returns Nothing. */
+        (node) => {
+          node.scrollTop = node.scrollHeight;
+        },
+      );
+      await panel.getByRole("button", { name: "OK", exact: true }).click();
+      const warning = page.getByRole("alertdialog", { name: title });
+      const ok = warning.getByRole("button", { name: "OK", exact: true });
+      await expect(ok).toBeFocused();
+      await checkPanel(warning);
+      await page.keyboard.down("Enter");
+      await page.keyboard.down("Enter");
+      await expect(ok).toBeFocused({ timeout: 1000 });
+      await page.keyboard.press("Escape");
+      await page.keyboard.up("Enter");
+      await expect(ok).toBeFocused({ timeout: 1000 });
+      await expect(warning).toHaveAccessibleDescription(
+        goal ? "Undefined name for variable cell." : "Undefined name or range.",
+        { timeout: 1000 },
+      );
+      if (!goal) {
+        await page.keyboard.press("ArrowRight");
+        await expect(warning.getByRole("button", { name: "Cancel" })).toBeFocused({
+          timeout: 1000,
+        });
+      }
+      await page.keyboard.press(goal ? "Enter" : "Space");
+      await expect(correction).toBeFocused({ timeout: 1500 });
+      await expect(correction).toBeInViewport({ ratio: 1, timeout: 1500 });
+      await expect(correction).toHaveJSProperty("selectionStart", 0);
+      await expect(correction).toHaveJSProperty("selectionEnd", goal ? 3 : 4);
+      await expect(formula).toHaveValue(draft);
+      await page.keyboard.insertText(goal ? "100" : "C2");
+      await expect(correction).toHaveValue(goal ? "100" : "C2");
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+    },
+  );
+}

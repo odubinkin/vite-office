@@ -1,6 +1,6 @@
-/** @fileoverview Calc single-response warning shared by sheet and reference editors. */
+/** @fileoverview Calc validation warning shared by sheet and reference editors. */
 import { useId } from "react";
-import { handleDialogControls } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
 /** Displays a modal VCL warning. @param props - Caption, message and continuation. @returns Warning dialog. */
@@ -8,15 +8,18 @@ export function ScWarningDlg({
   title,
   message,
   onDismiss,
+  showCancel = false,
 }: {
   readonly title: string;
   readonly message: string;
+  readonly showCancel?: boolean;
   readonly onDismiss: () => void;
 }): React.JSX.Element {
   const description = useId();
+  const { handlers, heldCancel } = useDialogButtonKeys(onDismiss);
   return (
     <form
-      onKeyDownCapture={handleDialogControls}
+      {...handlers}
       onSubmit={
         /** Returns control to the caller of the warning. @param event - Warning response. @returns Nothing. */
         (event) => {
@@ -30,17 +33,6 @@ export function ScWarningDlg({
       aria-describedby={description}
       aria-modal="true"
       data-office-modal-panel="true"
-      onKeyDown={
-        /** Dismisses only the warning on Escape. @param event - Warning key. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            event.stopPropagation();
-            onDismiss();
-          }
-        }
-      }
     >
       <DialogHeader title={title} onClose={onDismiss} />
       <p
@@ -50,9 +42,25 @@ export function ScWarningDlg({
         {message}
       </p>
       <div className="office-dialog-actions">
-        <button type="submit" autoFocus className="office-dialog-primary">
+        <button
+          type="submit"
+          value="accept"
+          autoFocus
+          className="office-dialog-primary data-[held=true]:brightness-90"
+          data-held={heldCancel === false}
+        >
           OK
         </button>
+        {showCancel && (
+          <button
+            type="button"
+            className="office-dialog-secondary data-[held=true]:brightness-90"
+            data-held={heldCancel}
+            onClick={onDismiss}
+          >
+            Cancel
+          </button>
+        )}
       </div>
     </form>
   );
