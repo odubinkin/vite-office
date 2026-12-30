@@ -325,10 +325,16 @@ it.each([
       expect(firstColumn).toBeGreaterThan(0);
       const { left, top } = calcGridInsets(controller.viewData, controller.viewport.rowHeight);
       expect(left === 0 && top === 0).toBe(hidden);
+      if (rtl && hidden) {
+        // The point just beyond the right edge still shares the outside timer.
+        fireEvent.pointerMove(window, { ...from, clientX: 900, clientY: 0 });
+        expect(controller.viewport.firstColumn).toBe(firstColumn);
+        expect(controller.viewport.firstRow).toBe(firstRow);
+      }
       const edgeX = hidden ? 0 : left - 1;
       fireEvent.pointerMove(window, {
         ...from,
-        clientX: rtl ? 900 - edgeX : edgeX,
+        clientX: rtl ? 899 - edgeX : edgeX,
         clientY: hidden ? 0 : top - 1,
       });
       if (!hidden) {

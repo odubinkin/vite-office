@@ -370,3 +370,34 @@ for (const direction of ["ltr", "rtl", "vertical"] as const) {
     await expect(header(2)).toHaveCount(0);
   });
 }
+
+test("Calc includes the last RTL pixel of the selected column during header drag", /** Drags from B to the trailing edge of C and crosses one pixel into D. @param fixtures - Browser fixture. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page
+    .getByRole("tablist", { name: "Sheets" })
+    .getByRole("tab")
+    .first()
+    .click({ button: "right" });
+  await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+  const grid = page.getByRole("grid");
+  await expect(grid).toHaveAttribute("dir", "rtl");
+  const rect = await grid
+    .getByRole("columnheader", { name: "Column C", exact: true })
+    .boundingBox();
+  if (!rect) throw Error("Missing column C");
+  await grid.getByRole("button", { name: "Column B", exact: true }).hover();
+  await page.mouse.down();
+  const y = rect.y + rect.height / 2;
+  const d = grid.getByRole("gridcell", { name: "D3", exact: true });
+  await page.mouse.move(rect.x - 1, y);
+  await expect(d).toHaveAttribute("aria-selected", "true", { timeout: 1800 });
+  await page.mouse.move(rect.x, y);
+  await page.mouse.up();
+  await expect(d).toHaveAttribute("aria-selected", "false", { timeout: 1800 });
+  await expect(grid.getByRole("gridcell", { name: "C3", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});

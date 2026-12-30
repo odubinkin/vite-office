@@ -361,7 +361,12 @@ export function columnLabel(column: number): string {
 export function calcGridInlineOffset(client: HTMLElement, x: number): number {
   const bounds = client.getBoundingClientRect();
   const left = bounds.left + client.clientLeft;
-  return client.dir === "rtl" ? left + (client.clientWidth || bounds.width) - x : x - left;
+  // GetPosFromPixel mirrors the containing pixel, including both ends of
+  // the client. A fractional pointer still belongs to the same CSS pixel.
+  const offset = x - left;
+  return client.dir === "rtl"
+    ? (client.clientWidth || bounds.width) - 1 - Math.floor(offset)
+    : offset;
 }
 
 /** Maps positive worksheet offsets to or from the browser's signed RTL scroll track. @param client - Scroll container. @param pixels - Either physical or logical offset. @returns Mirrored offset. */

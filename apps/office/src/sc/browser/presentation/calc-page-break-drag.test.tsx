@@ -337,3 +337,35 @@ it("snaps a released page break after scrolling the final row", /** Checks a dra
     dispose(Close);
   }
 });
+
+it("snaps an RTL column break to the near edge on the exact middle pixel", /** Exercises the same mirrored coordinates on press, drag and release. @returns Nothing. */ () => {
+  const { controller, Close, dispatch, grid, sheet, point } = setup();
+  try {
+    act(
+      /** Creates a break before C on a mirrored worksheet. @returns Nothing. */ () => {
+        controller.shell.GetDocument().SetLayoutRTL(0, true);
+        sheet.AddPrintRange(new ScRange(0, 0, 0, 7, 7, 0));
+        sheet.SetColBreak(2, false, true);
+        controller.Changed();
+        dispatch.Execute(".uno:PagebreakMode");
+      },
+    );
+    const from = point(2, 2);
+    const to = point(4, 2);
+    const midpoint = Math.trunc((point(5, 2).clientX - to.clientX) / 2);
+    from.clientX = grid.clientWidth - 1 - from.clientX;
+    to.clientX = grid.clientWidth - 1 - to.clientX - midpoint;
+    from.clientY += 6;
+    to.clientY += 6;
+    fireEvent.pointerMove(grid, from);
+    expect(grid).toHaveStyle({ cursor: "ew-resize" });
+    fireEvent.pointerDown(grid, { ...from, button: 0 });
+    fireEvent.pointerMove(window, to);
+    fireEvent.pointerUp(window, to);
+    expect(sheet.HasColManualBreak(2)).toBe(false);
+    expect(sheet.HasColManualBreak(4)).toBe(true);
+    expect(sheet.HasColManualBreak(5)).toBe(false);
+  } finally {
+    dispose(Close);
+  }
+});

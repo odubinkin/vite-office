@@ -202,3 +202,38 @@ test("Calc commits the displayed fill endpoint between scroll ticks", /** Checks
     1,
   );
 });
+
+for (const rtl of [false, true])
+  test(`Calc switches horizontal AutoFill just past the middle pixel rtl=${rtl}`, /** Compares two adjacent pixels and releases on the middle one. @param fixtures - Browser fixture. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    if (rtl) {
+      await page
+        .getByRole("tablist", { name: "Sheets" })
+        .getByRole("tab")
+        .first()
+        .click({ button: "right" });
+      await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+      await expect(grid).toHaveAttribute("dir", "rtl");
+    }
+    await grid.getByRole("gridcell", { name: "B2", exact: true }).click();
+    await page.keyboard.type("2");
+    await page.keyboard.press("Enter");
+    await grid.getByRole("gridcell", { name: "B2 2", exact: true }).click();
+    const cell = await grid.getByRole("gridcell", { name: "E2", exact: true }).boundingBox();
+    if (!cell) throw Error("Missing AutoFill target");
+    const middle = Math.trunc(cell.width / 2);
+    const x = cell.x + (rtl ? cell.width - 1 - middle : middle);
+    const y = cell.y + Math.trunc(cell.height * 0.75);
+    await page.locator("[data-calc-auto-fill-handle]").hover();
+    await page.mouse.down();
+    await page.mouse.move(x + (rtl ? -1 : 1), y);
+    await expect(page.getByRole("tooltip")).toHaveText("5", { timeout: 1800 });
+    await page.mouse.move(x, y);
+    await expect(page.getByRole("tooltip")).toHaveText("4", { timeout: 1800 });
+    await page.mouse.up();
+    await expect(grid.getByRole("gridcell", { name: "D2 4", exact: true })).toBeVisible();
+    await expect(grid.getByRole("gridcell", { name: "E2", exact: true })).toBeVisible();
+  });
