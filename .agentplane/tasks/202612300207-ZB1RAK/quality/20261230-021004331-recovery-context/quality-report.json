@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300207-ZB1RAK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:10:04.331Z",
+  "verdict": "pass",
+  "summary": "Keep Writer merged cell traversal on the same row through text edits and replay",
+  "evaluated_sha": "cc1e47c1e837c4820cf8bc94864f9ef52da647a8",
+  "blueprint_digest": "91c1a6c5f3a4db4d1deaa1675aa3cde89725a40d928af8ec8ed0d6d7ca84d145",
+  "findings": [
+    "Passed 2535 targeted Writer tests, 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300207-ZB1RAK/README.md",
+    "cc1e47c1e837c4820cf8bc94864f9ef52da647a8"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
