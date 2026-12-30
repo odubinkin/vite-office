@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300825-M4TE3K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T08:29:14.999Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc edit cursor coordinates through modifier changes",
+  "evaluated_sha": "a7daa35a98a265d237016f3aad4d3ed4895ce825",
+  "blueprint_digest": "21cdd419c3b8fc3f2cd4da82ef9ccef4fdf51eb20e84903dbb0306e39926e17e",
+  "findings": [
+    "Passed 33 targeted Calc Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300825-M4TE3K/README.md",
+    "a7daa35a98a265d237016f3aad4d3ed4895ce825"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
