@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300012-KGQNDP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:16:23.030Z",
+  "verdict": "pass",
+  "summary": "Preserve Writer word deletion and release selections at internal cell edges",
+  "evaluated_sha": "e15becefb9452efecf7805f0cd5d4f76badf00d7",
+  "blueprint_digest": "6ab96e0c6d00ef3654dbc877f3549070c5d96a7bdc37beea690a64e34b9af091",
+  "findings": [
+    "Passed 45 Writer geometry and cell editing tests, 14 Chrome table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300012-KGQNDP/README.md",
+    "e15becefb9452efecf7805f0cd5d4f76badf00d7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
