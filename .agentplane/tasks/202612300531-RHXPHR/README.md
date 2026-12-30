@@ -1,10 +1,11 @@
 ---
 id: "202612300531-RHXPHR"
 title: "Align Calc iteration threshold validation and correction in Options"
-status: "DOING"
+result_summary: "Restore Calc minimum change warning, focus and localized numeric input"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "57c317a9b74002d26dd2487eea5508d1c7408189"
   findings:
     - "Passed 63 targeted Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "57c317a9b74002d26dd2487eea5508d1c7408189"
+  message: "🐛 RHXPHR code: Restore Calc minimum change warning, focus and localized numeric input"
 comments:
   -
     author: "CODER"
     body: "Start: align Calc iteration increment validation, modal warning and return to the invalid minimum change field with native behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 63 targeted Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 63 targeted Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T05:37:12.769Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 63 targeted Calc tests, 5 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T05:35:55.902Z"
+doc_updated_at: "2026-12-30T05:37:12.770Z"
 doc_updated_by: "CODER"
 description: "Check the connected minimum change field against pinned Calc validation and restore native correction behavior on page changes and submission."
 sections:
