@@ -497,10 +497,24 @@ test("Calc text conversion keeps the preview and actions usable", /** Checks fix
   await page.keyboard.type("Alpha,Beta,Gamma,Delta,Epsilon,Zeta");
   await page.keyboard.press("Enter");
   await cell.click();
-  await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
-  await page.getByRole("menuitem", { name: /^Text to Columns/ }).click();
+  /** Opens the same command to compare cancellation and acceptance. @returns Completion. */
+  async function openConversion() {
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+    await page.getByRole("menuitem", { name: /^Text to Columns/ }).click();
+  }
+  await openConversion();
   const panel = page.getByRole("dialog", { name: "Text to Columns" });
   const ok = panel.getByRole("button", { name: "OK", exact: true });
+  await page.keyboard.press("Alt+f");
+  await expect(panel.getByRole("radio", { name: "Fixed width" })).toBeChecked();
+  await page.keyboard.press("Shift+Tab");
+  await expect(ok).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("radio", { name: "Fixed width" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(cell).toHaveText("Alpha,Beta,Gamma,Delta,Epsilon,Zeta");
+  await openConversion();
   for (const [width, height] of dialogSizes) {
     await page.setViewportSize({ width, height });
     await expect(ok).toBeInViewport({ ratio: 1, timeout: 1500 });
@@ -2997,4 +3011,84 @@ test("Calc fixed ruler keeps column formats and selection during split edits", /
     await expect(grid.getByRole("gridcell", { name, exact: true })).toBeVisible({ timeout: 2000 });
   await page.keyboard.press("Control+z");
   await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toBeVisible();
+});
+
+test("Calc text import modal cycles past the grid once and leaves local keys intact", /** Verifies modal focus, separator navigation, cursor ownership and Enter. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await grid.evaluate(
+    /** Creates a private multiline paste. @param element - Worksheet. @returns Nothing. */ (
+      element,
+    ) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", "12\t34\t56\n78\t90\t21");
+      element.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+      );
+    },
+  );
+  const panel = page.getByRole("dialog", { name: "Text Import" });
+  const ok = panel.getByRole("button", { name: "OK", exact: true });
+  const cancel = panel.getByRole("button", { name: "Cancel" });
+  const headers = panel.getByRole("table").getByRole("button");
+  const locale = panel.getByRole("combobox", { name: "Locale", exact: true });
+  await ok.focus();
+  await page.keyboard.press("Tab");
+  await expect(locale).toBeFocused({ timeout: 1500 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(ok).toBeFocused();
+  await page.keyboard.press("Alt+f");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(panel.getByRole("radio", { name: "Separated by" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  const tab = panel.getByRole("checkbox", { name: "Tab", exact: true });
+  await expect(tab).toBeFocused();
+  await page.keyboard.down("Space");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(tab).toBeChecked();
+  await page.keyboard.press("ArrowRight");
+  await expect(panel.getByRole("checkbox", { name: "Comma", exact: true })).toBeFocused();
+  await page.keyboard.press("Alt+f");
+  await cancel.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(headers.first()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  const ruler = panel.getByRole("button", { name: "Fixed width ruler" });
+  await expect(ruler).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect(headers).toHaveCount(2);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowRight");
+  await expect(headers.nth(1)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Alt+s");
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(panel.getByRole("radio", { name: /Detected/ })).toBeChecked();
+  await cancel.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(headers.first()).toBeFocused();
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(headers.nth(1)).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(headers.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Tab");
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(headers.nth(1)).toBeFocused();
+  await page.keyboard.down("Enter");
+  await expect(ok).toHaveAttribute("data-held", "true");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(headers.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(grid.getByRole("gridcell", { name: "C2 21", exact: true })).toBeVisible({
+    timeout: 2000,
+  });
+  await expect(grid).toBeFocused();
 });

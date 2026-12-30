@@ -22,7 +22,7 @@ function focusDialogControl(control: HTMLElement): void {
 function dialogControls(root: HTMLElement): HTMLElement[] {
   return Array.from(
     root.querySelectorAll<HTMLElement>(
-      "input:enabled:not([type=hidden], [hidden]), select:enabled, textarea[aria-keyshortcuts]:enabled, button[data-dialog-preset]:enabled, button[aria-pressed]:enabled, button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
+      "input:enabled:not([type=hidden], [hidden]), select:enabled, textarea[aria-keyshortcuts]:enabled, button[data-dialog-preset]:enabled, button[aria-pressed]:enabled:not([tabindex='-1']), button[role=radio][tabindex='0']:enabled, button[aria-keyshortcuts]:enabled, [role=listbox][tabindex='0'][aria-keyshortcuts], .office-dialog-actions button:enabled",
     ),
   );
 }
@@ -79,6 +79,12 @@ export function handleDialogControls(event: KeyboardEvent<HTMLFormElement>): voi
   }
   const form = event.currentTarget;
   const target = event.target;
+  if (
+    event.key.startsWith("Arrow") &&
+    target instanceof Element &&
+    target.closest("[data-dialog-cursor]")
+  )
+    return;
   const step =
     event.key === "ArrowLeft" || event.key === "ArrowUp"
       ? -1
@@ -165,6 +171,11 @@ function defaultResponse(form: HTMLFormElement) {
   return form.querySelector<HTMLButtonElement>('button[type="submit"]:enabled');
 }
 
+/** Distinguishes response buttons from buttons used as cursor stops inside a grid or ruler. @param target - Focused widget. @returns Whether Enter or Space clicks this button. */
+function isDialogButton(target: EventTarget): target is HTMLButtonElement {
+  return target instanceof HTMLButtonElement && !target.closest("[data-dialog-cursor]");
+}
+
 /** Tracks checkbox presses and optionally holds button responses until key release. @param onCancel - Enables response handling for simple confirmation forms. @returns Form handlers and visual button state. */
 export function useDialogButtonKeys(onCancel?: () => void) {
   const [pressed, setPressed] = useState<{ key: string; cancel?: boolean }>();
@@ -177,7 +188,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
     // Forms with editable fields keep their existing submission and cancellation logic.
     return (
       Boolean(onCancel) &&
-      (event.key === "Enter" || (event.key === " " && event.target instanceof HTMLButtonElement))
+      (event.key === "Enter" || (event.key === " " && isDialogButton(event.target)))
     );
   }
   return {
@@ -201,8 +212,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
           }
         }
         const cancel =
-          key === "Escape" ||
-          (event.target instanceof HTMLButtonElement && event.target.value !== "accept");
+          key === "Escape" || (isDialogButton(event.target) && event.target.value !== "accept");
         setPressed(key === "Escape" && pressed ? undefined : { key, cancel });
       },
       /** Losing focus cancels a pending click. @returns Nothing. */
@@ -218,7 +228,7 @@ export function useDialogButtonKeys(onCancel?: () => void) {
         setPressed(undefined);
         if (event.key === "Escape") onCancel?.();
         else if (
-          event.target instanceof HTMLButtonElement ||
+          isDialogButton(event.target) ||
           (event.key === " " && event.target instanceof HTMLInputElement)
         )
           event.target.click();

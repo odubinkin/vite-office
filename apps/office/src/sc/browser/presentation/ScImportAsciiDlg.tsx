@@ -1,7 +1,7 @@
 /** @fileoverview Browser rendering of the Calc paste-text import controls and native field preview. */
 import { useMemo, useRef, useState } from "react";
 import { useCsvSelection } from "./use-csv-selection";
-import { handleDialogMnemonic } from "../../../vcl/browser/dialog-controls";
+import { useDialogButtonKeys, revealDialogOption } from "../../../vcl/browser/dialog-controls";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { LANGUAGE_SYSTEM } from "../../../i18nlangtag/inc/lang";
@@ -38,12 +38,14 @@ const separators = [
   [",", "Comma", "Alt+C"],
   [" ", "Space", "Alt+P"],
 ] as const;
+// textimportcsv.ui displays comma before semicolon. GetSeparators serializes them in the opposite order.
+const separatorControls = [separators[0], separators[2], separators[1], separators[3]];
 const optionControls = [
   ["bQuotedFieldAsText", "Format quoted field as text", "Alt+Q"],
   ["bDetectSpecialNumber", "Detect special numbers", "Alt+N"],
-  ["bDetectScientificNumber", "Detect scientific notation", "Alt+O"],
-  ["bEvaluateFormulas", "Evaluate formulas", "Alt+V"],
   ["bSkipEmptyCells", "Skip empty cells", "Alt+K"],
+  ["bEvaluateFormulas", "Evaluate formulas", "Alt+V"],
+  ["bDetectScientificNumber", "Detect scientific notation", "Alt+O"],
 ] as const;
 const columnTypes = [
   [SC_COL_STANDARD, "Standard"],
@@ -332,9 +334,10 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
     setMode(next);
   }
 
+  const { handlers, heldCancel } = useDialogButtonKeys(cancel);
   return (
     <form
-      onKeyDownCapture={handleDialogMnemonic}
+      {...handlers}
       role="dialog"
       aria-label={title}
       aria-modal="true"
@@ -345,16 +348,6 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
         ) => {
           event.preventDefault();
           accept();
-        }
-      }
-      onKeyDown={
-        /** Closes the active dialog. @param event - Browser event. @returns Nothing. */ (
-          event,
-        ) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            cancel();
-          }
         }
       }
     >
@@ -412,14 +405,17 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
           </fieldset>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <fieldset className="space-y-2 rounded border border-slate-200 p-2">
+          <fieldset
+            onFocus={revealDialogOption}
+            className="space-y-2 rounded border border-slate-200 p-2"
+          >
             <legend>Separator Options</legend>
             <div className="flex flex-wrap gap-3">
               {(
                 [
-                  ["detected", `Detected (${detectedLabel || "- none -"})`],
-                  ["separated", "Separated by"],
                   ["fixed", "Fixed width"],
+                  ["separated", "Separated by"],
+                  ["detected", `Detected (${detectedLabel || "- none -"})`],
                 ] as const
               ).map(
                 /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
@@ -445,7 +441,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               )}
             </div>
             <div className="flex flex-wrap gap-3">
-              {separators.map(
+              {separatorControls.map(
                 /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
                   key,
                   label,
@@ -508,21 +504,6 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               />
             </div>
             <label className="flex items-center gap-2">
-              String delimiter
-              <input
-                className={controlClass + " w-14"}
-                disabled={fixed}
-                aria-keyshortcuts="Alt+G"
-                maxLength={1}
-                value={options.cTextSep === "\0" ? "" : options.cTextSep}
-                onChange={
-                  /** Sets the text delimiter or clears it for an empty control. @param event - Import control change event. @returns Nothing. */ (
-                    event,
-                  ) => update({ cTextSep: event.currentTarget.value || "\0" })
-                }
-              />
-            </label>
-            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 disabled={fixed}
@@ -550,8 +531,26 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               />
               Trim spaces
             </label>
+            <label className="flex items-center gap-2">
+              String delimiter
+              <input
+                className={controlClass + " w-14"}
+                disabled={fixed}
+                aria-keyshortcuts="Alt+G"
+                maxLength={1}
+                value={options.cTextSep === "\0" ? "" : options.cTextSep}
+                onChange={
+                  /** Sets the text delimiter or clears it for an empty control. @param event - Import control change event. @returns Nothing. */ (
+                    event,
+                  ) => update({ cTextSep: event.currentTarget.value || "\0" })
+                }
+              />
+            </label>
           </fieldset>
-          <fieldset className="space-y-2 rounded border border-slate-200 p-2">
+          <fieldset
+            onFocus={revealDialogOption}
+            className="space-y-2 rounded border border-slate-200 p-2"
+          >
             <legend>Other Options</legend>
             {optionControls.map(
               /** Renders one label for the source entry. @param entry - Source entry. @returns Rendered element. */ ([
@@ -588,7 +587,10 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
             )}
           </fieldset>
         </div>
-        <fieldset className="space-y-2 rounded border border-slate-200 p-2">
+        <fieldset
+          onFocus={revealDialogOption}
+          className="space-y-2 rounded border border-slate-200 p-2"
+        >
           <legend>Fields</legend>
           <label className="flex flex-wrap items-center gap-2">
             Column type
@@ -616,7 +618,7 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
               )}
             </select>
           </label>
-          <div className="max-h-32 overflow-auto">
+          <div data-dialog-cursor="" className="max-h-32 overflow-auto">
             {fixed && (
               <ScCsvRuler
                 width={rulerWidth}
@@ -712,13 +714,23 @@ export function ScImportAsciiDlg({ request, onRespond }: Props): React.JSX.Eleme
         </fieldset>
       </div>
       <div className="office-dialog-actions">
-        <button type="button" className="mr-auto" disabled>
+        <button type="button" className="office-dialog-secondary mr-auto" disabled>
           Help
         </button>
-        <button type="button" onClick={cancel}>
+        <button
+          type="button"
+          className="office-dialog-secondary data-[held=true]:brightness-90"
+          data-held={heldCancel}
+          onClick={cancel}
+        >
           Cancel
         </button>
-        <button type="submit" className="office-dialog-primary">
+        <button
+          type="submit"
+          value="accept"
+          data-held={heldCancel === false}
+          className="office-dialog-primary data-[held=true]:brightness-90"
+        >
           OK
         </button>
       </div>
