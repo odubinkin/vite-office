@@ -1,10 +1,11 @@
 ---
 id: "202612300811-8EXF3D"
 title: "Retain Writer table and page travel across modifier keys"
-status: "DOING"
+result_summary: "Keep Writer table and page travel across modifier presses"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "9801e2554b7d516567665ddfa75224e5373c0f2e"
   findings:
     - "Passed 36 Writer unit tests, 33 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "9801e2554b7d516567665ddfa75224e5373c0f2e"
+  message: "🐛 8EXF3D code: Keep Writer table and page travel across modifier presses"
 comments:
   -
     author: "CODER"
     body: "Start: Compare VCL modifier handling and reproduce inline position loss using the existing Writer table and page scenarios."
+  -
+    author: "CODER"
+    body: "Verified: Passed 36 Writer unit tests, 33 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 36 Writer unit tests, 33 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T08:17:28.462Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 36 Writer unit tests, 33 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T08:16:34.106Z"
+doc_updated_at: "2026-12-30T08:17:28.463Z"
 doc_updated_by: "CODER"
 description: "Compare Writer vertical travel and reversible screen travel with VCL modifier events. Preserve cursor travel across standalone modifier presses without changing command shortcuts."
 sections:
