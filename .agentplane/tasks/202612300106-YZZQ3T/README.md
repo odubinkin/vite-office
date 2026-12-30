@@ -1,10 +1,11 @@
 ---
 id: "202612300106-YZZQ3T"
 title: "Align Calc clipboard Text Import controls with upstream"
-status: "DOING"
+result_summary: "Match Calc text import preview column selection and format assignment"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "00bf5ebe4467eb2b8c2d52b1a74431fed8cb870d"
   findings:
     - "Passed 32 targeted Calc unit tests, 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "00bf5ebe4467eb2b8c2d52b1a74431fed8cb870d"
+  message: "🐛 YZZQ3T code: Match Calc text import preview column selection and format assignment"
 comments:
   -
     author: "CODER"
     body: "Start: Match CSV preview column selection and typing with Calc and verify resulting cells in Chrome."
+  -
+    author: "CODER"
+    body: "Verified: Passed 32 targeted Calc unit tests, 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 32 targeted Calc unit tests, 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:13:26.441Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 32 targeted Calc unit tests, 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:12:20.476Z"
+doc_updated_at: "2026-12-30T01:13:26.441Z"
 doc_updated_by: "CODER"
 description: "Review separator, column and keyboard behavior in the connected clipboard Text Import dialog. Check effects on sheet data in Chrome."
 sections:
