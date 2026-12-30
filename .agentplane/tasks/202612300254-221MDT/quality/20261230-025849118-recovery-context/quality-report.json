@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300254-221MDT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T02:58:49.118Z",
+  "verdict": "pass",
+  "summary": "Complete typed font names and select only the suggested suffix",
+  "evaluated_sha": "81c72d4dda0ef438afabbb68d59cec9df0ca0a5a",
+  "blueprint_digest": "64860d83ea12c656bff9fd6298f7053ad0369371d878c10fa3916971a9dd1347",
+  "findings": [
+    "Passed 14 Chrome toolbar scenarios, 32 unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300254-221MDT/README.md",
+    "81c72d4dda0ef438afabbb68d59cec9df0ca0a5a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
