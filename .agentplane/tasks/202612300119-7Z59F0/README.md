@@ -1,10 +1,11 @@
 ---
 id: "202612300119-7Z59F0"
 title: "Align Calc Text Import modal keyboard travel with VCL"
-status: "DOING"
+result_summary: "Keep Calc import focus inside the dialog and preserve CSV cursor keys"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f34bb8554019cd7b7dabc02e1138653628a92629"
   findings:
     - "Passed 35 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f34bb8554019cd7b7dabc02e1138653628a92629"
+  message: "🐛 7Z59F0 code: Keep Calc import focus inside the dialog and preserve CSV cursor keys"
 comments:
   -
     author: "CODER"
     body: "Start: Compare resource order and VCL focus travel, preserving grid and ruler keyboard semantics."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T01:23:57.905Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 targeted Calc unit tests, 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T01:22:50.047Z"
+doc_updated_at: "2026-12-30T01:23:57.906Z"
 doc_updated_by: "CODER"
 description: "Check modal Tab cycle, separator group arrows and confirmation in Calc Text Import. Preserve dedicated CSV preview and ruler keys in the shared dialog."
 sections:
