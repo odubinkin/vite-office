@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300718-4S3KZR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T07:34:29.524Z",
+  "verdict": "pass",
+  "summary": "Track Calc keyboard destinations for Ctrl+End viewport alignment",
+  "evaluated_sha": "b9d65ba2c8590514d6e96095c3c36b0275b42532",
+  "blueprint_digest": "a75af473f8a8d4515df49b959313a9bb3d4fc7d74a320df0c963f26d40e6119a",
+  "findings": [
+    "Passed 47 Calc tests, five Chrome grid scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300718-4S3KZR/README.md",
+    "b9d65ba2c8590514d6e96095c3c36b0275b42532"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
