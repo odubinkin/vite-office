@@ -391,21 +391,36 @@ body:has([aria-label="Writer workspace"]) {
     max-height: calc(100dvh - 1rem);
   }
 
-  .office-dialog-panel > :is(.office-dialog-header, .office-dialog-actions) {
-    padding: 0.5rem 0.75rem;
-    gap: 0.375rem;
-  }
+  .office-dialog-panel,
+  :is([data-office-modal-panel], [data-writer-modal-panel]):has(
+    > :is(.office-dialog-actions, .writer-dialog-actions)
+  ) {
+    &
+      > :is(
+        .office-dialog-header,
+        .writer-dialog-header,
+        .office-dialog-actions,
+        .writer-dialog-actions
+      ) {
+      padding: 0.5rem 0.75rem;
+      gap: 0.375rem;
+    }
 
-  .office-dialog-panel > .office-dialog-actions button {
-    padding: 0.375rem 0.5rem;
-  }
+    & > :is(.office-dialog-actions, .writer-dialog-actions) button {
+      padding: 0.375rem 0.5rem;
+    }
 
-  .office-dialog-panel > .office-dialog-content:not(.office-dialog-tabbed) {
-    padding: 0.75rem;
-  }
+    &
+      > :is(.office-dialog-content, .writer-dialog-content):not(
+        .office-dialog-tabbed,
+        .writer-dialog-tabbed
+      ) {
+      padding: 0.75rem;
+    }
 
-  .office-dialog-panel > .office-dialog-content > fieldset {
-    padding: 0.5rem;
+    & > :is(.office-dialog-content, .writer-dialog-content) > fieldset {
+      padding: 0.5rem;
+    }
   }
 }
 

@@ -1766,6 +1766,14 @@ test("Calc structural group dialog selects columns and cycles back to them", /**
   await page.keyboard.press("Alt+c");
   const columns = dialog.getByRole("radio", { name: "Columns" });
   await expect(columns).toBeChecked({ timeout: 1500 });
+  await page.setViewportSize({ width: 360, height: 320 });
+  await page.addStyleTag({ content: "html { font-size: 22px; }" });
+  await columns.evaluate((field) => field.scrollIntoView({ block: "center" }));
+  await expect(columns).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await expect(dialog.locator(".office-dialog-actions")).toBeInViewport({
+    ratio: 1,
+    timeout: 1800,
+  });
   await page.keyboard.press("Shift+Tab");
   await expect(dialog.getByRole("button", { name: "OK" })).toBeFocused();
   await page.keyboard.press("Tab");

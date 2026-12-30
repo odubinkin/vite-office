@@ -483,6 +483,28 @@ test("Writer Field Names confirmation keeps actions visible on short screens", /
   await expect(no).toBeInViewport({ ratio: 1, timeout: 1500 });
   await panel.getByRole("checkbox").scrollIntoViewIfNeeded();
   await expect(no).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 360, height: 320 });
+  await page.addStyleTag({ content: "html { font-size: 22px; }" });
+  await panel.getByRole("checkbox").evaluate((field) => field.scrollIntoView({ block: "center" }));
+  await expect(panel.getByRole("checkbox")).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await expect(no).toBeInViewport({ ratio: 1, timeout: 1800 });
   await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
+
+test("Writer compact break dialog keeps enlarged choices and actions accessible", /** Checks a wrapped form alongside standalone confirmations. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await openCommand(page, "Insert", "Manual Break…", "More Breaks");
+  const panel = page.locator("[data-writer-modal-panel]");
+  await expectDialogPanel(panel);
+  await page.setViewportSize({ width: 360, height: 280 });
+  await page.addStyleTag({ content: "html { font-size: 22px; }" });
+  const choice = panel.getByRole("radio", { name: "Line break" });
+  await choice.evaluate((field) => field.scrollIntoView({ block: "center" }));
+  await expect(choice).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await expect(panel.locator(".writer-dialog-actions")).toBeInViewport({ ratio: 1, timeout: 1800 });
+  await panel.getByRole("button", { name: "Cancel" }).click();
   await expect(panel).toBeHidden();
 });
