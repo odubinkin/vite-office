@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300923-CNSGY4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T09:29:17.188Z",
+  "verdict": "pass",
+  "summary": "Use native Colibre border presets and keyboard travel in Writer and Calc",
+  "evaluated_sha": "dc6c4851e66663decf91ce0e680b18002ce0265b",
+  "blueprint_digest": "f38be9d3546edd7676a71f8f8307c7e8dd94cb4d592fdf9992fa453e7fcdb4d6",
+  "findings": [
+    "Passed 98 targeted tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier, SVG comparison and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300923-CNSGY4/README.md",
+    "dc6c4851e66663decf91ce0e680b18002ce0265b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
