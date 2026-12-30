@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300051-57QPXX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T00:55:02.271Z",
+  "verdict": "pass",
+  "summary": "Align Calc Zoom and Fill Series focus, navigation and shortcuts with VCL",
+  "evaluated_sha": "aae597d89e6387bc0fe6e229d65f328785622e5c",
+  "blueprint_digest": "b6480e18cf9c253467f93defb1ad84f2d83d50daa1e78f78e16ad91d43ecbdc4",
+  "findings": [
+    "Passed 14 targeted Calc unit tests, 7 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300051-57QPXX/README.md",
+    "aae597d89e6387bc0fe6e229d65f328785622e5c"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
