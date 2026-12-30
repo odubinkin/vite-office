@@ -81,7 +81,8 @@ export function ExecuteCursorBoundary(
     target.NavigateReference(dx, dy, selectionMode, false, mode);
     return true;
   }
-  const scroll = target.IsScrollLocked() && !extend && !reference;
+  // ExecuteCursor checks the indicator before moving either the cursor or a formula reference.
+  const scroll = target.IsScrollLocked() && !extend;
   let accepted: boolean;
   if (scroll && (motion.kind === "page" || motion.kind === "relative")) {
     // ExecuteCursor measures both page directions forward from the cursor.

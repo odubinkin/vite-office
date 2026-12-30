@@ -1127,6 +1127,34 @@ for (const keep of [false, true]) {
   });
 }
 
+test("Calc Scroll Lock preserves the typed formula and its active reference", /** Checks scrolling, range expansion and release in the real editor. @param fixtures - Browser fixtures. @param fixtures.page - Calc document. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const cell = grid.getByRole("gridcell", { name: "C7", exact: true });
+  await cell.click();
+  await page.keyboard.press("=");
+  const editor = page.getByRole("textbox", { name: "Edit cell C7" });
+  const before = await cell.boundingBox();
+  if (!before) throw new Error("Missing C7");
+  await editor.dispatchEvent("keydown", { key: "ArrowDown", modifierScrollLock: true });
+  await expect(editor).toHaveValue("=");
+  await expect
+    .poll(async () => Math.round((await cell.boundingBox())?.y ?? -1))
+    .toBe(Math.round(before.y - before.height));
+  await page.keyboard.press("ArrowRight");
+  await expect(editor).toHaveValue("=D7");
+  await editor.dispatchEvent("keydown", { key: "PageDown", modifierScrollLock: true });
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue("=D7");
+  await editor.dispatchEvent("keydown", { key: "PageUp", modifierScrollLock: true });
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(editor).toHaveValue("=D7:E7");
+  await page.keyboard.press("Escape");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-6$/);
+});
+
 test("Calc traversal distinguishes input line paragraphs from reverse cell travel", /** Checks marked travel across input modes. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
   page,
 }) => {

@@ -776,8 +776,12 @@ it("uses the clamped data boundary for Ctrl arrows from a reversed block", /** K
   session.Close();
 });
 
-/** Sends the platform indicator state with an existing grid accelerator. @param key - Navigation key. @param options - Other key modifiers. @returns Nothing. */
-function scrollLockedKey(key: string, options: KeyboardEventInit = {}): void {
+/** Sends the platform indicator state with an existing grid accelerator. @param key - Navigation key. @param options - Other key modifiers. @param target - Grid or active cell editor. @returns Nothing. */
+function scrollLockedKey(
+  key: string,
+  options: KeyboardEventInit = {},
+  target = screen.getByRole("grid"),
+): void {
   const event = new KeyboardEvent("keydown", {
     key,
     bubbles: true,
@@ -786,9 +790,41 @@ function scrollLockedKey(key: string, options: KeyboardEventInit = {}): void {
     modifierScrollLock: true,
   });
   expect(event.getModifierState("ScrollLock")).toBe(true);
-  fireEvent(screen.getByRole("grid"), event);
+  fireEvent(target, event);
   expect(event.defaultPrevented).toBe(true);
 }
+
+it("scrolls with Scroll Lock while typing without inserting or replacing a reference", /** Checks page movement off the edit cell, reference expansion and resumed travel. @returns Nothing. */ () => {
+  const { session, c } = fixture(300, 122);
+  c.Select(2, 2);
+  render(<CalcWorkbench {...session} />);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+  const input = screen.getByRole("textbox", { name: "Edit cell C3" });
+  scrollLockedKey("ArrowRight", {}, input);
+  expect(input).toHaveValue("=");
+  expect(c.viewData.IsRefMode()).toBe(false);
+  expect(c.viewport.firstColumn).toBe(1);
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(input).toHaveValue("=C4");
+  scrollLockedKey("PageDown", {}, input);
+  expect(c.viewport.firstRow).toBe(5);
+  expect(input).toHaveValue("=C4");
+  expect(input).toHaveFocus();
+  scrollLockedKey("PageUp", {}, input);
+  expect(c.viewport.firstRow).toBe(0);
+  scrollLockedKey("ArrowRight", { shiftKey: true }, input);
+  expect(input).toHaveValue("=C4:D4");
+  scrollLockedKey("ArrowDown", {}, input);
+  expect(c.viewport.firstRow).toBe(1);
+  expect(input).toHaveValue("=C4:D4");
+  fireEvent.keyDown(input, { key: "ArrowRight" });
+  expect(input).toHaveValue("=E4");
+  expect(c.Address()).toBe("C3");
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: "Escape" });
+  cleanup();
+  session.Close();
+});
 
 it("keeps Scroll Lock active during temporary ADD navigation", /** Checks arrows, pages, retained marks and restoration of EXT mode. @returns Nothing. */ () => {
   const { session, c } = fixture(300, 122);
