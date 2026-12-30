@@ -1,10 +1,11 @@
 ---
 id: "202612300416-GP816N"
 title: "Align Writer table edit viewport and cursor restoration"
-status: "DOING"
+result_summary: "Reveal the Writer table cursor after cell protection changes and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ea495ff20bccf8d518475b79915663a595c6ab0f"
   findings:
     - "Passed 7 targeted Chrome scenarios, 22 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "ea495ff20bccf8d518475b79915663a595c6ab0f"
+  message: "🐛 GP816N code: Reveal the Writer table cursor after cell protection changes and history"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer table editing, viewport and history."
+  -
+    author: "CODER"
+    body: "Verified: Passed 7 targeted Chrome scenarios, 22 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 7 targeted Chrome scenarios, 22 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:21:44.699Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 7 targeted Chrome scenarios, 22 Writer tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:20:38.361Z"
+doc_updated_at: "2026-12-30T04:21:44.699Z"
 doc_updated_by: "CODER"
 description: "Audit connected Writer table editing and history actions below the first viewport for cursor and scroll jumps. Repair confirmed discrepancies and cover with targeted checks."
 sections:
