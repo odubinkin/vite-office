@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300311-99XR4X",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:15:33.401Z",
+  "verdict": "pass",
+  "summary": "Show complete range names in modal Calc deletion questions",
+  "evaluated_sha": "a1defd3cd0c2cf67878b818c143f567ea676c303",
+  "blueprint_digest": "90341666f0622c59af7a7ed3c19a94d88b7f16211705c20df41a66c0e99203ce",
+  "findings": [
+    "Passed 7 targeted Chrome scenarios, 23 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300311-99XR4X/README.md",
+    "a1defd3cd0c2cf67878b818c143f567ea676c303"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
