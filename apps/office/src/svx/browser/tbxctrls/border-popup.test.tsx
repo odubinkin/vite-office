@@ -274,3 +274,20 @@ it("keeps a held preset separate from applying the previous border", /** Verifie
     vi.useRealTimers();
   }
 });
+
+it("enters the first row without claiming a match for dialog-only styles", /** Checks native cursor fallback, travel and cancel. @returns Nothing. */ () => {
+  const value = new SvxLineItem(10201),
+    onSelect = vi.fn();
+  value.SetLine(new SvxBorderLine(null, 25, SvxBorderLineStyle.DOUBLE_THIN));
+  render(<BorderLineStyleSelect {...common} value={value} onSelect={onSelect} />);
+  const anchor = screen.getByLabelText("Borders options", { selector: "summary" });
+  fireEvent.click(anchor);
+  const first = screen.getByRole("button", { name: "None" });
+  expect(first).toHaveFocus();
+  expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+  fireEvent.keyDown(first, { key: "ArrowDown" });
+  expect(screen.getByRole("button", { name: "Solid" })).toHaveFocus();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(anchor).toHaveFocus();
+});

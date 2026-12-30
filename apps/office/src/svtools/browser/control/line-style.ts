@@ -4,6 +4,29 @@ import {
   SvxBorderLineStyle as Style,
 } from "../../../editeng/source/items/borderline";
 
+/** Native source line-style names in numeric identity order. */
+export const lineStyleNames: Readonly<Record<Style, string>> = {
+  [Style.NONE]: "None",
+  [Style.SOLID]: "Solid",
+  [Style.DOTTED]: "Dotted",
+  [Style.DASHED]: "Dashed",
+  [Style.DOUBLE]: "Double",
+  [Style.THINTHICK_SMALLGAP]: "Thin Thick, Small Gap",
+  [Style.THINTHICK_MEDIUMGAP]: "Thin Thick, Medium Gap",
+  [Style.THINTHICK_LARGEGAP]: "Thin Thick, Large Gap",
+  [Style.THICKTHIN_SMALLGAP]: "Thick Thin, Small Gap",
+  [Style.THICKTHIN_MEDIUMGAP]: "Thick Thin, Medium Gap",
+  [Style.THICKTHIN_LARGEGAP]: "Thick Thin, Large Gap",
+  [Style.EMBOSSED]: "Embossed",
+  [Style.ENGRAVED]: "Engraved",
+  [Style.OUTSET]: "Outset",
+  [Style.INSET]: "Inset",
+  [Style.FINE_DASHED]: "Fine Dashed",
+  [Style.DOUBLE_THIN]: "Double Thin",
+  [Style.DASH_DOT]: "Dash Dot",
+  [Style.DASH_DOT_DOT]: "Dash Dot Dot",
+};
+
 // GetDashing in svtools/source/control/ctrlbox.cxx, in device pixels.
 const patterns: Partial<Record<Style, string>> = {
   [Style.DOTTED]: "1 2",

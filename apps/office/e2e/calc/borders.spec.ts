@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 import type { ScPatternAttr } from "../../src/sc/inc/patattr";
 import type { SvxBoxItem } from "../../src/editeng/source/items/frmitems";
+import { expectCommandImages } from "../shared/command-images";
 import { installKernelFixture } from "../shared/kernel-fixture";
 for (const width of [1280, 390])
   test(`uses shared Writer border controls and viewport-safe popups at ${width}px`, /** Verifies actual production DOM and events. @param fixtures - Real page. @returns Completion. */ async ({
@@ -29,11 +30,18 @@ for (const width of [1280, 390])
     await expect(popup).toHaveCount(0);
     await button.click();
     await expect(popup.getByRole("button")).toHaveCount(12);
+    await expect(popup.locator("svg image")).toHaveCount(12, { timeout: 1500 });
+    await expectCommandImages(popup.getByRole("button"), 24);
+    const sources = await popup
+      .locator("svg image")
+      .evaluateAll((images) => images.map((image) => image.getAttribute("href")));
+    expect(new Set(sources).size).toBe(12);
     const bounds = await popup.boundingBox();
     expect(bounds).not.toBeNull();
     expect(bounds?.x).toBeGreaterThanOrEqual(0);
     expect((bounds?.x ?? width) + (bounds?.width ?? width)).toBeLessThanOrEqual(width);
     await popup.getByRole("button", { name: "Outer Border", exact: true }).click();
+    await expect(button.locator("svg image")).toHaveAttribute("href", String(sources[1]));
     await expect(cell).toHaveCSS("border-top-width", "1px");
     await expect(popup).toHaveCount(0);
     await page.getByRole("button", { name: "Undo", exact: true }).click();
@@ -59,6 +67,14 @@ for (const width of [1280, 390])
     await expect(page.getByRole("button", { name: "Dashed", exact: true })).toBeVisible({
       timeout: 2500,
     });
+    const lines = page.getByRole("group", { name: "Border Style", exact: true });
+    await expect(lines.getByRole("button")).toHaveCount(15);
+    const dashed = lines.getByRole("button", { name: "Dashed", exact: true });
+    await expect(dashed.locator("span")).toHaveCSS("background-image", /stroke-dasharray/);
+    await expect(lines.locator("button span")).toHaveCount(14);
+    await page.keyboard.press("End");
+    await expect(lines.getByRole("button", { name: "Inset", exact: true })).toBeFocused();
+    await expect(cell).toHaveCSS("border-top-style", "solid");
     await page.keyboard.press("Escape");
     await page.locator('summary[aria-label="Border Style options"]').hover();
     await page.mouse.down();

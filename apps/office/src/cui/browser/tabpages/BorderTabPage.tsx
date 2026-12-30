@@ -1,6 +1,6 @@
 /** @fileoverview Presents native border-page widgets without owning their draft or item deltas. */
 import { SvxShadowLocation as Shadow } from "../../../editeng/inc/svxenum";
-import { lineStyleImage } from "../../../svtools/browser/control/line-style";
+import { lineStyleImage, lineStyleNames } from "../../../svtools/browser/control/line-style";
 import type { MetricSpinButtonProps } from "../../../svtools/browser/control/MetricSpinButton";
 import { convert, Length, toTwips } from "../../../o3tl/inc/unit_conversion";
 import { FieldUnit } from "../../../tools/inc/fldunit";
@@ -71,28 +71,6 @@ export function ShadowDistance({
 // borderpage.ui adjustment1 stores hundredths of a point.
 const widthAdjustment = { digits: 2, step: 25n, page: 100n } as const;
 
-/** Native source line-style names in numeric identity order. */
-const styleNames: Readonly<Record<Style, string>> = {
-  [Style.NONE]: "None",
-  [Style.SOLID]: "Solid",
-  [Style.DOTTED]: "Dotted",
-  [Style.DASHED]: "Dashed",
-  [Style.DOUBLE]: "Double",
-  [Style.THINTHICK_SMALLGAP]: "Thin Thick, Small Gap",
-  [Style.THINTHICK_MEDIUMGAP]: "Thin Thick, Medium Gap",
-  [Style.THINTHICK_LARGEGAP]: "Thin Thick, Large Gap",
-  [Style.THICKTHIN_SMALLGAP]: "Thick Thin, Small Gap",
-  [Style.THICKTHIN_MEDIUMGAP]: "Thick Thin, Medium Gap",
-  [Style.THICKTHIN_LARGEGAP]: "Thick Thin, Large Gap",
-  [Style.EMBOSSED]: "Embossed",
-  [Style.ENGRAVED]: "Engraved",
-  [Style.OUTSET]: "Outset",
-  [Style.INSET]: "Inset",
-  [Style.FINE_DASHED]: "Fine Dashed",
-  [Style.DOUBLE_THIN]: "Double Thin",
-  [Style.DASH_DOT]: "Dash Dot",
-  [Style.DASH_DOT_DOT]: "Dash Dot Dot",
-};
 const borderImages = import.meta.glob<string>(
   "../../../icon-themes/colibre_svg/svx/res/{pr,sh}0*.svg",
   {
@@ -343,7 +321,7 @@ export function BorderTabPage({
           <select
             aria-label="Border line style"
             className="office-line-style min-w-0 rounded border px-2 py-1"
-            title={styleNames[page.GetLineStyle()]}
+            title={lineStyleNames[page.GetLineStyle()]}
             style={{ backgroundImage: lineStyleImage(page.GetLineStyle(), page.GetLineWidth()) }}
             value={page.GetLineStyle()}
             onKeyDown={
@@ -380,7 +358,7 @@ export function BorderTabPage({
                     { "--line-sample": lineStyleImage(style, page.GetLineWidth()) } as CSSProperties
                   }
                 >
-                  {styleNames[style]}
+                  {lineStyleNames[style]}
                 </option>
               ),
             )}

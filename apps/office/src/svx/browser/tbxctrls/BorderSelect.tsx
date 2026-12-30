@@ -12,50 +12,33 @@ import {
   SvxBorderLine,
   SvxBorderLineStyle as LineStyle,
 } from "../../../editeng/source/items/borderline";
-import { browserBorderLine } from "../dialog/border-line";
+import { lineStyleImage, lineStyleNames } from "../../../svtools/browser/control/line-style";
+const frameImages = import.meta.glob<string>("../../../icon-themes/colibre_svg/svx/res/fr0*.svg", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
 /** Native Calc InitImageList labels and order from tbcontrl.cxx/strings.hrc. */
 const calcBorderPresets = [
-  "No Borders",
-  "Outer Border",
-  "Outer Border and All Inner Lines",
-  "Criss-Cross Border",
-  "Left Border",
-  "Right Border",
-  "Top Border",
-  "Bottom Border",
-  "Diagonal Down Border",
-  "Diagonal Up Border",
-  "Top and Bottom Borders",
-  "Left and Right Borders",
+  [1, "No Borders"],
+  [8, "Outer Border"],
+  [12, "Outer Border and All Inner Lines"],
+  [15, "Criss-Cross Border"],
+  [2, "Left Border"],
+  [3, "Right Border"],
+  [5, "Top Border"],
+  [6, "Bottom Border"],
+  [14, "Diagonal Down Border"],
+  [13, "Diagonal Up Border"],
+  [7, "Top and Bottom Borders"],
+  [4, "Left and Right Borders"],
 ] as const;
-/** Browser icon projection of the twelve actual native frame images. @param preset - Original Calc id. @returns Paint-only glyph. */
-function BorderPresetIcon({ preset }: { readonly preset: number }): React.JSX.Element {
-  const paths = [
-    "",
-    "M3 3H21V21H3Z",
-    "M3 3H21V21H3ZM12 3V21M3 12H21",
-    "M3 3L21 21M3 21L21 3",
-    "M3 3V21",
-    "M21 3V21",
-    "M3 3H21",
-    "M3 21H21",
-    "M3 3L21 21",
-    "M3 21L21 3",
-    "M3 3H21M3 21H21",
-    "M3 3V21M21 3V21",
-  ];
+/** Renders the Colibre frame at palette or command size. @param props - Native resource number and pixel size. @returns Frame glyph. */
+function BorderPresetIcon({ id, size }: { id: number; size: number }): React.JSX.Element {
+  const href = frameImages[`../../../icon-themes/colibre_svg/svx/res/fr0${id}.svg`];
   return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-    >
-      <path d="M3 3H21V21H3ZM12 3V21M3 12H21" stroke="#cbd5e1" strokeDasharray="1 2" />
-      <path d={paths[preset - 1]} />
+    <svg aria-hidden="true" width={size} height={size}>
+      <image href={href} width={size} height={size} />
     </svg>
   );
 }
@@ -134,8 +117,8 @@ export function BorderSelect({
             }
           >
             {calcBorderPresets.map(
-              /** Paints one native Calc preset. @param name - Source label. @param index - Original index. @returns Actual preset button. */ (
-                name,
+              /** Paints one native Calc preset. @param entry - Native resource and label. @param index - Original index. @returns Actual preset button. */ (
+                [id, name],
                 index,
               ) => (
                 <button
@@ -153,7 +136,7 @@ export function BorderSelect({
                       control.SetLastUsedBorderItem(index + 1, true);
                       setLastImage({
                         owner: control,
-                        image: <BorderPresetIcon preset={index + 1} />,
+                        image: <BorderPresetIcon id={id} size={16} />,
                       });
                       DispatchBorderItem(
                         dispatch,
@@ -167,7 +150,7 @@ export function BorderSelect({
                     }
                   }
                 >
-                  <BorderPresetIcon preset={index + 1} />
+                  <BorderPresetIcon id={id} size={24} />
                 </button>
               ),
             )}
@@ -177,8 +160,9 @@ export function BorderSelect({
     </div>
   );
 }
-/** Original SvxLineWindow style order,excluding its None row. */
+/** Original SvxLineWindow style order including the null-line entry. */
 const styles = [
+  undefined,
   LineStyle.SOLID,
   LineStyle.DOTTED,
   LineStyle.DASHED,
@@ -193,23 +177,6 @@ const styles = [
   LineStyle.ENGRAVED,
   LineStyle.OUTSET,
   LineStyle.INSET,
-] as const;
-/** Original accessible style names from svtools/inc/borderline.hrc. */
-const styleNames = [
-  "Solid",
-  "Dotted",
-  "Dashed",
-  "Double",
-  "Thin Thick, Small Gap",
-  "Thin Thick, Medium Gap",
-  "Thin Thick, Large Gap",
-  "Thick Thin, Small Gap",
-  "Thick Thin, Medium Gap",
-  "Thick Thin, Large Gap",
-  "Embossed",
-  "Engraved",
-  "Outset",
-  "Inset",
 ] as const;
 /** Native line-style popup uses original Thin width and a genuine null-line None item. @param props - Actual source binding and common icon/style ports. @returns Line-style popup. */
 export function BorderLineStyleSelect({
@@ -229,6 +196,16 @@ export function BorderLineStyleSelect({
 }): React.JSX.Element {
   const { ref: popup, open, toggle, close, openOnArrow } = useToolboxPopup("button[tabindex='0']");
   const current = value instanceof SvxLineItem ? value.GetLine()?.GetBorderLineStyle() : undefined;
+  // A document can contain a style offered only by Format Cells. Enter the first
+  // row in that case without claiming that the existing border is absent.
+  const cursor = Math.max(
+    0,
+    styles.findIndex(
+      /** Finds a represented style. @param style - Native entry. @returns Whether current. */ (
+        style,
+      ) => style === current,
+    ),
+  );
   const buttons = usePaletteButtons(!enabled, toggle, toggle);
   return (
     <div className="flex shrink-0 items-center">
@@ -267,21 +244,22 @@ export function BorderLineStyleSelect({
               ) => movePopupFocus(event, 1)
             }
           >
-            {[undefined, ...styles].map(
-              /** Projects one actual source style entry. @param style - Native style or None. @returns Style button. */ (
+            {styles.map(
+              /** Projects one actual source style entry. @param style - Native style or None. @param index - Row position. @returns Style button. */ (
                 style,
+                index,
               ) => {
-                const line = style === undefined ? undefined : new SvxBorderLine(null, 20, style),
-                  name = style === undefined ? "None" : styleNames[styles.indexOf(style)];
+                const name = lineStyleNames[style ?? LineStyle.NONE];
                 return (
                   <button
                     type="button"
                     aria-label={name}
                     aria-pressed={style === current}
-                    tabIndex={style === current ? 0 : -1}
+                    data-office-tooltip={name}
+                    tabIndex={index === cursor ? 0 : -1}
                     key={name}
                     disabled={!enabled}
-                    className="mb-1 flex h-8 w-full items-center rounded border border-slate-300 px-2 text-left text-xs text-slate-700 hover:border-indigo-400"
+                    className="mb-1 flex h-8 w-full items-center rounded border border-slate-300 px-2 text-left text-xs text-slate-700 hover:border-indigo-400 aria-pressed:bg-indigo-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
                     onMouseUp={
                       /** WB_FLATVALUESET accepts a drag released over the style without a prior press on that entry. @param event - Pointer release. @returns Nothing. */
                       (event) => {
@@ -299,11 +277,11 @@ export function BorderLineStyleSelect({
                       }
                     }
                   >
-                    {line ? (
+                    {style !== undefined ? (
                       <span
                         aria-hidden="true"
-                        className="block w-full"
-                        style={{ borderTop: browserBorderLine(line, false) }}
+                        className="block h-4 w-full bg-center bg-no-repeat"
+                        style={{ backgroundImage: lineStyleImage(style, 100) }}
                       />
                     ) : (
                       name

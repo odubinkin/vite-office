@@ -785,4 +785,25 @@ test("Calc custom border thickness uses point increments and persists applied wi
   await borders.click();
   await expect(field).toHaveValue("1.25 pt");
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  // Double Thin is valid in Format Cells but absent from the compact toolbar list.
+  const tool = page.getByRole("button", { name: "Border Style", exact: true });
+  await tool.press("ArrowDown");
+  const menu = page.getByRole("group", { name: "Border Style", exact: true });
+  await expect(menu.getByRole("button", { name: "None", exact: true })).toBeFocused({
+    timeout: 1500,
+  });
+  await expect(menu.getByRole("button", { pressed: true })).toHaveCount(0);
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("button", { name: "Solid", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(tool).toBeFocused();
+  await tool.click();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveCSS(
+    "border-top-style",
+    "dotted",
+  );
 });
