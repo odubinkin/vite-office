@@ -1390,3 +1390,51 @@ test("Calc contracts Shift arrows across a merge beside hidden rows and columns"
     }
   }
 });
+
+for (const [axis, forward, reverse, addresses] of [
+  ["Columns", "Right", "Left", ["A1", "B1", "D1", "F1", "H1"]],
+  ["Rows", "Down", "Up", ["A1", "A2", "A4", "A6", "A8"]],
+] as const) {
+  test(`Calc follows visible data runs and gaps across hidden ${axis}`, /** Checks both directions with and without a retained anchor. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    const line = page.getByRole("textbox", { name: "Input line" });
+    for (const address of addresses) {
+      await name.fill(address);
+      await name.press("Enter");
+      await line.fill("1");
+      await line.press("Enter");
+    }
+    for (const address of axis === "Rows" ? ["A3", "A6"] : ["C1", "F1"]) {
+      await name.fill(address);
+      await name.press("Enter");
+      for (const command of ["Format", axis, "Hide " + axis])
+        await page.getByRole("menuitem", { name: command, exact: true }).click();
+    }
+    await name.fill("A1");
+    await name.press("Enter");
+    const [, , edge, , next] = addresses;
+    for (const [direction, expected] of [
+      [forward, edge],
+      [forward, next],
+      [reverse, edge],
+      [reverse, "A1"],
+    ] as const) {
+      await page.keyboard.press("Control+Arrow" + direction);
+      await expect(name).toHaveValue(expected, { timeout: 2000 });
+    }
+    const grid = page.getByRole("grid");
+    for (const [direction, expected] of [
+      [forward, "A1:" + edge],
+      [forward, "A1:" + next],
+      [reverse, "A1:" + edge],
+      [reverse, "A1"],
+    ] as const) {
+      await page.keyboard.press("Control+Shift+Arrow" + direction);
+      await expect(name).toHaveValue(expected, { timeout: 2000 });
+      await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-0$/);
+    }
+  });
+}
