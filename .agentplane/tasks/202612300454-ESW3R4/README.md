@@ -1,10 +1,11 @@
 ---
 id: "202612300454-ESW3R4"
 title: "Align Calc filtered selection formatting state with GetTextAttrState"
-status: "DOING"
+result_summary: "Exclude filtered Calc rows from text formatting button state"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4a645781b1155e4beda6c8a7f296d10e572223d5"
   findings:
     - "Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4a645781b1155e4beda6c8a7f296d10e572223d5"
+  message: "🐛 ESW3R4 code: Exclude filtered Calc rows from text formatting button state"
 comments:
   -
     author: "CODER"
     body: "Start: Check Calc formatting states for filtered ranges."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2026-12-30T04:59:51.533Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted Calc tests, 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2026-12-30T04:58:41.008Z"
+doc_updated_at: "2026-12-30T04:59:51.534Z"
 doc_updated_by: "CODER"
 description: "Correct connected character and alignment checks across filtered selections. Preserve native execution and unrelated attribute state and verify real formatting, history and marks."
 sections:
