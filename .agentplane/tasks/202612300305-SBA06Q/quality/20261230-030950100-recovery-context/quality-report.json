@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612300305-SBA06Q",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-30T03:09:50.100Z",
+  "verdict": "pass",
+  "summary": "Keep Calc sheet confirmation text visible on short screens",
+  "evaluated_sha": "6b3afceee5c4902076b36557acba991a60681457",
+  "blueprint_digest": "b4690bd33222a78c13885ccd11311419d715f18a23692faff0d93aa78208364c",
+  "findings": [
+    "Passed 20 targeted Chrome scenarios, 12 Calc unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612300305-SBA06Q/README.md",
+    "6b3afceee5c4902076b36557acba991a60681457"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
