@@ -24,6 +24,7 @@ export interface SwInputWindowSnapshot {
   readonly draft?: string;
   readonly fromRange?: boolean;
   readonly box?: SwTableBox;
+  readonly clearedBoxes?: ReadonlySet<SwTableBox>;
 }
 
 /** Updates the reference at the entry selection using InputEdit::UpdateRange. @param value - Formula entry. @param start - Selection start. @param end - Selection end. @param range - External box name or range. @returns New entry and caret, or undefined to keep the existing selection. */
@@ -114,26 +115,32 @@ export class SwInputWindow {
     }
     if (!this.CanInsert()) return false;
     this.shell.EndAllTableBoxEdit();
-    const cursor = this.shell.GetCursor();
+    // SwCursorShell::Push saves the table endpoints, not an individual cell's text ring.
+    const cursor = this.shell.getShellCursor();
     this.repeatedHeadline = this.shell.IsInRepeatedHeadline();
     this.point = new SwPosition(cursor.GetPoint());
     if (cursor.HasMark()) this.mark = new SwPosition(cursor.GetMark());
     const box = cursor.GetPoint().GetNode().GetTableBox();
-    const field = this.GetFormulaField()?.GetAttr().GetField();
-    const stored = box?.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_FORMULA, false);
+    const field = this.shell.IsTableMode()
+      ? undefined
+      : this.GetFormulaField()?.GetAttr().GetField();
     this.tableName = this.shell.IsCursorInTable()?.GetTable().GetName();
     const current =
-      field instanceof SwGetExpField
-        ? field.formula
-        : stored instanceof SwTableBoxFormula
-          ? stored.GetFormula()
-          : "";
+      field instanceof SwGetExpField ? field.formula : box ? this.GetTableFormula() : "";
     const initial = "=" + current;
     this.snapshot = {
       initial,
-      position: box ? box.GetName() : "Text formula",
+      position:
+        (this.shell.GetTableCrs()?.End().GetNode().GetTableBox() ?? box)?.GetName() ??
+        "Text formula",
       ...(box && !(field instanceof SwGetExpField)
-        ? { box, targetPage: this.shell.GetPhyPageNum() }
+        ? {
+            box,
+            targetPage: this.shell.GetPhyPageNum(),
+            ...(this.shell.IsTableMode()
+              ? { clearedBoxes: new Set(this.shell.GetTableBoxSelection()) }
+              : {}),
+          }
         : {}),
     };
     const view = this.shell.GetView();
@@ -247,6 +254,20 @@ export class SwInputWindow {
     );
   }
 
+  /** Reads the common formula of the selected cells. @returns Empty for absent or mixed formulas. */
+  private GetTableFormula(): string {
+    const items = new SfxItemSet(this.shell.GetDoc().GetAttrPool(), [
+      [RES_BOXATR_FORMULA, RES_BOXATR_FORMULA],
+    ]);
+    try {
+      this.shell.GetTableBoxFormulaAttrs(items);
+      const stored = items.GetItemIfSet(RES_BOXATR_FORMULA, false);
+      return stored instanceof SwTableBoxFormula ? stored.GetFormula() : "";
+    } finally {
+      items.Dispose();
+    }
+  }
+
   /** Locates the original text formula field at the caret. @returns Attached formula field. */
   private GetFormulaField() {
     const hint = this.shell.GetTextFieldAtCursor();
@@ -263,7 +284,9 @@ export class SwInputWindow {
       doc = shell.GetDoc(),
       fields = doc.getIDocumentFieldsAccess();
     const cursor = shell.GetCursor();
-    const selected = cursor.HasMark() && cursor.GetPoint().compare(cursor.GetMark()) !== 0;
+    const selected =
+      shell.IsTableMode() ||
+      (cursor.HasMark() && cursor.GetPoint().compare(cursor.GetMark()) !== 0);
     return shell.RunNotificationTransaction(
       /** Publishes the original delete and formula changes as one edit. @returns Whether content changed. */ () => {
         const undo = doc.GetUndoManager();
@@ -293,7 +316,7 @@ export class SwInputWindow {
             ]);
             try {
               items.Put(new SwTableBoxFormula(formula));
-              const changed = shell.SetTableBoxFormulaAttrs(items);
+              const changed = shell.SetTableBoxFormulaAttrs(items, deleted);
               if (changed) fields.UpdateTableFields(table);
               return changed || deleted;
             } finally {

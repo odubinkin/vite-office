@@ -65,8 +65,8 @@ export abstract class SwEditShell extends SwNumberingEditShell {
     );
   }
 
-  /** Applies the number formats as the original grouped table edit. @param items - Explicit box items. @returns Whether applied. */
-  public SetTableBoxFormulaAttrs(items: SfxItemSet): boolean {
+  /** Applies the number formats as the original grouped table edit. @param items - Explicit box items. @param afterDeletion - Undo must remove the calculated value before restoring deleted text. @returns Whether applied. */
+  public SetTableBoxFormulaAttrs(items: SfxItemSet, afterDeletion = false): boolean {
     if (!this.CanSetTableBoxFormulaAttrs()) return false;
     if (items.GetItemIfSet(RES_BOXATR_FORMULA, false)) this.ClearTableBoxContent();
     const doc = this.GetDoc();
@@ -79,7 +79,7 @@ export abstract class SwEditShell extends SwNumberingEditShell {
             undo.StartUndo("Number Format");
             try {
               const cursor = this.CaptureCursorState();
-              for (const box of boxes) SetTableBoxFormulaAttrs(box, items, cursor);
+              for (const box of boxes) SetTableBoxFormulaAttrs(box, items, cursor, afterDeletion);
               // EndAllAction requests SCROLLWIN even when the text stays unchanged.
               ++this.cursorRevealRevision;
               return true;

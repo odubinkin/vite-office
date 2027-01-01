@@ -368,6 +368,8 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                             >
                               {formula.draft ?? "\u00a0"}
                             </bdi>
+                          ) : formula?.clearedBoxes?.has(cell) ? (
+                            "\u00a0"
                           ) : (
                             content
                           );

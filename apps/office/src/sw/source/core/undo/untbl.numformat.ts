@@ -28,8 +28,13 @@ export class SwUndoTableNumFormat extends SwUndo {
     return this.accepted !== undefined;
   }
 
-  /** Captures cell item and paragraph state using native history. @param box - Original box. @param items - Number format request. @param cursor - Live shell selection. @returns Nothing. */
-  public constructor(box: SwTableBox, items: SfxItemSet | undefined, cursor: SwUndoCursorState) {
+  /** Captures cell item and paragraph state using native history. @param box - Original box. @param items - Number format request. @param cursor - Live shell selection. @param afterDeletion - Undo must remove the calculated value before restoring deleted text. @returns Nothing. */
+  public constructor(
+    box: SwTableBox,
+    items: SfxItemSet | undefined,
+    cursor: SwUndoCursorState,
+    private readonly afterDeletion = false,
+  ) {
     super("Number Format", cursor, cursor);
     this.start = box.GetSttIdx();
     this.attrs = box.GetFrameFormat().GetAttrSet().Clone();
@@ -70,7 +75,7 @@ export class SwUndoTableNumFormat extends SwUndo {
     if (!node) return;
     node.ResetAllAttr();
     if (node.GetpSwpHints() && this.oldText) node.ClearSwpHintsArr(true);
-    if (node.GetText() !== this.oldText && this.oldText) {
+    if (node.GetText() !== this.oldText && (this.oldText || this.afterDeletion)) {
       const start = new SwContentIndex(node);
       try {
         node.ReplaceText(start, node.Len(), this.oldText);

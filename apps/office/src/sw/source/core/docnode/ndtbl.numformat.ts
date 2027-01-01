@@ -11,15 +11,17 @@ import type { SwTableBox } from "../table/swtable";
 import { SwUndoTableNumFormat } from "../undo/untbl.numformat";
 import type { SwUndoCursorState } from "../undo/undobj";
 
-/** Records and applies the original number format, formula or cached value items. @param box - Actual Writer cell. @param items - Explicit changed items. @param cursor - Native shell history selection. @returns Nothing. */
+/** Records and applies the original number format, formula or cached value items. @param box - Actual Writer cell. @param items - Explicit changed items. @param cursor - Native shell history selection. @param afterDeletion - Undo must remove the calculated value before restoring deleted text. @returns Nothing. */
 export function SetTableBoxFormulaAttrs(
   box: SwTableBox,
   items: SfxItemSet,
   cursor: SwUndoCursorState,
+  afterDeletion = false,
 ): void {
   const doc = box.GetFrameFormat().GetDoc();
   const undo = doc.GetUndoManager();
-  if (undo.DoesUndo()) undo.AddUndoAction(new SwUndoTableNumFormat(box, items, cursor));
+  if (undo.DoesUndo())
+    undo.AddUndoAction(new SwUndoTableNumFormat(box, items, cursor, afterDeletion));
   const format = box.ClaimFrameFormat();
   if (
     items.GetItemIfSet(RES_BOXATR_FORMULA, false) ||

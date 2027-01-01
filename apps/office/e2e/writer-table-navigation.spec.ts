@@ -1406,3 +1406,60 @@ for (const [from, to, address] of [
     await expect(target).toHaveText("15", { timeout: 2500 });
   });
 }
+
+for (const reverse of [false, true]) {
+  for (const key of ["Escape", "Enter"]) {
+    test(`Writer preselected formula ${key} reverse=${reverse}`, /** Checks the stored table cursor independently of operand picks. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+      page,
+    }) => {
+      await insertTable(page);
+      const a = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+      const b = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+      const source = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+      for (const [cell, value] of [
+        [a, "1"],
+        [b, "2"],
+        [source, "8"],
+      ] as const) {
+        await cell.click();
+        await page.keyboard.insertText(value);
+      }
+      const start = reverse ? b : a;
+      const end = reverse ? a : b;
+      await start.hover();
+      await page.mouse.down();
+      await end.hover();
+      await page.mouse.up();
+      const selected = page.locator("[data-writer-editor-selected]");
+      await expect(selected).toHaveCount(2);
+      await page.keyboard.press("F2");
+      const entry = page.getByRole("textbox", { name: "Formula Text" });
+      await expect(entry).toBeFocused({ timeout: 2000 });
+      await expect
+        .soft(page.getByRole("textbox", { name: "Formula Type" }))
+        .toHaveValue("B1", { timeout: 500 });
+      await expect(page.locator("[data-writer-editor-selected]")).toHaveText(["", ""], {
+        timeout: 1500,
+      });
+      await source.click();
+      await expect(entry).toHaveValue("=<A2>", { timeout: 2000 });
+      await page.keyboard.press(key);
+      await expect(entry).toBeHidden({ timeout: 2000 });
+      await expect(source).toHaveText("8");
+      if (key === "Escape") {
+        await expect.soft(selected).toHaveCount(2, { timeout: 1000 });
+      } else {
+        await expect.soft(start).toHaveText("", { timeout: 1000 });
+        await expect.soft(end).toHaveText("8", { timeout: 1000 });
+        await page.keyboard.press("ControlOrMeta+z");
+      }
+      await expect(a).toHaveText("1", { timeout: 2000 });
+      await expect(b).toHaveText("2", { timeout: 2000 });
+      if (key === "Enter") {
+        await page.keyboard.press("Control+y");
+        await expect(start).toHaveText("", { timeout: 2000 });
+        await expect(end).toHaveText("8", { timeout: 2000 });
+      }
+    });
+  }
+}
