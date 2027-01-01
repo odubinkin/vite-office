@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011103-GYD9DX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T11:06:47.946Z",
+  "verdict": "pass",
+  "summary": "Follow the Writer caret at blocked deletion boundaries and paragraph joins",
+  "evaluated_sha": "fb3eb1cc093dd2bae9532a846f19be6151127ca7",
+  "blueprint_digest": "72365d5660aee94d126f8d32f5f4d836267dfca8129d0ea4e64963f45146e870",
+  "findings": [
+    "Passed 38 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011103-GYD9DX/README.md",
+    "fb3eb1cc093dd2bae9532a846f19be6151127ca7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
