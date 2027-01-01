@@ -75,6 +75,15 @@ export class BrowserWriterEditWindow {
   private clickDrag: { clicks: number; origin: Required<WriterCursorSelection> } | undefined;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
   private suppressNextCommittedInput = false;
+  private rejectedSelection: WriterCursorSelection | undefined;
+  private composition:
+    | {
+        selection: WriterCursorSelection | undefined;
+        records: MutationRecord[];
+        observer: MutationObserver;
+        protected: boolean;
+      }
+    | undefined;
   private root: HTMLElement | undefined;
   private frameCreation: BrowserWriterFrameCreation | undefined;
   private tableCapture = false;
@@ -148,6 +157,30 @@ export class BrowserWriterEditWindow {
         event: Event,
       ): void => this.HandleBeforeInput(event as InputEvent);
     root.addEventListener("beforeinput", handleBeforeInput);
+    const finishInput =
+      /** Stops recording before unrelated layout updates. @returns Nothing. */ (): void => {
+        this.FinishCompositionInput();
+        // Chrome can mutate the DOM even when beforeinput is not cancelable.
+        if (this.composition?.protected) {
+          // Chrome can collapse a selection again after the input listener returns.
+          this.rejectedSelection = this.composition.selection;
+          this.RestoreCompositionDom();
+          // Chrome may end a rejected composition without firing compositionend.
+          this.composition = undefined;
+        }
+      };
+    root.addEventListener("input", finishInput);
+    const releaseRejectedSelection =
+      /** Lets the next user gesture choose a new caret. @param event - Native gesture. @returns Nothing. */ (
+        event: Event,
+      ): void => {
+        if (event instanceof KeyboardEvent && (event.isComposing || event.key === "Process"))
+          return;
+        this.rejectedSelection = undefined;
+      };
+    root.addEventListener("pointerdown", releaseRejectedSelection, true);
+    root.addEventListener("keydown", releaseRejectedSelection, true);
+    root.addEventListener("blur", releaseRejectedSelection);
     const move =
       /** Delivers captured table drags outside the editing host. @param event - Device event. @returns Nothing. */
       (event: MouseEvent): void => {
@@ -233,13 +266,24 @@ export class BrowserWriterEditWindow {
       /** Publishes one native selection to SwEditWin. @param selection - DOM selection projection. @returns Nothing. */ (
         selection,
       ) => {
-        if (!root.contains(this.environment.document.activeElement)) return;
+        if (this.composition || !root.contains(this.environment.document.activeElement)) return;
+        if (this.rejectedSelection) {
+          this.RestoreSelection(this.rejectedSelection);
+          return;
+        }
         if (!this.tableCapture && !this.editWindow.IsInsFrame())
           this.ApplySelection(selection, true);
       },
     );
     return /** Removes native edit-window subscriptions. @returns Nothing. */ () => {
       root.removeEventListener("beforeinput", handleBeforeInput);
+      root.removeEventListener("input", finishInput);
+      root.removeEventListener("pointerdown", releaseRejectedSelection, true);
+      root.removeEventListener("keydown", releaseRejectedSelection, true);
+      root.removeEventListener("blur", releaseRejectedSelection);
+      this.composition?.observer.disconnect();
+      this.composition = undefined;
+      this.rejectedSelection = undefined;
       this.environment.document.removeEventListener("mousemove", move);
       this.environment.document.removeEventListener("mouseup", up);
       this.environment.document.defaultView?.removeEventListener("blur", cancel);
@@ -758,11 +802,59 @@ export class BrowserWriterEditWindow {
       }
     };
 
+  /** Retains the Writer selection and DOM mutations for a native composition. @returns Nothing. */
+  private BeginCompositionDom(): void {
+    this.composition?.observer.disconnect();
+    const records: MutationRecord[] = [];
+    this.composition = {
+      selection: this.rejectedSelection ?? this.selectionMapper.Read(),
+      protected: this.editWindow.GetView().GetWrtShell().HasReadonlySel(),
+      records,
+      observer: new MutationObserver(
+        /** Retains edits delivered before the input event. @param batch - Browser mutations. @returns Nothing. */ (
+          batch,
+        ) => {
+          records.push(...batch);
+        },
+      ),
+    };
+  }
+
+  /** Collects only the browser edits between composition beforeinput and input. @returns Nothing. */
+  private FinishCompositionInput(): void {
+    const current = this.composition;
+    if (!current) return;
+    current.records.push(...current.observer.takeRecords());
+    current.observer.disconnect();
+  }
+
+  /** Restores React-owned text and nodes before Writer projects the committed string. @returns Nothing. */
+  private RestoreCompositionDom(): void {
+    const current = this.composition;
+    if (!current) return;
+
+    // Chromium may replace the empty paragraph placeholder or split a text
+    // run. Preserve node identity so the next render can reconcile those runs.
+    for (const record of current.records.reverse()) {
+      const { target, nextSibling } = record;
+      if (record.type === "characterData") target.nodeValue = record.oldValue;
+      else {
+        for (const node of record.addedNodes)
+          if (node.parentNode === target) target.removeChild(node);
+        for (const node of record.removedNodes)
+          target.insertBefore(node, nextSibling?.parentNode === target ? nextSibling : null);
+      }
+    }
+    if (current.selection && current.records.length) this.RestoreSelection(current.selection);
+    current.records.length = 0;
+  }
+
   public readonly HandleCompositionStart =
     /** Starts extended-text input at the synchronized Writer selection. @returns Nothing. */ (): void => {
       if (this.editWindow.IsKeyInputLocked()) return;
-      this.SynchronizeSelection();
+      if (!this.rejectedSelection) this.SynchronizeSelection();
       this.suppressNextCommittedInput = false;
+      this.BeginCompositionDom();
       this.editWindow.StartExtTextInput();
     };
 
@@ -777,6 +869,9 @@ export class BrowserWriterEditWindow {
     /** Commits one extended-text-input action. @param event - React composition event. @returns Nothing. */ (
       event: React.CompositionEvent<HTMLElement>,
     ): void => {
+      this.FinishCompositionInput();
+      this.RestoreCompositionDom();
+      this.composition = undefined;
       if (this.editWindow.IsKeyInputLocked()) return;
       this.suppressNextCommittedInput = true;
       this.editWindow.UpdateExtTextInput(event.data);
@@ -1250,11 +1345,34 @@ export class BrowserWriterEditWindow {
       input.preventDefault();
       return;
     }
+    const composing =
+      input.inputType === "insertCompositionText" || input.inputType === "deleteCompositionText";
+    // Chrome can send a separate deletion or commit without compositionend.
     if (
-      input.inputType === "insertCompositionText" ||
-      input.inputType === "deleteCompositionText"
+      this.rejectedSelection &&
+      input.cancelable &&
+      (input.inputType === "deleteContentBackward" || input.inputType === "insertText")
     ) {
-      if (this.editWindow.GetView().GetWrtShell().HasReadonlySel()) input.preventDefault();
+      input.preventDefault();
+      this.RestoreSelection(this.rejectedSelection);
+      return;
+    }
+    // Cancellation can arrive as noncancelable deleteContentBackward after
+    // the protected text was restored. Keep that edit out of Writer too.
+    if (
+      composing ||
+      (!input.cancelable && this.editWindow.GetView().GetWrtShell().HasReadonlySel())
+    ) {
+      if (this.editWindow.GetView().GetWrtShell().HasReadonlySel()) {
+        input.preventDefault();
+        if (!input.defaultPrevented && !this.composition) this.BeginCompositionDom();
+      }
+      if (!input.defaultPrevented && this.root)
+        this.composition?.observer.observe(this.root, {
+          childList: true,
+          characterDataOldValue: true,
+          subtree: true,
+        });
       return;
     }
     if (!this.SynchronizeSelection()) {

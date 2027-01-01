@@ -2027,3 +2027,76 @@ test("Writer rejects protected cell composition and accepts the next editable in
   await expect(other).toHaveText("");
   await expect(cell).toHaveAttribute("aria-readonly", "true");
 });
+
+for (const mode of ["editable", "protected", "row", "empty", "selection"] as const) {
+  test(`Writer Chrome IME in a table mode=${mode}`, /** Exercises Chromium's actual composition edits and history. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { toolbar } = await laterTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    const locked = mode === "protected" || mode === "row";
+    if (locked) {
+      await toolbar.getByRole("button", { name: "Protect Cells", exact: true }).click();
+      await expect(first).toHaveAttribute("aria-readonly", "true");
+    }
+    if (mode === "row") await selectBrowserTableRow(page, "Table1", 1);
+    else {
+      await (mode === "empty" ? second : first).click();
+      await page.keyboard.press("Home");
+      if (mode !== "empty") await page.keyboard.press("ArrowRight");
+      if (mode === "selection") await page.keyboard.press("Shift+ArrowRight");
+    }
+    const cdp = await page.context().newCDPSession(page);
+    /** Updates or cancels the candidate. @param text - Composition string. @returns Chrome acknowledgement. */
+    function compose(text: string) {
+      return cdp.send("Input.imeSetComposition", {
+        text,
+        selectionStart: text.length,
+        selectionEnd: text.length,
+      });
+    }
+    try {
+      await compose("に");
+      await compose("にほん");
+      const active = mode === "empty" ? second : first;
+      const value = mode === "empty" ? "" : "Anchor";
+      const suffix = mode === "selection" ? "chor" : "nchor";
+      if (locked) await expect(first).toHaveText("Anchor", { timeout: 1200 });
+      else
+        await expect(active).toHaveText(mode === "empty" ? "にほん" : "Aにほん" + suffix, {
+          timeout: 1800,
+        });
+      await compose("");
+      await expect(active).toHaveText(value, { timeout: 1800 });
+      await compose("にほん");
+      await cdp.send("Input.insertText", { text: "日本" });
+      expect(await page.pageErrors()).toEqual([]);
+      await expect(first).toHaveText(locked || mode === "empty" ? "Anchor" : "A日本" + suffix, {
+        timeout: 1800,
+      });
+      await expect(second).toHaveText(mode === "empty" ? "日本" : "", { timeout: 1800 });
+      if (locked) {
+        await expect(first).toHaveAttribute("aria-readonly", "true");
+        if (mode === "row")
+          await expect(page.locator('[data-writer-editor-selected="true"]')).toHaveCount(2, {
+            timeout: 1800,
+          });
+        await second.click();
+        await page.keyboard.insertText("X");
+        await expect(second).toHaveText("X", { timeout: 1800 });
+        await expect(first).toHaveText("Anchor");
+      } else {
+        await page.keyboard.press("Control+z");
+        await expect(active).toHaveText(value, { timeout: 1800 });
+        await page.keyboard.press("Control+y");
+        await page.keyboard.insertText("X");
+        await expect(active).toHaveText(mode === "empty" ? "日本X" : "A日本X" + suffix, {
+          timeout: 1800,
+        });
+      }
+    } finally {
+      await cdp.detach();
+    }
+  });
+}
