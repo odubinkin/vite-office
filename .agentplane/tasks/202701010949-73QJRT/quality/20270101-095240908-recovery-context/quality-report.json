@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010949-73QJRT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:52:40.908Z",
+  "verdict": "pass",
+  "summary": "Discard stale Writer page cursor positions after canvas resize",
+  "evaluated_sha": "6c5ceaf25e353aa11e89923edbd33e84a9d5cc4b",
+  "blueprint_digest": "3c5b61db5a2c255c381458f85d3572f7c2ff7e7c250f09ee9873c42bc1b78e09",
+  "findings": [
+    "Passed 24 focused Writer tests, 5 Chrome scenarios and 2 repeated resize checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010949-73QJRT/README.md",
+    "6c5ceaf25e353aa11e89923edbd33e84a9d5cc4b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
