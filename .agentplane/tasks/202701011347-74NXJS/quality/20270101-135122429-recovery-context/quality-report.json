@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011347-74NXJS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:51:22.429Z",
+  "verdict": "pass",
+  "summary": "verify Writer arrow travel after dragging across cells",
+  "evaluated_sha": "4a2a7cc8952914cdc12fa1bf91c0087e5079122d",
+  "blueprint_digest": "9003560a631b553f3400b097d6e1bfa757c0c01de3a06339ad146fc86c6f601b",
+  "findings": [
+    "Passed 29 focused Writer units and 16 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011347-74NXJS/README.md",
+    "4a2a7cc8952914cdc12fa1bf91c0087e5079122d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
