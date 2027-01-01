@@ -1,10 +1,11 @@
 ---
 id: "202701011108-M2E1WB"
 title: "Retain Writer viewport on deletion of selected table cells"
-status: "DOING"
+result_summary: "Reveal the active Writer cell after deleting selected table contents and replay"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "14b201c0fca04090484dd6469180bce4f5b542f7"
   findings:
     - "Passed 69 targeted Writer tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "14b201c0fca04090484dd6469180bce4f5b542f7"
+  message: "🐛 M2E1WB code: Reveal the active Writer cell after deleting selected table contents and replay"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce empty active cell deletion and selection reset after manual scrolling, compare native SwWrtShell actions, fix cursor visibility for initial edits and replay, verify and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 69 targeted Writer tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 69 targeted Writer tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T11:13:01.281Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 69 targeted Writer tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T11:11:53.107Z"
+doc_updated_at: "2027-01-01T11:13:01.281Z"
 doc_updated_by: "CODER"
 description: "Match native cursor visibility on Delete and Backspace when a selected row starts with an empty cell, including reset of empty selections and history replay."
 sections:
