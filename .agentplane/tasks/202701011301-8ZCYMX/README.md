@@ -1,10 +1,11 @@
 ---
 id: "202701011301-8ZCYMX"
 title: "Audit connected Writer and Calc toolbar icon rendering"
-status: "DOING"
+result_summary: "verify Writer and Calc toolbar overflow images against clipped commands"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "7213302fd27a8ae0aaad52162a980a3d6c29980b"
   findings:
     - "Passed 8 targeted Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build. No runtime discrepancy found in the audited controls."
-commit: null
+commit:
+  hash: "7213302fd27a8ae0aaad52162a980a3d6c29980b"
+  message: "🧪 8ZCYMX code: verify Writer and Calc toolbar overflow images against clipped commands"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect connected toolbar buttons at wide and narrow sizes and in contextual states. Fix verified image or rendering discrepancies and cover regressions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 8 targeted Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build. No runtime discrepancy found in the audited controls."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 8 targeted Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build. No runtime discrepancy found in the audited controls."
+  -
+    type: "status"
+    at: "2027-01-01T13:08:47.602Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 8 targeted Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build. No runtime discrepancy found in the audited controls."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:07:37.464Z"
+doc_updated_at: "2027-01-01T13:08:47.604Z"
 doc_updated_by: "CODER"
 description: "Inspect mounted editor toolbars for missing images and unexpected text against pinned toolbar resources. Repair verified mismatches and exercise targeted browser checks."
 sections:
