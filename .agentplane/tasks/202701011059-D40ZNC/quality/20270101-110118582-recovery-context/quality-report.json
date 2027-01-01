@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011059-D40ZNC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T11:01:18.582Z",
+  "verdict": "pass",
+  "summary": "Reveal the Writer caret when word deletion stops between table cells",
+  "evaluated_sha": "05f5f11a9e75c2de631c2e489eab37fe2d23cea3",
+  "blueprint_digest": "d54bcc559e5f456f7e332266ad7b7031f1084fbb88e15ed86ab273cc379f4c7e",
+  "findings": [
+    "Passed 37 targeted Writer tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011059-D40ZNC/README.md",
+    "05f5f11a9e75c2de631c2e489eab37fe2d23cea3"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
