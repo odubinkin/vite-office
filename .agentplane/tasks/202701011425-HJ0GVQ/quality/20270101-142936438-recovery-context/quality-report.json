@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011425-HJ0GVQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:29:36.438Z",
+  "verdict": "pass",
+  "summary": "honor physical modifiers on Calc formula header gestures",
+  "evaluated_sha": "fe55d6866ec35d271302ecad25c6782fa3641d96",
+  "blueprint_digest": "5d58ec9257c45ad75ce88780c716eac9f9459b6008c6020a887286e54ec3803c",
+  "findings": [
+    "Passed 41 targeted Calc units and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011425-HJ0GVQ/README.md",
+    "fe55d6866ec35d271302ecad25c6782fa3641d96"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
