@@ -168,6 +168,25 @@ test("Writer measures the enclosing row with fixed nested content clipped", /** 
   await expect.poll(height, { timeout: 2500 }).toBe(before);
 });
 
+test("Writer rejects shrinking a fixed nested heading through its second paragraph", /** Checks content limits and the previous undo action. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedRow(page, "Next line", new SwFormatFrameSize(SwFrameSize.Fixed, 0, 600));
+  const table = page.getByRole("table", { name: "Inner" });
+  const clip = table.locator("th > [data-writer-fixed-row-content]");
+  await expect(clip).toHaveCSS("height", "40px");
+  const editor = table.getByText("Inside", { exact: true });
+  await editor.click();
+  await page.keyboard.press("End");
+  await page.keyboard.insertText("X");
+  const edited = table.getByText("InsideX", { exact: true });
+  await edited.dispatchEvent("keydown", { key: "ArrowUp", altKey: true, modifierCapsLock: true });
+  await expect(clip).toHaveCSS("height", "40px");
+  await page.keyboard.press("Control+z");
+  await expect(editor).toBeVisible({ timeout: 2500 });
+  await expect(clip).toHaveCSS("height", "40px");
+});
+
 test("Writer paginates outer rows using the nested tables' displayed heights", /** Checks that each inner table fits on its own page. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {

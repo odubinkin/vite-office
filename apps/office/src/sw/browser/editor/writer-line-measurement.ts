@@ -167,7 +167,7 @@ export function measureWriterTableRows(
           saved.set(row, row.style.cssText);
           row.style.height = "auto";
           for (const clip of row.querySelectorAll<HTMLElement>(
-            ":scope > td > [data-writer-fixed-row-content]",
+            ":scope > :is(th, td) > [data-writer-fixed-row-content]",
           )) {
             saved.set(clip, clip.style.cssText);
             clip.style.position = "static";
