@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011041-DPFH92",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:42:54.297Z",
+  "verdict": "pass",
+  "summary": "Order typed Calc Name Box ranges and collapse identical endpoints",
+  "evaluated_sha": "0abf6fac64f1ebb1b4baef3ee4dfc7d93622f88a",
+  "blueprint_digest": "16219b396d21678da8045f58cfe48f89f3dd268253ad55e26803a077e256bf43",
+  "findings": [
+    "Passed 23 targeted Calc tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011041-DPFH92/README.md",
+    "0abf6fac64f1ebb1b4baef3ee4dfc7d93622f88a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
