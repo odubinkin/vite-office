@@ -1,10 +1,11 @@
 ---
 id: "202701011249-AYFD1J"
 title: "Check Calc hyperlink press and release parity"
-status: "DOING"
+result_summary: "match Calc hyperlink press modifiers and release hit testing"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "aa96606aea3c3a9328c0f245bf0a060cd8cc769b"
   findings:
     - "Passed 20 focused Vitest cases, 9 Chrome cases, scoped TypeScript, ESLint, Prettier, git diff and Office build."
-commit: null
+commit:
+  hash: "aa96606aea3c3a9328c0f245bf0a060cd8cc769b"
+  message: "🐛 AYFD1J code: match Calc hyperlink press modifiers and release hit testing"
 comments:
   -
     author: "CODER"
     body: "Start: Verify hyperlink admission and release targeting with changes of modifiers and cancellation. Correct the Calc gesture owner and test normal selection and activation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 20 focused Vitest cases, 9 Chrome cases, scoped TypeScript, ESLint, Prettier, git diff and Office build."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 20 focused Vitest cases, 9 Chrome cases, scoped TypeScript, ESLint, Prettier, git diff and Office build."
+  -
+    type: "status"
+    at: "2027-01-01T12:54:18.569Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 20 focused Vitest cases, 9 Chrome cases, scoped TypeScript, ESLint, Prettier, git diff and Office build."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:53:11.507Z"
+doc_updated_at: "2027-01-01T12:54:18.569Z"
 doc_updated_by: "CODER"
 description: "Compare hyperlink gestures already supported in Calc to native grid behavior. Fix confirmed mismatches and test cancellation, modifiers and release."
 sections:
