@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011054-MN0YJ6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:56:47.175Z",
+  "verdict": "pass",
+  "summary": "Resolve Calc Navigator range names in the active sheet before global scope",
+  "evaluated_sha": "da7c033c0d2a9697b06bbaa6df651e0a34a416cf",
+  "blueprint_digest": "e8622ec8d96bdac2ab1c4e4ef867de3ac0734ee6c9e60c14eb109351fa6de63f",
+  "findings": [
+    "Passed 41 targeted Calc tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011054-MN0YJ6/README.md",
+    "da7c033c0d2a9697b06bbaa6df651e0a34a416cf"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
