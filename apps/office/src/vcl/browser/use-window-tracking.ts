@@ -7,7 +7,17 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-const trackingWindows = new WeakMap<Window, () => void>();
+const trackingWindows = new WeakMap<Window, { target: HTMLElement; cancel: () => void }>();
+
+/** Stops the current gesture before a command takes over its workspace.
+ * @param root - Workspace containing the initiating control.
+ * @returns Nothing.
+ */
+export function cancelWindowTrackingWithin(root: HTMLElement): void {
+  const host = root.ownerDocument.defaultView;
+  const tracking = host && trackingWindows.get(host);
+  if (tracking && root.contains(tracking.target)) tracking.cancel();
+}
 
 /** Supplies transient window painting and a single accepted or cancelled termination. */
 export interface WindowTrackingCallbacks {
@@ -55,7 +65,7 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       const host = target.ownerDocument.defaultView as Window;
       // Legacy mouse entry points may supply only button, without a held mask.
       const primaryDown = Boolean(event.buttons & 1);
-      trackingWindows.get(host)?.();
+      trackingWindows.get(host)?.cancel();
       const pointerId = "pointerId" in event ? event.pointerId : undefined;
       let ended = false;
 
@@ -124,7 +134,7 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
         callbacks.onModifierChange?.(event);
       }
       cancelCurrent.current = cancel;
-      trackingWindows.set(host, cancel);
+      trackingWindows.set(host, { target, cancel });
       host.addEventListener("pointermove", move);
       host.addEventListener("pointerup", finish);
       host.addEventListener("pointercancel", cancelPointer);

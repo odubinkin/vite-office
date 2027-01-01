@@ -1,6 +1,7 @@
 /** @fileoverview Native Calc cell popup over the active grid position and shared command presenter. */
 import { useEffect, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
+import { cancelWindowTrackingWithin } from "../../../vcl/browser/use-window-tracking";
 import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
 import type { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
@@ -108,8 +109,8 @@ export function CalcCellContextMenu({
   useEffect(
     /** Binds the native context request to this workspace and its actual grid. @returns Listener cleanup. */
     () => {
+      if (!root.current || inactive) return;
       const workspace = root.current;
-      if (!workspace || inactive) return;
       /** Resolves the popup from the active native shell stack. @param x - Browser horizontal anchor. @param y - Browser vertical anchor. @returns Nothing. */
       function show(x: number, y: number): void {
         frame.GetDispatcher().ExecutePopup(
@@ -201,6 +202,9 @@ export function CalcCellContextMenu({
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;
+        // Both ScGridWindow and ScHeaderControl stop marking before selecting
+        // the menu target. The fill handle lives beside the grid in this workspace.
+        cancelWindowTrackingWithin(workspace);
         const header = event.target.closest<HTMLElement>(
           '[role="rowheader"],[role="columnheader"][aria-colindex]',
         );

@@ -1,7 +1,11 @@
 /** @fileoverview Common VCL tracking accepts the legacy browser mouse domain while isolating touch/pen pointers. */
 import { expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useWindowTracking, type WindowTrackingCallbacks } from "./use-window-tracking";
+import {
+  cancelWindowTrackingWithin,
+  useWindowTracking,
+  type WindowTrackingCallbacks,
+} from "./use-window-tracking";
 /** Mounts the actual common mouse-entry boundary. @param props - Observed tracking callbacks. @returns Mouse handle. */
 function MouseOwner({
   callbacks,
@@ -58,4 +62,20 @@ it("cancels once when a tracked mouse returns without its primary button", /** C
   fireEvent.mouseDown(handle, { button: 0, buttons: 1 });
   fireEvent.pointerUp(window, { pointerType: "mouse" });
   expect(callbacks.onEnd).toHaveBeenLastCalledWith(false, expect.anything());
+});
+
+it("only cancels tracking inside the requesting workspace", /** Checks containment and single termination. @returns Nothing. */ () => {
+  const callbacks = { onStart: vi.fn(), onMove: vi.fn(), onEnd: vi.fn() };
+  const { container } = render(
+    <>
+      <MouseOwner callbacks={callbacks} />
+      <aside />
+    </>,
+  );
+  fireEvent.mouseDown(screen.getByRole("button"), { button: 0, buttons: 1 });
+  cancelWindowTrackingWithin(screen.getByRole("complementary"));
+  expect(callbacks.onEnd).not.toHaveBeenCalled();
+  cancelWindowTrackingWithin(container);
+  fireEvent.pointerUp(window, { pointerType: "mouse" });
+  expect(callbacks.onEnd).toHaveBeenCalledExactlyOnceWith(true, undefined);
 });
