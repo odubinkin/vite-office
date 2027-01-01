@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011357-XA342G",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:00:00.262Z",
+  "verdict": "pass",
+  "summary": "keep merged Calc cells visible across frozen rows",
+  "evaluated_sha": "cc3927f361beeb4ff71a454b500d86572d1a9b5f",
+  "blueprint_digest": "2d184ba1bf026f5512a5f300ec515c82132fea8e8d9e39766ecfc8b47553507e",
+  "findings": [
+    "Passed 69 focused Calc units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011357-XA342G/README.md",
+    "cc3927f361beeb4ff71a454b500d86572d1a9b5f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
