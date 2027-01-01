@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011108-M2E1WB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T11:11:53.591Z",
+  "verdict": "pass",
+  "summary": "Reveal the active Writer cell after deleting selected table contents and replay",
+  "evaluated_sha": "14b201c0fca04090484dd6469180bce4f5b542f7",
+  "blueprint_digest": "ec6b6a92d1f2c87325e3ca238c4f8600160a34e31956b47796d4722c4c3bc819",
+  "findings": [
+    "Passed 69 targeted Writer tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011108-M2E1WB/README.md",
+    "14b201c0fca04090484dd6469180bce4f5b542f7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
