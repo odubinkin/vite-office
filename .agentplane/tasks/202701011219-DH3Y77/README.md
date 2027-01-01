@@ -1,10 +1,11 @@
 ---
 id: "202701011219-DH3Y77"
 title: "Audit clipped toolbar commands and popup focus"
-status: "DOING"
+result_summary: "Restore the prior editing focus when cancelling toolbar overflow"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "217ab3de4c8e14bb8fd332908ed2ef2fe2f99dcd"
   findings:
     - "Passed 17 targeted Chrome toolbar tests across Writer and Calc, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "217ab3de4c8e14bb8fd332908ed2ef2fe2f99dcd"
+  message: "🐛 DH3Y77 code: Restore the prior editing focus when cancelling toolbar overflow"
 comments:
   -
     author: "CODER"
     body: "Start: Compare toolbar overflow cancellation ownership with VCL MenuFloatingWindow focus save and restore."
+  -
+    author: "CODER"
+    body: "Verified: Passed 17 targeted Chrome toolbar tests across Writer and Calc, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 17 targeted Chrome toolbar tests across Writer and Calc, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:24:21.370Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 17 targeted Chrome toolbar tests across Writer and Calc, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:23:08.200Z"
+doc_updated_at: "2027-01-01T12:24:21.372Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer and Calc toolbar overflow state, popup activation and keyboard focus with pinned VCL. Cover and correct reproducible discrepancies."
 sections:
