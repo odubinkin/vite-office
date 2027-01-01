@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011013-M4TXWX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:15:57.849Z",
+  "verdict": "pass",
+  "summary": "Keep Calc horizontal arrows in the selection list and mirror its scroll step",
+  "evaluated_sha": "680be2535978b2a658761da64aa5e3cb1c9a3ce4",
+  "blueprint_digest": "e1b46f10913847d15311bbd61d5056093cc2105b6649a4f826d371f39955c7aa",
+  "findings": [
+    "Passed 9 focused Chrome scenarios, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011013-M4TXWX/README.md",
+    "680be2535978b2a658761da64aa5e3cb1c9a3ce4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
