@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011254-6K1C94",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:00:10.609Z",
+  "verdict": "pass",
+  "summary": "keep Writer horizontal travel inside text at outer table boundaries",
+  "evaluated_sha": "8bbc6f47ab2a0d6c1b9353310e4d32de200d3bcb",
+  "blueprint_digest": "ccdfce59a3080e49a84f6e3426beb911d76ecac94212255808197d65945f29f9",
+  "findings": [
+    "Passed 26 targeted Writer unit tests and 13 Chrome cases, scoped TypeScript, ESLint, Prettier, diff and Vite build."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011254-6K1C94/README.md",
+    "8bbc6f47ab2a0d6c1b9353310e4d32de200d3bcb"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
