@@ -372,6 +372,28 @@ test("Writer screen travel follows the native page step and returns to the saved
   await page.keyboard.press("PageUp");
   await expect.poll(async () => (await read()).y).toBe(original.y);
   expect((await read()).end).toBe(original.end);
+
+  // SwView::OuterResizePixel discards the saved positions for the old viewport.
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("PageDown");
+  const middle = await read();
+  await canvas.evaluate(
+    /** Centers the caret. @param host - Canvas. @param y - Document position. */ (host, y) => {
+      host.scrollTop = y - host.clientHeight / 2;
+    },
+    middle.y,
+  );
+  await page.keyboard.press("PageDown");
+  const lower = await read();
+  expect(lower.y).toBeGreaterThan(middle.y);
+  await page.setViewportSize({ width: 1100, height: 820 });
+  await expect.poll(async () => (await read()).height).toBeGreaterThan(lower.height);
+  const resized = await read();
+  const nearTop = resized.y - resized.scroll - resized.line / 2 < resized.height * 0.15;
+  const expected = resized.y - resized.height * (nearTop ? 0.7 : 0.85);
+  expect(expected).toBeLessThan(middle.y - middle.line);
+  await page.keyboard.press("PageUp");
+  await expect.poll(async () => Math.abs((await read()).y - expected)).toBeLessThan(middle.line);
 });
 
 test("Writer physical page shortcut uses the first visible page for a horizontally clipped caret", /** Checks both axes on a narrow canvas. @param fixtures - Browser. @returns Completion. */ async ({

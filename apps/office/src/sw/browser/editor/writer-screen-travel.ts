@@ -12,6 +12,8 @@ interface SavedCursor {
   readonly after: WriterCursorPosition;
   readonly x: number;
   readonly y: number;
+  readonly width: number;
+  readonly height: number;
   readonly offset: number;
   readonly generation: number;
 }
@@ -172,7 +174,20 @@ export class WriterScreenTravel {
       left = clip.left + canvas.clientLeft;
     const height = canvas.clientHeight,
       bottom = top + height,
-      right = left + canvas.clientWidth;
+      width = canvas.clientWidth,
+      right = left + width;
+    // SwView::OuterResizePixel invalidates the whole page cursor stack on resize.
+    let saved = this.stack.at(-1);
+    if (
+      saved &&
+      (saved.width !== width ||
+        saved.height !== height ||
+        saved.generation !== generation ||
+        !samePoint(point, saved.after))
+    ) {
+      this.reset();
+      saved = undefined;
+    }
     // SwView halves its 30 percent scroll allowance in integer twips.
     const margin = Math.floor(height * 15 * 0.15) / 15;
     const step = height - margin;
@@ -180,18 +195,14 @@ export class WriterScreenTravel {
       ? step - (caret.bottom > bottom - margin ? margin : 0)
       : -step + (caret.top < top + margin ? margin : 0);
     if (!down && !canvas.scrollTop) return null;
-    const saved = this.stack.at(-1);
-    if (saved) {
-      if (saved.generation !== generation || !samePoint(point, saved.after)) this.reset();
-      else if (Math.sign(saved.offset) !== Math.sign(offset)) {
-        const oldY = saved.y - canvas.scrollTop + saved.offset,
-          oldX = saved.x - canvas.scrollLeft;
-        if (oldY >= 0 && oldY <= height && oldX >= 0 && oldX <= canvas.clientWidth) {
-          this.stack.pop();
-          return constrain ? (constrain(saved.before) ?? null) : saved.before;
-        }
-        this.reset();
+    if (saved && Math.sign(saved.offset) !== Math.sign(offset)) {
+      const oldY = saved.y - canvas.scrollTop + saved.offset,
+        oldX = saved.x - canvas.scrollLeft;
+      if (oldY >= 0 && oldY <= height && oldX >= 0 && oldX <= width) {
+        this.stack.pop();
+        return constrain ? (constrain(saved.before) ?? null) : saved.before;
       }
+      this.reset();
     }
     const visible =
       caret.top < bottom && caret.bottom > top && caret.left < right && caret.right >= left;
@@ -221,6 +232,8 @@ export class WriterScreenTravel {
       after: end,
       x: x - left + canvas.scrollLeft,
       y: center - top + canvas.scrollTop,
+      width,
+      height,
       offset,
       generation,
     });
