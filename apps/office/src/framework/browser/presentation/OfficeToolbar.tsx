@@ -1,4 +1,5 @@
 /** @fileoverview Horizontal VCL ToolBox travel for docked document toolbars. */
+import { isInputMethodKey } from "../../../vcl/browser/input-method";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 import { clipped, toolbarPlacement } from "./toolbar-clipping";
@@ -43,7 +44,7 @@ export function OfficeToolbar({
       target = event.target;
     if (
       event.defaultPrevented ||
-      event.nativeEvent.isComposing ||
+      isInputMethodKey(event.nativeEvent) ||
       !(target instanceof HTMLElement) ||
       !bar.contains(target)
     )

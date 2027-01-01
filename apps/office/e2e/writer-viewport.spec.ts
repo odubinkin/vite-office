@@ -2158,3 +2158,106 @@ test("Writer leaves IME keys to the candidate window and resumes table travel af
     await cdp.detach();
   }
 });
+
+for (const width of [320, 1600]) {
+  test(`Writer keeps later table font size selection in view at ${width}px`, /** Exercises the same command from an overflow entry and a visible combo. @param fixtures - Browser fixtures. @param fixtures.page - Writer document. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, body } = await laterTable(page);
+    await page.setViewportSize({ width, height: 780 });
+    const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    await cell.click({ position: { x: 14, y: 10 } });
+    await page.keyboard.press("End");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.press("Shift+ArrowLeft");
+    const bar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    const size = bar.getByRole("combobox", { name: /^Font size$/i });
+    const selected = () => page.evaluate(() => getSelection()?.toString());
+    expect(await selected()).toBe("or");
+    await canvas.evaluate((el) => {
+      el.scrollTop -= 40;
+      el.dataset.minTop = String(el.scrollTop);
+      el.addEventListener("scroll", () => {
+        el.dataset.minTop = String(Math.min(el.scrollTop, Number(el.dataset.minTop)));
+      });
+    });
+    const top = () => canvas.evaluate((el) => el.scrollTop);
+    const before = await top();
+    expect(before).toBeGreaterThan(1000);
+    const initial = await size.inputValue();
+    if (width === 320) {
+      await bar.getByRole("button", { name: "More Commands" }).click();
+      await bar
+        .getByRole("menu", { name: "More Commands" })
+        .getByText("Show Font size", { exact: true })
+        .click();
+    } else await bar.getByRole("button", { name: "Show Font size", exact: true }).click();
+    const list = bar.getByRole("listbox", { name: /font size/i });
+    await list.getByRole("option", { name: /^18( pt)?$/ }).click({ timeout: 2500 });
+    await expect(size).toHaveValue(/^18( pt)?$/, { timeout: 1800 });
+    for (const action of ["apply", "undo", "redo"]) {
+      if (action !== "apply")
+        await page.keyboard.press(action === "undo" ? "Control+z" : "Control+y");
+      await expect(size).toHaveValue(action === "undo" ? initial : /^18( pt)?$/, { timeout: 1800 });
+      await expect(body).toBeFocused({ timeout: 1800 });
+      expect(await selected()).toBe("or");
+      await expect(cell).toBeInViewport();
+      expect(await top()).toBe(before);
+    }
+    expect(await canvas.evaluate((el) => Number(el.dataset.minTop))).toBe(before);
+    await page.keyboard.insertText("X");
+    await expect(cell).toHaveText("AnchX");
+  });
+}
+
+for (const [label, candidate] of [
+  ["Font name", "明朝"],
+  ["Font size", "18"],
+] as const) {
+  test(`Writer leaves the table font draft to the IME in ${label}`, /** Simulates a process key at the end of candidate input. @param fixtures - Browser fixtures. @param fixtures.page - Writer document. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 780 });
+    const { canvas, body } = await laterTable(page);
+    await page.keyboard.press("Shift+Home");
+    const field = page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("combobox", { name: label, exact: true });
+    const before = await canvas.evaluate((el) => el.scrollTop);
+    expect(before).toBeGreaterThan(1000);
+    const initial = await field.inputValue();
+    await field.focus();
+    await field.selectText();
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", {
+        text: candidate,
+        selectionStart: candidate.length,
+        selectionEnd: candidate.length,
+      });
+      await cdp.send("Input.insertText", { text: candidate });
+      await expect(field).toHaveValue(candidate, { timeout: 1800 });
+      for (const key of ["Enter", "Tab", "ArrowDown", "Escape"]) {
+        const allowed = await field.evaluate(
+          (el, key) =>
+            el.dispatchEvent(
+              new KeyboardEvent("keydown", { key, keyCode: 229, bubbles: true, cancelable: true }),
+            ),
+          key,
+        );
+        expect(allowed, key).toBe(true);
+        await expect(field).toBeFocused();
+        await expect(field).toHaveValue(candidate);
+      }
+      await page.keyboard.press("Escape");
+      await expect(body).toBeFocused({ timeout: 1800 });
+      await expect(field).toHaveValue(initial);
+      expect(await page.evaluate(() => getSelection()?.toString())).toBe("Anchor");
+      expect(await canvas.evaluate((el) => el.scrollTop)).toBe(before);
+      await page.keyboard.insertText("X");
+      await expect(page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })).toHaveText("X");
+    } finally {
+      await cdp.detach();
+    }
+  });
+}

@@ -1,4 +1,5 @@
 /** @fileoverview Browser editable weld ComboBox presentation, with controller-owned acceptance and custom row rendering. */
+import { isInputMethodKey } from "./input-method";
 import {
   useId,
   useRef,
@@ -177,7 +178,7 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
           /** Routes original Enter, Tab, Escape and nondispatching travel. @param event - Actual key. @returns Nothing. */
           (event) => {
             if (!enabled) return;
-            if (event.nativeEvent.isComposing) return;
+            if (isInputMethodKey(event.nativeEvent)) return;
             if (
               event.altKey &&
               !event.ctrlKey &&

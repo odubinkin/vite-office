@@ -1,4 +1,5 @@
 /** @fileoverview Editable browser combo for original absolute FontSizeBox and SvxFontSizeBox_Base controllers. */
+import { isInputMethodKey } from "../../../vcl/browser/input-method";
 import commandImage from "../../../icon-themes/colibre_svg/cmd/sc_scaletext.svg";
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { positionToolboxPanel } from "./use-toolbox-popup";
@@ -123,7 +124,7 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
           /** Projects actual combo navigation and native toolbox acceptance. @param event - Actual key. @returns Nothing. */ (
             event,
           ) => {
-            if (event.nativeEvent.isComposing) return;
+            if (isInputMethodKey(event.nativeEvent)) return;
             if (
               event.altKey &&
               !event.ctrlKey &&
