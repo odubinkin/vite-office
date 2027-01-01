@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011044-6QVXF3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:46:31.930Z",
+  "verdict": "pass",
+  "summary": "Reject hidden Calc sheet names before tab fallback clears the selection",
+  "evaluated_sha": "73feea775de4d0540e11eb8f0501165981a1da55",
+  "blueprint_digest": "9a98f0b988bf0e790c35f6ad62758af2d3774d8d7221e8df96633279156aa1cb",
+  "findings": [
+    "Passed 20 targeted Calc tests and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011044-6QVXF3/README.md",
+    "73feea775de4d0540e11eb8f0501165981a1da55"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
