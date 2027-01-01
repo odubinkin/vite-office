@@ -1,10 +1,11 @@
 ---
 id: "202701011013-M4TXWX"
 title: "Align Calc selection list horizontal arrows with SvImpLBox"
-status: "DOING"
+result_summary: "Keep Calc horizontal arrows in the selection list and mirror its scroll step"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "680be2535978b2a658761da64aa5e3cb1c9a3ce4"
   findings:
     - "Passed 9 focused Chrome scenarios, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "680be2535978b2a658761da64aa5e3cb1c9a3ce4"
+  message: "🐛 M4TXWX code: Keep Calc horizontal arrows in the selection list and mirror its scroll step"
 comments:
   -
     author: "CODER"
     body: "Start: Compare native Calc dropdown keyboard handling, reproduce horizontal arrow behavior, align mirrored scrolling and event consumption and verify focused cases."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 focused Chrome scenarios, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 focused Chrome scenarios, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:16:49.288Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 focused Chrome scenarios, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:15:57.371Z"
+doc_updated_at: "2027-01-01T10:16:49.289Z"
 doc_updated_by: "CODER"
 description: "Verify that left and right keys stay in the active Calc validation list, apply native scrollbar increments and preserve tentative selection and sheet focus."
 sections:
