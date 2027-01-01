@@ -1,10 +1,11 @@
 ---
 id: "202701011412-P463VF"
 title: "Audit Calc header context menus during cell input"
-status: "DOING"
+result_summary: "preserve Calc header menu scroll and restore grid travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "c6b7168ecef78b761480033baeccdb0bd3b22148"
   findings:
     - "Passed 48 targeted Calc units and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "c6b7168ecef78b761480033baeccdb0bd3b22148"
+  message: "🐛 P463VF code: preserve Calc header menu scroll and restore grid travel"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce right-click targeting on scrolled axes, align header menu selection and cursor with native MarkRange and verify subsequent travel and edit commitment."
+  -
+    author: "CODER"
+    body: "Verified: Passed 48 targeted Calc units and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 48 targeted Calc units and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:20:00.316Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 48 targeted Calc units and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:19:08.485Z"
+doc_updated_at: "2027-01-01T14:20:00.317Z"
 doc_updated_by: "CODER"
 description: "Compare existing row and column header context menus during editing with pinned header control. Correct proven selection and edit lifetime differences."
 sections:
