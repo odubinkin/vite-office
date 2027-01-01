@@ -1,10 +1,11 @@
 ---
 id: "202701010922-6JFM95"
 title: "Preserve Writer floating table headings through oversized layout"
-status: "DOING"
+result_summary: "Preserve Writer split fly headings across oversized layout"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6ea9b609c03775deda3abca16166f96c07a36315"
   findings:
     - "Passed 49 focused Writer tests and 6 Chrome table split cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6ea9b609c03775deda3abca16166f96c07a36315"
+  message: "🐛 6JFM95 code: Preserve Writer split fly headings across oversized layout"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce oversized floating heading loss, preserve authored repetition in split fly layout, verify reflow and ordinary fallback against pinned Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 49 focused Writer tests and 6 Chrome table split cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 49 focused Writer tests and 6 Chrome table split cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:27:14.863Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 49 focused Writer tests and 6 Chrome table split cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:26:08.807Z"
+doc_updated_at: "2027-01-01T09:27:14.864Z"
 doc_updated_by: "CODER"
 description: "Match SwTabFrame handling of split fly headings that do not fit. Verify original heading ownership, no repeated overflow and recovery after reflow while ordinary table fallback is unchanged."
 sections:
