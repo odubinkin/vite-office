@@ -1,10 +1,11 @@
 ---
 id: "202701010852-PKEEN5"
 title: "Keep Writer toolbar popups accessible above modeless panels"
-status: "DOING"
+result_summary: "Keep Writer toolbar choices above modeless child windows"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e36e2c32ff1b5d5d2f2f6d158821e4a84e335238"
   findings:
     - "Passed 13 focused Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "e36e2c32ff1b5d5d2f2f6d158821e4a84e335238"
+  message: "🐛 PKEEN5 code: Keep Writer toolbar choices above modeless child windows"
 comments:
   -
     author: "CODER"
     body: "Start: compare Writer modeless child windows and floating controls, reproduce pointer interception, verify targeted fixes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 focused Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 focused Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T08:55:50.230Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 focused Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T08:54:38.127Z"
+doc_updated_at: "2027-01-01T08:55:50.232Z"
 doc_updated_by: "CODER"
 description: "Check active palettes and line spacing over existing Word Count, Fields and Manage Changes panels, align layer ordering with search and preserve compact dialog and modal access. Targeted tests only."
 sections:
