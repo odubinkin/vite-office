@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011048-195M07",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:52:25.438Z",
+  "verdict": "pass",
+  "summary": "Resolve Calc document hyperlinks from the cursor and retain marked blocks",
+  "evaluated_sha": "6f28bd1365404b50119b242b1f05c4de325b2358",
+  "blueprint_digest": "9657020603c14824851fce3b8ee23f005e131d9501cb4d24fcfe5a57bdb91cce",
+  "findings": [
+    "Passed 34 targeted Calc tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011048-195M07/README.md",
+    "6f28bd1365404b50119b242b1f05c4de325b2358"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
