@@ -326,7 +326,7 @@ export class CalcViewport {
         : horizontal
           ? this.current.columnOffset
           : this.current.rowOffset;
-      const origin = GetFollowOrigin(
+      let origin = GetFollowOrigin(
         view,
         first,
         old[axis],
@@ -338,6 +338,13 @@ export class CalcViewport {
         corner,
         displacement,
       );
+      // CellsAtY counts the terminal row even when clipped. Let the browser
+      // track clamp its top to the sheet end so the cursor is fully painted.
+      if (!horizontal && target[1] === view.GetDocument().MaxRow()) {
+        const clipped = origin === first ? displacement : 0;
+        if (rowPixels(table, origin, target[1], axes.factor) - clipped > size[1])
+          origin = target[1];
+      }
       // Pixel wheel travel can leave the first cell clipped under a heading
       // even when AlignToCursor resolves to the same worksheet index.
       if (origin === first && (target[axis] !== first || !displacement)) continue;

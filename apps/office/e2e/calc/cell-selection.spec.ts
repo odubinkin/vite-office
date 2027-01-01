@@ -1592,3 +1592,58 @@ test("Calc follows Ctrl+End from the column reached across a hidden merge neighb
     else expect(Math.abs(offset - body.height / 2)).toBeLessThan(cell.height * 2);
   }
 });
+
+for (const vertical of [true, false]) {
+  test(
+    "Calc hidden data jumps across " + (vertical ? "rows" : "columns"),
+    /** Drives the first lane of ucalc testFindAreaPosVertical and testFindAreaPosColRight. @param fixtures - Browser. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const grid = page.getByRole("grid");
+      const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+      const address =
+        /** Maps a one-based index to the test lane. @param n - Position. @returns Address. */ (
+          n: number,
+        ) => (vertical ? "A" + n : String.fromCharCode(64 + n) + "1");
+      const cell = /** Resolves an empty or occupied cell. @param id - Address. @returns Cell. */ (
+        id: string,
+      ) => grid.getByRole("gridcell", { name: new RegExp("^" + id + "(?:\\s|$)") });
+      for (const n of [2, 3, 5, 6, 7]) {
+        await cell(address(n)).click();
+        await page.keyboard.type("1");
+        await page.keyboard.press("Enter");
+      }
+      await cell(address(5)).click();
+      const axis = vertical ? "Rows" : "Columns";
+      for (const command of ["Format", axis, "Hide " + axis])
+        await page.getByRole("menuitem", { name: command, exact: true }).click();
+      await expect(cell(address(5))).toBeHidden();
+      await cell("A1").click();
+      const forward = vertical ? "ArrowDown" : "ArrowRight";
+      const back = vertical ? "ArrowUp" : "ArrowLeft";
+      const limit = vertical ? "A1048576" : "XFD1";
+      for (const id of [address(2), address(3), address(6), address(7), limit]) {
+        await page.keyboard.press("Control+" + forward);
+        await expect(name).toHaveValue(id, { timeout: 2000 });
+        await expect(cell(id)).toBeInViewport({ ratio: 1, timeout: 2000 });
+      }
+      // A reverse extension keeps the anchor at the sheet limit while the
+      // moving end returns from the compressed scrollbar to the occupied lane.
+      await page.keyboard.press("Control+Shift+" + back);
+      await expect(name).toHaveValue(address(7) + ":" + limit, { timeout: 2000 });
+      await expect(cell(address(7))).toBeInViewport({ ratio: 1, timeout: 2000 });
+      await page.keyboard.press("Control+Shift+" + forward);
+      await expect(name).toHaveValue(limit, { timeout: 2000 });
+      await expect(cell(limit)).toBeInViewport({ ratio: 1, timeout: 2000 });
+      await page.keyboard.press("Control+" + back);
+      await expect(name).toHaveValue(address(7), { timeout: 2000 });
+      await expect(cell(address(7))).toBeInViewport({ ratio: 1, timeout: 2000 });
+      for (const n of [6, 3, 2, 1]) {
+        await page.keyboard.press("Control+Shift+" + back);
+        await expect(name).toHaveValue(address(n) + ":" + address(7), { timeout: 2000 });
+        await expect(cell(address(n))).toHaveAttribute("aria-selected", "true");
+      }
+    },
+  );
+}
