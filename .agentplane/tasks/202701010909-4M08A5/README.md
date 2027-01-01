@@ -1,10 +1,11 @@
 ---
 id: "202701010909-4M08A5"
 title: "Match Writer keyboard row shrink tolerance"
-status: "DOING"
+result_summary: "Match Writer keyboard row shrink tolerance to tblrwcl"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6087639cdfca3c6dceaa30757cd299b8ec21d8c7"
   findings:
     - "Passed 19 focused Writer tests and 2 Chrome sizing scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6087639cdfca3c6dceaa30757cd299b8ec21d8c7"
+  message: "🐛 4M08A5 code: Match Writer keyboard row shrink tolerance to tblrwcl"
 comments:
   -
     author: "CODER"
     body: "Start: Align keyboard row shrink tolerance with tblrwcl.cxx, preserve pointer behavior and verify the threshold with focused tests."
+  -
+    author: "CODER"
+    body: "Verified: Passed 19 focused Writer tests and 2 Chrome sizing scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 19 focused Writer tests and 2 Chrome sizing scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:11:14.236Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 19 focused Writer tests and 2 Chrome sizing scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:10:22.469Z"
+doc_updated_at: "2027-01-01T09:11:14.236Z"
 doc_updated_by: "CODER"
 description: "Use the native keyboard row height threshold and check history at the limit without changing pointer tolerance."
 sections:
