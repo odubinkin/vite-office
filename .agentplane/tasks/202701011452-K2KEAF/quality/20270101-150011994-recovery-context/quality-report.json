@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011452-K2KEAF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T15:00:11.994Z",
+  "verdict": "pass",
+  "summary": "preserve Writer selection anchors and resolve field press boundaries",
+  "evaluated_sha": "454544f91b2685f737d732c5ee1455e65607c60b",
+  "blueprint_digest": "ed39f69ff53308a38992ee37e60217d600110ccb7d265a60807904be94a4f326",
+  "findings": [
+    "Passed 46 focused Writer unit tests, 12 final Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011452-K2KEAF/README.md",
+    "454544f91b2685f737d732c5ee1455e65607c60b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
