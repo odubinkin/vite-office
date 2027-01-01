@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011029-CWQFQB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:33:20.361Z",
+  "verdict": "pass",
+  "summary": "Retain the active Calc pane and scroll offsets across whole-axis selections",
+  "evaluated_sha": "8d964b8a75deef8aebbadf634d956d815dfbf447",
+  "blueprint_digest": "b52007830f75cc641b7defb6c60e8afaaf6453b87489c63fe5345b6d90b2d65e",
+  "findings": [
+    "Passed 15 targeted Chrome scenarios and 2 extended reversal tests, 43 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011029-CWQFQB/README.md",
+    "8d964b8a75deef8aebbadf634d956d815dfbf447"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
