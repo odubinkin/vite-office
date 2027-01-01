@@ -1,10 +1,11 @@
 ---
 id: "202701011041-DPFH92"
 title: "Align Calc Name Box range jumps with native address conversion"
-status: "DOING"
+result_summary: "Order typed Calc Name Box ranges and collapse identical endpoints"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0abf6fac64f1ebb1b4baef3ee4dfc7d93622f88a"
   findings:
     - "Passed 23 targeted Calc tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0abf6fac64f1ebb1b4baef3ee4dfc7d93622f88a"
+  message: "🐛 DPFH92 code: Order typed Calc Name Box ranges and collapse identical endpoints"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce Excel reversed jumps and singleton selection behavior, compare native conversion and dispatch, correct only Name Box navigation, test and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 23 targeted Calc tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 23 targeted Calc tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:43:46.009Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 23 targeted Calc tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:42:53.816Z"
+doc_updated_at: "2027-01-01T10:43:46.010Z"
 doc_updated_by: "CODER"
 description: "Check reversed and single-cell typed ranges in installed Calc and Excel conventions and match SID_CURRENTCELL cursor, mark and subsequent navigation semantics."
 sections:
