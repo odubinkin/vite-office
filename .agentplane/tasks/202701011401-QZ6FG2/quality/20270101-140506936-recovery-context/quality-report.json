@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011401-QZ6FG2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:05:06.936Z",
+  "verdict": "pass",
+  "summary": "verify Calc merged cell fragments across freeze dividers",
+  "evaluated_sha": "62390541efd68d595fb661ca3230aa5092437438",
+  "blueprint_digest": "813b79ee92ec205a31464c8309d4e74ecb0b441bfda456911bba8fd537235844",
+  "findings": [
+    "Passed 3 targeted Calc pane units and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011401-QZ6FG2/README.md",
+    "62390541efd68d595fb661ca3230aa5092437438"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
