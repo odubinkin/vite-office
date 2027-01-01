@@ -1,10 +1,11 @@
 ---
 id: "202701011029-CWQFQB"
 title: "Preserve frozen Calc panes when reversing whole-axis selections"
-status: "DOING"
+result_summary: "Retain the active Calc pane and scroll offsets across whole-axis selections"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8d964b8a75deef8aebbadf634d956d815dfbf447"
   findings:
     - "Passed 15 targeted Chrome scenarios and 2 extended reversal tests, 43 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8d964b8a75deef8aebbadf634d956d815dfbf447"
+  message: "🐛 CWQFQB code: Retain the active Calc pane and scroll offsets across whole-axis selections"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce wrong active pane after whole-axis selection, align with ScTabView::ExpandBlock and test reversals and ordinary movement."
+  -
+    author: "CODER"
+    body: "Verified: Passed 15 targeted Chrome scenarios and 2 extended reversal tests, 43 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 15 targeted Chrome scenarios and 2 extended reversal tests, 43 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:34:12.062Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 15 targeted Chrome scenarios and 2 extended reversal tests, 43 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:33:19.879Z"
+doc_updated_at: "2027-01-01T10:34:12.063Z"
 doc_updated_by: "CODER"
 description: "Compare ScTabView::ExpandBlock alignment with the active pane on both axes and verify that reversing a Ctrl Shift jump from the frozen corner leaves independent scroll positions intact."
 sections:
