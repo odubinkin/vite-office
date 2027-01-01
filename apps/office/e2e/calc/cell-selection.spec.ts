@@ -1786,3 +1786,148 @@ test("Calc reverses Shift arrows across staggered merges on both axes", /** Chec
   }
   expect(await page.pageErrors()).toEqual([]);
 });
+
+for (const [anchor, end, range, steps] of [
+  [
+    "B2",
+    "D4",
+    "B2:D4",
+    [
+      ["Shift+ArrowLeft", "B2:C4"],
+      ["Shift+ArrowUp", "B2:C3"],
+      ["ArrowRight", "C2"],
+    ],
+  ],
+  [
+    "D4",
+    "B2",
+    "B2:D4",
+    [
+      ["Shift+ArrowRight", "C2:D4"],
+      ["Shift+ArrowDown", "C3:D4"],
+      ["ArrowLeft", "C4"],
+    ],
+  ],
+  [
+    "D2",
+    "B4",
+    "B2:D4",
+    [
+      ["Shift+ArrowUp", "B2:D3"],
+      ["Shift+ArrowRight", "C2:D3"],
+      ["ArrowDown", "D3"],
+    ],
+  ],
+  [
+    "B4",
+    "D2",
+    "B2:D4",
+    [
+      ["Shift+ArrowDown", "B3:D4"],
+      ["Shift+ArrowLeft", "B3:C4"],
+      ["ArrowUp", "B3"],
+    ],
+  ],
+  [
+    "A1",
+    "C3",
+    "A1:C3",
+    [
+      ["ArrowLeft", "A1:C3"],
+      ["ArrowUp", "A1:C3"],
+      ["Shift+ArrowLeft", "A1:B3"],
+      ["ArrowDown", "A2"],
+    ],
+  ],
+] as const) {
+  test(`Calc mouse range arrows from ${anchor} to ${end}`, /** Verifies stationary cursor and moving block corner. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    const origin = grid.getByRole("gridcell", { name: anchor, exact: true });
+    await origin.hover();
+    await page.mouse.down();
+    await grid.getByRole("gridcell", { name: end, exact: true }).hover();
+    await page.mouse.up();
+    await expect(name).toHaveValue(range, { timeout: 2000 });
+    for (const [key, expected] of steps) {
+      const active = expected.includes(":")
+        ? origin
+        : grid.getByRole("gridcell", { name: expected, exact: true });
+      await page.keyboard.press(key);
+      await expect(name).toHaveValue(expected, { timeout: 1500 });
+      await expect(grid).toHaveAttribute(
+        "aria-activedescendant",
+        (await active.getAttribute("id")) ?? "",
+        { timeout: 1500 },
+      );
+    }
+  });
+}
+
+test("Calc merged mouse arrows keep the original active cell across expansion and contraction", /** Checks the corner after dragging onto a merged cell. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C3:D4");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  const merged = grid.getByRole("gridcell", { name: "C3", exact: true });
+  await expect(merged).toHaveAttribute("aria-colspan", "2");
+  const bounds = await merged.boundingBox();
+  if (!bounds) throw new Error("Missing merged cell");
+  const lower = { x: bounds.width * 0.75, y: bounds.height * 0.75 };
+  await grid.getByRole("gridcell", { name: "B2", exact: true }).click();
+  await page.mouse.click(bounds.x + lower.x, bounds.y + lower.y);
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-2$/, { timeout: 1500 });
+  for (const [start, range, steps] of [
+    [
+      "B3",
+      "B3:D4",
+      [
+        ["Shift+ArrowLeft", "B3:B4"],
+        ["Shift+ArrowUp", "B3"],
+        ["ArrowDown", "B4"],
+      ],
+    ],
+    [
+      "E4",
+      "C3:E4",
+      [
+        ["Shift+ArrowRight", "E3:E4"],
+        ["Shift+ArrowDown", "E4"],
+        ["ArrowUp", "E3"],
+      ],
+    ],
+    [
+      "D2",
+      "C2:D4",
+      [
+        ["Shift+ArrowUp", "C2:D2"],
+        ["ArrowRight", "E2"],
+      ],
+    ],
+    [
+      "C5",
+      "C3:D5",
+      [
+        ["Shift+ArrowDown", "C5:D5"],
+        ["ArrowLeft", "B5"],
+      ],
+    ],
+  ] as const) {
+    await grid.getByRole("gridcell", { name: start, exact: true }).hover();
+    await page.mouse.down();
+    await merged.hover({ position: lower, timeout: 2000 });
+    await page.mouse.up();
+    await expect(name).toHaveValue(range, { timeout: 1500 });
+    for (const [key, expected] of steps) {
+      await page.keyboard.press(key);
+      await expect.soft(name, `${start} ${key}`).toHaveValue(expected, { timeout: 1000 });
+    }
+  }
+});

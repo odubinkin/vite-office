@@ -736,7 +736,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                 key={`${r}:${band.leading}`}
                 role="row"
                 aria-rowindex={r + 1 + Number(headers)}
-                className={`${viewport.frozenRows && band.leading ? "sticky z-[4] bg-white" : "absolute start-0"} w-full ${columnLayout}`}
+                className={`${viewport.frozenRows && band.leading ? "sticky z-[4] bg-white" : "absolute start-0"} pointer-events-none w-full ${columnLayout}`}
                 style={{
                   top:
                     (viewport.frozenRows && band.leading ? 0 : viewport.scrollTop) +
@@ -1070,7 +1070,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                               props.onEdit(position, [event.clientX, event.clientY]);
                           }
                         }
-                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${cursorStyle ? "outline outline-2 -outline-offset-2" : ""} ${cursorStyle} ${atCursor && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
+                        className={`${fixedColumn ? "sticky z-[2] col-start-1 row-start-1 self-start" : "absolute"} pointer-events-auto min-w-0 overflow-hidden whitespace-nowrap border-b border-e border-[var(--calc-grid-color)] ${cursorStyle ? "outline outline-2 -outline-offset-2" : ""} ${cursorStyle} ${atCursor && !fixedColumn ? "z-[1]" : ""} ${selected ? "bg-indigo-50" : "bg-white"}`}
                         style={cellStyle}
                       >
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
