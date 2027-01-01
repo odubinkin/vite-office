@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011309-YZE9AS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:14:46.137Z",
+  "verdict": "pass",
+  "summary": "dock Writer formula input and retain the edited cell and reference focus",
+  "evaluated_sha": "26c44f00e06965b2bd223e618bd3a0c0c91e48f0",
+  "blueprint_digest": "f4a484b772d9f42129e7930a9f93531674ddbebcd679f1d328d8b6d2a327d0a1",
+  "findings": [
+    "Passed 17 focused Writer unit tests and 10 Chrome scenarios, scoped TypeScript, ESLint, Prettier, diff and Office build."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011309-YZE9AS/README.md",
+    "26c44f00e06965b2bd223e618bd3a0c0c91e48f0"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
