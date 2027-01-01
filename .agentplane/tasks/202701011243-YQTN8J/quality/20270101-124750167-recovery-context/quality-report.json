@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011243-YQTN8J",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:47:50.167Z",
+  "verdict": "pass",
+  "summary": "cancel pending Calc grid gestures before opening context menus",
+  "evaluated_sha": "ce76ba16a54cb01d4ba60e526135d49f8b927b4b",
+  "blueprint_digest": "174b86f55e8baabfbd6848c923a7510c398ca3053b1b1a5627e1408ecf092aec",
+  "findings": [
+    "Passed 65 targeted unit tests and 23 Chrome scenarios including both regressions, scoped TypeScript, ESLint, Prettier, diff and Vite build. Rechecked both menu cases after the final build."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011243-YQTN8J/README.md",
+    "ce76ba16a54cb01d4ba60e526135d49f8b927b4b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
