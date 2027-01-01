@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011008-9ZPG2Y",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:11:54.276Z",
+  "verdict": "pass",
+  "summary": "Synchronize Writer character arrows before pagination restores the previous caret",
+  "evaluated_sha": "088f62b0cf36f5825d0b44a0f15ec8927f476a3d",
+  "blueprint_digest": "ad15f501b6ff8a166a54618247d48342bbf6c4c10b650c21bcbdb834473a8ec0",
+  "findings": [
+    "Passed 18 targeted Chrome scenarios, 4 repeated boundary checks, 54 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011008-9ZPG2Y/README.md",
+    "088f62b0cf36f5825d0b44a0f15ec8927f476a3d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
