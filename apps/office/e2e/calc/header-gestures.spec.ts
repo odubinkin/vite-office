@@ -401,3 +401,86 @@ test("Calc includes the last RTL pixel of the selected column during header drag
     "true",
   );
 });
+
+for (const columns of [true, false]) {
+  const axis = columns ? "column" : "row";
+  test(`Calc header menu via keyboard keeps the selection outside the focused ${axis}`, /** Checks the non-mouse path in ScHeaderControl::Command. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("B2:D4");
+    await name.press("Enter");
+    const header = page
+      .getByRole("grid")
+      .getByRole("button", { name: columns ? "Column A" : "Row 1", exact: true });
+    await header.press("Shift+F10");
+    const menu = page.getByRole("menu", { name: `Calc ${axis} header context menu` });
+    await expect(menu).toBeVisible({ timeout: 2000 });
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(name).toHaveValue("B2:D4", { timeout: 1500 });
+  });
+  test(`Calc header menu for a scrolled ${axis} retains the viewport and starts travel at the range origin`, /** Checks MarkRange with an offscreen start. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    const header = grid.getByRole("button", { name: columns ? "Column B" : "Row 2", exact: true });
+    await grid.evaluate(
+      /** Scrolls the axis perpendicular to the header. @param node - Grid. @param vertical - Scroll direction. */ (
+        node,
+        vertical,
+      ) => node.scrollTo(vertical ? 0 : 600, vertical ? 200 : 0),
+      columns,
+    );
+    await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toHaveCount(0, {
+      timeout: 2000,
+    });
+    const before = await grid.evaluate(
+      /** Reads both scroll tracks. @param node - Grid. @returns Offsets. */ (node) => [
+        node.scrollLeft,
+        node.scrollTop,
+      ],
+    );
+    await header.click({ button: "right", timeout: 2500 });
+    const menu = page.getByRole("menu", { name: `Calc ${axis} header context menu` });
+    await expect(menu).toBeVisible({ timeout: 2000 });
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(grid).toBeFocused({ timeout: 1500 });
+    expect
+      .soft(
+        await grid.evaluate(
+          /** Measures retained offsets. @param node - Grid. @returns Offsets. */ (node) => [
+            node.scrollLeft,
+            node.scrollTop,
+          ],
+        ),
+      )
+      .toEqual(before);
+    await page.keyboard.press(columns ? "ArrowRight" : "ArrowDown");
+    await expect(name).toHaveValue(columns ? "C1" : "A3", { timeout: 1500 });
+  });
+  test(`Calc header menu on a marked ${axis} completes input and retains the mark`, /** Checks intersecting rather than full header selection. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("B2:D4");
+    await name.press("Enter");
+    await page.keyboard.press("F2");
+    await page.keyboard.type("42");
+    await grid
+      .getByRole("button", { name: columns ? "Column C" : "Row 3", exact: true })
+      .click({ button: "right", timeout: 2500 });
+    await expect(page.getByRole("menu", { name: `Calc ${axis} header context menu` })).toBeVisible({
+      timeout: 2000,
+    });
+    await expect(grid.getByRole("gridcell", { name: /^B2\s/ })).toHaveText("42", { timeout: 1500 });
+    await page.keyboard.press("Escape");
+    await expect(name).toHaveValue("B2:D4", { timeout: 1500 });
+  });
+}

@@ -184,6 +184,7 @@ export function CalcWorkbench({
     previousModal = useRef(modal || referenceOpen),
     preserveInputFocus = useRef(false),
     editPoint = useRef<readonly [number, number] | null>(null),
+    headerReveal = useRef<"row" | "column" | undefined>(undefined),
     restoredViewport = useRef(false);
   const view = controller.viewData,
     doc = controller.shell.GetDocument();
@@ -291,22 +292,26 @@ export function CalcWorkbench({
   useCalcGridTracking(root, controller);
   useLayoutEffect(
     /** Reveals source cursor movement in the owning grid part. @returns Nothing. */ () => {
+      const kind = headerReveal.current ?? "cell";
+      headerReveal.current = undefined;
       if (restoredViewport.current) {
         restoredViewport.current = false;
         return;
       }
       const viewport = controller.viewport,
         active = view.GetActivePart();
-      const right = viewport.frozenColumns
-        ? Number(cursorColumn > viewport.frozenColumns.last)
-        : active & 1;
-      const bottom = viewport.frozenRows
-        ? cursorRow > viewport.frozenRows.last
-          ? 2
-          : 0
-        : active & 2;
+      const right =
+        viewport.frozenColumns && kind !== "row"
+          ? Number(cursorColumn > viewport.frozenColumns.last)
+          : active & 1;
+      const bottom =
+        viewport.frozenRows && kind !== "column"
+          ? cursorRow > viewport.frozenRows.last
+            ? 2
+            : 0
+          : active & 2;
       view.SetActivePart((right | bottom) as ScSplitPos);
-      revealCell(root.current, controller, cursorColumn, cursorRow, "cell");
+      revealCell(root.current, controller, cursorColumn, cursorRow, kind);
     },
     [controller, view, cursorColumn, cursorRow, inputMode, cursorRowHeight, paneLayoutRevision],
   );
@@ -975,7 +980,7 @@ export function CalcWorkbench({
         />
       )}
       <CalcCellContextMenu
-        {...{ root, controller, source, frame }}
+        {...{ root, headerReveal, controller, source, frame }}
         inactive={modal || referenceOpen}
       />
       {zoomDialog && (

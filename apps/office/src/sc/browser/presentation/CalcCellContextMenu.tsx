@@ -78,6 +78,7 @@ function cellCursorPosition(editor: HTMLElement, bounds: DOMRect) {
 
 /** Connects the cell popup only within this frame's admitted grid.
  * @param props - Active view ports.
+ * @param props.headerReveal - Axis to align on the next cursor update.
  * @param props.root - Actual Calc workspace.
  * @param props.controller - Native Calc selection owner.
  * @param props.source - Active Sfx command source.
@@ -87,11 +88,13 @@ function cellCursorPosition(editor: HTMLElement, bounds: DOMRect) {
  */
 export function CalcCellContextMenu({
   root,
+  headerReveal,
   controller,
   source,
   frame,
   inactive,
 }: {
+  readonly headerReveal: RefObject<"column" | "row" | undefined>;
   readonly root: RefObject<HTMLElement | null>;
   readonly controller: CalcViewController;
   readonly source: BrowserCommandSource;
@@ -152,6 +155,8 @@ export function CalcCellContextMenu({
       /** Opens the matching native header popup and preserves selections touching that header. @param event - Context request. @param element - Native header element. @returns Nothing. */
       function showHeader(event: MouseEvent | KeyboardEvent, element: HTMLElement): void {
         event.preventDefault();
+        const prior = controller.Position();
+        const editing = controller.inputHandler.IsInputMode();
         if (!controller.Commit()) return;
         const columns = element.getAttribute("role") === "columnheader";
         const index =
@@ -167,15 +172,18 @@ export function CalcCellContextMenu({
           !CanSelectStructuralHeader(data, index, columns)
         )
           return;
-        const tab = data.GetTabNumber();
         const header = columns ? "column" : "row";
-        if (
-          !data
-            .GetMarkData()
-            .GetMarkedRangesForTab(tab)
-            .Intersects(WholeCellRange(doc, tab, columns, index))
-        )
-          controller.Header(header, index);
+        if (event instanceof MouseEvent) {
+          const tab = data.GetTabNumber();
+          const range = WholeCellRange(doc, tab, columns, index);
+          // ScHeaderControl::Command marks from the sheet edge even when it is offscreen.
+          if (!data.GetMarkData().GetMarkedRangesForTab(tab).Intersects(range)) {
+            controller.GetViewShell().MarkRange(range, true);
+            if (editing || !prior.equals(controller.Position())) headerReveal.current = header;
+            controller.SyncSheetView();
+          }
+          element.closest<HTMLElement>('[role="grid"]')?.focus({ preventScroll: true });
+        }
         const bounds = element.getBoundingClientRect();
         setPopup({
           position: {
@@ -273,7 +281,7 @@ export function CalcCellContextMenu({
         workspace.removeEventListener("keydown", openFromKeyboard);
       };
     },
-    [controller, frame, inactive, root],
+    [controller, frame, headerReveal, inactive, root],
   );
   if (
     inactive ||
