@@ -1,10 +1,11 @@
 ---
 id: "202701011316-GMKP4Z"
 title: "Audit Writer formula reference reuse and repeated heading travel"
-status: "DOING"
+result_summary: "restore Writer formula heading position and accept repeated operands"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8053203897de05f44e036df7cdb43f74c7485891"
   findings:
     - "Passed 44 targeted Writer unit tests, 12 Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build."
-commit: null
+commit:
+  hash: "8053203897de05f44e036df7cdb43f74c7485891"
+  message: "🐛 GMKP4Z code: restore Writer formula heading position and accept repeated operands"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise the saved formula target on a follow page and repeated operand selection. Correct proven focus, reference or page mismatches and verify result and cancellation."
+  -
+    author: "CODER"
+    body: "Verified: Passed 44 targeted Writer unit tests, 12 Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 44 targeted Writer unit tests, 12 Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build."
+  -
+    type: "status"
+    at: "2027-01-01T13:23:24.307Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 44 targeted Writer unit tests, 12 Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:22:17.085Z"
+doc_updated_at: "2027-01-01T13:23:24.308Z"
 doc_updated_by: "CODER"
 description: "Verify existing formula input on repeated table headers, reference picks and return to target. Fix confirmed discrepancies and add scoped regressions."
 sections:
