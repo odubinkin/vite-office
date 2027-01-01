@@ -1,10 +1,11 @@
 ---
 id: "202701011237-2FG4Y8"
 title: "Audit interrupted Calc grid and header tracking"
-status: "DOING"
+result_summary: "Cancel Calc tracking on lost capture or buttonless pointer reentry"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8ac313c22902e0e2f31ac7cdc47ef92776505966"
   findings:
     - "Passed 64 targeted shared and Calc unit tests, 14 Chrome Calc and Writer tracking scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "8ac313c22902e0e2f31ac7cdc47ef92776505966"
+  message: "🐛 2FG4Y8 code: Cancel Calc tracking on lost capture or buttonless pointer reentry"
 comments:
   -
     author: "CODER"
     body: "Start: Verify interrupted Calc grid selection, fill previews and header tracking against native cancellation behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 64 targeted shared and Calc unit tests, 14 Chrome Calc and Writer tracking scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 64 targeted shared and Calc unit tests, 14 Chrome Calc and Writer tracking scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:42:23.423Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 64 targeted shared and Calc unit tests, 14 Chrome Calc and Writer tracking scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:41:16.836Z"
+doc_updated_at: "2027-01-01T12:42:23.424Z"
 doc_updated_by: "CODER"
 description: "Verify range selection, fill and header drag cancellation against Calc tracking ownership. Repair observed discrepancies in existing pointer handling."
 sections:
