@@ -251,3 +251,31 @@ test("Name Box starts a reversed Excel range at its top left", /** Checks cursor
   await grid.press("ArrowRight");
   await expect(field).toHaveValue("R2C3");
 });
+
+test("Name Box warns about a hidden sheet and keeps the current selection", /** Checks the original sheet, grid focus and Tab traversal after dismissal. @param fixtures - Browser. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const insert = page.getByRole("button", { name: "Insert Sheet", exact: true });
+  await insert.click();
+  await insert.click();
+  await page.getByRole("tab", { name: "Sheet2", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Hide Sheet", exact: true }).click();
+  const first = page.getByRole("tab", { name: "Sheet1", exact: true });
+  await first.click();
+  const field = page.getByRole("textbox", { name: "Name Box" });
+  for (const value of ["C3:D5", "Sheet2"]) {
+    await field.fill(value);
+    await field.press("Enter");
+  }
+  const alert = page.getByRole("alertdialog");
+  await expect(alert).toHaveAccessibleDescription("Target sheet is hidden", { timeout: 3000 });
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await alert.getByRole("button", { name: "OK" }).click();
+  const grid = page.getByRole("grid");
+  await expect(grid).toBeFocused();
+  await grid.press("Tab");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-3-2$/);
+  await expect(field).toHaveValue("C3:D5");
+});

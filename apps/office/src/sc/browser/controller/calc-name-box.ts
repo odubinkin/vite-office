@@ -47,6 +47,10 @@ export function GoToAddress(this: CalcViewController, report?: (message: string)
     case "bad-selection":
       return fail(this, "The selection needs to be rectangular in order to name it.", report);
     case "sheet":
+      // SID_CURRENTCELL rejects hidden sheet names before SetTabNo can
+      // redirect the request to the next visible sheet and clear the mark.
+      if (!doc.IsVisible(action.tab)) return fail(this, "Target sheet is hidden", report);
+      this.error = "";
       this.SelectTab(action.tab);
       return this.Position().Tab() === action.tab;
     case "define":

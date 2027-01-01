@@ -581,3 +581,26 @@ for (const [grammar, block, cell] of [
     }
   });
 }
+
+it("rejects a hidden sheet in the Name Box without falling through to its neighbor", /** Checks direct calls without a modal owner and a subsequent visible jump. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  try {
+    c.InsertSheet();
+    c.InsertSheet();
+    c.SelectTab(0);
+    c.shell.GetDocument().SetVisible(1, false);
+    c.ChangeAddress("C3:D5");
+    expect(c.GoToAddress()).toBe(true);
+    c.ChangeAddress("Sheet2");
+    expect(c.GoToAddress()).toBe(false);
+    expect(c.Position().GetVars()).toEqual([2, 2, 0]);
+    expect(c.viewData.GetMarkData().IsCellMarked(3, 4)).toBe(true);
+    expect(c.error).toBe("Target sheet is hidden");
+    c.ChangeAddress("Sheet3");
+    expect(c.GoToAddress()).toBe(true);
+    expect(c.Position().Tab()).toBe(2);
+    expect(c.error).toBe("");
+  } finally {
+    c.Close();
+  }
+});
