@@ -1,10 +1,11 @@
 ---
 id: "202701011309-YZE9AS"
 title: "Audit Writer viewport during edits and history"
-status: "DOING"
+result_summary: "dock Writer formula input and retain the edited cell and reference focus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "26c44f00e06965b2bd223e618bd3a0c0c91e48f0"
   findings:
     - "Passed 17 focused Writer unit tests and 10 Chrome scenarios, scoped TypeScript, ESLint, Prettier, diff and Office build."
-commit: null
+commit:
+  hash: "26c44f00e06965b2bd223e618bd3a0c0c91e48f0"
+  message: "🐛 YZE9AS code: dock Writer formula input and retain the edited cell and reference focus"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect the saved cursor during formula input and history. Verify the visible target after passive scrolling and reference selection, correct proven divergence, and test later-page interaction."
+  -
+    author: "CODER"
+    body: "Verified: Passed 17 focused Writer unit tests and 10 Chrome scenarios, scoped TypeScript, ESLint, Prettier, diff and Office build."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 17 focused Writer unit tests and 10 Chrome scenarios, scoped TypeScript, ESLint, Prettier, diff and Office build."
+  -
+    type: "status"
+    at: "2027-01-01T13:15:52.674Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 17 focused Writer unit tests and 10 Chrome scenarios, scoped TypeScript, ESLint, Prettier, diff and Office build."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:14:45.657Z"
+doc_updated_at: "2027-01-01T13:15:52.676Z"
 doc_updated_by: "CODER"
 description: "Check scroll position and cursor visibility across connected editing and history actions in long Writer documents. Fix reproducible divergence from pinned upstream."
 sections:
