@@ -1,10 +1,11 @@
 ---
 id: "202701011401-QZ6FG2"
 title: "Audit Calc merged cells crossing pane dividers"
-status: "DOING"
+result_summary: "verify Calc merged cell fragments across freeze dividers"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "62390541efd68d595fb661ca3230aa5092437438"
   findings:
     - "Passed 3 targeted Calc pane units and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "62390541efd68d595fb661ca3230aa5092437438"
+  message: "🧪 QZ6FG2 code: verify Calc merged cell fragments across freeze dividers"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise all visible fragments of a crossing merge, scroll both panes, verify physical hits and fix confirmed differences."
+  -
+    author: "CODER"
+    body: "Verified: Passed 3 targeted Calc pane units and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 3 targeted Calc pane units and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:06:12.304Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 3 targeted Calc pane units and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:05:06.451Z"
+doc_updated_at: "2027-01-01T14:06:12.305Z"
 doc_updated_by: "CODER"
 description: "Verify cells spanning freeze dividers before and after scroll. Compare visible segments and mouse targets with pinned pane geometry and correct demonstrated differences."
 sections:
