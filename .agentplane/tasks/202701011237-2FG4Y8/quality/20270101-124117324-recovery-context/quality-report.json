@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011237-2FG4Y8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:41:17.324Z",
+  "verdict": "pass",
+  "summary": "Cancel Calc tracking on lost capture or buttonless pointer reentry",
+  "evaluated_sha": "8ac313c22902e0e2f31ac7cdc47ef92776505966",
+  "blueprint_digest": "3a50e578e3baa57cd19e9b73cfb751ad97228492899ab273234bf4d5c3bf932f",
+  "findings": [
+    "Passed 64 targeted shared and Calc unit tests, 14 Chrome Calc and Writer tracking scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011237-2FG4Y8/README.md",
+    "8ac313c22902e0e2f31ac7cdc47ef92776505966"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
