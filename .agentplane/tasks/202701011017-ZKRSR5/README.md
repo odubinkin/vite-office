@@ -1,10 +1,11 @@
 ---
 id: "202701011017-ZKRSR5"
 title: "Restore Calc list cursor visibility and page scroll increments"
-status: "DOING"
+result_summary: "Restore Calc list cursor visibility and scroll by the native page step"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "70082aa828af7bd37614ad1056ac65b6d44be9a5"
   findings:
     - "Passed 9 focused Chrome cases and 2 expanded long list checks, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "70082aa828af7bd37614ad1056ac65b6d44be9a5"
+  message: "🐛 ZKRSR5 code: Restore Calc list cursor visibility and scroll by the native page step"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce hidden cursor and partial page scrolling in long selection lists, compare native list navigation, correct row visibility and verify targeted cases."
+  -
+    author: "CODER"
+    body: "Verified: Passed 9 focused Chrome cases and 2 expanded long list checks, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 9 focused Chrome cases and 2 expanded long list checks, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:20:45.130Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 9 focused Chrome cases and 2 expanded long list checks, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:19:38.839Z"
+doc_updated_at: "2027-01-01T10:20:45.131Z"
 doc_updated_by: "CODER"
 description: "Check arrow navigation after independent vertical scrolling and repeated page keys against SvImpLBox. Preserve sheet position and tentative selection in the existing popup."
 sections:
