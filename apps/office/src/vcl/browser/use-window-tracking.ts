@@ -51,7 +51,10 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       )
         return;
       event.preventDefault();
-      const host = event.currentTarget.ownerDocument.defaultView as Window;
+      const target = event.currentTarget;
+      const host = target.ownerDocument.defaultView as Window;
+      // Legacy mouse entry points may supply only button, without a held mask.
+      const primaryDown = Boolean(event.buttons & 1);
       trackingWindows.get(host)?.();
       const pointerId = "pointerId" in event ? event.pointerId : undefined;
       let ended = false;
@@ -67,6 +70,7 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
         host.removeEventListener("pointermove", move);
         host.removeEventListener("pointerup", finish);
         host.removeEventListener("pointercancel", cancelPointer);
+        target.removeEventListener("lostpointercapture", lostCapture);
         host.removeEventListener("keydown", keyInput, true);
         host.removeEventListener("keyup", modifierInput, true);
         host.removeEventListener("blur", cancel);
@@ -80,7 +84,10 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       }
       /** Delivers only the initiating pointer's movement. @param pointer - Window input. @returns Nothing. */
       function move(pointer: PointerEvent): void {
-        if (matches(pointer)) callbacks.onMove(pointer);
+        if (!matches(pointer)) return;
+        // A release outside the window may be followed only by hover on reentry.
+        if (primaryDown && !(pointer.buttons & 1)) cancel();
+        else callbacks.onMove(pointer);
       }
       /** Accepts the initiating pointer's final position. @param pointer - Window input. @returns Nothing. */
       function finish(pointer: PointerEvent): void {
@@ -89,6 +96,10 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       /** Cancels only the initiating pointer. @param pointer - Window input. @returns Nothing. */
       function cancelPointer(pointer: PointerEvent): void {
         if (matches(pointer)) cancel();
+      }
+      /** Ignores capture changes bubbling from unrelated descendants. @param pointer - Lost capture. @returns Nothing. */
+      function lostCapture(pointer: PointerEvent): void {
+        if (pointer.target === target) cancelPointer(pointer);
       }
       /** Matches a captured pointer or the native document mouse domain. @param pointer - Window input. @returns Whether this gesture owns it. */
       function matches(pointer: PointerEvent): boolean {
@@ -117,6 +128,7 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       host.addEventListener("pointermove", move);
       host.addEventListener("pointerup", finish);
       host.addEventListener("pointercancel", cancelPointer);
+      target.addEventListener("lostpointercapture", lostCapture);
       host.addEventListener("keydown", keyInput, true);
       if (callbacks.onModifierChange) host.addEventListener("keyup", modifierInput, true);
       host.addEventListener("blur", cancel);

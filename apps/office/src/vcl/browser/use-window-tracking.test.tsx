@@ -41,3 +41,21 @@ it("retains the legacy mouse domain and ignores touch or pen during mouse tracki
     expect.objectContaining({ clientX: 14 }),
   );
 });
+
+it("cancels once when a tracked mouse returns without its primary button", /** Checks device isolation and a late release. @returns Nothing. */ () => {
+  const callbacks = { onStart: vi.fn(), onMove: vi.fn(), onEnd: vi.fn() };
+  render(<MouseOwner callbacks={callbacks} />);
+  const handle = screen.getByRole("button", { name: "Legacy mouse" });
+  fireEvent.mouseDown(handle, { button: 0, buttons: 1 });
+  fireEvent.pointerMove(window, { pointerType: "pen", buttons: 0 });
+  fireEvent.pointerMove(window, { pointerType: "mouse", buttons: 1 });
+  expect(callbacks.onEnd).not.toHaveBeenCalled();
+  fireEvent.pointerMove(window, { pointerType: "mouse", buttons: 0 });
+  expect(callbacks.onMove).toHaveBeenCalledOnce();
+  expect(callbacks.onEnd).toHaveBeenCalledExactlyOnceWith(true, undefined);
+  fireEvent.pointerUp(window, { pointerType: "mouse" });
+  expect(callbacks.onEnd).toHaveBeenCalledOnce();
+  fireEvent.mouseDown(handle, { button: 0, buttons: 1 });
+  fireEvent.pointerUp(window, { pointerType: "mouse" });
+  expect(callbacks.onEnd).toHaveBeenLastCalledWith(false, expect.anything());
+});
