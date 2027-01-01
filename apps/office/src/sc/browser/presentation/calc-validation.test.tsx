@@ -60,6 +60,12 @@ it("shows active-cell validation help and enters a sorted validation-list choice
           (option) => option.textContent,
         ),
     ).toEqual(["2", "Alpha", "Beta"]);
+    for (const key of ["ArrowLeft", "ArrowRight"]) {
+      expect(fireEvent.keyDown(list, { key })).toBe(false);
+      expect(fireEvent.keyDown(list, { key, ctrlKey: true, shiftKey: true })).toBe(false);
+      expect(list.getAttribute("aria-activedescendant")).toMatch(/-0$/u);
+      expect(list).toHaveFocus();
+    }
     for (const key of ["ArrowDown", "End", "Enter"]) {
       fireEvent.keyDown(list, { key, altKey: true });
       expect(list).toHaveFocus();

@@ -386,3 +386,59 @@ for (const direction of ["vertical", "horizontal"]) {
     },
   );
 }
+
+for (const rtl of [false, true]) {
+  test(
+    "Calc horizontal list arrows preserve the cell and choice rtl=" + rtl,
+    /** Checks flat tree control keys on an overflowing option. @param fixtures - Browser. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const grid = page.getByRole("grid");
+      if (rtl) {
+        await page
+          .getByRole("tablist", { name: "Sheets" })
+          .getByRole("tab")
+          .first()
+          .click({ button: "right" });
+        await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+        await expect(grid).toHaveAttribute("dir", "rtl");
+      }
+      await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+      await page.keyboard.type("W");
+      await page.keyboard.insertText("Wide".repeat(85));
+      await page.keyboard.press("Enter");
+      const cell = grid.getByRole("gridcell", { name: "A2", exact: true });
+      await expect(cell).toBeVisible();
+      await page.keyboard.press("Alt+ArrowDown");
+      const list = page.getByRole("listbox", { name: "Selection list values" });
+      await expect(list).toBeFocused({ timeout: 2500 });
+      await page.keyboard.press("ArrowDown");
+      const choice = list.getByRole("option", { selected: true });
+      await expect(choice).toHaveText(/^WWide/, { timeout: 1500 });
+      const initial = await list.evaluate(
+        /** Starts inside a wide value. @param box - Popup. @param mirrored - Sheet direction. @returns Logical offset. */
+        (box, mirrored) => {
+          box.scrollLeft = mirrored ? -40 : 40;
+          return Math.abs(box.scrollLeft);
+        },
+        rtl,
+      );
+      expect(initial).toBe(40);
+      const offset = /** Reads horizontal list position. @returns Distance from the start. */ () =>
+        list.evaluate(
+          /** Reads normalized scroll position. @param box - Popup. @returns Pixels. */ (box) =>
+            Math.abs(box.scrollLeft),
+        );
+      await page.keyboard.press(rtl ? "ArrowRight" : "ArrowLeft");
+      expect(await offset()).toBe(32);
+      await page.keyboard.press(rtl ? "ArrowLeft" : "ArrowRight");
+      expect(await offset()).toBe(32);
+      await expect(choice).toHaveText(/^WWide/);
+      await expect(list).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(grid).toBeFocused();
+      await expect(cell).toHaveAttribute("aria-selected", "true", { timeout: 1500 });
+    },
+  );
+}

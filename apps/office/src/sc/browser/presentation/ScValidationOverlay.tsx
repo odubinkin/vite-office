@@ -185,6 +185,16 @@ export function ScValidationOverlay({
       case "Enter":
         close(cursor);
         break;
+      case "ArrowLeft":
+      case "ArrowRight": {
+        // SvImpLBox uses logical Right to expand children (none in this list).
+        // Logical Left first backs up the horizontal scrollbar by one line.
+        if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
+          const box = event.currentTarget;
+          box.scrollLeft = rtl ? Math.min(0, box.scrollLeft + 8) : Math.max(0, box.scrollLeft - 8);
+        }
+        break;
+      }
       case "ArrowDown":
       case "ArrowUp": {
         const index = Math.max(
