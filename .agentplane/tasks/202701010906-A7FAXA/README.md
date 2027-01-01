@@ -1,10 +1,11 @@
 ---
 id: "202701010906-A7FAXA"
 title: "Align Writer paragraph travel into a trailing merged table cell"
-status: "DOING"
+result_summary: "Resolve covered Writer paragraph destinations from body text"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "737c43587a79d5fe296b620577246ec419991bb7"
   findings:
     - "Passed 46 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "737c43587a79d5fe296b620577246ec419991bb7"
+  message: "🐛 A7FAXA code: Resolve covered Writer paragraph destinations from body text"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce backward travel from body text, compare native cursor rules, align covered box traversal and verify focused cases."
+  -
+    author: "CODER"
+    body: "Verified: Passed 46 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 46 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:09:12.728Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 46 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:08:19.801Z"
+doc_updated_at: "2027-01-01T09:09:12.728Z"
 doc_updated_by: "CODER"
 description: "Check backward paragraph movement from body text through a covered final box against SwCursor and correct the caret destination."
 sections:
