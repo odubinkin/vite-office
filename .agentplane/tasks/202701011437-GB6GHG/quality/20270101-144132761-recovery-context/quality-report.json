@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011437-GB6GHG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:41:32.761Z",
+  "verdict": "pass",
+  "summary": "respect trailing wrap spaces in Writer vertical cursor travel",
+  "evaluated_sha": "e39f9c8116a78aafe0dd8389eb0d5373268d2802",
+  "blueprint_digest": "7882574f47adacef176c8e429cb40e89722709458261eebbcc710241de032d52",
+  "findings": [
+    "Passed 35 focused Writer unit tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011437-GB6GHG/README.md",
+    "e39f9c8116a78aafe0dd8389eb0d5373268d2802"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
