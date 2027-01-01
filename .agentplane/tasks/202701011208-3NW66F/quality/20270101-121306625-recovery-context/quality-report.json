@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011208-3NW66F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:13:06.625Z",
+  "verdict": "pass",
+  "summary": "Verify Calc Shift arrow reversals through staggered merges on both axes",
+  "evaluated_sha": "fb655a1edddfc95cb809983f97082fa535af1e50",
+  "blueprint_digest": "ee674d2e97c019e2d3306dc91c2ea01d8c06b7097f4dc1c6648c242d5455fac1",
+  "findings": [
+    "Passed 10 Chrome Calc merge and hidden axis scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011208-3NW66F/README.md",
+    "fb655a1edddfc95cb809983f97082fa535af1e50"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
