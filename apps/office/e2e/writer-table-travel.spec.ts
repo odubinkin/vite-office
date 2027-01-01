@@ -86,9 +86,8 @@ test("vertical travel keeps the column between adjacent Writer tables", /** Chec
   await expect(page.getByText("Second1!", { exact: true })).toBeVisible();
 });
 
-test("vertical travel enters and exits the nested table in text order", /** Checks the table in its parent box. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens a single nested row surrounded by text. @param page - Writer. @param extraParagraph - Optional second paragraph in the inner cell. @returns Completion. */
+async function openNestedRow(page: Page, extraParagraph?: string): Promise<void> {
   const doc = new SwDoc();
   const outer = doc.nodes.MakeTableNode("Outer", { width: 4500 });
   outer.AddColumnWidth(4500);
@@ -99,9 +98,35 @@ test("vertical travel enters and exits the nested table in text order", /** Chec
     width: 3600,
   });
   inner.AddColumnWidth(3600);
-  doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Inside");
+  const cell = doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0];
+  if (!cell) throw new Error("Missing inner box");
+  cell.GetParagraphs()[0]?.SetText("Inside");
+  if (extraParagraph) doc.nodes.AppendTableCellParagraph(cell).SetText(extraParagraph);
   doc.nodes.AppendTableCellParagraph(box).SetText("After");
   await openTables(page, doc);
+}
+
+test("Writer keyboard resizing uses the natural height of a nested table row", /** Checks a multi-paragraph row and undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedRow(page, "Next line");
+  const editor = page.getByText("Inside", { exact: true });
+  await editor.click();
+  const row = page.getByRole("table", { name: "Inner" }).getByRole("row");
+  const height = async () => Math.round((await row.boundingBox())?.height ?? 0);
+  const before = await height();
+  expect(before).toBeGreaterThan(32);
+  await editor.dispatchEvent("keydown", { key: "ArrowDown", altKey: true, modifierCapsLock: true });
+  await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  expect(await height()).toBeLessThan(before + 21);
+  await page.keyboard.press("Control+z");
+  await expect.poll(height, { timeout: 2500 }).toBe(before);
+});
+
+test("vertical travel enters and exits the nested table in text order", /** Checks the table in its parent box. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedRow(page);
   await expect(page.getByRole("table", { name: "Inner" })).toBeVisible();
   await page.getByText("Before", { exact: true }).click();
   await travel(page, "ArrowDown", "Inside");

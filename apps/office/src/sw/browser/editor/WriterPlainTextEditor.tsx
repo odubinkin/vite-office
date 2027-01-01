@@ -355,11 +355,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     ),
   );
   const tables = [...document.GetTables(), ...tableWidths.keys()];
-  const tableMeasurements = tables.map(
-    /** map handles this value. @param table - Input 1. @returns The result. */ (table) => ({
-      tableName: table.GetName(),
-      rowHeights: measuredTableRows.get(table.GetName()) ?? [],
-    }),
+  const tableMeasurements = Array.from(
+    measuredTableRows,
+    /** Include nested tables for row sizing while body tables own pagination. @param entry - Device measurements. @returns Row heights by table. */
+    ([tableName, rowHeights]) => ({ tableName, rowHeights }),
   );
   const lineInfo = props.lineNumberInfo ?? new SwLineNumberInfo().QueryValue();
   const root = shell.GetLayout();
@@ -850,11 +849,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                         }
                         paragraphs={paragraphByNodeIndex}
                         retainElement={
-                          /** callback handles this value. @param element - Input 1. @returns The result. */ (
-                            element,
-                          ) => {
-                            if (element === null) tableMeasurementElements.delete(tableName);
-                            else tableMeasurementElements.set(tableName, element);
+                          /** Tracks the mounted table at each nesting level. @param element - Device table. @param name - Original table name. @returns Nothing. */
+                          (element, name) => {
+                            if (element === null) tableMeasurementElements.delete(name);
+                            else tableMeasurementElements.set(name, element);
                           }
                         }
                       />

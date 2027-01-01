@@ -87,7 +87,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
   /** Device measurement consumes natural content before authored row-size constraints. */
   measureNaturalRows?: boolean;
   readOnly?: boolean;
-  retainElement?: (element: HTMLTableElement | null) => void;
+  retainElement?: ((element: HTMLTableElement | null, name: string) => void) | undefined;
   paragraphs: ReadonlyMap<number, WriterParagraphProjection>;
   activeParagraphId?: string;
   retainParagraphElement?: (id: string, element: HTMLElement | null) => void;
@@ -130,15 +130,21 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
       (sum, width) => sum + width,
       0,
     );
+    const tableName = table.GetName();
     let hasSelectedCells = false;
     const area = printArea ?? nativeTable.Format(availableWidth ?? format.width ?? columnWidth);
     return (
-      <div className="relative max-w-full" data-writer-table={table.GetName()}>
+      <div className="relative max-w-full" data-writer-table={tableName}>
         <table
-          aria-label={table.GetName()}
+          aria-label={tableName}
           data-writer-table-node={table.GetTableNode().GetIndex()}
           className="table-fixed"
-          ref={retainElement}
+          ref={
+            retainElement &&
+            /** Registers this table independently of the containing cell. @param element - Mounted measurement table. @returns Nothing. */ ((
+              element,
+            ) => retainElement(element, tableName))
+          }
           style={{
             ...browserFrameWritingMode(table.GetFrameFormat()),
             backgroundColor: browserFrameBackground(table.GetFrameFormat()),
@@ -308,6 +314,7 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                     ? {}
                                     : { retainParagraphElement })}
                                   measureNaturalRows={measureNaturalRows}
+                                  retainElement={retainElement}
                                 />
                               );
                             }
