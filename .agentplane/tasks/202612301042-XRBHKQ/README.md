@@ -1,10 +1,11 @@
 ---
 id: "202612301042-XRBHKQ"
 title: "Align Writer Find and Replace keyboard responses with VCL"
-status: "DOING"
+result_summary: "Respect Writer search key release and keep toolbar popups accessible"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4c7a88df9a77975aa18f5f4da1858e614c1d4a0e"
   findings:
     - "Passed 54 focused Writer tests and 18 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "4c7a88df9a77975aa18f5f4da1858e614c1d4a0e"
+  message: "🐛 XRBHKQ code: Respect Writer search key release and keep toolbar popups accessible"
 comments:
   -
     author: "CODER"
     body: "Start: Confirm native button and default key routing, reproduce early replacement and missing search from checkboxes, reuse VCL key handling for existing modeless controls, verify with targeted checks and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 54 focused Writer tests and 18 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 54 focused Writer tests and 18 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T08:52:02.679Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 54 focused Writer tests and 18 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T08:50:50.271Z"
+doc_updated_at: "2027-01-01T08:52:02.682Z"
 doc_updated_by: "CODER"
 description: "Route existing search dialog button and checkbox commands through release, preserve editing and modeless focus, and prevent premature replacement or dismissal on cancelled key presses. Targeted checks only."
 sections:
