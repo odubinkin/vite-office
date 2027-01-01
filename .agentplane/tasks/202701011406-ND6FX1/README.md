@@ -1,10 +1,11 @@
 ---
 id: "202701011406-ND6FX1"
 title: "Audit Calc context menu targeting on merged cells"
-status: "DOING"
+result_summary: "commit Calc edits before marked-cell menus and expose frozen editors"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a250d21857b99cbb97e9e93fdc75fcc4c1f46a91"
   findings:
     - "Passed 38 targeted Calc units and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "a250d21857b99cbb97e9e93fdc75fcc4c1f46a91"
+  message: "🐛 ND6FX1 code: commit Calc edits before marked-cell menus and expose frozen editors"
 comments:
   -
     author: "CODER"
     body: "Start: Verify preserved marks, cursor changes and draft commitment over merged cells. Fix proven differences and check focused regression cases."
+  -
+    author: "CODER"
+    body: "Verified: Passed 38 targeted Calc units and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 38 targeted Calc units and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:12:32.406Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 38 targeted Calc units and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:11:39.532Z"
+doc_updated_at: "2027-01-01T14:12:32.406Z"
 doc_updated_by: "CODER"
 description: "Compare right clicks on merged cells within and outside selections against pinned Calc, including scrolled panes. Correct demonstrated targeting or selection mismatches."
 sections:
