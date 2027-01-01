@@ -1,5 +1,6 @@
 /** @fileoverview Checks that provisional pagination cannot clamp a scrolled Writer canvas. */
 import { expect, test, type Page } from "@playwright/test";
+import { reverseWriterPageStep } from "../test-support/writer-page-keys";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 test("adding a comment to a long paragraph retains the body viewport", /** Exercises a real reflow while focus changes. @param root0 - Fixture. @param root0.page - Browser. @returns Completion. */ async ({
@@ -348,6 +349,30 @@ test("Writer screen travel preserves the selection when the entire document fits
   expect(await selected()).toBe("F");
   await page.keyboard.press("PageDown");
   expect(await selected()).toBe("F");
+});
+
+test("Writer screen travel reverses before the next paint", /** Checks the insertion point after two rapid keystrokes. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 560 });
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("First paragraph\n" + "A\n".repeat(130));
+  await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+  await page.keyboard.press("Control+Home");
+  await expect(body.locator("[data-writer-page]").first()).toBeInViewport();
+  await page.keyboard.press("End");
+  const offset = /** Reads the actual paragraph offset. @returns Active index. */ () =>
+    page.evaluate(
+      /** Reads the focus endpoint. @returns Character position. */ () =>
+        window.getSelection()?.focusOffset,
+    );
+  expect(await offset()).toBe("First paragraph".length);
+  expect(await reverseWriterPageStep(page)).toBeTruthy();
+  expect(await offset()).toBe("First paragraph".length);
+  await page.keyboard.type("!");
+  await expect(body).toContainText("First paragraph!", { timeout: 2500 });
 });
 
 test("Writer screen travel follows the native page step and returns to the saved caret", /** Checks the projected content coordinate and selection anchor. @param fixtures - Browser. @returns Completion. */ async ({

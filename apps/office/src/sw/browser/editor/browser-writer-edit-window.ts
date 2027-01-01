@@ -3,7 +3,11 @@
 import { visibleTableEndpoint } from "./writer-table-endpoint";
 import { WriterScreenTravel } from "./writer-screen-travel";
 import { SwTextCursor } from "../../source/core/text/itrtxt";
-import { getWriterCaretRect, queueWriterCaretReveal } from "../presentation/writer-cursor-reveal";
+import {
+  getWriterCaretRect,
+  queueWriterCaretReveal,
+  revealWriterCaret,
+} from "../presentation/writer-cursor-reveal";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
@@ -437,8 +441,12 @@ export class BrowserWriterEditWindow {
                 this.screenTravel.reset();
                 return;
               }
-              if (!shell.IsTableMode()) this.RestoreSelection(destination);
-              this.RevealTravel(true);
+              if (shell.IsTableMode()) this.RevealTravel(true);
+              else if (this.RestoreSelection(destination)) {
+                // SwWrtShell::PopCursor checks the visible area on the next key,
+                // which may arrive before the browser paints this page step.
+                revealWriterCaret(this.root, true);
+              }
             }
             return;
           }

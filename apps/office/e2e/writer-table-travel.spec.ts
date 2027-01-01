@@ -1,4 +1,5 @@
 /** @fileoverview Checks keyboard and pointer motion across Writer table frames using real ODT nodes. */
+import { reverseWriterPageStep } from "../test-support/writer-page-keys";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 import { SvxPrintItem } from "../src/editeng/inc/prntitem";
 import { RedlineType } from "../src/svx/inc/ctredlin";
@@ -2378,6 +2379,10 @@ for (const [direction, mode] of [
             /** Reads the browser selection. @returns Text. */ () =>
               getSelection()?.focusNode?.textContent,
           );
+      const intermediate = await reverseWriterPageStep(page);
+      expect(intermediate).toMatch(/^AB(?!00)\d\d$/u);
+      expect(await focus()).toBe("AB00");
+      expect(await caretIndex(page)).toBe(1);
       await page.keyboard.press("PageDown");
       await expect.poll(focus, { timeout: 2500 }).toMatch(/^AB(?!00)\d\d$/u);
       const next = await focus();

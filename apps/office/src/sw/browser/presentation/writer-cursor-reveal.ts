@@ -160,7 +160,7 @@ export function writerRevealDelta(
 }
 
 /** Reveals the active cell for table selections or the text caret for ordinary travel. @param host - Painted Writer body. @param downstream - Follow the next line at a soft wrap. @returns Nothing. */
-function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
+export function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
   const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
   if (!canvas) return;
   // SwCursorShell::UpdateCursor walks up to the innermost cell frame
