@@ -1,10 +1,11 @@
 ---
 id: "202701011420-3SCCWB"
 title: "Audit Calc header selection travel on scrolled sheets"
-status: "DOING"
+result_summary: "retain partial scroll offsets during Calc header selection"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f30e81615d67b07f81d9b9ff6eaa7d91ec8e92e0"
   findings:
     - "Passed 48 targeted Calc units, 26 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "f30e81615d67b07f81d9b9ff6eaa7d91ec8e92e0"
+  message: "🐛 3SCCWB code: retain partial scroll offsets during Calc header selection"
 comments:
   -
     author: "CODER"
     body: "Start: Trace header selection from pointer and keyboard through cursor alignment. Reproduce confirmed differences on both axes, fix and verify with targeted scenarios."
+  -
+    author: "CODER"
+    body: "Verified: Passed 48 targeted Calc units, 26 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 48 targeted Calc units, 26 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:25:08.831Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 48 targeted Calc units, 26 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:24:01.773Z"
+doc_updated_at: "2027-01-01T14:25:08.831Z"
 doc_updated_by: "CODER"
 description: "Compare existing mouse and keyboard header selection and cursor visibility with pinned Calc and correct confirmed discrepancies without adding commands."
 sections:
