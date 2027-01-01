@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010927-F93T55",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:28:53.234Z",
+  "verdict": "pass",
+  "summary": "Measure fixed nested Writer heading content for keyboard resizing",
+  "evaluated_sha": "50a0ebba6603a6fb5f7b6b156b69b6b5b3c419ec",
+  "blueprint_digest": "c55101d41d93c62e9ca6de52de96e981974455b377ba98e203abb4bf2a99e9a5",
+  "findings": [
+    "Passed 39 focused Writer tests and 5 Chrome nested table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010927-F93T55/README.md",
+    "50a0ebba6603a6fb5f7b6b156b69b6b5b3c419ec"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
