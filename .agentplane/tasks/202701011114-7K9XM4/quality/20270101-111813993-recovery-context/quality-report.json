@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011114-7K9XM4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T11:18:13.993Z",
+  "verdict": "pass",
+  "summary": "Ignore denied Writer composition updates and verify table replacement direction",
+  "evaluated_sha": "d4f3ee5d7cd0883c83500a13ac0fd27b844ea3eb",
+  "blueprint_digest": "bd4b53cae24d17ce718dbe8c2ab55776988a73b359fd286b0ed099d3075af7fe",
+  "findings": [
+    "Passed 106 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011114-7K9XM4/README.md",
+    "d4f3ee5d7cd0883c83500a13ac0fd27b844ea3eb"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
