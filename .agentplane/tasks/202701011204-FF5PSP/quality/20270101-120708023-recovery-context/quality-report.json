@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011204-FF5PSP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:07:08.023Z",
+  "verdict": "pass",
+  "summary": "Keep Calc grid and input shortcuts out of IME key processing",
+  "evaluated_sha": "114b46cd4b2e46213ccf2db0c716577b16bcd10d",
+  "blueprint_digest": "ceff6d074be5a93ebba275d13fbfeba7a07476ad1d030dc0ba9b3cfc59ce6e09",
+  "findings": [
+    "Passed 10 Calc workbench tests, 12 targeted Chrome IME scenarios across Calc and Writer, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011204-FF5PSP/README.md",
+    "114b46cd4b2e46213ccf2db0c716577b16bcd10d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
