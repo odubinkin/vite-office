@@ -1,10 +1,11 @@
 ---
 id: "202701011334-830X8B"
 title: "Audit Writer rectangular formula range endpoints"
-status: "DOING"
+result_summary: "retain diagonal Writer formula range endpoints"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ad8785f8c0268c51add920c71247b842cda63bd6"
   findings:
     - "Passed 14 targeted Writer unit tests and 19 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
-commit: null
+commit:
+  hash: "ad8785f8c0268c51add920c71247b842cda63bd6"
+  message: "🐛 830X8B code: retain diagonal Writer formula range endpoints"
 comments:
   -
     author: "CODER"
     body: "Start: Verify the cursor endpoints used by native and browser formula input, exercise four drag directions and fix demonstrated discrepancies."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 targeted Writer unit tests and 19 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 targeted Writer unit tests and 19 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:37:52.132Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 targeted Writer unit tests and 19 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:36:59.698Z"
+doc_updated_at: "2027-01-01T13:37:52.133Z"
 doc_updated_by: "CODER"
 description: "Compare mounted reverse and diagonal table selections with native GetBoxNms and verify calculation and selection direction. Correct proven discrepancies."
 sections:
