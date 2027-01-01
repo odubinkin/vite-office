@@ -87,6 +87,23 @@ function positionList(cell: CellBounds, box: HTMLUListElement): void {
   box.style.top = Math.max(0, Math.min(top, frame.clientHeight - box.offsetHeight)) + "px";
 }
 
+/** Reveals a clipped list entry without scrolling the sheet.
+ * @param box - List viewport with one pixel of padding on each edge.
+ * @param index - Native entry position.
+ * @param step - Align the old cursor at the top or move a signed page in pixels.
+ * @returns Nothing.
+ */
+function revealChoice(box: HTMLUListElement, index: number, step?: "start" | number): void {
+  const row = box.children[index];
+  if (!(row instanceof HTMLElement)) return;
+  const top = row.offsetTop - 1;
+  const bottom = top + row.offsetHeight;
+  const height = box.clientHeight - 2;
+  if (top >= box.scrollTop && bottom <= box.scrollTop + height) return;
+  if (typeof step === "number") box.scrollTop += step;
+  else box.scrollTop = step === "start" || top < box.scrollTop ? top : bottom - height;
+}
+
 /** Paints help and opens the native data selection list for the visible active cell. @param props - Active view and cell bounds. @returns Validation controls. */
 export function ScValidationOverlay({
   data,
@@ -142,12 +159,7 @@ export function ScValidationOverlay({
   );
   useLayoutEffect(
     /** Scrolls only the list so revealing an option never shifts its sheet anchor. @returns Nothing. */ () => {
-      const box = list.current;
-      const row = box?.children[cursor];
-      if (!box || !(row instanceof HTMLElement)) return;
-      const bottom = row.offsetTop + row.offsetHeight;
-      if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
-      else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+      if (list.current) revealChoice(list.current, cursor);
     },
     [popup, cursor, cell],
   );
@@ -197,6 +209,8 @@ export function ScValidationOverlay({
       }
       case "ArrowDown":
       case "ArrowUp": {
+        // SvImpLBox makes the old cursor visible first, even at the list ends.
+        revealChoice(event.currentTarget, cursor, "start");
         const index = Math.max(
           0,
           Math.min(cursor + (event.key === "ArrowDown" ? 1 : -1), popup.choices.length - 1),
@@ -213,11 +227,12 @@ export function ScValidationOverlay({
         if (!(row instanceof HTMLElement) || !row.offsetHeight) break;
         // SvImpLBox retains two visible rows between pages.
         const page = Math.max(1, Math.floor((box.clientHeight - 2) / row.offsetHeight) - 2);
-        const index = Math.max(
-          0,
-          Math.min(cursor + (event.key === "PageDown" ? page : -page), popup.choices.length - 1),
-        );
-        if (index !== cursor) setTravel({ popup, index });
+        const delta = event.key === "PageDown" ? page : -page;
+        const index = Math.max(0, Math.min(cursor + delta, popup.choices.length - 1));
+        if (index !== cursor) {
+          revealChoice(box, index, delta * row.offsetHeight);
+          setTravel({ popup, index });
+        }
         break;
       }
       case "Home":

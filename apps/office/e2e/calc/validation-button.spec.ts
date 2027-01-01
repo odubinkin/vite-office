@@ -110,10 +110,55 @@ for (const bottom of [false, true]) {
     expect(box.height).toBe(12 * row.height + 4);
     await page.keyboard.press("PageDown");
     await expect(rows.nth(10)).toHaveAttribute("aria-selected", "true", { timeout: 1500 });
+    const offset =
+      /** Reads the list independently of the worksheet. @returns Vertical position. */ () =>
+        list.evaluate(
+          /** Reads list offset. @param node - List. @returns Pixels. */ (node) => node.scrollTop,
+        );
+    if (bottom) {
+      await page.keyboard.press("PageDown");
+      await expect(rows.nth(20)).toHaveAttribute("aria-selected", "true");
+      expect(await offset()).toBe(10 * row.height);
+      await page.keyboard.press("PageUp");
+      await expect(rows.nth(10)).toHaveAttribute("aria-selected", "true");
+      expect(await offset()).toBe(10 * row.height);
+    } else {
+      await list.evaluate(
+        /** Scrolls away without moving the cursor. @param node - List. */ (node) => {
+          node.scrollTop = node.scrollHeight;
+        },
+      );
+      await page.keyboard.press("ArrowDown");
+      await expect(rows.nth(11)).toHaveAttribute("aria-selected", "true");
+      expect(await offset()).toBe(10 * row.height);
+      await page.keyboard.press("ArrowUp");
+    }
     await page.keyboard.press("PageUp");
+    await expect(rows.first()).toHaveAttribute("aria-selected", "true");
+    expect(await offset()).toBe(0);
+    await list.evaluate(
+      /** Hides the first choice without changing selection. @param node - List. */ (node) => {
+        node.scrollTop = node.scrollHeight;
+      },
+    );
+    await page.keyboard.press("ArrowUp");
+    expect(await offset()).toBe(0);
     await expect(rows.first()).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("End");
     await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("PageUp");
+    await page.keyboard.press("PageUp");
+    await expect(rows.nth(9)).toHaveAttribute("aria-selected", "true");
+    expect(await offset()).toBe(8 * row.height);
+    await page.keyboard.press("End");
+    await list.evaluate(
+      /** Hides the last choice using the scrollbar. @param node - List. */ (node) => {
+        node.scrollTop = 0;
+      },
+    );
+    await page.keyboard.press("Control+ArrowDown");
+    await expect(rows.last()).toBeInViewport({ ratio: 1, timeout: 1500 });
+    await expect(rows.last()).toHaveAttribute("aria-selected", "true");
     await expect(cell).toBeInViewport();
     expect(await cell.boundingBox()).toEqual(bounds);
     if (!bottom) {
