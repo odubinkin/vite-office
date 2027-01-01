@@ -1,10 +1,11 @@
 ---
 id: "202701010917-9KGMR0"
 title: "Respect nested row sizes when measuring enclosing Writer cells"
-status: "DOING"
+result_summary: "Include nested row constraints in Writer parent measurements"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "dae1d63360e0f2dae5656e765718aa4b5544c730"
   findings:
     - "Passed 39 focused Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "dae1d63360e0f2dae5656e765718aa4b5544c730"
+  message: "🐛 9KGMR0 code: Include nested row constraints in Writer parent measurements"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce incorrect outer sizing after resizing a nested row, align parent measurement with displayed minimum and fixed row heights, verify natural child sizing and history."
+  -
+    author: "CODER"
+    body: "Verified: Passed 39 focused Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 39 focused Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:21:52.502Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 39 focused Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:20:45.598Z"
+doc_updated_at: "2027-01-01T09:21:52.502Z"
 doc_updated_by: "CODER"
 description: "Keep each table's own content measurement independent of its row settings while including nested minimum and fixed heights in parent layout, keyboard steps and undo."
 sections:
