@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011120-4E4HG1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T11:28:48.880Z",
+  "verdict": "pass",
+  "summary": "Reconcile native Writer IME edits and preserve protected table selections",
+  "evaluated_sha": "b842236c89ba1218e0ab526860c2395231597879",
+  "blueprint_digest": "3fd350b99c7017d099822de98c6300bdd13740e9103399258a98dd9fe930566a",
+  "findings": [
+    "Passed 106 targeted Writer tests and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011120-4E4HG1/README.md",
+    "b842236c89ba1218e0ab526860c2395231597879"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
