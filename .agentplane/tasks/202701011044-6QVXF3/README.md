@@ -1,10 +1,11 @@
 ---
 id: "202701011044-6QVXF3"
 title: "Keep Calc on the current sheet when a hidden sheet name is entered"
-status: "DOING"
+result_summary: "Reject hidden Calc sheet names before tab fallback clears the selection"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "73feea775de4d0540e11eb8f0501165981a1da55"
   findings:
     - "Passed 20 targeted Calc tests and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "73feea775de4d0540e11eb8f0501165981a1da55"
+  message: "🐛 6QVXF3 code: Reject hidden Calc sheet names before tab fallback clears the selection"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce hidden sheet fallback via Name Box, compare native SID_CURRENTCELL, reject hidden sheet names before selecting a tab, verify error, selection and visible sheet travel and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 20 targeted Calc tests and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 20 targeted Calc tests and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:47:23.432Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 20 targeted Calc tests and 13 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:46:31.445Z"
+doc_updated_at: "2027-01-01T10:47:23.432Z"
 doc_updated_by: "CODER"
 description: "Match SID_CURRENTCELL hidden sheet diagnostics and preserve the active tab, range and navigation on direct sheet-name jumps."
 sections:
