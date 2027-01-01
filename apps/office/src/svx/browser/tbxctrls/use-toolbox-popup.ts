@@ -1,6 +1,9 @@
 /** @fileoverview Shared Writer/SVX actual popup lifecycle:lazy content,viewport placement,outside-pointer dismissal and native owner focus on Escape. */
 import { useToolbarHold } from "../../../framework/browser/presentation/use-toolbar-hold";
-import { activeToolbarEditor } from "../../../framework/browser/presentation/toolbar-focus";
+import {
+  activeToolbarEditor,
+  ownsToolbarItem,
+} from "../../../framework/browser/presentation/toolbar-focus";
 import {
   useCallback,
   useEffect,
@@ -21,14 +24,13 @@ interface ToolboxPopup {
 }
 /** Accepts unmodified vertical arrows and Space on a horizontal ToolBox. @param event - Toolbar key. @returns Whether the dropdown owns this event. */
 function consumeDropdownArrow(event: ReactKeyboardEvent<HTMLElement>): boolean {
-  if (
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== " ")
-  )
-    return false;
+  if (event.defaultPrevented || event.nativeEvent.isComposing) return false;
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== " ") return false;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    // Dialog and sidebar controls share this helper but are not docked ToolBox items.
+    const bar = event.currentTarget.closest<HTMLElement>('[role="toolbar"]');
+    if (event.key !== " " || !bar || !ownsToolbarItem(event.currentTarget, bar)) return false;
+  }
   event.preventDefault();
   event.stopPropagation();
   return true;
@@ -141,7 +143,7 @@ export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
   const ref = useRef<HTMLDetailsElement>(null),
     [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
-  /** Opens the dropdown of a horizontal ToolBox item via either unmodified vertical arrow. @param event - Toolbar key. @returns Nothing. */
+  /** Opens the dropdown of a horizontal ToolBox item via Space or an unmodified vertical arrow. @param event - Toolbar key. @returns Nothing. */
   function openOnArrow(event: ReactKeyboardEvent<HTMLElement>): void {
     const details = ref.current,
       summary = details?.querySelector("summary");

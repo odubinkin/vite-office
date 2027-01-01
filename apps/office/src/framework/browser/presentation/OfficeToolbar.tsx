@@ -44,10 +44,6 @@ export function OfficeToolbar({
     if (
       event.defaultPrevented ||
       event.nativeEvent.isComposing ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      (event.shiftKey && event.key !== "Tab") ||
       !(target instanceof HTMLElement) ||
       !bar.contains(target)
     )
@@ -56,6 +52,13 @@ export function OfficeToolbar({
     if (!item || !ownsToolbarItem(item, bar)) return;
     if (item.tagName === "INPUT" && event.key !== "Tab") return;
     if (item.matches("[aria-expanded=true]") || item.closest("details[open]")) return;
+    // ToolBox::KeyInput only requires unmodified arrows. Space opens a
+    // dropdown even with modifiers, and Home/End always travel to an endpoint.
+    if (
+      ![" ", "Home", "End"].includes(event.key) &&
+      (event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== "Tab"))
+    )
+      return;
     if (event.key === "Escape") {
       if (focusDocument) {
         event.preventDefault();

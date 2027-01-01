@@ -79,6 +79,19 @@ it("traverses only live toolbox items and respects editor and popup key ownershi
     expect(menu).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(command).toHaveBeenCalledOnce();
+    for (const modifier of ["shiftKey", "ctrlKey", "altKey", "metaKey"]) {
+      expect(fireEvent.keyDown(menu, { key: " ", [modifier]: true })).toBe(false);
+      fireEvent.keyDown(menu, { key: "ArrowUp", [modifier]: true });
+      fireEvent.keyDown(menu, { key: "End", [modifier]: true });
+      expect(last).toHaveFocus();
+      fireEvent.keyDown(last, { key: "Home", [modifier]: true });
+      expect(first).toHaveFocus();
+      expect(fireEvent.keyDown(first, { key: " ", [modifier]: true })).toBe(false);
+      expect(fireEvent.keyDown(input, { key: " ", [modifier]: true })).toBe(true);
+      expect(fireEvent.keyDown(inside, { key: " ", [modifier]: true })).toBe(true);
+      menu.focus();
+    }
+    expect(command).toHaveBeenCalledTimes(5);
     fireEvent.keyDown(menu, { key: "ArrowRight" });
     expect(input).toHaveFocus();
     fireEvent.keyDown(input, { key: "Home" });

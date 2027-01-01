@@ -32,6 +32,39 @@ async function expectOverflowImages(menu: Locator): Promise<void> {
 
 for (const suite of ["Writer", "Calc"]) {
   test(
+    suite + " modified toolbar keys distinguish dropdowns from ordinary commands",
+    /** Checks VCL endpoint, Space and arrow behavior on actual docked tools. @param fixtures - Browser fixtures. @param fixtures.page - Editor page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const bold = bar.getByRole("button", { name: "Bold", exact: true });
+      await expect(bold).toHaveAttribute("aria-pressed", "false");
+      await bold.press("Shift+Space");
+      await expect(bold).toHaveAttribute("aria-pressed", "false", { timeout: 1200 });
+      await expect(bold).toBeFocused();
+      const color = bar.getByRole("button", { name: "Font Color", exact: true });
+      const palette = bar.locator("[data-office-palette]");
+      await color.press("Shift+ArrowDown");
+      await expect(palette).toHaveCount(0);
+      await color.press("Shift+Space");
+      await expect(palette).toBeVisible({ timeout: 1800 });
+      await page.keyboard.press("Escape");
+      await expect(color).toBeFocused();
+      await page.setViewportSize({ width: 390, height: 820 });
+      const standard = page.getByRole("toolbar", { name: suite + " standard toolbar" });
+      const more = standard.getByRole("button", { name: "More Commands", exact: true });
+      const first = standard.locator("button:enabled").first();
+      await first.press("Shift+End");
+      await expect(more).toBeFocused({ timeout: 1500 });
+      await more.press("Control+Home");
+      await expect(first).toBeFocused({ timeout: 1500 });
+      await first.press("Control+End");
+      await expect(more).toBeFocused({ timeout: 1500 });
+    },
+  );
+
+  test(
     suite + " toolbar cycles, skips disabled commands and returns to the document",
     /** Tests actual clipped toolbars and embedded controls. @param fixtures - Browser fixture. @param fixtures.page - Document client. @returns Completion. */ async ({
       page,
