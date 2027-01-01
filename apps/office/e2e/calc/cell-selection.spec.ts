@@ -1647,3 +1647,61 @@ for (const vertical of [true, false]) {
     },
   );
 }
+
+for (const vertical of [true, false]) {
+  test(
+    "Calc frozen corner retains the scrolling pane after selecting a whole " +
+      (vertical ? "column" : "row"),
+    /** Checks both the moving end and the stationary panes after reversing a selection. @param fixtures - Browser. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const grid = page.getByRole("grid");
+      const corner = grid.getByRole("gridcell", { name: "A1", exact: true });
+      const start = grid.getByRole("gridcell", { name: "C3", exact: true });
+      await start.click();
+      await page
+        .getByRole("button", { name: "Freeze Panes", exact: true })
+        .click({ timeout: 3000 });
+      await page.keyboard.press("Control+ArrowUp");
+      await page.keyboard.press("Control+ArrowLeft");
+      await expect(corner).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+      await grid.evaluate(
+        /** Moves both scrolling panes away from the divider. @param node - Grid. */ (node) => {
+          node.scrollLeft = 820;
+          node.scrollTop = 360;
+        },
+      );
+      await expect(start).toHaveCount(0, { timeout: 2000 });
+      await expect(corner).toBeInViewport({ ratio: 1 });
+      const position = /** Reads the independent scroll tracks. @returns Grid offsets. */ () =>
+        grid.evaluate(
+          /** Reads both offsets. @param node - Grid. @returns Pixels. */ (node) => [
+            node.scrollLeft,
+            node.scrollTop,
+          ],
+        );
+      const before = await position();
+      const neighbor = grid.getByRole("gridcell", { name: vertical ? "A2" : "B1", exact: true });
+      await page.keyboard.press(vertical ? "Control+Shift+ArrowDown" : "Control+Shift+ArrowRight");
+      await expect(neighbor).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+      expect(await position()).toEqual(before);
+      await page.keyboard.press(vertical ? "Control+Shift+ArrowUp" : "Control+Shift+ArrowLeft");
+      await expect(neighbor).toHaveAttribute("aria-selected", "false", { timeout: 2000 });
+      await expect(corner).toHaveAttribute("aria-selected", "true");
+      expect(await position()).toEqual(before);
+
+      // Ordinary movement does switch panes and realigns only the moved axis.
+      await page.keyboard.press(vertical ? "Control+ArrowDown" : "Control+ArrowRight");
+      const limit = grid.getByRole("gridcell", {
+        name: vertical ? "A1048576" : "XFD1",
+        exact: true,
+      });
+      await expect(limit).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+      await expect(limit).toBeInViewport({ ratio: 1, timeout: 2000 });
+      await page.keyboard.press(vertical ? "Control+ArrowUp" : "Control+ArrowLeft");
+      await expect(corner).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+      expect(await position()).toEqual(vertical ? [before[0], 0] : [0, before[1]]);
+    },
+  );
+}

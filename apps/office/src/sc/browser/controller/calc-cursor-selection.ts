@@ -19,6 +19,7 @@ export function Navigate(
   const locked = applyLock ? view.GetLockedModifiers() : 0;
   const old: [number, number] = [this.viewData.GetCurX(), this.viewData.GetCurY()];
   let target: [number, number];
+  let preserve: [boolean, boolean] | undefined;
   let moved = true;
   let updateRefStart = false;
   if (extend === "endpoint") {
@@ -42,14 +43,12 @@ export function Navigate(
     this.SelectionChanged();
     target = GetBlockEnd.call(view);
 
-    const doc = this.viewData.GetDocument(),
-      viewport = this.viewport,
-      part = this.viewData.GetActivePart();
-    // ExpandBlock keeps the orthogonal pane origin for entire rows or columns.
-    if (view["nBlockStartX"] === 0 && target[0] === doc.MaxCol())
-      target[0] = (part & 1 ? undefined : viewport.splitColumns?.first) ?? viewport.firstColumn;
-    if (view["nBlockStartY"] === 0 && target[1] === doc.MaxRow())
-      target[1] = (part & 2 ? undefined : viewport.splitRows?.first) ?? viewport.firstRow;
+    // ExpandBlock retains the active pane origin on each fully selected axis.
+    const doc = this.viewData.GetDocument();
+    preserve = [
+      view["nBlockStartX"] === 0 && target[0] === doc.MaxCol(),
+      view["nBlockStartY"] === 0 && target[1] === doc.MaxRow(),
+    ];
   } else {
     const point = view.GetRelativeCursor(...old, columns, rows);
     // MoveCursorRel exits before AlignToCursor at the leading worksheet edge.
@@ -69,7 +68,7 @@ export function Navigate(
   // MoveCursorAbs aligns against the previous reference before SetCursorAtCell
   // records the destination. ExpandBlock and keep-selection bypass that step.
   const data = this.viewData;
-  const scrolled = this["gridViewport"].FollowCursor(data, old, target, mode);
+  const scrolled = this["gridViewport"].FollowCursor(data, old, target, mode, preserve);
   if (updateRefStart) data.SetRefStart(...target, data.CurrentTabForData());
   if (scrolled) this["PublishView"](true);
   return moved;

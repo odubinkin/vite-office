@@ -967,6 +967,25 @@ it("centers position box jumps only on axes outside the pane", /** Checks exact 
   session.Close();
 });
 
+it("keeps the frozen corner active for whole rows and columns", /** Checks ExpandBlock alignment before and after reversal. @returns Nothing. */ () => {
+  const { session, c, dispatch } = fixture(540, 342);
+  c.Select(2, 2);
+  dispatch.Execute(".uno:FreezePanes");
+  c.Select(0, 0);
+  c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  act(() => c.MeasureViewport(235, 157, 540, 342));
+  for (const key of ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"]) {
+    fireEvent.keyDown(grid, { key, ctrlKey: true, shiftKey: true });
+    expect(c.viewData.GetActivePart()).toBe(ScSplitPos.SC_SPLIT_TOPLEFT);
+    expect(c.viewport.scrollLeft).toBe(235);
+    expect(c.viewport.scrollTop).toBe(157);
+  }
+  cleanup();
+  session.Close();
+});
+
 it("realigns only when selection enters the frozen rows from the scrolling pane", /** Checks the outgoing pane independently of the selected endpoint. @returns Nothing. */ () => {
   const { session, c, dispatch } = fixture(540, 342);
   c.Select(2, 2);

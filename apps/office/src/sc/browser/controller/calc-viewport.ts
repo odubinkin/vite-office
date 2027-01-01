@@ -256,20 +256,22 @@ export class CalcViewport {
     return this.FollowCursor(view, [origin.Col(), origin.Row()], target, "jump");
   }
 
-  /** Aligns the viewport using the native cursor follow policy. @param mode - Command follow mode. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @returns Whether scroll or pane state changed. */
+  /** Aligns the viewport using the native cursor follow policy. @param mode - Command follow mode. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @param preserve - Keep the current pane and pixel offset on fully selected axes. @returns Whether scroll or pane state changed. */
   FollowCursor(
     view: ScViewData,
     old: readonly [number, number],
     target: readonly [number, number],
     mode: ScFollowMode,
+    preserve?: readonly [boolean, boolean],
   ): boolean {
     if (!this.client) return false;
     const { width, height, left, top } = this.client;
     const axes = this.Axes(view, width, height);
     const { table, frozenColumns, frozenRows } = axes;
     const part = view.GetActivePart();
-    const right = frozenColumns ? Number(target[0] > frozenColumns.last) : part & 1;
-    const bottom = frozenRows ? (target[1] > frozenRows.last ? 2 : 0) : part & 2;
+    const right =
+      frozenColumns && !preserve?.[0] ? Number(target[0] > frozenColumns.last) : part & 1;
+    const bottom = frozenRows && !preserve?.[1] ? (target[1] > frozenRows.last ? 2 : 0) : part & 2;
     const active = (right | bottom) as ScSplitPos;
     if (active !== part) view.SetActivePart(active);
     const size = this.GetCursorPaneSize(view);
@@ -286,6 +288,7 @@ export class CalcViewport {
       y = top,
       changed = active !== part;
     for (const axis of [0, 1] as const) {
+      if (preserve?.[axis]) continue;
       const horizontal = axis === 0;
       const freeze = horizontal ? frozenColumns : frozenRows;
       if (freeze && target[axis] <= freeze.last) {
