@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011431-2G8D9M",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:35:29.597Z",
+  "verdict": "pass",
+  "summary": "track Calc formula references within the captured header pane",
+  "evaluated_sha": "2ced9ea5d04c7e1a52a25a44fe741527857857fb",
+  "blueprint_digest": "b33d99dc49eca5553799f362b5007ec67bf0c64d26420965976e99623da9980a",
+  "findings": [
+    "Passed 41 focused Calc unit tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011431-2G8D9M/README.md",
+    "2ced9ea5d04c7e1a52a25a44fe741527857857fb"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
