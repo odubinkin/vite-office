@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011017-ZKRSR5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:19:39.376Z",
+  "verdict": "pass",
+  "summary": "Restore Calc list cursor visibility and scroll by the native page step",
+  "evaluated_sha": "70082aa828af7bd37614ad1056ac65b6d44be9a5",
+  "blueprint_digest": "7bb76128709a71fc579eb693993e0c44dc576488b583d0056f3dd87811a69d58",
+  "findings": [
+    "Passed 9 focused Chrome cases and 2 expanded long list checks, 10 Calc tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011017-ZKRSR5/README.md",
+    "70082aa828af7bd37614ad1056ac65b6d44be9a5"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
