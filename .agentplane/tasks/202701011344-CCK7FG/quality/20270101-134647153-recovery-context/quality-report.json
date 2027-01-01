@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011344-CCK7FG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:46:47.153Z",
+  "verdict": "pass",
+  "summary": "distinguish empty Writer formula targets from deleted text on undo",
+  "evaluated_sha": "2ae9524da0a4585bee34849ea1816306e80fc80e",
+  "blueprint_digest": "1b5cc1f21b2ee02d3cd3849692847187558cec01e882bb6de639ee9512efb606",
+  "findings": [
+    "Passed 14 targeted Writer units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011344-CCK7FG/README.md",
+    "2ae9524da0a4585bee34849ea1816306e80fc80e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
