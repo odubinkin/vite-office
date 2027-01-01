@@ -1,10 +1,11 @@
 ---
 id: "202701010927-F93T55"
 title: "Include fixed nested heading cells in Writer content measurement"
-status: "DOING"
+result_summary: "Measure fixed nested Writer heading content for keyboard resizing"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "50a0ebba6603a6fb5f7b6b156b69b6b5b3c419ec"
   findings:
     - "Passed 39 focused Writer tests and 5 Chrome nested table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "50a0ebba6603a6fb5f7b6b156b69b6b5b3c419ec"
+  message: "🐛 F93T55 code: Measure fixed nested Writer heading content for keyboard resizing"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce fixed nested heading shrink through content and match native row sizing for header and ordinary cells without affecting parent measurement."
+  -
+    author: "CODER"
+    body: "Verified: Passed 39 focused Writer tests and 5 Chrome nested table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 39 focused Writer tests and 5 Chrome nested table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:29:45.592Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 39 focused Writer tests and 5 Chrome nested table scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:28:52.755Z"
+doc_updated_at: "2027-01-01T09:29:45.593Z"
 doc_updated_by: "CODER"
 description: "Check that Alt+Up respects natural multi-paragraph content for fixed nested table headings and preserves undo history when blocked."
 sections:
