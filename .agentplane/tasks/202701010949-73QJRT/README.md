@@ -1,10 +1,11 @@
 ---
 id: "202701010949-73QJRT"
 title: "Invalidate Writer page cursor history on viewport resize"
-status: "DOING"
+result_summary: "Discard stale Writer page cursor positions after canvas resize"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6c5ceaf25e353aa11e89923edbd33e84a9d5cc4b"
   findings:
     - "Passed 24 focused Writer tests, 5 Chrome scenarios and 2 repeated resize checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6c5ceaf25e353aa11e89923edbd33e84a9d5cc4b"
+  message: "🐛 73QJRT code: Discard stale Writer page cursor positions after canvas resize"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce stale page reversal after resize, compare SwView reset behavior, align Writer cursor history and verify focused checks."
+  -
+    author: "CODER"
+    body: "Verified: Passed 24 focused Writer tests, 5 Chrome scenarios and 2 repeated resize checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 24 focused Writer tests, 5 Chrome scenarios and 2 repeated resize checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:53:32.337Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 24 focused Writer tests, 5 Chrome scenarios and 2 repeated resize checks, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:52:40.431Z"
+doc_updated_at: "2027-01-01T09:53:32.338Z"
 doc_updated_by: "CODER"
 description: "Compare SwView resize handling and prevent stale PageUp or PageDown restoration across Writer canvas size changes."
 sections:
