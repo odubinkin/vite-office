@@ -1,10 +1,11 @@
 ---
 id: "202701011214-3ZDCEJ"
 title: "Audit rendered Writer and Calc toolbar button icons"
-status: "DOING"
+result_summary: "Preserve toolbar paint colors in Writer and Calc overflow images"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cb0678cc7eaa19575783dac4207c6b359170e2e3"
   findings:
     - "Passed 7 shared color tests, 10 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "cb0678cc7eaa19575783dac4207c6b359170e2e3"
+  message: "🐛 3ZDCEJ code: Preserve toolbar paint colors in Writer and Calc overflow images"
 comments:
   -
     author: "CODER"
     body: "Start: Inspect visible and overflow toolbar command images across browser widths."
+  -
+    author: "CODER"
+    body: "Verified: Passed 7 shared color tests, 10 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 7 shared color tests, 10 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:19:10.966Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 7 shared color tests, 10 Chrome toolbar scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:18:03.597Z"
+doc_updated_at: "2027-01-01T12:19:10.967Z"
 doc_updated_by: "CODER"
 description: "Check visible controls and contextual toolbar states in Chrome against pinned toolbar labels and icon resources, fixing any verified fallback or rendering gaps."
 sections:
