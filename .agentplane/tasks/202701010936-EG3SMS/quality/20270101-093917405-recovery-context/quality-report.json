@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010936-EG3SMS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:39:17.405Z",
+  "verdict": "pass",
+  "summary": "Match Calc validation prefixes across case and character widths",
+  "evaluated_sha": "f2dd6f8b119b81d126c8a7ff69a4ecc40a6bde06",
+  "blueprint_digest": "d51c058cc4b0f0052a68819ae2cc72947b27f7d34e849996d7722f3e72855925",
+  "findings": [
+    "Passed 6 focused Calc tests, 7 shared comparison tests and 7 Chrome list cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010936-EG3SMS/README.md",
+    "f2dd6f8b119b81d126c8a7ff69a4ecc40a6bde06"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
