@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011249-AYFD1J",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:53:11.994Z",
+  "verdict": "pass",
+  "summary": "match Calc hyperlink press modifiers and release hit testing",
+  "evaluated_sha": "aa96606aea3c3a9328c0f245bf0a060cd8cc769b",
+  "blueprint_digest": "8e2c8b6597fedf13501347a1b3bf5428ffc3e906b413524c5d0bf375ae44a587",
+  "findings": [
+    "Passed 20 focused Vitest cases, 9 Chrome cases, scoped TypeScript, ESLint, Prettier, git diff and Office build."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011249-AYFD1J/README.md",
+    "aa96606aea3c3a9328c0f245bf0a060cd8cc769b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
