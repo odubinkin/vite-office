@@ -1,10 +1,11 @@
 ---
 id: "202701011204-FF5PSP"
 title: "Check Calc grid and input line keyboard ownership at IME boundaries"
-status: "DOING"
+result_summary: "Keep Calc grid and input shortcuts out of IME key processing"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "114b46cd4b2e46213ccf2db0c716577b16bcd10d"
   findings:
     - "Passed 10 Calc workbench tests, 12 targeted Chrome IME scenarios across Calc and Writer, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "114b46cd4b2e46213ccf2db0c716577b16bcd10d"
+  message: "🐛 FF5PSP code: Keep Calc grid and input shortcuts out of IME key processing"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Calc keyboard dispatch across IME boundaries with existing native input routing."
+  -
+    author: "CODER"
+    body: "Verified: Passed 10 Calc workbench tests, 12 targeted Chrome IME scenarios across Calc and Writer, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 10 Calc workbench tests, 12 targeted Chrome IME scenarios across Calc and Writer, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:08:18.591Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 10 Calc workbench tests, 12 targeted Chrome IME scenarios across Calc and Writer, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:07:07.543Z"
+doc_updated_at: "2027-01-01T12:08:18.592Z"
 doc_updated_by: "CODER"
 description: "Verify existing Calc cursor, selection and input commands against native input method routing. Fix reproducible key handling discrepancies and cover with targeted checks."
 sections:
