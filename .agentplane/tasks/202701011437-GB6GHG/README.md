@@ -1,10 +1,11 @@
 ---
 id: "202701011437-GB6GHG"
 title: "Audit Writer vertical travel through multiline table cells"
-status: "DOING"
+result_summary: "respect trailing wrap spaces in Writer vertical cursor travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "e39f9c8116a78aafe0dd8389eb0d5373268d2802"
   findings:
     - "Passed 35 focused Writer unit tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "e39f9c8116a78aafe0dd8389eb0d5373268d2802"
+  message: "🐛 GB6GHG code: respect trailing wrap spaces in Writer vertical cursor travel"
 comments:
   -
     author: "CODER"
     body: "Start: Trace vertical movement in existing table cells. Reproduce differences, correct cursor behavior and verify navigation and scroll retention with targeted tests."
+  -
+    author: "CODER"
+    body: "Verified: Passed 35 focused Writer unit tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 35 focused Writer unit tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:42:35.723Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 35 focused Writer unit tests and 11 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:41:31.963Z"
+doc_updated_at: "2027-01-01T14:42:35.724Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer table arrow navigation, caret geometry and viewport retention with pinned native behavior. Fix confirmed discrepancies without extending the UI."
 sections:
