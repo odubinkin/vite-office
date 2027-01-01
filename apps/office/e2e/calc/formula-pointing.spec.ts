@@ -49,7 +49,9 @@ for (const width of [1280, 390])
       "true",
     );
     await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
-    await grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ }).click({ modifiers: ["Control"] });
+    await grid
+      .getByRole("gridcell", { name: /^C3(?:\s|$)/ })
+      .click({ modifiers: ["ControlOrMeta"] });
     await expect(grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ })).toHaveAttribute(
       "aria-selected",
       "false",
@@ -476,3 +478,32 @@ test("Calc points relative to the editing cell in Excel R1C1 syntax", /** Checks
   await expect(input).toBeFocused();
   await page.keyboard.press("Escape");
 });
+
+for (const mode of ["Extending selection", "Adding selection"] as const) {
+  test(`Calc formula headers use the pressed modifiers in ${mode} mode`, /** Checks ScHeaderControl reference input before selection engine locks. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const status = page.getByRole("button", { name: "Selection mode", exact: true });
+    await grid.getByRole("gridcell", { name: "F6", exact: true }).click();
+    await status.click();
+    await page.getByRole("menuitemradio", { name: mode }).click();
+    await page.keyboard.press("=");
+    const editor = page.getByRole("textbox", { name: "Edit cell F6" });
+    const header =
+      /** Finds a whole-axis reference target. @param name - Header label. @returns Target. */ (
+        name: string,
+      ) => grid.getByRole("button", { name, exact: true });
+    await header("Column B").click();
+    await expect(editor).toHaveValue("=B1:B1048576", { timeout: 1500 });
+    await header("Row 3").click();
+    await expect.soft(editor).toHaveValue("=A3:XFD3", { timeout: 1500 });
+    await header("Row 5").click({ modifiers: ["Shift"] });
+    await expect.soft(editor).toHaveValue("=A3:XFD5", { timeout: 1500 });
+    await header("Column D").click({ modifiers: ["ControlOrMeta"] });
+    await expect.soft(editor).toHaveValue("=A3:XFD5;D1:D1048576", { timeout: 1500 });
+    await page.keyboard.press("Escape");
+    await expect(status).toHaveAttribute("title", new RegExp(mode));
+  });
+}

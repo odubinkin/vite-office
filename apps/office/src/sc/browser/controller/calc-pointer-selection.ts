@@ -1,6 +1,7 @@
 /** @fileoverview Browser pointer admission over actual native cell/header function sets and reference input;only transient gesture identity lives here. */
 import { KEY_MOD1, KEY_SHIFT } from "../../../vcl/keycodes";
 import type { CalcViewController } from "./calc-view-controller";
+import { ScRefType } from "../../source/ui/inc/viewdata";
 import { ScAddress, ScRange } from "../../inc/address";
 /** Actual browser pointer surface identity. */
 export type CalcPointerKind = "cell" | "column" | "row";
@@ -32,8 +33,23 @@ export function StartPointer(
 ): boolean {
   const view = this["viewShell"],
     data = this.viewData,
-    doc = data.GetDocument(),
     marks = data.GetMarkData();
+  const formula = this.inputHandler.IsFormulaMode();
+  // ScHeaderControl handles formula references before SelMouseButtonDown
+  // applies locked selection modifiers. Only the physical keys participate.
+  if (formula && kind !== "cell") {
+    data.ResetOldCursor();
+    if (!extend) view.DoneRefMode(append);
+    view.InitRefMode(
+      kind === "row" ? 0 : position.Col(),
+      kind === "column" ? 0 : position.Row(),
+      position.Tab(),
+      ScRefType.SC_REFTYPE_REF,
+    );
+    this["pointerKind"] = kind;
+    this.MovePointer(position);
+    return true;
+  }
   const physicalShift = extend;
   const effective = view.GetSelectionMouseModifiers(
     (extend ? KEY_SHIFT : 0) | (append ? KEY_MOD1 : 0),
@@ -41,24 +57,10 @@ export function StartPointer(
   );
   extend = Boolean(effective & KEY_SHIFT);
   append = Boolean(effective & KEY_MOD1);
-  if (this.inputHandler.IsFormulaMode()) {
-    if (kind === "cell" && !view.CanSelectCell(position.Col(), position.Row(), position.Tab()))
-      return false;
+  if (formula) {
+    if (!view.CanSelectCell(position.Col(), position.Row(), position.Tab())) return false;
     data.ResetOldCursor();
-    const first = new ScAddress(
-      kind === "row" ? 0 : position.Col(),
-      kind === "column" ? 0 : position.Row(),
-      position.Tab(),
-    );
-    this.PointReference(first, extend, append);
-    if (kind !== "cell")
-      this.DragReference(
-        new ScAddress(
-          kind === "row" ? doc.MaxCol() : position.Col(),
-          kind === "column" ? doc.MaxRow() : position.Row(),
-          position.Tab(),
-        ),
-      );
+    this.PointReference(position, extend, append);
   } else {
     if (!this.Commit()) return false;
     if (kind === "cell" && !view.CanSelectCell(position.Col(), position.Row(), position.Tab()))
