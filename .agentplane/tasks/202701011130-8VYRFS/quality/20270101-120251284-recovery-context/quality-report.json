@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011130-8VYRFS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:02:51.284Z",
+  "verdict": "pass",
+  "summary": "Leave IME process keys to the input method before Writer keyboard travel",
+  "evaluated_sha": "41b2fdc0b40a961d1f7064e646c9d1de40cff3cf",
+  "blueprint_digest": "5be30aa5683e8b9e56f2e6bb05ad873e7b80a6b01e3ee9550bf886e9c8905902",
+  "findings": [
+    "Passed 106 targeted Writer tests and 14 Chrome scenarios on rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011130-8VYRFS/README.md",
+    "41b2fdc0b40a961d1f7064e646c9d1de40cff3cf"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
