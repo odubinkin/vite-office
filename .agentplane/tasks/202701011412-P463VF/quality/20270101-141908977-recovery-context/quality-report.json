@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011412-P463VF",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:19:08.977Z",
+  "verdict": "pass",
+  "summary": "preserve Calc header menu scroll and restore grid travel",
+  "evaluated_sha": "c6b7168ecef78b761480033baeccdb0bd3b22148",
+  "blueprint_digest": "14236137237738cfd55e897819e00a9424f50bb420ceaef30e879b50e97a68e8",
+  "findings": [
+    "Passed 48 targeted Calc units and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011412-P463VF/README.md",
+    "c6b7168ecef78b761480033baeccdb0bd3b22148"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
