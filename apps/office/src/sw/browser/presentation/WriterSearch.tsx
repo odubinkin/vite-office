@@ -1,5 +1,6 @@
 /** @fileoverview Browser Find toolbar and modeless Find and Replace dialog. */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useDialogButtonKeys } from "../../../vcl/browser/dialog-controls";
 import { Info } from "lucide-react";
 import { glyph } from "../../../framework/browser/presentation/colibre-icon";
 import closeImage from "../../../icon-themes/colibre_svg/cmd/sc_closepreview.svg";
@@ -282,6 +283,16 @@ export function WriterSearch({
     close();
   }
 
+  const { handlers, heldCancel, heldButtonValue } = useDialogButtonKeys(closeSearch);
+  /** Keep entry accelerators, native lists, disclosures and modeless Tab travel independent of VCL response keys. @param event - Search dialog key. @returns Whether the focused control uses press and release. */
+  function responseKey(event: KeyboardEvent<HTMLFormElement>): boolean {
+    return (
+      (event.key === "Enter" || event.key === " " || event.key === "Escape") &&
+      event.target instanceof Element &&
+      event.target.matches('button, input[type="checkbox"]')
+    );
+  }
+
   /** Executes one search operation with the active surface's options. @param command - Operation. @param backward - Direction. @param activateEntry - Whether the toolbar entry initiated the operation. @returns Nothing. */
   function execute(command: SvxSearchCmd, backward = false, activateEntry = false): void {
     if (!dialog && command !== SvxSearchCmd.FIND_ALL) {
@@ -493,7 +504,7 @@ export function WriterSearch({
   const next = (
     <button
       type="button"
-      className={dialog ? buttonStyle : iconStyle}
+      className={dialog ? buttonStyle + (heldCancel === false ? " brightness-90" : "") : iconStyle}
       title={dialog ? undefined : nextLabel}
       aria-label={dialog ? undefined : nextLabel}
       disabled={cannotSearch || !hasOption(SearchOptionFlags.SEARCH)}
@@ -583,12 +594,36 @@ export function WriterSearch({
 
   return (
     <>
-      <section
+      <form
+        onSubmit={
+          /** Enter on an option invokes the enabled default Find Next action. @param event - Dialog submission. @returns Nothing. */ (
+            event,
+          ) => {
+            event.preventDefault();
+            if (!cannotSearch && hasOption(SearchOptionFlags.SEARCH)) execute(SvxSearchCmd.FIND);
+          }
+        }
+        onKeyDownCapture={
+          /** Arms only the focused response or checkbox. @param event - Dialog key. @returns Nothing. */ (
+            event,
+          ) => {
+            if (responseKey(event)) handlers.onKeyDownCapture(event);
+          }
+        }
+        onKeyUpCapture={
+          /** Activates a matching key release. @param event - Dialog key. @returns Nothing. */ (
+            event,
+          ) => {
+            if (responseKey(event)) handlers.onKeyUpCapture(event);
+          }
+        }
+        onBlur={handlers.onBlur}
         aria-label={dialogLabel}
         role="dialog"
         data-writer-search-dialog=""
+        data-held={heldButtonValue !== undefined || undefined}
         inert={japaneseOptionsOpen || similarityOptionsOpen || formatDialog !== undefined}
-        className="office-dialog-panel fixed bottom-4 right-4 !top-auto z-[55] w-[32rem] [@media(min-height:33rem)]:bottom-8"
+        className="office-dialog-panel data-[held=true]:[&_button:focus]:brightness-90 fixed bottom-4 right-4 !top-auto z-[55] w-[32rem] [@media(min-height:33rem)]:bottom-8"
         onKeyDown={onKeyDown}
       >
         <h2 className="office-dialog-header border-b border-slate-200 px-6 py-4 text-xl font-bold text-slate-950">
@@ -927,11 +962,15 @@ export function WriterSearch({
           </details>
         </div>
         <footer className="office-dialog-actions">
-          <button type="button" onClick={closeSearch}>
+          <button
+            type="button"
+            className={heldCancel && heldButtonValue === undefined ? "brightness-90" : undefined}
+            onClick={closeSearch}
+          >
             {closeLabel}
           </button>
         </footer>
-      </section>
+      </form>
       {formatDialog === "attributes" && attributeRanges !== undefined && (
         <WriterSearchAttributesDialog
           ranges={attributeRanges}

@@ -1023,3 +1023,46 @@ it("restarts at the table boundary after Find All ends at a cell edge", /** Chec
     session.Close();
   }
 });
+
+it("releases the Writer search default and focused commands only once and disarms them on blur", /** Checks held keys, disabled default and cancellation without editing the document. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell();
+  shell.Insert("cat cat");
+  const exec = vi.spyOn(session.view.GetSearch(), "ExecSearch");
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  fireEvent.keyDown(window, { key: "h", ctrlKey: true });
+  const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
+  const option = dialog.getByRole("checkbox", { name: "Match case" });
+  const previous = dialog.getByRole("button", { name: "Find Previous" });
+  const enter = { key: "Enter" };
+  fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "" } });
+  expect(dialog.getByRole("button", { name: "Find Next" })).toBeDisabled();
+  fireEvent.keyDown(option, enter);
+  fireEvent.keyUp(option, enter);
+  expect(exec).not.toHaveBeenCalled();
+  fireEvent.change(dialog.getByLabelText("Find"), { target: { value: "cat" } });
+  option.focus();
+  fireEvent.keyDown(option, enter);
+  fireEvent.keyDown(option, { ...enter, repeat: true });
+  expect(exec).not.toHaveBeenCalled();
+  fireEvent.keyUp(option, enter);
+  expect(exec).toHaveBeenCalledTimes(1);
+  expect(exec).toHaveBeenLastCalledWith(expect.anything(), SvxSearchCmd.FIND, false);
+  expect(option).toHaveFocus();
+  fireEvent.keyDown(option, enter);
+  fireEvent.keyDown(option, { key: "Escape" });
+  fireEvent.keyUp(option, { key: "Escape" });
+  fireEvent.keyUp(option, enter);
+  expect(exec).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(option, enter);
+  act(() => previous.focus());
+  fireEvent.keyUp(previous, enter);
+  expect(exec).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(previous, enter);
+  expect(exec).toHaveBeenCalledTimes(1);
+  fireEvent.keyUp(previous, enter);
+  expect(exec).toHaveBeenLastCalledWith(expect.anything(), SvxSearchCmd.FIND, true);
+  expect(exec).toHaveBeenCalledTimes(2);
+  workbench.unmount();
+  session.view.Close();
+});

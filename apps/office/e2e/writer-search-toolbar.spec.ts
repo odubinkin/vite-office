@@ -367,3 +367,45 @@ for (const covered of [true, false]) {
     expect(await page.evaluate(() => getSelection()?.toString())).toBe("needle");
   });
 }
+
+test("Writer search keyboard responses keep an unconfirmed replacement out of the document", /** Checks default search from a checkbox and key cancellation on buttons. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { body, visible } = await distantMatches(page);
+  await expect.poll(() => visible("needle last")).toBe(true);
+  await page.keyboard.press("Control+h");
+  const dialog = page.getByRole("dialog", { name: "Find and Replace" });
+  await dialog.getByLabel("Find", { exact: true }).fill("needle");
+  await dialog.getByLabel("Replace with", { exact: true }).fill("changed");
+  const option = dialog.getByRole("checkbox", { name: "Match case" });
+  await option.focus();
+  await page.keyboard.down("Enter");
+  await expect(option).toBeFocused();
+  expect(await visible("needle last")).toBe(true);
+  await page.keyboard.up("Enter");
+  await expect.poll(() => visible("needle first"), { timeout: 2500 }).toBe(true);
+  await expect(option).toBeFocused();
+  const replace = dialog.getByRole("button", { name: "Replace", exact: true });
+  await replace.focus();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await expect(body).not.toContainText("changed");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(replace).toBeFocused();
+  await expect(body).not.toContainText("changed");
+  await replace.press("Enter");
+  await expect(body).toContainText("changed first");
+  await expect(body).toContainText("needle last");
+  await expect.poll(() => visible("needle last")).toBe(true);
+  await option.focus();
+  await page.keyboard.down("Space");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(option).not.toBeChecked();
+  await expect(option).toBeFocused();
+  await option.press("Space");
+  await expect(option).toBeChecked();
+  await option.press("Escape");
+  await expect(body).toBeFocused();
+});
