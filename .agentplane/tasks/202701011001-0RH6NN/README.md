@@ -1,10 +1,11 @@
 ---
 id: "202701011001-0RH6NN"
 title: "Synchronize Writer screen travel across rapid page keys"
-status: "DOING"
+result_summary: "Reveal Writer text page movements before the next page key"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d8c4fdd12f8945760250d03b81f47c1270067b19"
   findings:
     - "Passed 12 table and 6 viewport Chrome scenarios, 6 repeated rapid key runs, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d8c4fdd12f8945760250d03b81f47c1270067b19"
+  message: "🐛 0RH6NN code: Reveal Writer text page movements before the next page key"
 comments:
   -
     author: "CODER"
     body: "Start: Check rapid page keys against native cursor updates, reproduce with deterministic browser events, fix stale viewport reads and verify insertion targets."
+  -
+    author: "CODER"
+    body: "Verified: Passed 12 table and 6 viewport Chrome scenarios, 6 repeated rapid key runs, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 12 table and 6 viewport Chrome scenarios, 6 repeated rapid key runs, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:07:41.419Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 12 table and 6 viewport Chrome scenarios, 6 repeated rapid key runs, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:06:34.568Z"
+doc_updated_at: "2027-01-01T10:07:41.420Z"
 doc_updated_by: "CODER"
 description: "Investigate reversal before a paint in ordinary text and vertical cells, align cursor movement and scrolling with SwWrtShell and verify real insertion locations."
 sections:
