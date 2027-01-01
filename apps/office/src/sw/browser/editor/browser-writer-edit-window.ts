@@ -46,6 +46,12 @@ import {
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { KEY_SHIFT, KEY_MOD1, KEY_MOD2, KEY_MOD3 } from "../../../vcl/keycodes";
 
+/** Checks for an IME-owned key, including composition boundaries. @param event - Native key. @returns Whether to defer to the input method. */
+function isInputMethodKey(event: KeyboardEvent): boolean {
+  // VK_PROCESSKEY can precede compositionstart or follow compositionend.
+  return event.isComposing || event.key === "Process" || event.keyCode === 229;
+}
+
 /** Mounted paragraph lookup retained by the browser edit window. */
 export type BrowserWriterParagraphResolver = (
   paragraphId: string,
@@ -174,8 +180,7 @@ export class BrowserWriterEditWindow {
       /** Lets the next user gesture choose a new caret. @param event - Native gesture. @returns Nothing. */ (
         event: Event,
       ): void => {
-        if (event instanceof KeyboardEvent && (event.isComposing || event.key === "Process"))
-          return;
+        if (event instanceof KeyboardEvent && isInputMethodKey(event)) return;
         this.rejectedSelection = undefined;
       };
     root.addEventListener("pointerdown", releaseRejectedSelection, true);
@@ -410,6 +415,7 @@ export class BrowserWriterEditWindow {
     /** Translates selection, deletion and table traversal keys to the platform-neutral edit-window owner. @param event - React keyboard event. @returns Nothing. */ (
       event: React.KeyboardEvent<HTMLElement>,
     ): void => {
+      if (isInputMethodKey(event.nativeEvent)) return;
       if (this.editWindow.IsKeyInputLocked()) {
         event.preventDefault();
         return;
@@ -417,13 +423,7 @@ export class BrowserWriterEditWindow {
       // VCL dispatches bare modifiers as ModKeyChange, outside SwEditWin::KeyInput.
       // Keep the inline coordinate, page stack and pending list edit until a command.
       if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(event.key)) return;
-      if (
-        event.key !== "Backspace" ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.metaKey ||
-        event.nativeEvent.isComposing
-      )
+      if (event.key !== "Backspace" || event.ctrlKey || event.altKey || event.metaKey)
         this.editWindow.ResetNumDown();
       const shell = this.editWindow.GetView().GetWrtShell();
       if (shell.GetSelectedFlyFrame()) {
@@ -443,7 +443,6 @@ export class BrowserWriterEditWindow {
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&
         !event.shiftKey &&
-        !event.nativeEvent.isComposing &&
         ["b", "i", "u"].includes(event.key.toLowerCase()) &&
         shell.HasReadonlySel()
       ) {
@@ -456,8 +455,7 @@ export class BrowserWriterEditWindow {
         !event.ctrlKey &&
         !event.metaKey &&
         !event.altKey &&
-        !event.defaultPrevented &&
-        !event.nativeEvent.isComposing
+        !event.defaultPrevented
       ) {
         const selection = this.selectionMapper.Read();
         if (selection) {
@@ -502,7 +500,6 @@ export class BrowserWriterEditWindow {
       if (
         event.key === "Escape" &&
         !event.defaultPrevented &&
-        !event.nativeEvent.isComposing &&
         !event.ctrlKey &&
         !event.metaKey &&
         !event.shiftKey &&
@@ -522,8 +519,7 @@ export class BrowserWriterEditWindow {
         (event.ctrlKey || event.metaKey) &&
         !event.shiftKey &&
         !event.altKey &&
-        !event.defaultPrevented &&
-        !event.nativeEvent.isComposing
+        !event.defaultPrevented
       ) {
         event.preventDefault();
         if (
@@ -534,8 +530,7 @@ export class BrowserWriterEditWindow {
           this.editWindow.DeleteWord(event.key === "Delete");
         return;
       }
-      const arrow =
-        event.key.startsWith("Arrow") && !event.defaultPrevented && !event.nativeEvent.isComposing;
+      const arrow = event.key.startsWith("Arrow") && !event.defaultPrevented;
       const arrowSelection = arrow ? this.selectionMapper.Read() : undefined;
       const arrowPoint = arrowSelection?.point;
       const arrowSource =
@@ -702,8 +697,7 @@ export class BrowserWriterEditWindow {
       } else if (
         (documentArrow || event.key === "Home" || event.key === "End") &&
         (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        !event.nativeEvent.isComposing
+        !event.altKey
       ) {
         if (this.SynchronizeSelection()) {
           this.editWindow.MoveSectionBoundary(
@@ -717,8 +711,7 @@ export class BrowserWriterEditWindow {
         (event.key === "Home" || event.key === "End") &&
         !event.ctrlKey &&
         !event.metaKey &&
-        !event.altKey &&
-        !event.nativeEvent.isComposing
+        !event.altKey
       ) {
         const selection = this.selectionMapper.Read(),
           point = selection?.point,
@@ -768,14 +761,13 @@ export class BrowserWriterEditWindow {
         !event.ctrlKey &&
         !event.metaKey &&
         !event.shiftKey &&
-        !event.defaultPrevented &&
-        !event.nativeEvent.isComposing
+        !event.defaultPrevented
       ) {
         if (this.SynchronizeSelection() && this.editWindow.InsertListContinuation()) {
           event.preventDefault();
           this.RevealTravel();
         }
-      } else if (event.key === "Tab" && !event.metaKey && !event.nativeEvent.isComposing) {
+      } else if (event.key === "Tab" && !event.metaKey) {
         if (event.ctrlKey || event.altKey) {
           if (event.shiftKey || (event.ctrlKey && event.altKey)) return;
           const selection = this.selectionMapper.Read();
@@ -790,13 +782,7 @@ export class BrowserWriterEditWindow {
           this.RevealTravel();
           event.preventDefault();
         }
-      } else if (
-        event.key === "Backspace" &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey &&
-        !event.nativeEvent.isComposing
-      ) {
+      } else if (event.key === "Backspace" && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         if (this.SynchronizeSelection()) this.editWindow.DeleteLeft(event.shiftKey);
       }
@@ -1011,7 +997,7 @@ export class BrowserWriterEditWindow {
       event.ctrlKey ||
       event.metaKey ||
       event.altKey ||
-      event.nativeEvent.isComposing ||
+      isInputMethodKey(event.nativeEvent) ||
       !((event.key === "ContextMenu" && !event.shiftKey) || (event.key === "F10" && event.shiftKey))
     )
       return false;

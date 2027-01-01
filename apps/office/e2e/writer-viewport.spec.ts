@@ -447,6 +447,13 @@ test("Writer screen travel follows the native page step and returns to the saved
   expect(after.collapsed).toBe(false);
   expect(after.start).toBe(before.start);
   expect(Math.abs(after.y - before.y - before.height * 0.85)).toBeLessThan(before.line);
+  await body.evaluate(
+    /** Routes an IME-owned key without losing the return position. @param host - Editor. @returns Nothing. */ (
+      host,
+    ) => {
+      host.dispatchEvent(new KeyboardEvent("keydown", { key: "Process", bubbles: true }));
+    },
+  );
   await page.keyboard.press("Shift+PageUp");
   await expect.poll(async () => (await read()).y).toBe(before.y);
   expect((await read()).collapsed).toBe(true);
@@ -2100,3 +2107,54 @@ for (const mode of ["editable", "protected", "row", "empty", "selection"] as con
     }
   });
 }
+
+test("Writer leaves IME keys to the candidate window and resumes table travel after commit", /** Simulates IME key boundaries around a Chrome composition. @returns Completion. */ async ({
+  page,
+}) => {
+  await laterTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.press("End");
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("Input.imeSetComposition", { text: "ほん", selectionStart: 2, selectionEnd: 2 });
+    await expect(first).toHaveText("Anchorほん");
+    const allowed = await first.evaluate(
+      /** Sends candidate keys including the boundary where isComposing is false. @param element - Active paragraph. @returns Browser handling flags. */ (
+        element,
+      ) =>
+        ["ArrowLeft", "ArrowRight", "Backspace", "Tab", "ArrowDown"].map(
+          /** Dispatches a process key. @param key - Reported key. @returns Whether uncanceled. */ (
+            key,
+          ) =>
+            element.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key,
+                keyCode: key === "ArrowDown" ? 40 : 229,
+                isComposing: key === "ArrowDown",
+                bubbles: true,
+                cancelable: true,
+              }),
+            ),
+        ),
+    );
+    expect(allowed).toEqual([true, true, true, true, true]);
+    await expect(first).toHaveText("Anchorほん");
+    await cdp.send("Input.insertText", { text: "本" });
+    await expect(first).toHaveText("Anchor本");
+    await page.keyboard.press("Shift+ArrowLeft");
+    expect(
+      await page.evaluate(
+        /** Reads selected text. @returns Selected string. */ () => getSelection()?.toString(),
+      ),
+    ).toBe("本");
+    await page.keyboard.insertText("X");
+    await expect(first).toHaveText("AnchorX");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.insertText("Y");
+    await expect(page.getByLabel("Row 1 column 2 paragraph 1", { exact: true })).toHaveText("Y");
+    expect(await page.pageErrors()).toEqual([]);
+  } finally {
+    await cdp.detach();
+  }
+});
