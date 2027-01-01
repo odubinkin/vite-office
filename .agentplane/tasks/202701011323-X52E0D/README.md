@@ -1,10 +1,11 @@
 ---
 id: "202701011323-X52E0D"
 title: "Audit Writer formula range replacement and selection"
-status: "DOING"
+result_summary: "preserve Writer formula selection and restore focus after range drags"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "41f7f2bfccdd09f0c46a9f2040deb8138d71cb82"
   findings:
     - "Passed 44 targeted Writer unit and 18 Chrome tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "41f7f2bfccdd09f0c46a9f2040deb8138d71cb82"
+  message: "🐛 X52E0D code: preserve Writer formula selection and restore focus after range drags"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce insertion and selection differences with real cell picks, fix range replacement, verify drag and keyboard acceptance."
+  -
+    author: "CODER"
+    body: "Verified: Passed 44 targeted Writer unit and 18 Chrome tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 44 targeted Writer unit and 18 Chrome tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:29:02.117Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 44 targeted Writer unit and 18 Chrome tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:28:08.890Z"
+doc_updated_at: "2027-01-01T13:29:02.120Z"
 doc_updated_by: "CODER"
 description: "Compare existing formula entry range replacement, cursor position and table range selection with pinned Writer. Correct demonstrated differences and verify targeted regressions."
 sections:
