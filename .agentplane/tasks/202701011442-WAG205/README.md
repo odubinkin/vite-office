@@ -1,10 +1,11 @@
 ---
 id: "202701011442-WAG205"
 title: "Audit Writer caret travel at inline field boundaries in table cells"
-status: "DOING"
+result_summary: "retain Writer caret geometry around inline fields across table rows"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "908d0d1ccb3d7dbb8905daf331abcb3918e928c4"
   findings:
     - "Passed 46 focused Writer unit tests and 12 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "908d0d1ccb3d7dbb8905daf331abcb3918e928c4"
+  message: "🐛 WAG205 code: retain Writer caret geometry around inline fields across table rows"
 comments:
   -
     author: "CODER"
     body: "Start: Compare model markers with painted field caret coordinates, reproduce field travel errors in mounted Writer, fix and verify both scrolled and visible positions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 46 focused Writer unit tests and 12 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 46 focused Writer unit tests and 12 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:51:31.631Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 46 focused Writer unit tests and 12 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:47:53.665Z"
+doc_updated_at: "2027-01-01T14:51:31.634Z"
 doc_updated_by: "CODER"
 description: "Check existing vertical cursor behavior around rendered fields in Writer tables inside and outside the viewport against pinned upstream, fixing demonstrated differences."
 sections:
