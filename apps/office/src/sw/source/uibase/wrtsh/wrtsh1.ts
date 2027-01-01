@@ -76,7 +76,8 @@ import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflv
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { setPageDescriptor } from "./wrtsh1-page";
 import { SwUndoTableNumFormat } from "../../core/undo/untbl.numformat";
-import { SwUndoJoinParagraphs } from "../../core/undo/undel";
+import { SwUndoRecordedDelete } from "../../core/undo/unredln-delete";
+import { SwUndoDelete, SwUndoJoinParagraphs } from "../../core/undo/undel";
 import { SwUndoAttrTable } from "../../core/undo/untbl";
 import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwUndoNumOrNoNum } from "../../core/undo/unnum";
@@ -93,6 +94,9 @@ import { MoveShellMargin } from "./move";
 export type { WriterParagraphIndentValue } from "./wrtsh-editing";
 /** Finds commands that end with SCROLLWIN even when the caret and text stay fixed. Table border drags keep the view locked. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
 function actionRevealsCursor(action: SfxUndoAction<SwUndoRedoContext>): boolean {
+  // Deleting the other selected cells can leave the active cell empty throughout replay.
+  if (action instanceof SwUndoDelete || action instanceof SwUndoRecordedDelete)
+    return action.HasTableSelectionBefore();
   // Joining an empty paragraph can leave both the point and text unchanged.
   if (action instanceof SwUndoJoinParagraphs) return true;
   // A hyperlink can change only the hints, preserving text, point and mark.
@@ -696,6 +700,16 @@ export class SwWrtShell extends SwFEShell {
   private DeleteCharacter(direction: "backspace" | "delete"): boolean {
     if (this.GetSelectedFlyFrame()) return DeleteSelectedFly(this);
     if (this.HasReadonlySel()) return false;
+    if (this.IsTableMode()) {
+      return this.RunNotificationTransaction(
+        /** SwActContext also ends when all selected cells were empty and no undo action ran. @returns Whether the selection was cleared. */ () => {
+          const revision = this.cursorRevealRevision;
+          const changed = DeleteAtCursor(this, direction);
+          if (changed && revision === this.cursorRevealRevision) this.NotifySelectionChanged(true);
+          return changed;
+        },
+      );
+    }
     if (DeleteAtCursor(this, direction)) return true;
     // DelLeft and DelRight restore the cursor before UnoActionContext ends.
     // EndAllAction requests SCROLLWIN even across a table cell boundary.

@@ -466,6 +466,7 @@ for (const backward of [false, true]) {
         const display = column(f);
         if (!backward) display.Exchange();
         const active = display.GetPoint().GetNode();
+        const revision = f.shell.GetCursorRevealRevision();
         expect(
           key === "type"
             ? f.shell.Insert("X")
@@ -475,9 +476,12 @@ for (const backward of [false, true]) {
         ).toBe(true);
         expect(f.shell.IsTableMode()).toBe(false);
         expect(f.shell.GetCursor().GetPoint().GetNode().GetIndex()).toBe(active.GetIndex());
+        if (key !== "type") expect(f.shell.GetCursorRevealRevision()).toBeGreaterThan(revision);
         expect(f.shell.Undo()).toBe(true);
         expect(f.shell.GetTableCrs()?.GetSelectedBoxesCount()).toBe(3);
+        const restored = f.shell.GetCursorRevealRevision();
         expect(f.shell.Redo()).toBe(true);
+        if (key !== "type") expect(f.shell.GetCursorRevealRevision()).toBeGreaterThan(restored);
         expect(f.shell.GetCursor().GetPoint().GetNode().GetIndex()).toBe(active.GetIndex());
       } finally {
         f.shell.Close();
@@ -486,21 +490,25 @@ for (const backward of [false, true]) {
   }
 }
 
-it("exits tracked selection of empty cells without creating history", /** Checks the empty range path of SwWrtShell::DelRight. @returns Nothing. */ () => {
-  const f = fixture();
-  try {
-    const access = f.doc.GetIDocumentRedlineAccess();
-    access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
-    for (const node of f.nodes.slice(0, 3)) node.SetText("");
-    selectTableRow(f.edit, required(f.nodes[0]).GetIndex());
-    expect(f.shell.IsTableMode()).toBe(true);
-    expect(f.edit.DeleteRight()).toBe(true);
-    expect(f.shell.IsTableMode()).toBe(false);
-    expect(f.shell.Undo()).toBe(false);
-  } finally {
-    f.shell.Close();
-  }
-});
+for (const tracked of [true, false]) {
+  it(`reveals the cursor after clearing empty cells without creating history tracked=${tracked}`, /** Checks the empty range path of SwWrtShell::DelRight. @returns Nothing. */ () => {
+    const f = fixture();
+    try {
+      const access = f.doc.GetIDocumentRedlineAccess();
+      if (tracked) access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
+      for (const node of f.nodes.slice(0, 3)) node.SetText("");
+      selectTableRow(f.edit, required(f.nodes[0]).GetIndex());
+      expect(f.shell.IsTableMode()).toBe(true);
+      const revision = f.shell.GetCursorRevealRevision();
+      expect(f.edit.DeleteRight()).toBe(true);
+      expect(f.shell.GetCursorRevealRevision()).toBe(revision + 1);
+      expect(f.shell.IsTableMode()).toBe(false);
+      expect(f.shell.Undo()).toBe(false);
+    } finally {
+      f.shell.Close();
+    }
+  });
+}
 
 for (const leading of [true, false]) {
   it(`clears a column with a ${leading ? "leading" : "trailing"} nested table in one action`, /** Exercises cell section boundaries without erasing other columns. @returns Nothing. */ () => {

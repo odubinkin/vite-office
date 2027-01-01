@@ -1,5 +1,6 @@
 /** @fileoverview Checks that provisional pagination cannot clamp a scrolled Writer canvas. */
 import { expect, test, type Page } from "@playwright/test";
+import { selectBrowserTableRow } from "../test-support/table-mouse-e2e";
 import { reverseWriterPageStep } from "../test-support/writer-page-keys";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
@@ -1896,3 +1897,36 @@ test("Writer reveals a stationary cell caret after deletion of an empty paragrap
   await page.keyboard.insertText("X");
   await expect(page.getByText("AnchorX", { exact: true })).toBeVisible();
 });
+
+for (const populated of [false, true]) {
+  test(`Writer reveals an empty active cell after clearing a row populated=${populated}`, /** Checks cursor, contents and history after clearing a selection below the viewport. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, anchor } = await laterTable(page);
+    const first = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+    const selected = page.locator('[data-writer-editor-selected="true"]');
+    if (populated) {
+      await second.click();
+      await page.keyboard.insertText("Neighbor");
+    }
+    await selectBrowserTableRow(page, "Table1", 2);
+    await expect(selected).toHaveCount(2, { timeout: 2000 });
+    for (const key of populated ? ["Delete", "Control+z", "Control+y"] : ["Backspace"]) {
+      await canvas.evaluate(
+        /** Scrolls away from the selected row. @param el - Canvas. */ (el) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(first).not.toBeInViewport({ timeout: 2000 });
+      await page.keyboard.press(key);
+      const undo = key === "Control+z";
+      await expect(selected).toHaveCount(undo ? 2 : 0, { timeout: 2000 });
+      await expect(second).toHaveText(undo ? "Neighbor" : "");
+      await expect(first).toBeInViewport({ timeout: 2500 });
+    }
+    await page.keyboard.insertText("X");
+    await expect(first).toHaveText("X");
+    await expect(anchor).toHaveText("Anchor");
+  });
+}

@@ -406,6 +406,11 @@ export abstract class SwUndo extends SfxUndoAction<SwUndoRedoContext> {
       start.Dispose();
     }
   }
+  /** Identifies actions that started with selected table cells. @returns Whether the saved cursor included a table selection. */
+  public HasTableSelectionBefore(): boolean {
+    return this.before?.tableSelection === true;
+  }
+
   /** Creates a Writer undo action. @param comment - User-visible label. @param before - Cursor state before execution. @param after - Cursor state after execution. @returns Nothing. */
   protected constructor(
     private readonly comment: string,
