@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011219-DH3Y77",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:23:08.708Z",
+  "verdict": "pass",
+  "summary": "Restore the prior editing focus when cancelling toolbar overflow",
+  "evaluated_sha": "217ab3de4c8e14bb8fd332908ed2ef2fe2f99dcd",
+  "blueprint_digest": "b62325d817e5fddbc4e142872e3274bbef172230e6ea8dfc07dc57f4bc2b707e",
+  "findings": [
+    "Passed 17 targeted Chrome toolbar tests across Writer and Calc, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011219-DH3Y77/README.md",
+    "217ab3de4c8e14bb8fd332908ed2ef2fe2f99dcd"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
