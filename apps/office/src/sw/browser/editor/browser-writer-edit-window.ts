@@ -596,6 +596,25 @@ export class BrowserWriterEditWindow {
             this.RevealTravel();
             return;
           }
+          if (
+            target === undefined &&
+            !modified &&
+            (event.key === "ArrowLeft" || event.key === "ArrowRight")
+          ) {
+            // Keep the browser's visual character step, but publish it before
+            // pagination can restore the old shell position ahead of selectionchange.
+            const native = this.environment.getSelection();
+            if (native?.modify) {
+              event.preventDefault();
+              native.modify(
+                event.shiftKey ? "extend" : "move",
+                event.key === "ArrowLeft" ? "left" : "right",
+                "character",
+              );
+              if (this.SynchronizeSelection()) this.RevealTravel();
+            }
+            return;
+          }
           if (target !== undefined) event.preventDefault();
           if (typeof target === "string") {
             if (this.editWindow.ExtendTableSelection(target === "next")) this.RevealTravel();

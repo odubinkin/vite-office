@@ -351,6 +351,35 @@ test("Writer screen travel preserves the selection when the entire document fits
   expect(await selected()).toBe("F");
 });
 
+for (const split of [false, true]) {
+  test(
+    "Writer first character arrow after Ctrl+Home in " +
+      (split ? "a split paragraph" : "short text"),
+    /** Checks where subsequent typing lands. @param fixtures - Browser. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1100, height: 560 });
+      await page.goto("/writer");
+      const body = page.getByLabel("Writer document body", { exact: true });
+      await body.click({ position: { x: 220, y: 130 } });
+      await page.keyboard.insertText(
+        "First paragraph" + (split ? "\n" + "A\n".repeat(130) : "") + "Last🙂",
+      );
+      if (split) await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+      await page.keyboard.press("Control+Home");
+      await page.keyboard.press("ArrowRight");
+      await expect(body.locator("[data-writer-page]").first()).toBeInViewport();
+      await page.keyboard.type("!");
+      await expect(body).toContainText("F!irst paragraph", { timeout: 2000 });
+      await page.keyboard.press("Control+End");
+      await page.keyboard.press("ArrowLeft");
+      await expect(body.locator("[data-writer-page]").last()).toBeInViewport();
+      await page.keyboard.type("?");
+      await expect(body).toContainText("Last?🙂", { timeout: 2000 });
+    },
+  );
+}
+
 test("Writer screen travel reverses before the next paint", /** Checks the insertion point after two rapid keystrokes. @param fixtures - Browser. @returns Completion. */ async ({
   page,
 }) => {
