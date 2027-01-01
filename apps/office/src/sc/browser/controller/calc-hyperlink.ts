@@ -32,7 +32,7 @@ export function OpenCalcHyperlink(
     } catch {
       return false;
     }
-    return GoToAddress.call(controller, undefined, destination);
+    return GoToAddress.call(controller, undefined, { source: "hyperlink", label: destination });
   }
 
   try {

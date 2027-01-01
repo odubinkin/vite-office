@@ -25,20 +25,20 @@ export function PositionText(this: CalcViewController): string {
   return FormatNameReference(document, range, (ScRefFlags.VALID | flags) as ScRefFlags);
 }
 
-/** Resolves the typed address or name and runs the original position-box definition fallback. @param this - Calc view controller. @param report - Displays position box validation in its owning window. @param fragment - Decoded internal link for SID_JUMPTOMARK. @returns Whether accepted. */
+/** Resolves the typed address or name and runs the original position-box definition fallback. @param this - Calc view controller. @param report - Displays position box validation in its owning window. @param target - Direct Navigator or hyperlink request without position-box conversion. @returns Whether accepted. */
 export function GoToAddress(
   this: CalcViewController,
   report?: (message: string) => void,
-  fragment?: string,
+  target?: { source: "navigator" | "hyperlink"; label: string },
 ): boolean {
-  const jump = fragment !== undefined;
-  if (!jump && !this.Commit()) return false;
-  const label = fragment ?? this.addressText;
+  const direct = target !== undefined;
+  if (!direct && !this.Commit()) return false;
+  const label = target?.label ?? this.addressText;
   const doc = this.shell.GetDocument();
   const origin = this.Position();
-  const action = GetNameInputType(this.viewData, label, jump);
-  if (jump) {
-    // Unresolved links must not commit input or trigger a name definition.
+  const action = GetNameInputType(this.viewData, label, direct);
+  if (direct) {
+    // Unresolved destinations must not commit input or trigger a name definition.
     if (
       action.kind === "empty" ||
       action.kind === "manage" ||
@@ -82,7 +82,7 @@ export function GoToAddress(
     return false;
   // ScPosWnd converts typed addresses to absolute Calc A1 before SID_CURRENTCELL.
   // Formatting collapses equal endpoints and parsing orders each axis independently.
-  if (!jump && action.kind === "range") range.PutInOrder();
+  if (!direct && action.kind === "range") range.PutInOrder();
   const start = range.aStart;
   if (start.Tab() !== origin.Tab()) {
     this.SelectTab(start.Tab());
@@ -94,7 +94,7 @@ export function GoToAddress(
   const mark =
     action.kind === "name" ||
     action.kind === "database" ||
-    (action.kind === "range" && (jump || !start.equals(range.aEnd)));
+    (action.kind === "range" && (direct || !start.equals(range.aEnd)));
   const marks = this.viewData.GetMarkData();
   // SID_CURRENTCELL compares ordered ranges before replacing the block.
   // A repeated jump reveals its start but keeps the active cell and Shift anchor.
@@ -106,7 +106,7 @@ export function GoToAddress(
     requested.PutInOrder();
     repeated = previous.equals(requested);
   }
-  if (jump && !mark) {
+  if (target?.source === "hyperlink" && !mark) {
     // SID_JUMPTOMARK defaults to bUnmark=false. A cell jump moves the
     // cursor directly and leaves any existing block and anchor intact.
     const view = this.GetViewShell();

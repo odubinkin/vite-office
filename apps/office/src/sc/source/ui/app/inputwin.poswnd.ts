@@ -16,8 +16,8 @@ export type ScNameInput =
   | { kind: "name"; scope: RutlNameScope }
   | { kind: "sheet"; tab: number };
 
-/** Classifies the editable position text in native dispatch order. @param view - Actual worksheet view. @param label - Position text. @param jump - Resolve a document link using SID_JUMPTOMARK conventions. @returns Native action and resolved target when applicable. */
-export function GetNameInputType(view: ScViewData, label: string, jump = false): ScNameInput {
+/** Classifies the editable position text in native dispatch order. @param view - Actual worksheet view. @param label - Position text. @param direct - Resolve SID_CURRENTCELL or SID_JUMPTOMARK without a position-box scope override. @returns Native action and resolved target when applicable. */
+export function GetNameInputType(view: ScViewData, label: string, direct = false): ScNameInput {
   if (!label) return { kind: "empty" };
   if (label === ManageNamesLabel) return { kind: "manage" };
   const doc = view.GetDocument();
@@ -25,7 +25,7 @@ export function GetNameInputType(view: ScViewData, label: string, jump = false):
   const range = new ScRange(current);
   const conv = FormulaGrammar.AddressConvention;
   const conventions = new Set([doc.GetAddressConvention()]);
-  if (jump) {
+  if (direct) {
     // tabvwsh3.cxx lcl_ParseRangeOrAddress tries the document convention first.
     conventions.add(conv.CONV_OOO);
     conventions.add(conv.CONV_XL_A1);
@@ -34,19 +34,19 @@ export function GetNameInputType(view: ScViewData, label: string, jump = false):
   const value = unicode(label);
   try {
     for (const convention of conventions) {
-      const details = new ScAddress.Details(convention, jump ? current : 0);
+      const details = new ScAddress.Details(convention, direct ? current : 0);
       range.assign(current);
       if (range.Parse(value, doc, details) & ScRefFlags.VALID) return { kind: "range", range };
       const address = new ScAddress(current);
       if (address.Parse(value, doc, details) & ScRefFlags.VALID)
         return { kind: "cell", range: new ScRange(address) };
     }
-    const scope = jump
+    const scope = direct
       ? RutlNameScope.Names
       : label.endsWith(")")
         ? RutlNameScope.NamesLocal
         : RutlNameScope.NamesGlobal;
-    if (ScRangeUtil.MakeRangeFromName(label, doc, current, range, scope, jump))
+    if (ScRangeUtil.MakeRangeFromName(label, doc, current, range, scope, direct))
       return { kind: "name", scope };
     if (ScRangeUtil.MakeRangeFromName(label, doc, current, range, RutlNameScope.Database))
       return { kind: "database", range };
@@ -60,7 +60,7 @@ export function GetNameInputType(view: ScViewData, label: string, jump = false):
     }
     const sheet: [number] = [-1];
     if (doc.GetTable(value, sheet)) return { kind: "sheet", tab: sheet[0] };
-    if (jump || ScRangeData.IsNameValid(label, doc) !== "valid") return { kind: "bad-name" };
+    if (direct || ScRangeData.IsNameValid(label, doc) !== "valid") return { kind: "bad-name" };
     return {
       kind: view.GetSimpleArea(range) === ScMarkType.SC_MARK_SIMPLE ? "define" : "bad-selection",
     };

@@ -107,3 +107,40 @@ test("Navigator keeps the worksheet and tree reachable in compact windows", /** 
     { timeout: 1800 },
   );
 });
+
+test("Navigator resolves a sheet-local range before the same global name", /** Checks scope precedence across two navigation surfaces. @param fixtures - Browser. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const field = page.getByRole("textbox", { name: "Name Box" });
+  /** Enters an address or a global name. @param label - Position box text. @returns Completion. */
+  async function enter(label: string): Promise<void> {
+    await field.fill(label);
+    await field.press("Enter");
+  }
+  await enter("D5:E6");
+  await enter("Totals");
+  await enter("B2:C3");
+  await page.getByRole("menuitem", { name: "Sheet", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Named Ranges and Expressions" }).click();
+  await page.getByRole("menuitem", { name: "Define Name…", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Define Name" });
+  await dialog.getByRole("combobox", { name: "Scope" }).selectOption({ label: "Sheet1" });
+  await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Totals");
+  await dialog.getByRole("button", { name: "Add", exact: true }).click({ timeout: 3000 });
+  await enter("Totals");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-3-4$/, { timeout: 3000 });
+  await grid.press("F5");
+  const tree = page.getByRole("tree", { name: "Contents" });
+  await tree.getByRole("treeitem", { name: "Range names" }).press("Enter");
+  await expect(tree.getByRole("treeitem", { name: "Totals (Sheet1)" })).toBeVisible({
+    timeout: 3000,
+  });
+  await tree.getByRole("treeitem", { name: "Totals", exact: true }).press("Enter");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/, { timeout: 3000 });
+  await expect(field).toHaveValue("Totals (Sheet1)");
+  await expect(grid).toBeFocused();
+  await grid.press("Tab");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-1$/);
+});

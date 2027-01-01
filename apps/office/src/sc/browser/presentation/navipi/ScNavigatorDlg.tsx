@@ -22,6 +22,7 @@ import {
   useBrowserCommandState,
 } from "../../../../framework/browser/presentation/command-surface";
 import { UpdateEntries } from "../../../source/ui/navipi/scenwnd";
+import { GoToAddress } from "../../controller/calc-name-box";
 import type { CalcViewController } from "../../controller/calc-view-controller";
 import { ScContentTree, type NavigatorSettings } from "./ScContentTree";
 import { ScScenarioWindow } from "./ScScenarioWindow";
@@ -51,10 +52,10 @@ export function ScNavigatorDlg({
   const doc = view.GetDocument();
   const sheets = GetTableNames(doc);
 
-  /** Visits the original named scope through the existing name box owner. @param name - Display name and optional sheet scope. @returns Nothing. */
+  /** Dispatches SetCurrentCellStr without forcing a global name. @param name - Display name and optional sheet scope. @returns Nothing. */
   function goToName(name: string): void {
-    controller.ChangeAddress(name);
-    if (controller.GoToAddress()) focusDocument();
+    if (GoToAddress.call(controller, undefined, { source: "navigator", label: name }))
+      focusDocument();
   }
 
   /** Visits the comment cell, toggles visibility, and starts native editing. @param note - Original Navigator comment. @returns Nothing. */
