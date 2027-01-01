@@ -1,10 +1,11 @@
 ---
 id: "202701010912-AH7NVG"
 title: "Measure nested Writer table rows for keyboard sizing"
-status: "DOING"
+result_summary: "Measure nested Writer rows before keyboard resizing"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "91aa505c036df5e48279011f3a7ffaac3796512a"
   findings:
     - "Passed 39 focused Writer tests and 18 Chrome scenarios including 5 repeated after cleanup, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "91aa505c036df5e48279011f3a7ffaac3796512a"
+  message: "🐛 AH7NVG code: Measure nested Writer rows before keyboard resizing"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce resizing a nested row with multiple paragraphs, record its natural height for native keyboard sizing, verify undo and existing table behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 39 focused Writer tests and 18 Chrome scenarios including 5 repeated after cleanup, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 39 focused Writer tests and 18 Chrome scenarios including 5 repeated after cleanup, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:16:32.650Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 39 focused Writer tests and 18 Chrome scenarios including 5 repeated after cleanup, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:15:25.250Z"
+doc_updated_at: "2027-01-01T09:16:32.650Z"
 doc_updated_by: "CODER"
 description: "Use natural nested row heights for existing Writer row sizing commands, keeping pagination rooted in the enclosing table. Reproduce with multiple paragraphs and verify undo."
 sections:
