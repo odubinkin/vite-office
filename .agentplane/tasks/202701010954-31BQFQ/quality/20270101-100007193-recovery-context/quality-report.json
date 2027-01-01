@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010954-31BQFQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:00:07.193Z",
+  "verdict": "pass",
+  "summary": "Respect Writer page bounds and retain table return points across contextual toolbar changes",
+  "evaluated_sha": "6a150372cf0c1968c544756b89e0370bda2e0334",
+  "blueprint_digest": "d6988088111d65d38a3fd25272bf9a1dafd286c7cefc8122897adf26da5aba33",
+  "findings": [
+    "Passed 16 focused Chrome scenarios plus 4 repeated vertical cell cases, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010954-31BQFQ/README.md",
+    "6a150372cf0c1968c544756b89e0370bda2e0334"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
