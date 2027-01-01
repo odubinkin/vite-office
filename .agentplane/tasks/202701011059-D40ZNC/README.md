@@ -1,10 +1,11 @@
 ---
 id: "202701011059-D40ZNC"
 title: "Reveal Writer caret after word deletion stops at table boundaries"
-status: "DOING"
+result_summary: "Reveal the Writer caret when word deletion stops between table cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "05f5f11a9e75c2de631c2e489eab37fe2d23cea3"
   findings:
     - "Passed 37 targeted Writer tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "05f5f11a9e75c2de631c2e489eab37fe2d23cea3"
+  message: "🐛 D40ZNC code: Reveal the Writer caret when word deletion stops between table cells"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce blocked word deletion after passive scrolling, match SwActContext and EndAction cursor behavior, preserve boundary early returns and undo state, verify and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 37 targeted Writer tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 37 targeted Writer tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T11:02:10.613Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 37 targeted Writer tests and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T11:01:18.096Z"
+doc_updated_at: "2027-01-01T11:02:10.614Z"
 doc_updated_by: "CODER"
 description: "Match the non-idle Writer cursor update for word deletion blocked between cells while preserving text, history and true document-boundary early returns."
 sections:
