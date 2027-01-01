@@ -442,7 +442,8 @@ export class SwCursor extends SwPaM {
    */
   public CoveredParagraphTarget(index: number, forward: boolean): number | null | undefined {
     const node = this.GetPoint().GetNode().GetNodes().at(index)?.GetTextNode();
-    if (!node?.FindTableBoxStartNode()) return;
+    // A backward step from body text can also land in a covered final box.
+    if (!node) return;
     const step = forward ? GoNextPos : GoPreviousPos;
     const probe = new SwPosition(node, 0);
     try {

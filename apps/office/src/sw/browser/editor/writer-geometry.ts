@@ -637,12 +637,7 @@ function modifiedTarget(
       : undefined;
   if (local !== undefined)
     return { point: { ...point, inFrontOfLabel: false, offset: local }, x: undefined };
-  if (
-    !word &&
-    cursor &&
-    point.nodeIndex !== undefined &&
-    frame.closest("[data-writer-table-box]")
-  ) {
+  if (!word && cursor && point.nodeIndex !== undefined) {
     const index = cursor.CoveredParagraphTarget(point.nodeIndex, forward);
     if (index === null) return null;
     if (index !== undefined) {

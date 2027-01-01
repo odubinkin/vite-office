@@ -110,6 +110,31 @@ test("vertical travel enters and exits the nested table in text order", /** Chec
   await travel(page, "ArrowUp", "Before");
 });
 
+test("Writer paragraph arrows enter a table through a trailing merge from body text", /** Checks the return from body text across a covered final box. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("EndSpan", { width: 6000 });
+  table.AddColumnWidth(3000);
+  table.AddColumnWidth(3000);
+  const top = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+  top[1]?.setRowSpan(2);
+  top[1]?.GetParagraphs()[0]?.SetText("Master");
+  const [left, covered] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+  if (!left || !covered) throw Error("Missing table cells");
+  covered.setRowSpan(-1);
+  left.GetParagraphs()[0]?.SetText("First");
+  doc.nodes.AppendTableCellParagraph(left).SetText("Second");
+  doc.nodes.MakeTextNode("Outside");
+  await openTables(page, doc);
+  await page.getByText("Outside", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Control+ArrowUp", "First");
+  expect(await caretIndex(page)).toBe(0);
+  await travel(page, "Control+ArrowDown", "Second");
+  await travel(page, "Control+ArrowDown", "Outside");
+});
+
 test("Writer paragraph arrows skip a covered box to the first paragraph of the adjacent cell", /** Checks paragraph travel and selection across a vertical merge. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
   page,
 }) => {
