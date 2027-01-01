@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010932-77046E",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:34:43.017Z",
+  "verdict": "pass",
+  "summary": "Preserve Calc selection list state on Alt and boundary keys",
+  "evaluated_sha": "a9400a02d13cc52216ab81718f27ac232dff4b0a",
+  "blueprint_digest": "52caffe6f96a7f6d87cd1b7139544d233a26551c12fa415ded0a7fcde15d27c2",
+  "findings": [
+    "Passed 5 focused Calc tests and 7 Chrome selection list scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010932-77046E/README.md",
+    "a9400a02d13cc52216ab81718f27ac232dff4b0a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
