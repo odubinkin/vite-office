@@ -1,10 +1,11 @@
 ---
 id: "202701011008-9ZPG2Y"
 title: "Check Writer character arrows after document boundary travel"
-status: "DOING"
+result_summary: "Synchronize Writer character arrows before pagination restores the previous caret"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "088f62b0cf36f5825d0b44a0f15ec8927f476a3d"
   findings:
     - "Passed 18 targeted Chrome scenarios, 4 repeated boundary checks, 54 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "088f62b0cf36f5825d0b44a0f15ec8927f476a3d"
+  message: "🐛 9ZPG2Y code: Synchronize Writer character arrows before pagination restores the previous caret"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce boundary arrow loss, inspect native movement and browser selection ordering, align character travel and verify focused scenarios."
+  -
+    author: "CODER"
+    body: "Verified: Passed 18 targeted Chrome scenarios, 4 repeated boundary checks, 54 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 18 targeted Chrome scenarios, 4 repeated boundary checks, 54 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:12:46.206Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 18 targeted Chrome scenarios, 4 repeated boundary checks, 54 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:11:53.792Z"
+doc_updated_at: "2027-01-01T10:12:46.207Z"
 doc_updated_by: "CODER"
 description: "Reproduce the initial arrow offset loss following Ctrl+Home and compare actual character insertion in ordinary and paginated Writer text with SwCursorShell."
 sections:
