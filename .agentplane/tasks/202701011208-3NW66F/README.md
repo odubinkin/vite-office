@@ -1,10 +1,11 @@
 ---
 id: "202701011208-3NW66F"
 title: "Audit Calc arrow travel across merged selections"
-status: "DOING"
+result_summary: "Verify Calc Shift arrow reversals through staggered merges on both axes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "fb655a1edddfc95cb809983f97082fa535af1e50"
   findings:
     - "Passed 10 Chrome Calc merge and hidden axis scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "fb655a1edddfc95cb809983f97082fa535af1e50"
+  message: "🧪 3NW66F code: Verify Calc Shift arrow reversals through staggered merges on both axes"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Calc arrow navigation and merged selection reversals with native view behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 10 Chrome Calc merge and hidden axis scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 10 Chrome Calc merge and hidden axis scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:13:35.844Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 10 Chrome Calc merge and hidden axis scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:13:06.141Z"
+doc_updated_at: "2027-01-01T12:13:35.845Z"
 doc_updated_by: "CODER"
 description: "Check normal and extending arrow movement through merged and hidden cells against pinned Calc. Repair observed discrepancies in connected grid navigation."
 sections:
