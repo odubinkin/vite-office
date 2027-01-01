@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011001-0RH6NN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:06:35.049Z",
+  "verdict": "pass",
+  "summary": "Reveal Writer text page movements before the next page key",
+  "evaluated_sha": "d8c4fdd12f8945760250d03b81f47c1270067b19",
+  "blueprint_digest": "4adfecdbc413dfbf941864499c0019339f3a3d54b26369023ce14afefbff12b2",
+  "findings": [
+    "Passed 12 table and 6 viewport Chrome scenarios, 6 repeated rapid key runs, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011001-0RH6NN/README.md",
+    "d8c4fdd12f8945760250d03b81f47c1270067b19"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
