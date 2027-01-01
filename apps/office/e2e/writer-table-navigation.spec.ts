@@ -1516,3 +1516,83 @@ for (const [anchorValue, targetValue] of [
     await expect(entry).toHaveValue("=<A2>", { timeout: 1500 });
   });
 }
+
+for (const anchorColumn of [1, 3]) {
+  for (const [key, row, column, text] of [
+    ["ArrowLeft", 2, 2, "abcXd"],
+    ["ArrowRight", 2, 3, "X"],
+    ["ArrowUp", 1, 2, "X"],
+    ["ArrowDown", 3, 2, "X"],
+  ] as const) {
+    test(`Writer arrow releases dragged cells from column ${anchorColumn} with ${key}`, /** Tests KillPams at the moving point before the arrow step. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/writer");
+      await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+      await page.getByRole("button", { name: "3 columns, 3 rows", exact: true }).click();
+      const active = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+      const anchor = page.getByLabel(`Row 2 column ${anchorColumn} paragraph 1`, { exact: true });
+      const destination = page.getByLabel(`Row ${row} column ${column} paragraph 1`, {
+        exact: true,
+      });
+      await active.click();
+      await page.keyboard.insertText("abcd");
+      await anchor.hover();
+      await page.mouse.down();
+      await active.hover();
+      await page.mouse.up();
+      const selected = page.locator("[data-writer-editor-selected]");
+      await expect(selected).toHaveCount(2);
+      await page.keyboard.press(key);
+      await expect(selected).toHaveCount(0, { timeout: 1500 });
+      await page.keyboard.type("X");
+      await expect(destination).toHaveText(text, { timeout: 1500 });
+      if (key !== "ArrowLeft") await expect(active).toHaveText("abcd");
+    });
+  }
+}
+
+for (const [key, offset, expected] of [
+  ["ArrowLeft", 0, "Xabcd"],
+  ["ArrowUp", 0, "Xabcd"],
+  ["ArrowLeft", 2, "aXbcd"],
+  ["ArrowRight", 2, "abcXd"],
+] as const) {
+  test(`Writer arrow releases at offset ${offset} with ${key}`, /** Checks blocked travel and in-text mouse endpoints. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    await first.click();
+    await page.keyboard.insertText("abcd");
+    await second.click();
+    await page.keyboard.insertText("other");
+    await second.hover();
+    await page.mouse.down();
+    const hit = await first.evaluate(
+      /** Measures the insertion point. @param p - Paragraph. @param index - UTF-16 offset. @returns Client coordinates. */ (
+        p,
+        index,
+      ) => {
+        const range = document.createRange();
+        const node = document.createTreeWalker(p, NodeFilter.SHOW_TEXT).nextNode();
+        if (!node) throw new Error("Missing cell text");
+        range.setStart(node, index);
+        range.collapse(true);
+        const rect = range.getBoundingClientRect();
+        return { x: rect.left + 1, y: rect.top + rect.height / 2 };
+      },
+      offset,
+    );
+    await page.mouse.move(hit.x, hit.y);
+    await page.mouse.up();
+    const selected = page.locator("[data-writer-editor-selected]");
+    await expect(selected).toHaveCount(2);
+    await page.keyboard.press(key);
+    await expect(selected).toHaveCount(0, { timeout: 1500 });
+    await page.keyboard.type("X");
+    await expect(first).toHaveText(expected, { timeout: 1500 });
+    await expect(second).toHaveText("other");
+  });
+}
