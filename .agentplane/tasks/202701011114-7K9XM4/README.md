@@ -1,10 +1,11 @@
 ---
 id: "202701011114-7K9XM4"
 title: "Verify Writer table replacement at both ends of a keyboard selection"
-status: "DOING"
+result_summary: "Ignore denied Writer composition updates and verify table replacement direction"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d4f3ee5d7cd0883c83500a13ac0fd27b844ea3eb"
   findings:
     - "Passed 106 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d4f3ee5d7cd0883c83500a13ac0fd27b844ea3eb"
+  message: "🐛 7K9XM4 code: Ignore denied Writer composition updates and verify table replacement direction"
 comments:
   -
     author: "CODER"
     body: "Start: Check Writer replacement direction, multi-paragraph cell survival, viewport and history through keyboard selections, repair observed discrepancies and preserve regression coverage."
+  -
+    author: "CODER"
+    body: "Verified: Passed 106 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 106 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T11:19:21.285Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 106 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T11:18:13.508Z"
+doc_updated_at: "2027-01-01T11:19:21.286Z"
 doc_updated_by: "CODER"
 description: "Exercise typing over selected table cells in both directions on later pages, verify the surviving cell, undo, redo, selection and reveal behavior against Writer and repair observed differences."
 sections:
