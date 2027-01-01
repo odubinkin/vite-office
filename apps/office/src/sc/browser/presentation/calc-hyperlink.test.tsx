@@ -225,6 +225,32 @@ async function clickPopup(name: string): Promise<void> {
   );
 }
 
+it("uses Shift at hyperlink press time to override the target frame", /** Tests frame selection without opening a browser window. @returns Completion. */ async () => {
+  mount();
+  openDialog();
+  fireEvent.change(dialog().getByRole("combobox", { name: "Frame" }), {
+    target: { value: "_self" },
+  });
+  await accept("https://example.test/", "Jump");
+  select("A2");
+  const link = screen.getByText("Jump", { selector: "[data-calc-hyperlink] span" });
+  const open = vi.spyOn(window, "open").mockReturnValue(null);
+  try {
+    for (const shiftKey of [true, false]) {
+      fireEvent.pointerDown(link, { button: 0, buttons: 1, pointerId: 3, metaKey: true, shiftKey });
+      fireEvent.pointerUp(link, { pointerId: 3, button: 0, shiftKey: !shiftKey });
+      expect(open).toHaveBeenLastCalledWith(
+        "https://example.test/",
+        shiftKey ? "_blank" : "_self",
+        "noopener,noreferrer",
+      );
+    }
+    expect(open).toHaveBeenCalledTimes(2);
+  } finally {
+    open.mockRestore();
+  }
+});
+
 it("follows the clicked worksheet field only with the hyperlink modifier", /** Exercises current-document target resolution and native grid mouse behavior. @returns Completion. */ async () => {
   const controller = mount();
   openDialog();
@@ -240,7 +266,16 @@ it("follows the clicked worksheet field only with the hyperlink modifier", /** E
   const link = screen.getByText("Jump", { selector: "[data-calc-hyperlink] span" });
   fireEvent.click(link);
   expect(controller.Address()).toBe("A2");
-  fireEvent.click(link, { ctrlKey: true });
+  const down = { button: 0, buttons: 1, pointerId: 3, ctrlKey: true };
+  fireEvent.pointerDown(link, down);
+  fireEvent.pointerCancel(link, { pointerId: 3 });
+  fireEvent.pointerUp(link, { pointerId: 3, button: 0, ctrlKey: true });
+  expect(controller.Address()).toBe("A2");
+  fireEvent.pointerDown(link, down);
+  fireEvent.pointerUp(link, { pointerId: 3, button: 0, altKey: true });
+  expect(controller.Address()).toBe("A2");
+  fireEvent.pointerDown(link, down);
+  fireEvent.pointerUp(link, { pointerId: 3, button: 0 });
   expect(controller.Address()).toBe("C3");
 });
 

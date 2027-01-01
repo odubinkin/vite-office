@@ -1,5 +1,6 @@
 /** @fileoverview Maps the worksheet's modified pointer gesture to the hit EditEngine URL field. */
-import type { MouseEvent } from "react";
+import type { PointerEvent } from "react";
+import type { WindowTracking } from "../../../vcl/browser/use-window-tracking";
 import type { ScAddress } from "../../inc/address";
 import type { CalcHyperlink } from "../controller/calc-hyperlink";
 
@@ -20,7 +21,7 @@ export interface CalcGridHyperlinkProps {
 }
 
 /** Gets the URL field hit by a modified primary button. @param props - Worksheet gesture admission. @param event - Platform mouse event. @returns Hit URL field. */
-export function hitCalcGridHyperlink(props: CalcGridHyperlinkProps, event: HyperlinkGesture) {
+function hitCalcGridHyperlink(props: CalcGridHyperlinkProps, event: HyperlinkGesture) {
   if (
     !props.onOpenHyperlink ||
     props.referenceMode ||
@@ -34,17 +35,45 @@ export function hitCalcGridHyperlink(props: CalcGridHyperlinkProps, event: Hyper
   return event.target.closest<HTMLElement>("[data-calc-hyperlink]");
 }
 
-/** Creates the shared activation handler for the rendered cell layers. @param props - Worksheet gesture admission and dispatch. @returns Grid click handler. */
-export function calcGridHyperlinkClick(props: CalcGridHyperlinkProps) {
-  return /** Opens only the field hit by the pointer. @param event - Worksheet click. @returns Nothing. */ (
-    event: MouseEvent<HTMLDivElement>,
-  ) => {
-    const hit = hitCalcGridHyperlink(props, event);
-    const url = hit?.dataset.calcHyperlink;
-    if (url)
-      props.onOpenHyperlink?.({
-        url,
-        target: event.shiftKey ? "_blank" : (hit.dataset.calcHyperlinkTarget ?? ""),
-      });
-  };
+/** Records URLDOWN and the click modifiers on press, then resolves the destination at release.
+ * @param props - Worksheet gesture admission and dispatch.
+ * @param event - Initial primary press.
+ * @param tracking - Grid tracking lifetime.
+ * @returns Whether the URL gesture owns this press.
+ */
+export function beginCalcGridHyperlink(
+  props: CalcGridHyperlinkProps,
+  event: PointerEvent<HTMLDivElement>,
+  tracking: WindowTracking,
+): boolean {
+  if (!hitCalcGridHyperlink(props, event)) return false;
+  const grid = event.currentTarget.closest('[role="grid"]');
+  const newWindow = event.shiftKey;
+  tracking.StartTracking(event, {
+    allowRepeatedPress: true,
+    /** The current selection stays in place. @returns Nothing. */
+    onStart: () => {},
+    /** Only the release position determines the link. @returns Nothing. */
+    onMove: () => {},
+    /** Opens the released field in this grid. @param cancelled - Interrupted gesture. @param pointer - Physical release. @returns Nothing. */
+    onEnd: (cancelled, pointer) => {
+      if (
+        cancelled ||
+        !pointer ||
+        pointer.button !== 0 ||
+        pointer.altKey ||
+        !(pointer.target instanceof Element) ||
+        !grid?.contains(pointer.target)
+      )
+        return;
+      const hit = pointer.target.closest<HTMLElement>("[data-calc-hyperlink]");
+      const url = hit?.dataset.calcHyperlink;
+      if (url)
+        props.onOpenHyperlink?.({
+          url,
+          target: newWindow ? "_blank" : (hit.dataset.calcHyperlinkTarget ?? ""),
+        });
+    },
+  });
+  return true;
 }

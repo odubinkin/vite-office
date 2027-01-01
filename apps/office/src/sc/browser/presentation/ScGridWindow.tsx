@@ -61,7 +61,7 @@ import { ScGridRangeHighlight } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import { hasCellRunEffects } from "../editor/cell-text-runs";
-import { calcGridHyperlinkClick, hitCalcGridHyperlink } from "./calc-grid-hyperlink";
+import { beginCalcGridHyperlink } from "./calc-grid-hyperlink";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput, ScCellInputMirror } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -88,9 +88,9 @@ export type { ScGridWindowProps } from "./ScGridWindow.types";
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const { viewData, viewport, inputMode } = props;
-  const hyperlinkClick = calcGridHyperlinkClick(props);
   const headerMark = getGridHeaderMark(viewData, props.highlightHeaders ?? true);
   const tracking = useWindowTracking(true, viewData);
+  const hyperlinkPress = useRef(false);
   const editing =
     inputMode === ScInputMode.SC_INPUT_TYPE || inputMode === ScInputMode.SC_INPUT_TABLE;
   const showDraft = editing || inputMode === ScInputMode.SC_INPUT_TOP;
@@ -1057,16 +1057,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                             event,
                           ) => {
                             noteOverlay.finish();
-                            if (hitCalcGridHyperlink(props, event)) return;
+                            hyperlinkPress.current = beginCalcGridHyperlink(props, event, tracking);
+                            if (hyperlinkPress.current) return;
                             point(position, pane, event);
                           }
                         }
-                        onClick={hyperlinkClick}
                         onDoubleClick={
                           /** Passes the release point to the newly opened edit view. @param event - Grid double click. @returns Nothing. */ (
                             event,
                           ) => {
-                            if (!props.auditCell && !props.referenceMode)
+                            if (!props.auditCell && !props.referenceMode && !hyperlinkPress.current)
                               props.onEdit(position, [event.clientX, event.clientY]);
                           }
                         }
