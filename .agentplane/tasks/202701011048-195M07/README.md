@@ -1,10 +1,11 @@
 ---
 id: "202701011048-195M07"
 title: "Match Calc internal hyperlink address parsing and selection"
-status: "DOING"
+result_summary: "Resolve Calc document hyperlinks from the cursor and retain marked blocks"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6f28bd1365404b50119b242b1f05c4de325b2358"
   findings:
     - "Passed 34 targeted Calc tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6f28bd1365404b50119b242b1f05c4de325b2358"
+  message: "🐛 195M07 code: Resolve Calc document hyperlinks from the cursor and retain marked blocks"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce internal document link mismatches, follow native SID_JUMPTOMARK dispatch with decoding and relative address resolution, preserve marks on cell jumps, verify related navigation and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 34 targeted Calc tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 34 targeted Calc tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:53:30.856Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 34 targeted Calc tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:52:24.955Z"
+doc_updated_at: "2027-01-01T10:53:30.857Z"
 doc_updated_by: "CODER"
 description: "Align existing document hyperlink jumps with SID_JUMPTOMARK URL decoding, address convention fallbacks, relative origin and mark behavior without widening Name Box input or changing external links."
 sections:
