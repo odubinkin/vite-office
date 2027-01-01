@@ -1,10 +1,11 @@
 ---
 id: "202701011036-YPCM1F"
 title: "Respect Calc formula syntax when pointing to cells and whole axes"
-status: "DOING"
+result_summary: "Format Calc references in the selected syntax relative to the edit origin"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5f1775337ba2f23c4b3b2bc30e055fdec7063190"
   findings:
     - "Passed 40 targeted Calc tests and 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5f1775337ba2f23c4b3b2bc30e055fdec7063190"
+  message: "🐛 YPCM1F code: Format Calc references in the selected syntax relative to the edit origin"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce formula pointing under Excel conventions, match native SetReference using the editing origin, verify local range and whole-axis movement and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 40 targeted Calc tests and 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 40 targeted Calc tests and 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:39:56.025Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 40 targeted Calc tests and 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:38:50.389Z"
+doc_updated_at: "2027-01-01T10:39:56.026Z"
 doc_updated_by: "CODER"
 description: "Match ScInputHandler::SetReference for local references inserted through the existing formula editor and configured Calc syntax."
 sections:
