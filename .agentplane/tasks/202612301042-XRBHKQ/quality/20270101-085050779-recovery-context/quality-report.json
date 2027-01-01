@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612301042-XRBHKQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T08:50:50.779Z",
+  "verdict": "pass",
+  "summary": "Respect Writer search key release and keep toolbar popups accessible",
+  "evaluated_sha": "4c7a88df9a77975aa18f5f4da1858e614c1d4a0e",
+  "blueprint_digest": "ba032e37f3993a994ee62585c685813f7f22a455ada902e50ef2579d5b9e0732",
+  "findings": [
+    "Passed 54 focused Writer tests and 18 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612301042-XRBHKQ/README.md",
+    "4c7a88df9a77975aa18f5f4da1858e614c1d4a0e"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
