@@ -75,7 +75,7 @@ it("mounted editable-text border owns mouse down, dragstart, selectionchange and
   expect(fireEvent.dragStart(f.paragraph, { dataTransfer: { setData: vi.fn() } })).toBe(false);
   fireEvent(document, new Event("selectionchange"));
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
-  fireEvent.mouseMove(document, { clientX: 233, clientY: 700 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 233, clientY: 700 });
   expect(document.querySelector("[data-writer-table-column-guide]")).toHaveStyle({ left: "230px" });
   expect(f.table.GetColumnWidths()).toEqual([1500, 1500, 1500]);
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
@@ -89,18 +89,20 @@ it("mounted editable-text border owns mouse down, dragstart, selectionchange and
   fireEvent.mouseMove(document, { clientX: 250, clientY: 125 });
   expect(f.table.GetColumnWidths()).toEqual([1950, 1050, 1500]);
 });
-it.each(["Escape", "blur", "teardown"])(
+it.each(["Escape", "blur", "missed release", "teardown"])(
   "mounted native column tracking cancels via %s",
   /** Checks actual cancellation listeners and stale release. @param termination - Native device lifetime. @returns Nothing. */ (
     termination,
   ) => {
     const f = fixture();
     fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 200, clientY: 125 });
-    fireEvent.mouseMove(document, { clientX: 240, clientY: 125 });
+    fireEvent.mouseMove(document, { buttons: 1, clientX: 240, clientY: 125 });
     if (termination === "Escape") {
       expect(fireEvent.keyDown(f.host, { key: "x" })).toBe(false);
       expect(fireEvent.keyDown(f.host, { key: "Escape" })).toBe(false);
     } else if (termination === "blur") fireEvent.blur(window);
+    else if (termination === "missed release")
+      fireEvent.mouseMove(document, { buttons: 0, clientX: 250, clientY: 125 });
     else cleanup();
     fireEvent.mouseUp(document, { clientX: 240, clientY: 125 });
     expect(f.table.GetColumnWidths()).toEqual([1500, 1500, 1500]);
@@ -111,7 +113,7 @@ it.each(["Escape", "blur", "teardown"])(
 it("mounted Enter accepts the last preview once and prioritizes capture over shortcuts", /** Checks deferred keyboard termination and clean host teardown. @returns Nothing. */ () => {
   const f = fixture();
   fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 200, clientY: 125 });
-  fireEvent.mouseMove(f.host, { clientX: 220, clientY: 125 });
+  fireEvent.mouseMove(f.host, { buttons: 1, clientX: 220, clientY: 125 });
   fireEvent.mouseUp(f.host, { clientX: 220, clientY: 125 });
   expect(f.table.GetColumnWidths()).toEqual([1800, 1200, 1500]);
   act(
@@ -120,7 +122,7 @@ it("mounted Enter accepts the last preview once and prioritizes capture over sho
     },
   );
   fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 200, clientY: 125 });
-  fireEvent.mouseMove(document, { clientX: 230, clientY: 125 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 230, clientY: 125 });
   expect(fireEvent.keyDown(f.host, { key: "Enter" })).toBe(false);
   fireEvent.mouseUp(document, { clientX: 280, clientY: 125 });
   expect(f.table.GetColumnWidths()).toEqual([1950, 1050, 1500]);

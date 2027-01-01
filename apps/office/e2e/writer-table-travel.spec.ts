@@ -3732,3 +3732,87 @@ test("Writer Go to Page uses physical boundaries and releases responses over a t
   await page.keyboard.up("Escape");
   await expect(dialog).toBeHidden();
 });
+
+for (const mode of ["row", "cells", "missed release", "separator"]) {
+  test(`Writer ends interrupted table tracking for ${mode}`, /** Checks capture loss without a matching browser mouseup. @param fixtures - Browser fixtures. @param fixtures.page - Paged document. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, tables } = await openPagedTable(page);
+    const first = tables.first().locator("tr").nth(2).locator("td,th").first();
+    await first.scrollIntoViewIfNeeded();
+    const rect = await first.boundingBox();
+    const port = await canvas.boundingBox();
+    if (!rect || !port) throw Error("Missing Writer table geometry");
+    const x = rect.x + (mode === "separator" ? rect.width : mode === "cells" ? 14 : -7);
+    const y = rect.y + rect.height / 2;
+    await page.mouse.move(x, y);
+    await canvas.evaluate((element) => {
+      element.addEventListener(
+        "pointerdown",
+        (event) => {
+          if (event instanceof PointerEvent) element.dataset.dragPointer = String(event.pointerId);
+        },
+        { once: true, capture: true },
+      );
+    });
+    await page.mouse.down();
+    const guide = page.locator("[data-writer-table-column-guide]");
+    const selected = canvas.locator('[data-writer-editor-selected="true"]');
+    const scroll = () => canvas.evaluate((el) => el.scrollTop);
+    const pointerId = Number(await canvas.getAttribute("data-drag-pointer"));
+    const interrupt = (id: number) =>
+      canvas.evaluate(
+        (element, id) =>
+          element.dispatchEvent(
+            new PointerEvent("pointercancel", {
+              pointerId: id,
+              pointerType: "mouse",
+              isPrimary: true,
+              bubbles: true,
+            }),
+          ),
+        id,
+      );
+    try {
+      expect(pointerId).toBeGreaterThan(0);
+      if (mode === "separator") {
+        await page.mouse.move(x + 40, y);
+        await expect(guide).toBeVisible({ timeout: 1800 });
+      } else {
+        await page.mouse.move(rect.x + 20, y + rect.height * 2);
+        await expect(selected.first()).toHaveText("R2C0", { timeout: 1800 });
+        const old = await scroll();
+        await page.mouse.move(rect.x + 20, port.y + port.height + 15);
+        await expect.poll(scroll, { timeout: 3200 }).toBeGreaterThan(old);
+      }
+      if (mode === "missed release")
+        await page.evaluate(
+          ({ x, y }) =>
+            document.dispatchEvent(
+              new MouseEvent("mousemove", { buttons: 0, clientX: x, clientY: y }),
+            ),
+          { x, y: port.y + port.height + 15 },
+        );
+      else {
+        if (mode === "separator") {
+          await interrupt(pointerId + 1);
+          await expect(guide).toBeVisible();
+        }
+        await interrupt(pointerId);
+      }
+      if (mode === "separator") {
+        await expect(guide).toHaveCount(0, { timeout: 1200 });
+      } else {
+        const frozen = await scroll();
+        const count = await selected.count();
+        await page.waitForTimeout(950);
+        expect(await scroll()).toBe(frozen);
+        expect(await selected.count()).toBe(count);
+      }
+    } finally {
+      await page.mouse.up();
+    }
+    if (mode === "separator") expect((await first.boundingBox())?.width).toBe(rect.width);
+    expect(await page.pageErrors()).toEqual([]);
+  });
+}

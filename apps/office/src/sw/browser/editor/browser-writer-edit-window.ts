@@ -181,6 +181,13 @@ export class BrowserWriterEditWindow {
     root.addEventListener("pointerdown", releaseRejectedSelection, true);
     root.addEventListener("keydown", releaseRejectedSelection, true);
     root.addEventListener("blur", releaseRejectedSelection);
+    let pointerId: number | undefined;
+    const rememberPointer =
+      /** Associates compatibility mouse events with their originating pointer. @param event - Device press. @returns Nothing. */
+      (event: PointerEvent): void => {
+        if (event.isPrimary && event.button === 0 && !this.tableCapture && !this.textDrag)
+          pointerId = event.pointerId;
+      };
     const move =
       /** Delivers captured table drags outside the editing host. @param event - Device event. @returns Nothing. */
       (event: MouseEvent): void => {
@@ -202,6 +209,11 @@ export class BrowserWriterEditWindow {
           return;
         }
         if (!this.tableCapture) return;
+        // A release outside the browser may leave only a buttonless move on return.
+        if (!(event.buttons & 1)) {
+          this.EndTableCapture(true);
+          return;
+        }
         if (this.selectionDrag) {
           this.selectionDrag.move({ x: event.clientX, y: event.clientY });
           event.preventDefault();
@@ -215,7 +227,10 @@ export class BrowserWriterEditWindow {
     const up =
       /** Accepts the final native mouse position and releases browser capture. @param event - Device release. @returns Nothing. */
       (event: MouseEvent): void => {
-        if (event.button === 0) this.EndTextDrag();
+        if (event.button === 0) {
+          pointerId = undefined;
+          this.EndTextDrag();
+        }
         if (frameCreation.MouseUp(event)) {
           event.preventDefault();
           return;
@@ -227,9 +242,18 @@ export class BrowserWriterEditWindow {
     const cancel =
       /** Discards a preview when platform focus is lost. @returns Nothing. */
       (): void => {
+        pointerId = undefined;
         this.EndTextDrag();
         this.editWindow.StopInsFrame();
         this.EndTableCapture(true);
+      };
+    const cancelPointer =
+      /** Stops only the interrupted editing gesture. @param event - Browser cancellation. @returns Nothing. */
+      (event: PointerEvent): void => {
+        if (event.pointerId !== pointerId) return;
+        pointerId = undefined;
+        this.EndTextDrag();
+        if (this.tableCapture) this.EndTableCapture(true);
       };
     const key =
       /** Gives native border tracking priority over document editing and shortcuts. @param event - Platform key. @returns Nothing. */
@@ -257,6 +281,8 @@ export class BrowserWriterEditWindow {
         event.preventDefault();
         event.stopImmediatePropagation();
       };
+    root.addEventListener("pointerdown", rememberPointer, true);
+    this.environment.document.addEventListener("pointercancel", cancelPointer, true);
     root.addEventListener("click", click, true);
     this.environment.document.addEventListener("keydown", key, true);
     this.environment.document.addEventListener("mousemove", move);
@@ -288,6 +314,8 @@ export class BrowserWriterEditWindow {
       this.environment.document.removeEventListener("mouseup", up);
       this.environment.document.defaultView?.removeEventListener("blur", cancel);
       this.environment.document.removeEventListener("keydown", key, true);
+      root.removeEventListener("pointerdown", rememberPointer, true);
+      this.environment.document.removeEventListener("pointercancel", cancelPointer, true);
       root.removeEventListener("click", click, true);
       cancel();
       this.suppressBorderClick = false;

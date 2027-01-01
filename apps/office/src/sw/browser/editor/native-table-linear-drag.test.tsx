@@ -77,7 +77,7 @@ for (let mask = 0; mask < 16; mask++)
           metaKey: Boolean(mask & 8),
         }),
       ).toBe(false);
-      fireEvent.mouseMove(document, { clientX: 220, clientY: 700 });
+      fireEvent.mouseMove(document, { buttons: 1, clientX: 220, clientY: 700 });
       expect(f.table.GetColumnWidths()).toEqual([1500, 1500, 1500]);
       fireEvent.mouseUp(document, { clientX: 220, clientY: 700 });
       expect(f.table.GetColumnWidths()).toEqual(
@@ -114,7 +114,7 @@ it("mounted Shift owns selection, dragstart, cancellation and Enter acceptance",
     shiftKey: true,
   });
   expect(fireEvent.dragStart(f.paragraph, { dataTransfer: { setData: vi.fn() } })).toBe(false);
-  fireEvent.mouseMove(document, { clientX: 220, clientY: 700 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 220, clientY: 700 });
   expect(document.querySelector("[data-writer-table-column-guide]")).toHaveStyle({ left: "220px" });
   fireEvent(document, new Event("selectionchange"));
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
@@ -129,7 +129,7 @@ it("mounted Shift owns selection, dragstart, cancellation and Enter acceptance",
     clientY: 125,
     shiftKey: true,
   });
-  fireEvent.mouseMove(document, { clientX: 230, clientY: 125 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 230, clientY: 125 });
   fireEvent.keyDown(f.host, { key: "Enter" });
   fireEvent.mouseUp(document);
   expect(f.table.GetColumnWidths()).toEqual([1950, 1500, 1050]);

@@ -102,7 +102,7 @@ it.each([
       indices.length,
     );
     expect(screen.queryByRole("button", { name: "Select row 1 in Mouse" })).toBeNull();
-    fireEvent.mouseMove(f.host, { clientX: 93, clientY: 225 });
+    fireEvent.mouseMove(f.host, { buttons: 1, clientX: 93, clientY: 225 });
     fireEvent.mouseUp(f.host);
     expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
   },
@@ -111,9 +111,9 @@ it.each([
 it("captures row drag outside the React root and shrinks/reverses native selection" /** Checks native document capture rather than component row state. @returns Nothing. */, () => {
   const f = fixture();
   fireEvent.mouseDown(f.host, { button: 0, detail: 1, clientX: 93, clientY: 225 });
-  fireEvent.mouseMove(document, { clientX: 700, clientY: 125 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 700, clientY: 125 });
   expect(selected(f)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-  fireEvent.mouseMove(document, { clientX: 700, clientY: 175 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 700, clientY: 175 });
   expect(selected(f)).toEqual([3, 4, 5, 6, 7, 8]);
   fireEvent.mouseUp(document);
   const before = f.shell.getShellCursor();
@@ -307,7 +307,7 @@ it("delays the first five row scrolls and resets acceleration on a fresh outside
   }
   try {
     fireEvent.mouseDown(f.host, { button: 0, detail: 1, clientX: 93, clientY: 125 });
-    fireEvent.mouseMove(document, { clientX: 140, clientY: 220 });
+    fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 220 });
     advance(799);
     expect(canvas.scrollTop).toBe(0);
     advance(1);
@@ -326,7 +326,7 @@ it("delays the first five row scrolls and resets acceleration on a fresh outside
     advance(1);
     const sixth = canvas.scrollTop;
     expect(sixth).toBeGreaterThan(fifth);
-    fireEvent.mouseMove(document, { clientX: 140, clientY: 80 });
+    fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 80 });
     advance(500);
     const reversed = canvas.scrollTop;
     expect(reversed).toBeLessThan(sixth);
@@ -347,7 +347,7 @@ it("reveals the final selected cell even when the pointer overshoots the table",
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   try {
     fireEvent.mouseDown(f.host, { button: 0, detail: 1, clientX: 93, clientY: 125 });
-    fireEvent.mouseMove(document, { clientX: 140, clientY: 300 });
+    fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 300 });
     act(
       /** Fires one delayed scroll. @returns Nothing. */ () => {
         vi.advanceTimersByTime(800);

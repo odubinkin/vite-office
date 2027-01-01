@@ -84,7 +84,7 @@ it("mounted row capture blocks browser drag/selection/click while release off-ho
     point: { paragraphId: String(f.shell.GetActiveParagraph().GetIndex()), offset: 0 },
   });
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
-  fireEvent.mouseMove(document, { clientX: 1000, clientY: 183 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 1000, clientY: 183 });
   expect(document.querySelector("[data-writer-table-row-guide]")).toHaveStyle({ top: "180px" });
   expect(required(f.table.GetTabLines()[0]).GetFormat().frameSize?.GetHeight()).toBeUndefined();
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
@@ -102,7 +102,7 @@ it.each(["Escape", "blur", "teardown"])(
   ) => {
     const f = fixture();
     fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 150, clientY: 150 });
-    fireEvent.mouseMove(document, { clientX: 900, clientY: 180 });
+    fireEvent.mouseMove(document, { buttons: 1, clientX: 900, clientY: 180 });
     if (termination === "Escape") {
       expect(fireEvent.keyDown(f.host, { key: "x" })).toBe(false);
       expect(fireEvent.keyDown(f.host, { key: "Escape" })).toBe(false);
@@ -117,7 +117,7 @@ it.each(["Escape", "blur", "teardown"])(
 it("mounted Enter accepts native bottom row once while teardown removes all tracking", /** Checks source keyboard termination with no subsequent mouse history. @returns Nothing. */ () => {
   const f = fixture();
   fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 150, clientY: 250 });
-  fireEvent.mouseMove(f.host, { clientX: 300, clientY: 275 });
+  fireEvent.mouseMove(f.host, { buttons: 1, clientX: 300, clientY: 275 });
   expect(fireEvent.keyDown(f.host, { key: "Enter" })).toBe(false);
   fireEvent.mouseUp(f.host, { clientX: 150, clientY: 290 });
   expect(required(f.table.GetTabLines()[2]).GetFormat().frameSize?.GetHeight()).toBe(1125);
@@ -135,7 +135,7 @@ it("mounted device rows retain table ownership when the page wrapper measurement
   const f = fixture();
   required(document.querySelector("[data-writer-page]")).removeAttribute("data-writer-page");
   fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 150, clientY: 200 });
-  fireEvent.mouseMove(document, { clientX: 350, clientY: 220 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 350, clientY: 220 });
   fireEvent.mouseUp(document, { clientX: 350, clientY: 220 });
   expect(required(f.table.GetTabLines()[1]).GetFormat().frameSize?.GetHeight()).toBe(1050);
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
@@ -153,7 +153,7 @@ it("mounted native border GrabFocus leaves toolbar focus and retains the origina
   fireEvent.mouseDown(f.paragraph, { button: 0, detail: 1, clientX: 150, clientY: 150 });
   expect(document.activeElement).toBe(f.host);
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
-  fireEvent.mouseMove(document, { clientX: 300, clientY: 175 });
+  fireEvent.mouseMove(document, { buttons: 1, clientX: 300, clientY: 175 });
   fireEvent.keyDown(f.host, { key: "Enter" });
   expect(required(f.table.GetTabLines()[0]).GetFormat().frameSize?.GetHeight()).toBe(1125);
   expect(f.shell.CaptureCursorState().point).toEqual(cursor.point);
