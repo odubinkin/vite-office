@@ -1705,3 +1705,84 @@ for (const vertical of [true, false]) {
     },
   );
 }
+
+test("Calc reverses Shift arrows across staggered merges on both axes", /** Checks repeated block expansion and contraction with a stationary cursor. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  for (const address of ["C3:D4", "D2:F2", "F3:G4"]) {
+    await name.fill(address);
+    await name.press("Enter");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    await expect(
+      grid.getByRole("gridcell", { name: address.slice(0, 2), exact: true }),
+    ).toHaveAttribute("aria-colspan", address === "D2:F2" ? "3" : "2");
+  }
+  for (const [start, steps] of [
+    [
+      "B2",
+      [
+        ["Shift+ArrowDown", "B2:B3"],
+        ["Shift+ArrowRight", "B2:G4"],
+        ["Shift+ArrowLeft", "B2:B4"],
+        ["Shift+ArrowUp", "B2:B3"],
+        ["ArrowDown", "B3"],
+      ],
+    ],
+    [
+      "H4",
+      [
+        ["Shift+ArrowUp", "H3:H4"],
+        ["Shift+ArrowUp", "H2:H4"],
+        ["Shift+ArrowLeft", "C2:H4"],
+        ["Shift+ArrowRight", "H2:H4"],
+        ["Shift+ArrowDown", "H3:H4"],
+        ["ArrowUp", "H3"],
+      ],
+    ],
+    [
+      "D1",
+      [
+        ["Shift+ArrowDown", "D1:F2"],
+        ["Shift+ArrowDown", "C1:G4"],
+        ["Shift+ArrowUp", "D1:G2"],
+        ["Shift+ArrowUp", "D1:G1"],
+        ["ArrowRight", "E1"],
+      ],
+    ],
+    [
+      "D5",
+      [
+        ["Shift+ArrowLeft", "C5:D5"],
+        ["Shift+ArrowUp", "C3:D5"],
+        ["Shift+ArrowUp", "C2:G5"],
+        ["Shift+ArrowDown", "C3:D5"],
+        ["Shift+ArrowDown", "C5:D5"],
+        ["ArrowRight", "E5"],
+      ],
+    ],
+  ] as const) {
+    const anchor = grid.getByRole("gridcell", { name: start, exact: true });
+    await anchor.click();
+    const anchorId = await anchor.getAttribute("id");
+    if (!anchorId) throw new Error("Missing active cell ID");
+    for (const [key, address] of steps) {
+      await page.keyboard.press(key);
+      await expect(name).toHaveValue(address, { timeout: 2000 });
+      if (key.startsWith("Shift+"))
+        await expect(grid).toHaveAttribute("aria-activedescendant", anchorId);
+      // Each 2x2 merge replaces four cells and the middle 3x1 replaces three.
+      if (address === "B2:G4" || address === "C2:H4")
+        await expect(grid.getByRole("gridcell", { selected: true })).toHaveCount(10, {
+          timeout: 2000,
+        });
+      if (address === "C1:G4" || address === "C2:G5")
+        await expect(grid.getByRole("gridcell", { selected: true })).toHaveCount(12, {
+          timeout: 2000,
+        });
+    }
+  }
+  expect(await page.pageErrors()).toEqual([]);
+});
