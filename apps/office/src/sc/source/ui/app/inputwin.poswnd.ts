@@ -1,4 +1,5 @@
 /** @fileoverview Source ScPosWnd input classification and visible range mode resources. */
+import { FormulaGrammar } from "../../../../formula/inc/grammar";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
 import { ScRangeData } from "../../core/tool/rangenam";
@@ -15,22 +16,37 @@ export type ScNameInput =
   | { kind: "name"; scope: RutlNameScope }
   | { kind: "sheet"; tab: number };
 
-/** Classifies the editable position text in native dispatch order. @param view - Actual worksheet view. @param label - Position text. @returns Native action and resolved target when applicable. */
-export function GetNameInputType(view: ScViewData, label: string): ScNameInput {
+/** Classifies the editable position text in native dispatch order. @param view - Actual worksheet view. @param label - Position text. @param jump - Resolve a document link using SID_JUMPTOMARK conventions. @returns Native action and resolved target when applicable. */
+export function GetNameInputType(view: ScViewData, label: string, jump = false): ScNameInput {
   if (!label) return { kind: "empty" };
   if (label === ManageNamesLabel) return { kind: "manage" };
   const doc = view.GetDocument();
   const current = new ScAddress(view.GetCurX(), view.GetCurY(), view.CurrentTabForData());
   const range = new ScRange(current);
-  const details = new ScAddress.Details(doc.GetAddressConvention());
+  const conv = FormulaGrammar.AddressConvention;
+  const conventions = new Set([doc.GetAddressConvention()]);
+  if (jump) {
+    // tabvwsh3.cxx lcl_ParseRangeOrAddress tries the document convention first.
+    conventions.add(conv.CONV_OOO);
+    conventions.add(conv.CONV_XL_A1);
+    conventions.add(conv.CONV_XL_R1C1);
+  }
   const value = unicode(label);
   try {
-    if (range.Parse(value, doc, details) & ScRefFlags.VALID) return { kind: "range", range };
-    const address = new ScAddress(current);
-    if (address.Parse(value, doc, details) & ScRefFlags.VALID)
-      return { kind: "cell", range: new ScRange(address) };
-    const scope = label.endsWith(")") ? RutlNameScope.NamesLocal : RutlNameScope.NamesGlobal;
-    if (ScRangeUtil.MakeRangeFromName(label, doc, current, range, scope))
+    for (const convention of conventions) {
+      const details = new ScAddress.Details(convention, jump ? current : 0);
+      range.assign(current);
+      if (range.Parse(value, doc, details) & ScRefFlags.VALID) return { kind: "range", range };
+      const address = new ScAddress(current);
+      if (address.Parse(value, doc, details) & ScRefFlags.VALID)
+        return { kind: "cell", range: new ScRange(address) };
+    }
+    const scope = jump
+      ? RutlNameScope.Names
+      : label.endsWith(")")
+        ? RutlNameScope.NamesLocal
+        : RutlNameScope.NamesGlobal;
+    if (ScRangeUtil.MakeRangeFromName(label, doc, current, range, scope, jump))
       return { kind: "name", scope };
     if (ScRangeUtil.MakeRangeFromName(label, doc, current, range, RutlNameScope.Database))
       return { kind: "database", range };
@@ -44,7 +60,7 @@ export function GetNameInputType(view: ScViewData, label: string): ScNameInput {
     }
     const sheet: [number] = [-1];
     if (doc.GetTable(value, sheet)) return { kind: "sheet", tab: sheet[0] };
-    if (ScRangeData.IsNameValid(label, doc) !== "valid") return { kind: "bad-name" };
+    if (jump || ScRangeData.IsNameValid(label, doc) !== "valid") return { kind: "bad-name" };
     return {
       kind: view.GetSimpleArea(range) === ScMarkType.SC_MARK_SIMPLE ? "define" : "bad-selection",
     };

@@ -1,7 +1,7 @@
 /** @fileoverview Browser activation of native Calc URL field destinations. */
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { SvxURLFieldConstReference } from "../../../editeng/source/items/flditem";
-import { GetNameInputType } from "../../source/ui/app/inputwin.poswnd";
+import { GoToAddress } from "./calc-name-box";
 import type { CalcViewController } from "./calc-view-controller";
 
 /** Hyperlink dialog data projected from a native URL field. */
@@ -26,20 +26,13 @@ export function OpenCalcHyperlink(
   link: Pick<CalcHyperlink, "url" | "target">,
 ): boolean {
   if (link.url.startsWith("#")) {
-    const destination = link.url.slice(1);
-    const action = GetNameInputType(controller.viewData, destination);
-    if (
-      action.kind === "cell" ||
-      action.kind === "range" ||
-      action.kind === "sheet" ||
-      action.kind === "name" ||
-      action.kind === "database" ||
-      action.kind === "row"
-    ) {
-      controller.ChangeAddress(destination);
-      return controller.GoToAddress();
+    let destination: string;
+    try {
+      destination = decodeURIComponent(link.url.slice(1));
+    } catch {
+      return false;
     }
-    return false;
+    return GoToAddress.call(controller, undefined, destination);
   }
 
   try {

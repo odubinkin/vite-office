@@ -25,13 +25,30 @@ export function PositionText(this: CalcViewController): string {
   return FormatNameReference(document, range, (ScRefFlags.VALID | flags) as ScRefFlags);
 }
 
-/** Resolves the typed address or name and runs the original position-box definition fallback. @param this - Calc view controller. @param report - Displays position box validation in its owning window. @returns Whether accepted. */
-export function GoToAddress(this: CalcViewController, report?: (message: string) => void): boolean {
-  if (!this.Commit()) return false;
-  const label = this.addressText;
+/** Resolves the typed address or name and runs the original position-box definition fallback. @param this - Calc view controller. @param report - Displays position box validation in its owning window. @param fragment - Decoded internal link for SID_JUMPTOMARK. @returns Whether accepted. */
+export function GoToAddress(
+  this: CalcViewController,
+  report?: (message: string) => void,
+  fragment?: string,
+): boolean {
+  const jump = fragment !== undefined;
+  if (!jump && !this.Commit()) return false;
+  const label = fragment ?? this.addressText;
   const doc = this.shell.GetDocument();
   const origin = this.Position();
-  const action = GetNameInputType(this.viewData, label);
+  const action = GetNameInputType(this.viewData, label, jump);
+  if (jump) {
+    // Unresolved links must not commit input or trigger a name definition.
+    if (
+      action.kind === "empty" ||
+      action.kind === "manage" ||
+      action.kind === "bad-name" ||
+      action.kind === "bad-selection" ||
+      action.kind === "define"
+    )
+      return false;
+    if (!this.Commit()) return false;
+  }
   switch (action.kind) {
     case "empty":
       this.ChangeAddress(PositionText.call(this));
@@ -65,7 +82,7 @@ export function GoToAddress(this: CalcViewController, report?: (message: string)
     return false;
   // ScPosWnd converts typed addresses to absolute Calc A1 before SID_CURRENTCELL.
   // Formatting collapses equal endpoints and parsing orders each axis independently.
-  if (action.kind === "range") range.PutInOrder();
+  if (!jump && action.kind === "range") range.PutInOrder();
   const start = range.aStart;
   if (start.Tab() !== origin.Tab()) {
     this.SelectTab(start.Tab());
@@ -77,7 +94,7 @@ export function GoToAddress(this: CalcViewController, report?: (message: string)
   const mark =
     action.kind === "name" ||
     action.kind === "database" ||
-    (action.kind === "range" && !start.equals(range.aEnd));
+    (action.kind === "range" && (jump || !start.equals(range.aEnd)));
   const marks = this.viewData.GetMarkData();
   // SID_CURRENTCELL compares ordered ranges before replacing the block.
   // A repeated jump reveals its start but keeps the active cell and Shift anchor.
@@ -89,7 +106,17 @@ export function GoToAddress(this: CalcViewController, report?: (message: string)
     requested.PutInOrder();
     repeated = previous.equals(requested);
   }
-  if (!repeated) {
+  if (jump && !mark) {
+    // SID_JUMPTOMARK defaults to bUnmark=false. A cell jump moves the
+    // cursor directly and leaves any existing block and anchor intact.
+    const view = this.GetViewShell();
+    if (!view.CanSelectCell(column, row)) return false;
+    this.viewData.ResetOldCursor();
+    view.SetCursor(column, row);
+    this.error = "";
+    if (marks.IsMarked() || marks.IsMultiMarked()) this.SelectionChanged();
+    else this.SyncSheetView();
+  } else if (!repeated) {
     // MoveCursorAbs clears marks and the incoming merge axis. SetCursor
     // only resets the starting Tab column when the cell actually changes.
     if (!this.Select(column, row, false, "address")) return false;

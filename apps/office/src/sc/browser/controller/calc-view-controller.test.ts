@@ -4,6 +4,7 @@ import { NfIndexTableOffset, SvNumFormatType } from "../../../svl/inc/zforlist";
 import type { SfxUInt32Item } from "../../../svl/source/items/intitem";
 import { CellType, ScInputMode } from "../../inc/global";
 import { expect, it, vi } from "vitest";
+import { OpenCalcHyperlink } from "./calc-hyperlink";
 import { CalcViewController } from "./calc-view-controller";
 import { ScDocShell } from "../../source/ui/docshell/docsh";
 import { ScDocument } from "../../inc/document";
@@ -600,6 +601,53 @@ it("rejects a hidden sheet in the Name Box without falling through to its neighb
     expect(c.GoToAddress()).toBe(true);
     expect(c.Position().Tab()).toBe(2);
     expect(c.error).toBe("");
+  } finally {
+    c.Close();
+  }
+});
+
+it("resolves document links across conventions at the current cursor without defining names", /** Checks decoded Excel, Calc and relative addresses through the existing link handler. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  const jump =
+    /** Activates a local fragment. @param url - Document target. @returns Dispatch result. */ (
+      url: string,
+    ) => OpenCalcHyperlink(c, { url, target: "" });
+  try {
+    c.InsertSheet();
+    expect(jump("#Sheet1%21C3")).toBe(true);
+    expect(c.Position().GetVars()).toEqual([2, 2, 0]);
+    expect(jump("#R[-1]C[2]")).toBe(true);
+    expect(c.Position().GetVars()).toEqual([4, 1, 0]);
+    c.Select(5, 2, true);
+    expect(c.addressText).toBe("E2:F3");
+    c.Select(4, 1);
+    const doc = c.shell.GetDocument();
+    doc.SetGrammar(FormulaGrammar.Grammar.GRAM_NATIVE_XL_R1C1);
+    expect(jump("#Sheet2.B2%3AC4")).toBe(true);
+    expect(c.Position().GetVars()).toEqual([1, 1, 1]);
+    expect(c.viewData.GetMarkData().IsCellMarked(2, 3)).toBe(true);
+    expect(jump("#R[1]C[1]")).toBe(true);
+    expect(c.Position().GetVars()).toEqual([2, 2, 1]);
+    expect(jump("#MissingTarget")).toBe(false);
+    expect(jump("#%E0%A4")).toBe(false);
+    expect(doc.GetRangeName()?.findByUpperName("MISSINGTARGET")).toBeUndefined();
+    expect(c.addressText).toBe("R2C2:R4C3");
+  } finally {
+    c.Close();
+  }
+});
+
+it("keeps the existing block when document links move the cursor to a cell", /** Checks the different unmark defaults of link and Name Box jumps. @returns Nothing. */ () => {
+  const c = new CalcViewController();
+  try {
+    c.ChangeAddress("B2:D5");
+    expect(c.GoToAddress()).toBe(true);
+    expect(OpenCalcHyperlink(c, { url: "#C3", target: "" })).toBe(true);
+    expect(c.Address()).toBe("C3");
+    expect(c.addressText).toBe("B2:D5");
+    c.ChangeAddress("C3");
+    expect(c.GoToAddress()).toBe(true);
+    expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
   } finally {
     c.Close();
   }
