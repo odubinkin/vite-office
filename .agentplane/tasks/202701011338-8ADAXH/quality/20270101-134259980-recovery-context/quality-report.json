@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011338-8ADAXH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:42:59.980Z",
+  "verdict": "pass",
+  "summary": "preserve selected Writer cells through formula entry and history",
+  "evaluated_sha": "66afbaf4c8bd826c63d0d672a6b06112e5804860",
+  "blueprint_digest": "eab5c3fd423f27de51483d04c6ce6f8478c79cfbfc08ad72f2940d28af19f838",
+  "findings": [
+    "Passed 14 targeted Writer units and 23 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011338-8ADAXH/README.md",
+    "66afbaf4c8bd826c63d0d672a6b06112e5804860"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
