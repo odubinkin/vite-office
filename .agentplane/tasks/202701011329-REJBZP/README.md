@@ -1,10 +1,11 @@
 ---
 id: "202701011329-REJBZP"
 title: "Audit Writer formula references across tables and body text"
-status: "DOING"
+result_summary: "return focus to Writer formula input after non-reference picks"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5973dc6cd98a6e077f31424d40e7ec01bb904c64"
   findings:
     - "Passed 44 focused Writer units and 21 distinct Chrome scenarios across runs, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
-commit: null
+commit:
+  hash: "5973dc6cd98a6e077f31424d40e7ec01bb904c64"
+  message: "🐛 REJBZP code: return focus to Writer formula input after non-reference picks"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise body and second-table picks in the mounted editor, correct verified discrepancies and validate formula target restoration."
+  -
+    author: "CODER"
+    body: "Verified: Passed 44 focused Writer units and 21 distinct Chrome scenarios across runs, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 44 focused Writer units and 21 distinct Chrome scenarios across runs, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:33:59.850Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 44 focused Writer units and 21 distinct Chrome scenarios across runs, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:32:52.831Z"
+doc_updated_at: "2027-01-01T13:33:59.850Z"
 doc_updated_by: "CODER"
 description: "Check mounted Writer formula entry from body text and across tables against pinned native selection and focus behavior. Fix proven differences only."
 sections:
