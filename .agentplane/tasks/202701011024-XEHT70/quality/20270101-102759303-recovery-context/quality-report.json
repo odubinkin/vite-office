@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011024-XEHT70",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:27:59.303Z",
+  "verdict": "pass",
+  "summary": "Keep the last Calc row visible on reverse selection jumps",
+  "evaluated_sha": "2a89a76aea1fdc2ba3ca02fb44bbd1e58c44c6f0",
+  "blueprint_digest": "10c1ee0e6ccf565427a5ad6a94dce757bee3e3a9742bb3a8c401bbaca37167eb",
+  "findings": [
+    "Passed 12 focused Chrome cases and 44 Calc cursor tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011024-XEHT70/README.md",
+    "2a89a76aea1fdc2ba3ca02fb44bbd1e58c44c6f0"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
