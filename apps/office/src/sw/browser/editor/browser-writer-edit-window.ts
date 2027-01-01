@@ -1250,8 +1250,13 @@ export class BrowserWriterEditWindow {
       input.preventDefault();
       return;
     }
-    if (input.inputType === "insertCompositionText" || input.inputType === "deleteCompositionText")
+    if (
+      input.inputType === "insertCompositionText" ||
+      input.inputType === "deleteCompositionText"
+    ) {
+      if (this.editWindow.GetView().GetWrtShell().HasReadonlySel()) input.preventDefault();
       return;
+    }
     if (!this.SynchronizeSelection()) {
       input.preventDefault();
       return;

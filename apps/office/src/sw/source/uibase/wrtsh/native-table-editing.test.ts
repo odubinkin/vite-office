@@ -101,6 +101,28 @@ describe("native table cell editing owners", /** Registers real-owner table edit
       shell.Close();
     },
   );
+  it("ignores composition updates denied by cell protection", /** Checks that rejected input has no undo effect. @returns Nothing. */ () => {
+    const owner = fixture();
+    try {
+      select(owner, 1);
+      expect(owner.shell.ProtectCells()).toBe(true);
+      select(owner, 1);
+      expect(owner.shell.HasReadonlySel()).toBe(true);
+      const count = owner.doc.GetUndoManager().GetUndoActionCount();
+      owner.edit.StartExtTextInput();
+      owner.edit.UpdateExtTextInput("draft");
+      owner.edit.UpdateExtTextInput("中");
+      expect(owner.edit.EndExtTextInput()).toBe(false);
+      expect(owner.doc.GetUndoManager().GetUndoActionCount()).toBe(count);
+      expect(owner.node.GetText()).toBe("abcd");
+      expect(owner.shell.UnProtectCells()).toBe(true);
+      owner.edit.UpdateExtTextInput("中");
+      expect(owner.edit.EndExtTextInput()).toBe(true);
+      expect(owner.node.GetText()).toBe("a中bcd");
+    } finally {
+      owner.shell.Close();
+    }
+  });
   it("commits composition once through the same cell shell", /** Checks composition owns no transient document mutation. @returns Nothing. */ () => {
     const owner = fixture();
     select(owner, 1);

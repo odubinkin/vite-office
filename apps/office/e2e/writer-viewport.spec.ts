@@ -1930,3 +1930,100 @@ for (const populated of [false, true]) {
     await expect(anchor).toHaveText("Anchor");
   });
 }
+
+for (const backward of [false, true]) {
+  test(`Writer keyboard cell replacement retains the moving end backward=${backward}`, /** Checks a two-cell replacement, original paragraphs, undo and redo after passive scrolling. @param fixtures - Browser. @param fixtures.page - Writer canvas. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas } = await laterTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    const active = backward ? first : second;
+    const other = backward ? second : first;
+    const tail = page.getByLabel(`Row 1 column ${backward ? 1 : 2} paragraph 2`, { exact: true });
+    const selected = page.locator('[data-writer-editor-selected="true"]');
+    if (backward) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.insertText("Tail");
+    }
+    await page.keyboard.press("Tab");
+    await page.keyboard.insertText("Neighbor");
+    if (!backward) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.insertText("Tail");
+    }
+    await other.click();
+    await page.keyboard.press(backward ? "Home" : "End");
+    await page.keyboard.press(backward ? "Shift+ArrowLeft" : "Shift+ArrowRight");
+    await expect(selected).toHaveCount(2, { timeout: 2000 });
+    for (const key of ["X", "Control+z", "Control+y"]) {
+      await canvas.evaluate(
+        /** Leaves the insertion point below the viewport. @param el - Canvas. */ (el) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(active).not.toBeInViewport({ timeout: 2000 });
+      await page.keyboard.press(key);
+      const undo = key === "Control+z";
+      await expect(selected).toHaveCount(undo ? 2 : 0, { timeout: 2000 });
+      await expect(tail).toHaveCount(undo ? 1 : 0, { timeout: 2000 });
+      await expect(active).toHaveText(undo ? (backward ? "Anchor" : "Neighbor") : "X", {
+        timeout: 2000,
+      });
+      await expect(other).toHaveText(undo ? (backward ? "Neighbor" : "Anchor") : "", {
+        timeout: 2000,
+      });
+      await expect(active).toBeInViewport({ timeout: 2000 });
+    }
+    await page.keyboard.insertText("Y");
+    await expect(active).toHaveText("XY", { timeout: 2000 });
+  });
+}
+
+test("Writer rejects protected cell composition and accepts the next editable input", /** Checks the extended input events on a protected selection and its neighbor. @param fixtures - Browser. @param fixtures.page - Writer document. @returns Completion. */ async ({
+  page,
+}) => {
+  const { body, toolbar, anchor } = await laterTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const other = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await toolbar.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await expect(cell).toHaveAttribute("aria-readonly", "true");
+  await selectBrowserTableRow(page, "Table1", 1);
+  const selected = page.locator('[data-writer-editor-selected="true"]');
+  await expect(selected).toHaveCount(2, { timeout: 2000 });
+  /** Sends the Writer composition event sequence. @returns Completion. */
+  async function compose(): Promise<boolean> {
+    return body.evaluate(
+      /** Dispatches the IME events at the active editing host. @param host - Editing host. */ (
+        host,
+      ) => {
+        host.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+        host.dispatchEvent(
+          new CompositionEvent("compositionupdate", { bubbles: true, data: "中" }),
+        );
+        const allowed = host.dispatchEvent(
+          new InputEvent("beforeinput", {
+            inputType: "insertCompositionText",
+            data: "中",
+            isComposing: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        host.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "中" }));
+        return allowed;
+      },
+    );
+  }
+  expect(await compose()).toBe(false);
+  expect(await page.pageErrors()).toEqual([]);
+  await expect(selected).toHaveCount(2);
+  await expect(anchor).toHaveText("Anchor");
+  await expect(other).toHaveText("");
+  await other.click();
+  expect(await compose()).toBe(true);
+  await expect(other).toHaveText("中", { timeout: 2000 });
+  await page.keyboard.press("Control+z");
+  await expect(other).toHaveText("");
+  await expect(cell).toHaveAttribute("aria-readonly", "true");
+});

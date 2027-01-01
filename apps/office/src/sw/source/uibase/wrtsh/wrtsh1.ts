@@ -737,7 +737,9 @@ export class SwWrtShell extends SwFEShell {
   /** Updates temporary extended text without mutating the canonical Writer document. @param text - Latest complete browser composition string. @returns Nothing. */
   public UpdateComposition(text: string): void {
     if (this.composition === undefined) this.StartComposition();
-    (this.composition as WriterCompositionState).text = text;
+    // A protected cell can reject StartComposition while the browser still
+    // delivers updates and a final compositionend.
+    if (this.composition) this.composition.text = text;
   }
   /** Commits one extended-text-input unit through the same selection-replacing shell insertion used upstream. @returns Whether document content changed. */
   public EndComposition(): boolean {
