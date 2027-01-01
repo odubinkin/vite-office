@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010912-AH7NVG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:15:25.738Z",
+  "verdict": "pass",
+  "summary": "Measure nested Writer rows before keyboard resizing",
+  "evaluated_sha": "91aa505c036df5e48279011f3a7ffaac3796512a",
+  "blueprint_digest": "f52322ec963a0f91c7fee804b46c2ddb631b7a14b3daa19e8760faf7cd162f23",
+  "findings": [
+    "Passed 39 focused Writer tests and 18 Chrome scenarios including 5 repeated after cleanup, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010912-AH7NVG/README.md",
+    "91aa505c036df5e48279011f3a7ffaac3796512a"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
