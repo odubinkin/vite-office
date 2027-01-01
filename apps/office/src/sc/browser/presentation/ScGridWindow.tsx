@@ -508,6 +508,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
      */
     function activate(event: React.MouseEvent<HTMLDivElement>): void {
       if (event.button !== 0 || (event.type === "click" && event.detail !== 0)) return;
+      // Formula presses check protection on the border-adjusted target in pointHeader.
+      if (event.type === "pointerdown" && props.referenceMode && showDraft) return;
       if (!CanSelectStructuralHeader(viewData, index, columnHeader)) {
         event.preventDefault();
         event.stopPropagation();
@@ -532,6 +534,38 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     event: PointerEvent<HTMLButtonElement>,
   ): void {
     if (event.altKey) return;
+    const client = grid.current;
+    if (props.referenceMode && showDraft) {
+      // Formula headers use GetMousePos directly, without the selection
+      // engine timer, pane promotion or automatic scrolling.
+      const columns = kind === "column";
+      /** Maps a reference sample inside the original header window. @param pointer - Client point. @returns Header index. */
+      const hit = (pointer: Pick<globalThis.PointerEvent, "clientX" | "clientY">): number => {
+        if (!client?.clientWidth || !client.clientHeight) return index;
+        const current = currentGeometry.current;
+        const axis = columns ? current.xAxis : current.yAxis;
+        const body = calcGridBodyPoint(client, pointer, current);
+        const captured = band.leading ? axis.bands[0] : axis.bands.at(-1);
+        return axis.HeaderHit(columns ? body.x : body.y, captured ?? band);
+      };
+      const first = hit(event);
+      if (!CanSelectStructuralHeader(viewData, first, columns)) {
+        event.preventDefault();
+        return;
+      }
+      tracking.StartTracking(event, {
+        /** Starts the whole-axis reference. @returns Nothing. */
+        onStart: () => props.onHeader(kind, first, event),
+        /** Updates only the moving reference endpoint. @param pointer - Captured move. @returns Nothing. */
+        onMove: (pointer) => {
+          const next = hit(pointer);
+          props.onDrag?.(new ScAddress(columns ? next : 0, columns ? 0 : next, tab), kind);
+        },
+        /** Ends header reference tracking. @param cancelled - Whether capture was cancelled. @returns Nothing. */
+        onEnd: (cancelled) => props.onPointerEnd?.(cancelled),
+      });
+      return;
+    }
     track(
       event,
       kind,

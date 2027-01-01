@@ -245,6 +245,20 @@ export class CalcGridAxis {
     );
   }
 
+  /** Maps ScHeaderControl::GetMousePos within the captured header. @param pixel - Logical worksheet coordinate. @param band - Pressed header band. @returns Native row or column. */
+  HeaderHit(pixel: number, band: CalcPaintBand): number {
+    const point = Math.floor(pixel);
+    if (point < band.offset) return band.first;
+    // The native scan stops after the first boundary beyond the window.
+    const index = this.SelectionHit(Math.min(point, this.PaneEnd(band)), band);
+    const start = this.Position(band, index);
+    const end = start + this.Extent(index, index) - 1;
+    // A boundary owns five pixels on either side of its inclusive last pixel.
+    if (point > end + 5) return Math.min(index + 1, this.maximum);
+    if (index > band.first && point < start + 5 && point < end - 5) return index - 1;
+    return index;
+  }
+
   /** Maps a physical body point to the cell in its own visible pane. @param pixel - Pointer coordinate within the body. @returns Actual source index. */
   Hit(pixel: number): number {
     const band = this.BandAt(pixel);

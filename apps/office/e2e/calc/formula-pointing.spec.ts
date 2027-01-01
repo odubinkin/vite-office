@@ -507,3 +507,59 @@ for (const mode of ["Extending selection", "Adding selection"] as const) {
     await expect(status).toHaveAttribute("title", new RegExp(mode));
   });
 }
+
+for (const axis of ["column", "row", "RTL column"] as const) {
+  const columns = axis !== "row",
+    rtl = axis === "RTL column";
+  test(`Calc header reference follows the ${axis} border and captured pane`, /** Checks GetMousePos on press and reverse drag. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    if (rtl) {
+      await page
+        .getByRole("tablist", { name: "Sheets" })
+        .getByRole("tab")
+        .first()
+        .click({ button: "right" });
+      await page.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }).click();
+      await expect(grid).toHaveAttribute("dir", "rtl");
+    }
+    await grid.getByRole("gridcell", { name: "C3", exact: true }).click();
+    await page.getByRole("button", { name: "Freeze Panes", exact: true }).click();
+    await grid.getByRole("gridcell", { name: "F6", exact: true }).click();
+    await page.keyboard.press("=");
+    const editor = page.getByRole("textbox", { name: "Edit cell F6" });
+    const point =
+      /** Positions the pointer relative to the header start. @param index - One-based header. @param offset - Logical pixel. @returns Completion. */ async (
+        index: number,
+        offset: number,
+      ) => {
+        const bounds = await grid
+          .getByRole(columns ? "columnheader" : "rowheader", {
+            name: columns ? "Column " + String.fromCharCode(64 + index) : "Row " + index,
+            exact: true,
+          })
+          .boundingBox();
+        if (!bounds) throw Error("Missing header bounds");
+        await page.mouse.move(
+          bounds.x + (rtl ? bounds.width - 1 - offset : columns ? offset : bounds.width / 2),
+          bounds.y + (columns ? bounds.height / 2 : offset),
+        );
+      };
+    await point(4, 4);
+    await page.mouse.down();
+    await expect.soft(editor).toHaveValue(columns ? "=C1:C1048576" : "=A3:XFD3", { timeout: 1200 });
+    await point(4, 5);
+    await expect.soft(editor).toHaveValue(columns ? "=C1:D1048576" : "=A3:XFD4", { timeout: 1200 });
+    await page.mouse.up();
+    await point(5, 9);
+    await page.mouse.down();
+    await point(4, 4);
+    await expect.soft(editor).toHaveValue(columns ? "=C1:E1048576" : "=A3:XFD5", { timeout: 1200 });
+    await point(1, 9);
+    await page.mouse.up();
+    await expect(editor).toHaveValue(columns ? "=C1:E1048576" : "=A3:XFD5", { timeout: 1200 });
+    await page.keyboard.press("Escape");
+  });
+}
