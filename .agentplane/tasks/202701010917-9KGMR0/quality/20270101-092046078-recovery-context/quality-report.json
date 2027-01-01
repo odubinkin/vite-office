@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010917-9KGMR0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:20:46.078Z",
+  "verdict": "pass",
+  "summary": "Include nested row constraints in Writer parent measurements",
+  "evaluated_sha": "dae1d63360e0f2dae5656e765718aa4b5544c730",
+  "blueprint_digest": "2e7289b515a64e46e187a28c788753dc80037777d816f8562b1240b42c6c2ae4",
+  "findings": [
+    "Passed 39 focused Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010917-9KGMR0/README.md",
+    "dae1d63360e0f2dae5656e765718aa4b5544c730"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
