@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010909-4M08A5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:10:22.957Z",
+  "verdict": "pass",
+  "summary": "Match Writer keyboard row shrink tolerance to tblrwcl",
+  "evaluated_sha": "6087639cdfca3c6dceaa30757cd299b8ec21d8c7",
+  "blueprint_digest": "1170bbe1168bee3613d3497be32c79cd07badbd7079ad0b480b18c77b66b2040",
+  "findings": [
+    "Passed 19 focused Writer tests and 2 Chrome sizing scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010909-4M08A5/README.md",
+    "6087639cdfca3c6dceaa30757cd299b8ec21d8c7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
