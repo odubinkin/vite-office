@@ -29,6 +29,7 @@ export function ToolbarOverflow({
   const menuRef = useRef<HTMLElement | null>(null);
   const [popup, setPopup] = useState<{
     items: HTMLElement[];
+    previousFocus: Element | null;
     trigger: HTMLButtonElement | undefined;
   }>();
   const open = popup !== undefined;
@@ -36,12 +37,26 @@ export function ToolbarOverflow({
   function close(): void {
     setPopup(undefined);
   }
-  const beginPress = useMenuDragRelease(menuRef, open, close, popup?.trigger);
+  /** Mirrors MenuFloatingWindow::End while the popup still owns focus. @returns Nothing. */
+  function cancel(): void {
+    const menu = menuRef.current;
+    const previous = popup?.previousFocus;
+    close();
+    if (!menu?.contains(menu.ownerDocument.activeElement)) return;
+    if (previous instanceof HTMLElement && previous.isConnected)
+      previous.focus({ preventScroll: true });
+    // A control can disappear or become disabled while the popup is open.
+    if (menu.contains(menu.ownerDocument.activeElement))
+      more.current?.focus({ preventScroll: true });
+  }
+  const beginPress = useMenuDragRelease(menuRef, open, cancel, popup?.trigger);
   /** Opens on press like ToolBox::MouseButtonDown. @param trigger - Held mouse button, absent for keyboard activation. @returns Nothing. */
   function toggle(trigger?: HTMLButtonElement): void {
-    if (open) return close();
-    const items = toolbarCommands(row.current as HTMLDivElement).filter(clipped);
-    if (items.length) setPopup({ items, trigger });
+    if (open) return cancel();
+    if (!row.current) return;
+    const items = toolbarCommands(row.current).filter(clipped);
+    if (items.length)
+      setPopup({ items, trigger, previousFocus: row.current.ownerDocument.activeElement });
   }
   useLayoutEffect(
     /** Measures the unshortened row independently of the indicator. @returns Observer cleanup. */ () => {
@@ -189,8 +204,7 @@ export function ToolbarOverflow({
                   (event.target as HTMLElement).matches("[aria-disabled=true]")))
             ) {
               event.preventDefault();
-              close();
-              more.current?.focus({ preventScroll: true });
+              cancel();
             }
           }}
         >

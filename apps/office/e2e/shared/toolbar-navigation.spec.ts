@@ -552,7 +552,7 @@ for (const suite of ["Writer", "Calc"]) {
       await expect(slot).not.toHaveCSS("box-shadow", "none");
       await page.keyboard.press("Control+F6");
       await expect(menu).toHaveCount(0);
-      await expect(more).toBeFocused();
+      await expect(client).toBeFocused({ timeout: 1500 });
       await expect(bar.getByRole("button", { name: "Bold", exact: true })).toHaveAttribute(
         "aria-pressed",
         "true",
@@ -829,6 +829,69 @@ for (const suite of ["writer", "calc"]) {
       const menu = bar.getByRole("menu", { name: "More Commands" });
       await expectPaint(menu.locator('[data-menu-label="Font Color"]'));
       await expectOverflowImages(menu);
+    },
+  );
+}
+
+for (const suite of ["writer", "calc"]) {
+  test(
+    suite + " cancels mouse overflow back to the previous editing position",
+    /** Exercises keyboard and pointer dismissal while preserving cursor state. @param fixtures - Browser fixtures. @param fixtures.page - Office document. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 720 });
+      await page.goto("/" + suite);
+      const bar = page.getByRole("toolbar", { name: /formatting toolbar$/i });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      const writer = suite === "writer";
+      const editor = writer
+        ? page.locator("[data-writer-editing-host]").first()
+        : page.getByRole("grid");
+      if (writer) {
+        await page
+          .getByLabel("Writer document body", { exact: true })
+          .click({ position: { x: 190, y: 130 } });
+        await page.keyboard.insertText("abc");
+        await page.keyboard.press("Shift+ArrowLeft");
+      } else await editor.getByRole("gridcell", { name: "B2", exact: true }).click();
+      await expect(editor).toBeFocused();
+      for (const gesture of ["Escape", "toggle", "drag"]) {
+        await more.click();
+        await expect(menu).toBeFocused();
+        await page.keyboard.press("ArrowDown");
+        if (gesture === "toggle") await more.click();
+        else if (gesture === "drag") {
+          await menu.locator("button:focus").hover();
+          await page.mouse.down();
+          await more.hover();
+          await page.mouse.up();
+        } else await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden({ timeout: 1500 });
+        await expect(editor).toBeFocused({ timeout: 1500 });
+      }
+      if (writer) {
+        await page.keyboard.insertText("Z");
+        await expect(editor).toHaveText("abZ");
+      } else {
+        await page.keyboard.press("ArrowRight");
+        await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("C2");
+      }
+      await more.press("ArrowDown");
+      await expect(menu).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(more).toBeFocused();
+      const standard = page.getByRole("toolbar", { name: /standard toolbar$/i });
+      const other = standard.getByRole("button", { name: "More Commands" });
+      await more.press("ArrowDown");
+      await expect(menu).toBeFocused();
+      await other.focus();
+      await expect(menu).toBeHidden();
+      await expect(other).toBeFocused();
+      await more.click();
+      await expect(menu).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(other).toBeFocused();
     },
   );
 }
