@@ -1,10 +1,11 @@
 ---
 id: "202701011243-YQTN8J"
 title: "Audit Calc Escape during grid and header gestures"
-status: "DOING"
+result_summary: "cancel pending Calc grid gestures before opening context menus"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "ce76ba16a54cb01d4ba60e526135d49f8b927b4b"
   findings:
     - "Passed 65 targeted unit tests and 23 Chrome scenarios including both regressions, scoped TypeScript, ESLint, Prettier, diff and Vite build. Rechecked both menu cases after the final build."
-commit: null
+commit:
+  hash: "ce76ba16a54cb01d4ba60e526135d49f8b927b4b"
+  message: "🐛 YQTN8J code: cancel pending Calc grid gestures before opening context menus"
 comments:
   -
     author: "CODER"
     body: "Start: compare header context cancellation and Escape against native tracking and verify in Chromium."
+  -
+    author: "CODER"
+    body: "Verified: Passed 65 targeted unit tests and 23 Chrome scenarios including both regressions, scoped TypeScript, ESLint, Prettier, diff and Vite build. Rechecked both menu cases after the final build."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 65 targeted unit tests and 23 Chrome scenarios including both regressions, scoped TypeScript, ESLint, Prettier, diff and Vite build. Rechecked both menu cases after the final build."
+  -
+    type: "status"
+    at: "2027-01-01T12:48:57.839Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 65 targeted unit tests and 23 Chrome scenarios including both regressions, scoped TypeScript, ESLint, Prettier, diff and Vite build. Rechecked both menu cases after the final build."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:47:49.679Z"
+doc_updated_at: "2027-01-01T12:48:57.842Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc pointer interactions against pinned upstream cancellation behavior and fix confirmed discrepancies with targeted tests."
 sections:
