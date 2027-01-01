@@ -5,6 +5,11 @@ import { expect, test, type Page } from "@playwright/test";
 /** Creates a default two-by-two table. @param page - Browser fixture. @returns Completion. */
 async function insertTable(page: Page): Promise<void> {
   await page.goto("/writer");
+  await addTable(page);
+}
+
+/** Inserts a table at the current cursor. @param page - Writer. @returns Completion. */
+async function addTable(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Insert Table" }).click();
   await page
     .getByLabel("Table size")
@@ -1308,4 +1313,58 @@ test("Writer formula drag pick replaces the reference and accepts the sum", /** 
   await expect(entry).toBeFocused({ timeout: 2000 });
   await page.keyboard.press("Enter");
   await expect(target).toHaveText("6", { timeout: 2500 });
+});
+
+for (const inTable of [true, false]) {
+  test(`Writer formula ignores a non-operand click from table=${inTable}`, /** Returns focus without inserting an address. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const body = page.getByLabel("Writer document text", { exact: true }).last();
+    const target = inTable ? cell : body;
+    const other = inTable ? body : cell;
+    await target.click();
+    await page.keyboard.press("F2");
+    const entry = page.getByRole("textbox", { name: "Formula Text" });
+    await entry.fill("=3+");
+    await other.click();
+    await expect(entry).toHaveValue("=3+");
+    await expect(entry).toBeFocused({ timeout: 2000 });
+    await page.keyboard.type("4");
+    await page.keyboard.press("Enter");
+    const result = inTable ? target : body.locator("[data-writer-field-expansion]");
+    await expect(result).toHaveText("7", { timeout: 2500 });
+    await expect(other).toHaveText("");
+  });
+}
+
+test("Writer formula across tables qualifies the other table only", /** Checks mixed local and external references. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByRole("table", { name: "Table1", exact: true });
+  const second = page.getByRole("table", { name: "Table2", exact: true });
+  const source = first.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await source.click();
+  await page.keyboard.insertText("3");
+  await page.getByLabel("Writer document text", { exact: true }).last().click();
+  await page.keyboard.insertText("Between");
+  await page.keyboard.press("Enter");
+  await addTable(page);
+  const local = second.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const target = second.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await local.click({ timeout: 3500 });
+  await page.keyboard.insertText("4");
+  await target.click();
+  await page.keyboard.press("F2");
+  const entry = page.getByRole("textbox", { name: "Formula Text" });
+  await expect(entry).toBeFocused();
+  await source.click();
+  await expect(entry).toHaveValue("=<Table1.A1>", { timeout: 2000 });
+  await page.keyboard.type("+");
+  await local.click();
+  await expect(entry).toHaveValue("=<Table1.A1>+<A1>", { timeout: 2000 });
+  await page.keyboard.press("Enter");
+  await expect(target).toHaveText("7", { timeout: 2500 });
 });

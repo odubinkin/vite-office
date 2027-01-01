@@ -33,6 +33,7 @@ export function UpdateFormulaRange(
   end: number,
   range: string,
 ): { value: string; caret: number } | undefined {
+  if (!range) return undefined;
   const preserve = end === start + 1 && value[start] === ">";
   const rest = value.slice(0, start) + value.slice(preserve ? start : end);
   const prefix = rest.slice(0, start);
@@ -220,11 +221,12 @@ export class SwInputWindow {
    * @returns Nothing.
    */
   public SelectRange(picked = false): void {
-    if (!this.snapshot || this.tableName === undefined) return;
-    const range = this.GetBoxRange();
-    if (!range || (!picked && range === this.lastRange)) return;
+    if (!this.snapshot) return;
+    // SelTableCellsNotify restores input focus even when there is no table operand.
+    const range = this.tableName === undefined ? undefined : this.GetBoxRange();
+    if (!picked && (!range || range === this.lastRange)) return;
     this.lastRange = range;
-    this.snapshot = { ...this.snapshot, range: { name: range } };
+    this.snapshot = { ...this.snapshot, range: { name: range ?? "" } };
     this.Notify();
   }
 

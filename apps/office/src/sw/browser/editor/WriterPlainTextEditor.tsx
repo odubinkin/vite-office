@@ -914,7 +914,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             ) => {
               controller.HandleClick(event);
               const target = event.target as HTMLElement;
-              if (formulaPreview?.box) return;
+              if (formulaPreview) return;
               if (target.closest("[data-writer-covered-cell]")) return;
               target
                 .closest<HTMLElement>("[data-writer-table-cell]")
@@ -972,8 +972,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               controller.HandlePointerUp(event);
               if (
                 event.button === 0 &&
-                formulaPreview?.box &&
-                (event.target as HTMLElement).closest("[data-writer-table-cell]")
+                formulaPreview &&
+                (event.target as HTMLElement).closest(
+                  "[data-writer-table-cell], [data-writer-paragraph-id]",
+                )
               )
                 formula.SelectRange(true);
             }
