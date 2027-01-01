@@ -1,10 +1,11 @@
 ---
 id: "202701011230-S44BCQ"
 title: "Audit Writer table drag selection at viewport edges"
-status: "DOING"
+result_summary: "Stop Writer table tracking and selection scrolling on pointer cancellation"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0f48f9e6b271946e0a2a4b5ebd86ef540c44f58f"
   findings:
     - "Passed 114 targeted Writer unit tests, 14 Chrome drag scenarios including four interrupted gestures, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "0f48f9e6b271946e0a2a4b5ebd86ef540c44f58f"
+  message: "🐛 S44BCQ code: Stop Writer table tracking and selection scrolling on pointer cancellation"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise Writer table drag cleanup on pointer loss and verify ordinary release behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 114 targeted Writer unit tests, 14 Chrome drag scenarios including four interrupted gestures, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 114 targeted Writer unit tests, 14 Chrome drag scenarios including four interrupted gestures, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:36:50.699Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 114 targeted Writer unit tests, 14 Chrome drag scenarios including four interrupted gestures, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:35:57.474Z"
+doc_updated_at: "2027-01-01T12:36:50.700Z"
 doc_updated_by: "CODER"
 description: "Compare existing mouse selection across table cells with pinned Writer outside-window tracking. Verify scrolling, selection growth and release and correct observed differences."
 sections:
