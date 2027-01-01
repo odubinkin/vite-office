@@ -1368,3 +1368,41 @@ test("Writer formula across tables qualifies the other table only", /** Checks m
   await page.keyboard.press("Enter");
   await expect(target).toHaveText("7", { timeout: 2500 });
 });
+
+for (const [from, to, address] of [
+  [0, 3, "A1:B2"],
+  [3, 0, "A1:B2"],
+  [1, 2, "B1:A2"],
+  [2, 1, "B1:A2"],
+] as const) {
+  test(`Writer diagonal formula from ${from} to ${to} keeps cursor endpoints`, /** Checks GetBoxNms and rectangular evaluation. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "3 columns, 3 rows", exact: true }).click();
+    const cells = [
+      page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }),
+      page.getByLabel("Row 1 column 2 paragraph 1", { exact: true }),
+      page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }),
+      page.getByLabel("Row 2 column 2 paragraph 1", { exact: true }),
+    ] as const;
+    for (const [index, cell] of cells.entries()) {
+      await cell.click();
+      await page.keyboard.insertText(String(1 << index));
+    }
+    const target = page.getByLabel("Row 3 column 3 paragraph 1", { exact: true });
+    await target.click();
+    await page.keyboard.press("F2");
+    const entry = page.getByRole("textbox", { name: "Formula Text" });
+    await entry.fill("=sum ");
+    await cells[from].hover();
+    await page.mouse.down();
+    await cells[to].hover();
+    await page.mouse.up();
+    await expect.soft(entry).toHaveValue(`=sum <${address}>`, { timeout: 1500 });
+    await expect(entry).toBeFocused({ timeout: 2000 });
+    await page.keyboard.press("Enter");
+    await expect(target).toHaveText("15", { timeout: 2500 });
+  });
+}

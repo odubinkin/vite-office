@@ -230,12 +230,15 @@ export class SwInputWindow {
     this.Notify();
   }
 
-  /** Reads native first and last selected box names. @returns Unqualified or table-qualified reference. */
+  /** Reads the cursor endpoints used by SwCursorShell::GetBoxNms. @returns Unqualified or table-qualified reference. */
   private GetBoxRange(): string | undefined {
     const table = this.shell.IsCursorInTable()?.GetTable();
-    const boxes = this.shell.GetTableSel();
-    const first = boxes[0],
-      last = boxes.at(-1);
+    // The sorted box list loses the diagonal when selecting from B1 to A2.
+    const cursor = this.shell.GetTableCrs();
+    const first = (cursor ? cursor.Start() : this.shell.GetCursor().GetPoint())
+      .GetNode()
+      .GetTableBox();
+    const last = cursor ? cursor.End().GetNode().GetTableBox() : first;
     if (!table || !first || !last) return undefined;
     const name = first.GetName();
     return (
