@@ -1,10 +1,11 @@
 ---
 id: "202701010942-9MJMJK"
 title: "Align modified Escape and navigation keys on docked office toolbars"
-status: "DOING"
+result_summary: "Align docked toolbar Escape and navigation with VCL"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "5191cf9572fe2cf8fafb5da90f420cf333cba7d4"
   findings:
     - "Passed 2 shared unit tests and 15 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "5191cf9572fe2cf8fafb5da90f420cf333cba7d4"
+  message: "🐛 9MJMJK code: Align docked toolbar Escape and navigation with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce modified toolbar key differences against pinned VCL ToolBox, handle Escape and single-line navigation consistently, and verify Writer and Calc keyboard focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 2 shared unit tests and 15 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 2 shared unit tests and 15 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:45:42.295Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 2 shared unit tests and 15 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:44:50.199Z"
+doc_updated_at: "2027-01-01T09:45:42.295Z"
 doc_updated_by: "CODER"
 description: "Keep focus restoration and suppressed browser scrolling consistent with ToolBox::KeyInput for Writer and Calc buttons, preserving popup and editable controls."
 sections:
