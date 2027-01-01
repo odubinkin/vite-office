@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011036-YPCM1F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T10:38:50.872Z",
+  "verdict": "pass",
+  "summary": "Format Calc references in the selected syntax relative to the edit origin",
+  "evaluated_sha": "5f1775337ba2f23c4b3b2bc30e055fdec7063190",
+  "blueprint_digest": "6a6e4a7bbc0d86940a1f4bba6d2ed29141f35b0eb320953988d80f5eb90c9e76",
+  "findings": [
+    "Passed 40 targeted Calc tests and 14 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011036-YPCM1F/README.md",
+    "5f1775337ba2f23c4b3b2bc30e055fdec7063190"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
