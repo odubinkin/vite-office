@@ -105,3 +105,21 @@ it("changes row minima by the configured Writer default and rejects a step throu
   expect(line.GetFrameSize().GetHeight()).toBe(240);
   expect(shell.GetCursor().GetPoint().GetNode()).toBe(node);
 });
+
+it("allows a keyboard row shrink up to ten twips below content without recording rejected steps", /** Checks the native ROWFUZZY boundary and undo. @returns Nothing. */ () => {
+  const { doc, shell, edit } = fixture();
+  const line = shell.GetCursor().GetPoint().GetNode().GetTableBox()?.GetUpper();
+  if (!line) throw Error("Missing active line");
+  const step = 283;
+  const content = 240;
+  expect(shell.SetColRowWidthHeight("bottom", false, step - 11)).toBe(true);
+  doc.GetUndoManager().Clear();
+  expect(edit.ResizeTableByKey("ArrowUp", false, false)).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(content + step - 11);
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(shell.SetColRowWidthHeight("bottom", false, 1)).toBe(true);
+  expect(edit.ResizeTableByKey("ArrowUp", false, false)).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(content - 10);
+  expect(shell.Undo()).toBe(true);
+  expect(line.GetFrameSize().GetHeight()).toBe(content + step - 10);
+});

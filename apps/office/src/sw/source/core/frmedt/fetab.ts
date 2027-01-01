@@ -851,7 +851,9 @@ export abstract class SwFEShell extends SwEditShell {
         size.GetHeightSizeType() === SwFrameSize.Fixed
           ? size.GetHeight()
           : Math.max(content, size.GetHeight());
-      if (height + delta <= 0 || (delta < 0 && height + delta + 25 < content)) return false;
+      // tblrwcl.cxx uses a tighter ROWFUZZY than pointer resizing in ndtbl.cxx.
+      const rowFuzzy = 10;
+      if (height + delta <= 0 || (delta < 0 && height + delta + rowFuzzy < content)) return false;
       return this.SetRowHeight(new SwFormatFrameSize(SwFrameSize.Minimum, 0, height + delta));
     }
     const previous = new SwTabCols();
