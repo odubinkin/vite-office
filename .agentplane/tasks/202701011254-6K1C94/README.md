@@ -1,10 +1,11 @@
 ---
 id: "202701011254-6K1C94"
 title: "Audit Writer table arrow navigation and selection"
-status: "DOING"
+result_summary: "keep Writer horizontal travel inside text at outer table boundaries"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "8bbc6f47ab2a0d6c1b9353310e4d32de200d3bcb"
   findings:
     - "Passed 26 targeted Writer unit tests and 13 Chrome cases, scoped TypeScript, ESLint, Prettier, diff and Vite build."
-commit: null
+commit:
+  hash: "8bbc6f47ab2a0d6c1b9353310e4d32de200d3bcb"
+  message: "🐛 6K1C94 code: keep Writer horizontal travel inside text at outer table boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: Probe Writer table boundary travel, selection and follow-up typing. Correct demonstrated divergence and verify surrounding keyboard behavior."
+  -
+    author: "CODER"
+    body: "Verified: Passed 26 targeted Writer unit tests and 13 Chrome cases, scoped TypeScript, ESLint, Prettier, diff and Vite build."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 26 targeted Writer unit tests and 13 Chrome cases, scoped TypeScript, ESLint, Prettier, diff and Vite build."
+  -
+    type: "status"
+    at: "2027-01-01T13:01:03.179Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 26 targeted Writer unit tests and 13 Chrome cases, scoped TypeScript, ESLint, Prettier, diff and Vite build."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:00:10.125Z"
+doc_updated_at: "2027-01-01T13:01:03.179Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer table cursor movement and selection against pinned native code, correct verified mismatches and add targeted tests."
 sections:
