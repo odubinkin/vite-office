@@ -1,10 +1,11 @@
 ---
 id: "202701011130-8VYRFS"
 title: "Check Writer table keyboard travel during and after composition"
-status: "DOING"
+result_summary: "Leave IME process keys to the input method before Writer keyboard travel"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "41b2fdc0b40a961d1f7064e646c9d1de40cff3cf"
   findings:
     - "Passed 106 targeted Writer tests and 14 Chrome scenarios on rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "41b2fdc0b40a961d1f7064e646c9d1de40cff3cf"
+  message: "🐛 8VYRFS code: Leave IME process keys to the input method before Writer keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: Compare keyboard travel across Writer table composition boundaries and verify with focused tests."
+  -
+    author: "CODER"
+    body: "Verified: Passed 106 targeted Writer tests and 14 Chrome scenarios on rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 106 targeted Writer tests and 14 Chrome scenarios on rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:04:01.953Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 106 targeted Writer tests and 14 Chrome scenarios on rerun, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:02:50.792Z"
+doc_updated_at: "2027-01-01T12:04:01.955Z"
 doc_updated_by: "CODER"
 description: "Compare active IME key handling against native Writer, test arrow and selection ownership in existing table editing and correct verified drift."
 sections:
