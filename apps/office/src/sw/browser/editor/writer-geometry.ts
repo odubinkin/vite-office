@@ -492,13 +492,17 @@ export function writerLineTarget(
     const range = frame.ownerDocument.createRange();
     const anchor = getWriterTextCaretPoint(frame, offset, true);
     const end = getWriterTextCaretPoint(frame, line.end - start);
-    // SwTextCursor returns the start of a break portion. Its far edge
-    // belongs to the next line, even when both lines share an inline position.
-    const forced = end.node instanceof Text && end.node.data[end.offset - 1] === "\n";
-    const limit = line.end - Number(forced);
+    // SwTextCursor::GetModelPositionForViewPoint stops before a break
+    // portion or the last space of a line that continues in another line or frame.
+    const last = end.node instanceof Text ? end.node.data[end.offset - 1] : undefined;
+    const continues =
+      line.end < Number(frame.dataset.writerFragmentEnd) ||
+      frame.dataset.writerHasFollow === "true";
+    const skip = last === "\n" || (last === " " && continues);
+    const limit = line.end - Number(skip);
     if (limit === line.start) return getWriterDomPosition(anchor.node, anchor.offset);
     range.setStart(anchor.node, anchor.offset);
-    range.setEnd(end.node, end.offset - Number(forced));
+    range.setEnd(end.node, end.offset - Number(skip));
     const rect = browserTextLineRect(
       range,
       anchor.node instanceof Text ? anchor.node.data[anchor.offset - 1] : undefined,

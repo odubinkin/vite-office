@@ -1596,3 +1596,49 @@ for (const [key, offset, expected] of [
     await expect(second).toHaveText("other");
   });
 }
+
+for (const hidden of [false, true]) {
+  test(`Writer vertical wrap space stays beyond the caret scrolled=${hidden}`, /** Checks the last portion of a wrapped line in SwTextCursor. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1200, height: 460 });
+    await insertTable(page);
+    const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    await cell.click();
+    const first = "W".repeat(10),
+      last = "W".repeat(17);
+    await page.keyboard.insertText(first + " " + last);
+    await page.keyboard.press("End");
+    if (hidden) {
+      await page.getByRole("region", { name: "Writer document canvas" }).evaluate(
+        /** Moves only the viewport. @param canvas - Page area. */ (canvas) => {
+          canvas.scrollTop = canvas.scrollHeight;
+        },
+      );
+      await expect(cell).not.toBeInViewport({ timeout: 1500 });
+    }
+    await page.keyboard.press("ArrowUp");
+    await expect(cell).toBeInViewport({ timeout: 1500 });
+    await page.keyboard.insertText("!");
+    await expect(cell).toHaveText(first + "! " + last, { timeout: 1500 });
+  });
+}
+
+for (const wrapped of [false, true]) {
+  test(`Writer vertical wrap space entering a lower cell wrapped=${wrapped}`, /** Distinguishes paragraph-final spaces from a wrapping separator. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const upper = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const lower = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    const first = "W".repeat(10),
+      last = "W".repeat(17);
+    await lower.click();
+    await page.keyboard.insertText(first + "  " + (wrapped ? last : ""));
+    await upper.click();
+    await page.keyboard.insertText(last);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.insertText("!");
+    expect(await lower.textContent()).toBe(first + (wrapped ? " ! " + last : "  !"));
+  });
+}
