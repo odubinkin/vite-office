@@ -1,10 +1,11 @@
 ---
 id: "202701011024-XEHT70"
 title: "Verify Calc block jumps across hidden data in the grid"
-status: "DOING"
+result_summary: "Keep the last Calc row visible on reverse selection jumps"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2a89a76aea1fdc2ba3ca02fb44bbd1e58c44c6f0"
   findings:
     - "Passed 12 focused Chrome cases and 44 Calc cursor tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "2a89a76aea1fdc2ba3ca02fb44bbd1e58c44c6f0"
+  message: "🐛 XEHT70 code: Keep the last Calc row visible on reverse selection jumps"
 comments:
   -
     author: "CODER"
     body: "Start: Compare the grid with ucalc vertical and horizontal data jumps, verify endpoints and visibility through real commands, address any mismatch and record results."
+  -
+    author: "CODER"
+    body: "Verified: Passed 12 focused Chrome cases and 44 Calc cursor tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 12 focused Chrome cases and 44 Calc cursor tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:28:51.301Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 12 focused Chrome cases and 44 Calc cursor tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:27:58.819Z"
+doc_updated_at: "2027-01-01T10:28:51.302Z"
 doc_updated_by: "CODER"
 description: "Exercise upstream FindAreaPos cases through real Ctrl arrow and Ctrl Shift arrow commands, including returning from the sheet limits, and correct any observed endpoint or viewport discrepancies."
 sections:
