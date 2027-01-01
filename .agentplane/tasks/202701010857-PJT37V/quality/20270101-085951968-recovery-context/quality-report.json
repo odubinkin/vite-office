@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010857-PJT37V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T08:59:51.968Z",
+  "verdict": "pass",
+  "summary": "Route modified Space and endpoint keys on Writer and Calc toolbars",
+  "evaluated_sha": "d131f5791b6aba285bf7db7f7155e003cd043aa6",
+  "blueprint_digest": "c345ef5d8e2aba71f0afd43b7671298f8930b94f09f7201c49c19afc6e93f636",
+  "findings": [
+    "Passed 13 shared tests and 17 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010857-PJT37V/README.md",
+    "d131f5791b6aba285bf7db7f7155e003cd043aa6"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
