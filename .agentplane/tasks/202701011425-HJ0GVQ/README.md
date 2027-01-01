@@ -1,10 +1,11 @@
 ---
 id: "202701011425-HJ0GVQ"
 title: "Audit Calc Shift header anchors after changing selection surfaces"
-status: "DOING"
+result_summary: "honor physical modifiers on Calc formula header gestures"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "fe55d6866ec35d271302ecad25c6782fa3641d96"
   findings:
     - "Passed 41 targeted Calc units and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "fe55d6866ec35d271302ecad25c6782fa3641d96"
+  message: "🐛 HJ0GVQ code: honor physical modifiers on Calc formula header gestures"
 comments:
   -
     author: "CODER"
     body: "Start: Compare header modifier admission, anchors and mark lifetime across cell and axis switches. Reproduce discrepancies, correct native projections and verify targeted transitions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 41 targeted Calc units and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 41 targeted Calc units and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:30:43.930Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 41 targeted Calc units and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:29:35.950Z"
+doc_updated_at: "2027-01-01T14:30:43.930Z"
 doc_updated_by: "CODER"
 description: "Compare active Calc header selection with pinned native anchor handling when switching between cells, rows and columns, and fix demonstrated differences."
 sections:
