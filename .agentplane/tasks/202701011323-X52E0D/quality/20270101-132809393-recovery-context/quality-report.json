@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011323-X52E0D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:28:09.393Z",
+  "verdict": "pass",
+  "summary": "preserve Writer formula selection and restore focus after range drags",
+  "evaluated_sha": "41f7f2bfccdd09f0c46a9f2040deb8138d71cb82",
+  "blueprint_digest": "639ac77085090cf0f8d767a25345e09f40efd5e99fb52b3b264bc254a474699b",
+  "findings": [
+    "Passed 44 targeted Writer unit and 18 Chrome tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011323-X52E0D/README.md",
+    "41f7f2bfccdd09f0c46a9f2040deb8138d71cb82"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
