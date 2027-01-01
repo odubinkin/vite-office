@@ -421,48 +421,67 @@ for (const columns of [true, false]) {
     await expect(menu).toBeHidden();
     await expect(name).toHaveValue("B2:D4", { timeout: 1500 });
   });
-  test(`Calc header menu for a scrolled ${axis} retains the viewport and starts travel at the range origin`, /** Checks MarkRange with an offscreen start. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
-    page,
-  }) => {
-    await page.goto("/calc");
-    const grid = page.getByRole("grid");
-    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
-    const header = grid.getByRole("button", { name: columns ? "Column B" : "Row 2", exact: true });
-    await grid.evaluate(
-      /** Scrolls the axis perpendicular to the header. @param node - Grid. @param vertical - Scroll direction. */ (
-        node,
-        vertical,
-      ) => node.scrollTo(vertical ? 0 : 600, vertical ? 200 : 0),
-      columns,
-    );
-    await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toHaveCount(0, {
-      timeout: 2000,
+  for (const action of ["menu", "click", "keyboard", "drag"] as const) {
+    const origin = action === "menu" ? "range origin" : "first visible cell";
+    test(`Calc header ${action} for a scrolled ${axis} retains the viewport and starts travel at the ${origin}`, /** Checks cursor alignment for an offscreen range start. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/calc");
+      const grid = page.getByRole("grid");
+      const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+      const header = grid.getByRole("button", {
+        name: columns ? "Column B" : "Row 2",
+        exact: true,
+      });
+      await grid.evaluate(
+        /** Scrolls the axis perpendicular to the header. @param node - Grid. @param vertical - Scroll direction. */ (
+          node,
+          vertical,
+        ) => node.scrollTo(vertical ? 0 : 600, vertical ? 200 : 0),
+        columns,
+      );
+      await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toHaveCount(0, {
+        timeout: 2000,
+      });
+      const before = await grid.evaluate(
+        /** Reads both scroll tracks. @param node - Grid. @returns Offsets. */ (node) => [
+          node.scrollLeft,
+          node.scrollTop,
+        ],
+      );
+      const destination = grid
+        .getByRole("gridcell", { name: columns ? /^C[0-9]+$/ : /^[A-Z]+3$/ })
+        .first();
+      const expected =
+        action === "menu" ? (columns ? "C1" : "A3") : await destination.getAttribute("aria-label");
+      if (!expected) throw new Error("Missing first visible cell");
+      if (action === "menu") {
+        await header.click({ button: "right", timeout: 2500 });
+        const menu = page.getByRole("menu", { name: `Calc ${axis} header context menu` });
+        await expect(menu).toBeVisible({ timeout: 2000 });
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+      } else if (action === "drag") {
+        await grid
+          .getByRole("button", { name: columns ? "Column A" : "Row 1", exact: true })
+          .dragTo(header);
+      } else if (action === "click") await header.click();
+      else await header.press("Enter");
+      await expect(grid).toBeFocused({ timeout: 1500 });
+      expect
+        .soft(
+          await grid.evaluate(
+            /** Measures retained offsets. @param node - Grid. @returns Offsets. */ (node) => [
+              node.scrollLeft,
+              node.scrollTop,
+            ],
+          ),
+        )
+        .toEqual(before);
+      await page.keyboard.press(columns ? "ArrowRight" : "ArrowDown");
+      await expect(name).toHaveValue(expected, { timeout: 1500 });
     });
-    const before = await grid.evaluate(
-      /** Reads both scroll tracks. @param node - Grid. @returns Offsets. */ (node) => [
-        node.scrollLeft,
-        node.scrollTop,
-      ],
-    );
-    await header.click({ button: "right", timeout: 2500 });
-    const menu = page.getByRole("menu", { name: `Calc ${axis} header context menu` });
-    await expect(menu).toBeVisible({ timeout: 2000 });
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-    await expect(grid).toBeFocused({ timeout: 1500 });
-    expect
-      .soft(
-        await grid.evaluate(
-          /** Measures retained offsets. @param node - Grid. @returns Offsets. */ (node) => [
-            node.scrollLeft,
-            node.scrollTop,
-          ],
-        ),
-      )
-      .toEqual(before);
-    await page.keyboard.press(columns ? "ArrowRight" : "ArrowDown");
-    await expect(name).toHaveValue(columns ? "C1" : "A3", { timeout: 1500 });
-  });
+  }
   test(`Calc header menu on a marked ${axis} completes input and retains the mark`, /** Checks intersecting rather than full header selection. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
     page,
   }) => {

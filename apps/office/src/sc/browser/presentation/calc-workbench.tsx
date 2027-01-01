@@ -185,7 +185,7 @@ export function CalcWorkbench({
     preserveInputFocus = useRef(false),
     editPoint = useRef<readonly [number, number] | null>(null),
     headerReveal = useRef<"row" | "column" | undefined>(undefined),
-    restoredViewport = useRef(false);
+    preserveViewport = useRef(false);
   const view = controller.viewData,
     doc = controller.shell.GetDocument();
   const showSheetTabs = view.GetOptions().GetOption(ViewOption.TABCONTROLS);
@@ -276,7 +276,7 @@ export function CalcWorkbench({
     /** Restores the first visible cells when a sheet or document is attached. @returns Nothing. */ () => {
       const client = grid();
       const saved = controller.RestoreScrollPosition(client.clientWidth, client.clientHeight);
-      restoredViewport.current = saved.stored;
+      preserveViewport.current = saved.stored;
       client.scrollLeft = calcGridScrollX(client, saved.left);
       client.scrollTop = saved.top;
       if (client.clientHeight > 0)
@@ -294,8 +294,8 @@ export function CalcWorkbench({
     /** Reveals source cursor movement in the owning grid part. @returns Nothing. */ () => {
       const kind = headerReveal.current ?? "cell";
       headerReveal.current = undefined;
-      if (restoredViewport.current) {
-        restoredViewport.current = false;
+      if (preserveViewport.current) {
+        preserveViewport.current = false;
         return;
       }
       const viewport = controller.viewport,
@@ -315,6 +315,16 @@ export function CalcWorkbench({
     },
     [controller, view, cursorColumn, cursorRow, inputMode, cursorRowHeight, paneLayoutRevision],
   );
+  /** Leaves scrolling to ScGridWindow during header tracking. @param update - Header press or motion. @returns Nothing. */
+  function trackHeader(update: () => void): void {
+    const previous = controller.Position();
+    const mode = controller.mode;
+    update();
+    // SetCursorAtPoint only aligns outside the client. The first visible cell
+    // on the other axis can be partially clipped and must stay that way.
+    if (mode !== controller.mode || !previous.equals(controller.Position()))
+      preserveViewport.current = true;
+  }
   /** Projects original input-handler Command selected-reference collapse before DOM paste or IME starts. @param event - Actual editor command. @returns Nothing. */
   function inputCommand(event: SyntheticEvent<HTMLElement>): void {
     if (controller.inputHandler.IsReferenceSelection()) {
@@ -701,12 +711,18 @@ export function CalcWorkbench({
                   : sheetWorkflows.clipboard.EndGridSelection(cancelled)
             }
             onDrag={
-              /** Updates the real reference endpoint during native window tracking. @param position - Endpoint. @returns Nothing. */ (
+              /** Updates the real reference endpoint during native window tracking. @param position - Endpoint. @param kind - Tracked surface. @returns Nothing. */ (
                 position,
-              ) =>
-                referencePicking
-                  ? printInput.current?.Move(position)
-                  : controller.MovePointer(position)
+                kind,
+              ) => {
+                if (referencePicking) printInput.current?.Move(position);
+                else if (kind === "row" || kind === "column")
+                  trackHeader(
+                    /** Tracks the header endpoint. @returns Nothing. */ () =>
+                      controller.MovePointer(position),
+                  );
+                else controller.MovePointer(position);
+              }
             }
             {...(referenceOpen
               ? {}
@@ -789,17 +805,21 @@ export function CalcWorkbench({
                 if (kind === "all") {
                   controller.Header("all", 0, event.ctrlKey || event.metaKey);
                 } else {
-                  controller.StartPointer(
-                    new ScAddress(
-                      kind === "column" ? index : 0,
-                      kind === "row" ? index : 0,
-                      view.GetTabNumber(),
-                    ),
-                    event.shiftKey,
-                    event.ctrlKey || event.metaKey,
-                    kind,
+                  trackHeader(
+                    /** Starts the header gesture. @returns Nothing. */ () => {
+                      controller.StartPointer(
+                        new ScAddress(
+                          kind === "column" ? index : 0,
+                          kind === "row" ? index : 0,
+                          view.GetTabNumber(),
+                        ),
+                        event.shiftKey,
+                        event.ctrlKey || event.metaKey,
+                        kind,
+                      );
+                      if (event.type === "click") controller.EndPointer();
+                    },
                   );
-                  if (event.type === "click") controller.EndPointer();
                 }
               }
             }
