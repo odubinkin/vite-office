@@ -244,7 +244,7 @@ for (const method of ["cursor", "pointer", "prefix"]) {
         .selectOption("literal-list");
       await panel
         .getByRole("textbox", { name: "Entries", exact: true })
-        .fill("Alpha\nBeta\nBravo\nBeta\nBison\nCharlie");
+        .fill("Alpha\nBeta\nBravo\nBeta\nＢｉｓｏｎ\nCharlie");
       await panel.getByRole("button", { name: "OK", exact: true }).click();
       const list = page.getByRole("listbox", { name: "Selection list values" });
       const rows = list.getByRole("option");
@@ -291,7 +291,17 @@ for (const method of ["cursor", "pointer", "prefix"]) {
       await expect(selected).toHaveCount(0);
       await page.keyboard.press("b");
       await page.keyboard.press("i");
-      await expect(selected).toHaveText("Bison", { timeout: 1200 });
+      await expect(selected).toHaveText("Ｂｉｓｏｎ", { timeout: 1200 });
+      if (method === "prefix") {
+        await page.keyboard.press("Enter");
+        await expect(cell).toHaveText("Ｂｉｓｏｎ");
+        await page.keyboard.press("Control+z");
+        await expect(cell).toHaveText("");
+        await page.keyboard.press("Alt+ArrowDown");
+        await page.keyboard.press("b");
+        await page.keyboard.press("i");
+        await expect(selected).toHaveText("Ｂｉｓｏｎ");
+      }
       await page.keyboard.press("ArrowUp");
       await expect(rows.nth(3)).toHaveAttribute("aria-selected", "true");
       await page.keyboard.press("Enter");

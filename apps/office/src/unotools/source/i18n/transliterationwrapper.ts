@@ -23,6 +23,11 @@ import { OUString, type OUStringConstReference } from "../../../sal/inc/rtl/ustr
 /** Original single-module dispatch from the transliteration service's module and implementation names. */
 const modules = new Map<number, new () => transliteration_commonclass>([
   [TransliterationFlags.IGNORE_CASE, Transliteration_caseignore],
+  // TransliterationImpl routes combined case/width comparisons through caseignore.
+  [
+    TransliterationFlags.IGNORE_CASE | TransliterationFlags.IGNORE_WIDTH,
+    Transliteration_caseignore,
+  ],
   [TransliterationFlags.LOWERCASE_UPPERCASE, Transliteration_l2u],
   [TransliterationFlags.UPPERCASE_LOWERCASE, Transliteration_u2l],
   [TransliterationFlags.SENTENCE_CASE, Transliteration_sentencecase],

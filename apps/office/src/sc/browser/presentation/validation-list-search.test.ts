@@ -22,3 +22,15 @@ it("extends a prefix until timeout or mismatch and prefers a literal repeat", /*
   expect(search(rows, 1, "x", 101, first)).toBeUndefined();
   expect(search([...rows, { input: "BBC" }], 1, "B", 110, first)?.index).toBe(5);
 });
+it("matches native width and case variants without folding unrelated compatibility characters", /** Covers both directions and a voiced kana pair. @returns Nothing. */ () => {
+  const values = [{ input: "Bravo" }, { input: "Ｂｉｓｏｎ" }, { input: "ｶﾞﾗｽ" }, { input: "①" }];
+  const first = search(values, 0, "b", 0);
+  expect(first?.index).toBe(1);
+  expect(search(values, 1, "i", 10, first)?.index).toBe(1);
+  expect(search(values, 1, "Ｂ", 20)?.index).toBe(0);
+  expect(search(values, 1, "カ", 30)?.index).toBe(2);
+  // FF9E maps to spacing 309B. Only combining 3099 composes with the preceding kana.
+  expect(search(values, 1, "ガ", 31)).toBeUndefined();
+  expect(search([{ input: "カ\u3099ラス" }], 0, "ガ", 32)?.index).toBe(0);
+  expect(search(values, 0, "1", 40)).toBeUndefined();
+});
