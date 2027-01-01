@@ -173,11 +173,13 @@ export function ScValidationOverlay({
   /** Gives the popup native list traversal and selection. @param event - Platform keyboard event. @returns Nothing. */
   function handleKey(event: KeyboardEvent<HTMLUListElement>): void {
     if (!popup || event.nativeEvent.isComposing) return;
+    // SvImpLBox ignores Alt. ScFilterListBox still traps Tab in the popup.
+    if (event.altKey && event.key !== "Tab") return;
     switch (event.key) {
       case "Tab":
         break;
       case "Escape":
-        if (event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+        if (event.ctrlKey || event.shiftKey || event.metaKey) return;
         close();
         break;
       case "Enter":
@@ -201,21 +203,23 @@ export function ScValidationOverlay({
         if (!(row instanceof HTMLElement) || !row.offsetHeight) break;
         // SvImpLBox retains two visible rows between pages.
         const page = Math.max(1, Math.floor((box.clientHeight - 2) / row.offsetHeight) - 2);
-        const index = cursor + (event.key === "PageDown" ? page : -page);
-        setTravel({ popup, index: Math.max(0, Math.min(index, popup.choices.length - 1)) });
+        const index = Math.max(
+          0,
+          Math.min(cursor + (event.key === "PageDown" ? page : -page), popup.choices.length - 1),
+        );
+        if (index !== cursor) setTravel({ popup, index });
         break;
       }
       case "Home":
-        setTravel({ popup, index: 0 });
+      case "End": {
+        const index = event.key === "Home" ? 0 : popup.choices.length - 1;
+        if (index !== cursor) setTravel({ popup, index });
         break;
-      case "End":
-        setTravel({ popup, index: popup.choices.length - 1 });
-        break;
+      }
       default: {
         if (
           event.ctrlKey ||
           event.metaKey ||
-          event.altKey ||
           event.key.length !== 1 ||
           event.key < " " ||
           event.key === "\x7f"

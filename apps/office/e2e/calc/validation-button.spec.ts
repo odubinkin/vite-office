@@ -253,6 +253,20 @@ for (const method of ["cursor", "pointer", "prefix"]) {
       await expect(rows).toHaveCount(6, { timeout: 1800 });
       await expect(selected).toHaveCount(0);
       if (method === "cursor") {
+        for (const key of ["Home", "PageUp", "Alt+ArrowDown", "Alt+End", "Alt+Enter"]) {
+          await page.keyboard.press(key);
+          await expect(list).toBeFocused({ timeout: 1200 });
+          await expect(list).toHaveAttribute("aria-activedescendant", /-0$/);
+          await expect(selected).toHaveCount(0, { timeout: 1200 });
+        }
+        await page.keyboard.press("End");
+        await page.keyboard.press("Control+ArrowUp");
+        await page.keyboard.press("Control+ArrowDown");
+        await page.keyboard.press("End");
+        await page.keyboard.press("PageDown");
+        await expect(list).toHaveAttribute("aria-activedescendant", /-5$/);
+        await expect(selected).toHaveCount(0, { timeout: 1200 });
+        await page.keyboard.press("Home");
         await page.keyboard.press("Control+ArrowDown");
         await expect(list).toHaveAttribute("aria-activedescendant", /-1$/);
         await expect(selected).toHaveCount(0, { timeout: 1200 });
