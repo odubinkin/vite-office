@@ -1,5 +1,6 @@
 /** @fileoverview Real input/module/view reference pointing preserves the editing origin and native code execution. */
 import { expect, it } from "vitest";
+import { FormulaGrammar } from "../../../formula/inc/grammar";
 import { CalcViewController } from "./calc-view-controller";
 import { ScAddress } from "../../inc/address";
 import { ScInputMode } from "../../inc/global";
@@ -157,6 +158,27 @@ it("resets a reference to its endpoint on a repeated area move without Shift", /
     expect(c.ReferenceRange()?.aStart.Col()).toBe(doc.MaxCol());
     expect(c.Address()).toBe("C3");
   } finally {
+    c.Close();
+  }
+});
+
+it("formats whole rows and columns using the selected workbook syntax", /** Exercises the input line with local references from C3. @returns Nothing. */ () => {
+  for (const [grammar, rows, columns] of [
+    [FormulaGrammar.Grammar.GRAM_NATIVE_XL_A1, "=1:2", "=A:B"],
+    [FormulaGrammar.Grammar.GRAM_NATIVE_XL_R1C1, "=R[-2]:R[-1]", "=C[-2]:C[-1]"],
+  ] as const) {
+    const c = new CalcViewController();
+    const doc = c.shell.GetDocument();
+    doc.SetGrammar(grammar);
+    c.Select(2, 2);
+    c.StartInput(ScInputMode.SC_INPUT_TOP, "=");
+    c.PointReference(new ScAddress());
+    c.DragReference(new ScAddress(doc.MaxCol(), 1, 0));
+    expect(c.Input()).toBe(rows);
+    c.DragReference(new ScAddress(1, doc.MaxRow(), 0));
+    expect(c.Input()).toBe(columns);
+    expect(c.Position().GetVars()).toEqual([2, 2, 0]);
+    c.Cancel();
     c.Close();
   }
 });

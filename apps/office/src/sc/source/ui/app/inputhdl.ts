@@ -339,7 +339,8 @@ export class ScInputHandler {
     )
       throw new Error("Sheet-qualified formula reference input is not implemented");
     input.SetSelection(selection);
-    const value = reference.Format(doc, ScRefFlags.VALID);
+    const details = new ScAddress.Details(doc.GetAddressConvention(), this.aCursorPos);
+    const value = reference.Format(doc, ScRefFlags.VALID, details);
     try {
       input.InsertText(String.fromCharCode(...value.getStr().subarray(0, value.getLength())), true);
     } finally {

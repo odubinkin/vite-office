@@ -450,3 +450,29 @@ for (const rtl of [false, true])
     await expect(line).toHaveValue("=SUM(C3:E5)+A1", { timeout: 1500 });
     await expect(line).toBeFocused();
   });
+
+test("Calc points relative to the editing cell in Excel R1C1 syntax", /** Checks the formula syntax chosen in Options across pointer and keyboard input. @param fixtures - Browser fixtures. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Options/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Options" });
+  await dialog.getByRole("treeitem", { name: "Formula", exact: true }).click();
+  await dialog
+    .getByRole("combobox", { name: /Formula syntax/ })
+    .selectOption({ label: "Excel R1C1" });
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "C3", exact: true }).click();
+  await page.keyboard.press("=");
+  const input = page.getByRole("textbox", { name: "Edit cell C3" });
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await expect(input).toHaveValue("=R[-2]C[-2]");
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(input).toHaveValue("=R[-2]C[-2]:R[-2]C[-1]");
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  await expect(input).toHaveValue("=C[-2]:C[-1]");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Escape");
+});
