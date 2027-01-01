@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011442-WAG205",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:47:54.485Z",
+  "verdict": "pass",
+  "summary": "retain Writer caret geometry around inline fields across table rows",
+  "evaluated_sha": "908d0d1ccb3d7dbb8905daf331abcb3918e928c4",
+  "blueprint_digest": "0b102329f6b9e237434ed0f0422f7c7eb0d997d0b96b8f477c5e3a0e4f127321",
+  "findings": [
+    "Passed 46 focused Writer unit tests and 12 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011442-WAG205/README.md",
+    "908d0d1ccb3d7dbb8905daf331abcb3918e928c4"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
