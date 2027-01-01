@@ -211,6 +211,11 @@ export function CalcCellContextMenu({
         if (header) return showHeader(event, header);
         const cell = event.target.closest<HTMLElement>("[data-calc-column][data-calc-row]");
         if (cell) {
+          // ScGridWindow ends an outside edit before testing whether the mark should survive.
+          if (controller.inputHandler.IsInputMode() && !controller.Commit()) {
+            event.preventDefault();
+            return;
+          }
           const col = Number(cell.dataset.calcColumn),
             row = Number(cell.dataset.calcRow);
           if (

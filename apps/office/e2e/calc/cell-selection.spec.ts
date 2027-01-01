@@ -1931,3 +1931,74 @@ test("Calc merged mouse arrows keep the original active cell across expansion an
     }
   }
 });
+
+for (const mode of ["selection", "editing", "frozen"]) {
+  test(`Calc merged context preserves the mark in ${mode} mode`, /** Checks the lower half of an inactive merge within a selection. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("B2:C4");
+    await name.press("Enter");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    const merged = grid.getByRole("gridcell", { name: "B2", exact: true });
+    await expect(merged).toHaveAttribute("aria-rowspan", "3");
+    const editing = mode !== "selection";
+    if (mode === "frozen") {
+      const divider = grid.getByRole("gridcell", { name: "E6", exact: true });
+      await divider.click();
+      await page.getByRole("button", { name: "Freeze Panes", exact: true }).click();
+      await grid.evaluate(
+        /** Scrolls the other panes. @param node - Sheet. */ (node) => node.scrollTo(500, 300),
+      );
+      await expect(divider).toHaveCount(0, { timeout: 2000 });
+    }
+    const first = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+    const last = grid.getByRole("gridcell", { name: "D5", exact: true });
+    await first.click();
+    await last.click({ modifiers: ["Shift"] });
+    await expect(name).toHaveValue("A1:D5");
+    const editor = page.getByRole("textbox", { name: "Edit cell A1" });
+    if (editing) {
+      await page.keyboard.press("F2");
+      await expect(editor).toBeFocused({ timeout: 1500 });
+      await page.keyboard.type("42");
+      await editor.click({ button: "right", timeout: 2000 });
+      const editMenu = page.getByRole("menu", { name: "Calc cell edit context menu" });
+      await expect(editMenu).toBeVisible({ timeout: 1500 });
+      await page.keyboard.press("Escape");
+      await expect(editMenu).toBeHidden();
+      await expect(editor).toBeFocused({ timeout: 1500 });
+      await expect(last).toHaveAttribute("aria-selected", "true", { timeout: 1500 });
+    }
+    const bounds = await merged.boundingBox();
+    if (!bounds) throw new Error("Missing merged cell");
+    const click = {
+      button: "right" as const,
+      position: { x: bounds.width * 0.75, y: bounds.height * 0.8 },
+      timeout: 2000,
+    };
+    await merged.click(click);
+    const menu = page.getByRole("menu", { name: "Calc cell context menu" });
+    await expect(menu).toBeVisible({ timeout: 2000 });
+    if (editing) {
+      await expect.soft(editor).toHaveCount(0, { timeout: 1000 });
+      await expect.soft(first).toHaveText("42", { timeout: 1000 });
+    }
+    await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-0$/);
+    await expect(last).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(name).toHaveValue("A1:D5", { timeout: 1500 });
+    await last.click();
+    await merged.click(click);
+    await expect(menu).toBeVisible({ timeout: 2000 });
+    await expect(grid).toHaveAttribute(
+      "aria-activedescendant",
+      (await merged.getAttribute("id")) ?? "",
+      { timeout: 2000 },
+    );
+    await expect(last).toHaveAttribute("aria-selected", "false");
+  });
+}

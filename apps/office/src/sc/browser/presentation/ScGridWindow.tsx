@@ -333,6 +333,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ...(editorPattern ? cellTypography(editorPattern, undefined, zoom).style : {}),
       [inline]: headerWidth + x,
       top: headerHeight + y,
+      // Both the editor and its input-line mirror must paint above sticky rows (4).
+      zIndex: viewport.frozenRows && rowBand.leading ? 5 : undefined,
       clipPath: paneClip(top, right, bottom, left, sheetRtl),
       width,
       height,
