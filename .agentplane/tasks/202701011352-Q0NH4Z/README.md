@@ -1,10 +1,11 @@
 ---
 id: "202701011352-Q0NH4Z"
 title: "Audit Calc arrow movement after mouse range selection"
-status: "DOING"
+result_summary: "let Calc merged cells receive pointer events through lower rows"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "0df24e30b0d2763e263dd710e2e1323120afe114"
   findings:
     - "Passed 67 targeted Calc unit tests and 15 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and diff checks."
-commit: null
+commit:
+  hash: "0df24e30b0d2763e263dd710e2e1323120afe114"
+  message: "🐛 Q0NH4Z code: let Calc merged cells receive pointer events through lower rows"
 comments:
   -
     author: "CODER"
     body: "Start: Verify active cell, marks and range edges after mouse and keyboard interaction, correct demonstrated differences and validate targeted cases."
+  -
+    author: "CODER"
+    body: "Verified: Passed 67 targeted Calc unit tests and 15 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 67 targeted Calc unit tests and 15 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:57:06.114Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 67 targeted Calc unit tests and 15 Chrome cases, Vite build, scoped TypeScript, ESLint, Prettier and diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:56:36.019Z"
+doc_updated_at: "2027-01-01T13:57:06.114Z"
 doc_updated_by: "CODER"
 description: "Verify existing mouse-selected Calc range navigation with plain and Shift arrows against pinned source. Correct demonstrated differences with focused browser tests."
 sections:
