@@ -274,3 +274,70 @@ for (const horizontal of [true, false]) {
     expect(await corner.boundingBox()).toEqual(fixed);
   });
 }
+
+for (const divider of ["E5", "A5"]) {
+  test(`Calc paints a frozen merge and edits its lower half after scrolling at ${divider}`, /** Verifies the rendered fill across later sticky rows. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const grid = page.getByRole("grid");
+    const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+    await name.fill("B2:C4");
+    await name.press("Enter");
+    await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+    const merged = grid.getByRole("gridcell", { name: "B2", exact: true });
+    await expect(merged).toHaveAttribute("aria-rowspan", "3");
+    await page.getByRole("button", { name: "Background Color", exact: true }).click();
+    await expect(merged).toHaveCSS("background-color", "rgb(255, 255, 0)");
+    const start = grid.getByRole("gridcell", { name: divider, exact: true });
+    await start.click();
+    await page.getByRole("button", { name: "Freeze Panes", exact: true }).click();
+    const before = await merged.boundingBox();
+    if (!before) throw new Error("Missing frozen merge");
+    await grid.evaluate(
+      /** Scrolls the lower pane. @param element - Sheet grid. */ (element) => {
+        element.scrollTop = 420;
+      },
+    );
+    await expect(start).toHaveCount(0, { timeout: 2500 });
+    expect(await merged.boundingBox()).toEqual(before);
+    const image = await merged.screenshot();
+    const colors = await page.evaluate(
+      /** Samples the top and bottom rows from actual painted pixels. @param encoded - PNG. @returns RGB values. */ async (
+        encoded,
+      ) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + encoded;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Missing canvas");
+        context.drawImage(img, 0, 0);
+        return [0.15, 0.85].map(
+          /** Reads the interior fill. @param y - Height fraction. @returns RGB. */ (y) =>
+            Array.from(
+              context.getImageData(img.width * 0.75, img.height * y, 1, 1).data.slice(0, 3),
+            ),
+        );
+      },
+      image.toString("base64"),
+    );
+    expect.soft(colors).toEqual([
+      [255, 255, 0],
+      [255, 255, 0],
+    ]);
+    await merged.dblclick({
+      position: { x: before.width * 0.75, y: before.height * 0.85 },
+      timeout: 2000,
+    });
+    const editor = page.getByRole("textbox", { name: "Edit cell B2" });
+    await expect(editor).toBeFocused({ timeout: 2000 });
+    await page.keyboard.type("Frozen");
+    await page.keyboard.press("Enter");
+    await expect(grid.getByRole("gridcell", { name: /^B2\s/ })).toContainText("Frozen", {
+      timeout: 2000,
+    });
+  });
+}

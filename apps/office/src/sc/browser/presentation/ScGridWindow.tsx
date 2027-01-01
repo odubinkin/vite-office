@@ -736,7 +736,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                 key={`${r}:${band.leading}`}
                 role="row"
                 aria-rowindex={r + 1 + Number(headers)}
-                className={`${viewport.frozenRows && band.leading ? "sticky z-[4] bg-white" : "absolute start-0"} pointer-events-none w-full ${columnLayout}`}
+                // Cells paint their own backgrounds. An opaque sticky row hides merges from above.
+                className={`${viewport.frozenRows && band.leading ? "sticky z-[4]" : "absolute start-0"} pointer-events-none w-full ${columnLayout}`}
                 style={{
                   top:
                     (viewport.frozenRows && band.leading ? 0 : viewport.scrollTop) +
