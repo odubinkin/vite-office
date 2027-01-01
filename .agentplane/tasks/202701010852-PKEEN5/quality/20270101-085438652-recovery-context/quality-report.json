@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010852-PKEEN5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T08:54:38.652Z",
+  "verdict": "pass",
+  "summary": "Keep Writer toolbar choices above modeless child windows",
+  "evaluated_sha": "e36e2c32ff1b5d5d2f2f6d158821e4a84e335238",
+  "blueprint_digest": "6607cb08c53746dfdba8adba55cba249a69beb6b985a33975ea51e25506400ec",
+  "findings": [
+    "Passed 13 focused Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010852-PKEEN5/README.md",
+    "e36e2c32ff1b5d5d2f2f6d158821e4a84e335238"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
