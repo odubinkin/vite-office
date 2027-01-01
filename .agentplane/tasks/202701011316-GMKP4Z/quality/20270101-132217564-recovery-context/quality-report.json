@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011316-GMKP4Z",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:22:17.564Z",
+  "verdict": "pass",
+  "summary": "restore Writer formula heading position and accept repeated operands",
+  "evaluated_sha": "8053203897de05f44e036df7cdb43f74c7485891",
+  "blueprint_digest": "8f7de2c39442823aa6657b98e660b46b24290ac965aeeccee6675fee63f2025c",
+  "findings": [
+    "Passed 44 targeted Writer unit tests, 12 Chrome scenarios, scoped TypeScript, ESLint, Prettier, git diff and Vite build."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011316-GMKP4Z/README.md",
+    "8053203897de05f44e036df7cdb43f74c7485891"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
