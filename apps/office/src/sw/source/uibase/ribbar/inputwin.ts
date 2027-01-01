@@ -21,6 +21,7 @@ export interface SwInputWindowSnapshot {
   readonly position: string;
   readonly range?: string;
   readonly draft?: string;
+  readonly fromRange?: boolean;
   readonly box?: SwTableBox;
 }
 
@@ -163,10 +164,10 @@ export class SwInputWindow {
     this.Notify();
   }
 
-  /** Updates the formula text supplied to the target cell preview. @param draft - Original formula text including its display prefix. @returns Nothing. */
-  public SetDraft(draft: string): void {
+  /** Updates the formula text supplied to the target cell preview. @param draft - Original formula text including its display prefix. @param fromRange - Keep the picked table reference visible during selection. @returns Nothing. */
+  public SetDraft(draft: string, fromRange = false): void {
     if (!this.snapshot || this.snapshot.draft === draft) return;
-    this.snapshot = { ...this.snapshot, draft };
+    this.snapshot = { ...this.snapshot, draft, fromRange };
     this.Notify();
   }
 

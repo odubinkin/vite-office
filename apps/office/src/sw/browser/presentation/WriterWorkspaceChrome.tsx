@@ -26,6 +26,8 @@ export interface WriterWorkspaceChromeProps {
   readonly formattingToolbar: ReactNode;
   /** Native contextual table toolbar, present only in table context. */
   readonly tableToolbar?: ReactNode;
+  /** Formula input docked above the document and rulers. */
+  readonly formulaToolbar?: ReactNode;
   /** Contextual Find toolbar placed above the status bar. */
   readonly findToolbar?: ReactNode;
   /** Native numbering object toolbar, subordinate to the table bar in the same slot. */
@@ -65,6 +67,7 @@ export interface WriterWorkspaceChromeProps {
  * @param props.documentTitle - Title shown in the workspace title row.
  * @param props.onDocumentTitleChange - Applies a committed document title.
  * @param props.tableToolbar - Contextual table controls.
+ * @param props.formulaToolbar - Formula entry above the scrollable canvas.
  * @param props.findToolbar - Search controls above the status bar.
  * @param props.numberingToolbar - Contextual numbering controls.
  * @param props.formattingToolbar - Implemented formatting controls positioned below the standard toolbar.
@@ -89,6 +92,7 @@ export function WriterWorkspaceChrome({
   documentTitle,
   formattingToolbar,
   tableToolbar,
+  formulaToolbar,
   findToolbar,
   numberingToolbar,
   isPropertiesSidebarVisible,
@@ -129,6 +133,7 @@ export function WriterWorkspaceChrome({
         formattingToolbar={formattingToolbar}
       />
 
+      {formulaToolbar}
       <div
         className={`relative min-h-0 min-w-0 flex-1 overflow-hidden ${
           isPropertiesSidebarVisible

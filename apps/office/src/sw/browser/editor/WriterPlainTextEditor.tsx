@@ -58,7 +58,11 @@ import type {
   SwTextFrameMeasurement,
   SwTextFrameSettings,
 } from "../../source/core/text/txtfrm";
-import { findWriterFlyElement, useWriterEditReveal } from "../presentation/writer-cursor-reveal";
+import {
+  findWriterFlyElement,
+  revealWriterFormula,
+  useWriterEditReveal,
+} from "../presentation/writer-cursor-reveal";
 import { useWriterFlyLineMeasurement } from "./writer-fly-line-measurement";
 import {
   createWriterLineMeasurements,
@@ -173,6 +177,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     formula.Subscribe,
     formula.GetSnapshot,
     formula.GetSnapshot,
+  );
+  useLayoutEffect(
+    /** SwInputWindow::ModifyHdl updates the saved target, while range picking follows the reference. @returns Nothing. */
+    () => {
+      if (formulaPreview?.box && !formulaPreview.fromRange && rootElement.current)
+        revealWriterFormula(rootElement.current);
+    },
+    [rootElement, formulaPreview?.box, formulaPreview?.draft, formulaPreview?.fromRange],
   );
   useLayoutEffect(
     /** Supplies original caret and painted object positions for native navigation. @returns Device cleanup. */
@@ -875,6 +887,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               event,
             ) => {
               controller.HandleClick(event);
+              // InputEdit::UpdateRange returns focus to the formula entry after a pick.
+              if (formulaPreview?.box) return;
               const target = event.target as HTMLElement;
               if (target.closest("[data-writer-covered-cell]")) return;
               target

@@ -109,7 +109,7 @@ export function WriterFormulaToolbar({
         range,
       );
       input.value = value;
-      owner.SetDraft(value);
+      owner.SetDraft(value, true);
       input.focus();
       input.setSelectionRange(caret, caret);
     },
@@ -142,7 +142,7 @@ export function WriterFormulaToolbar({
     <form
       role="toolbar"
       aria-label="Formula Tool Bar"
-      className="flex items-center gap-1 border-b bg-white px-2 py-1 text-sm"
+      className="flex shrink-0 items-center gap-1 border-b bg-white px-2 py-1 text-sm"
       onSubmit={
         /** Applies the current formula on Enter. @param event - Form submission. @returns Nothing. */ (
           event,

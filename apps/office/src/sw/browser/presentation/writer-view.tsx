@@ -596,6 +596,13 @@ export function WriterWorkbench({
           )
         }
         documentTitle={snapshot.documentState.title}
+        formulaToolbar={
+          <WriterFormulaToolbar
+            commandSource={commandSource}
+            view={view}
+            focusDocument={focusDocument}
+          />
+        }
         findToolbar={findbar && renderSearch(false, findbar)}
         numberingToolbar={
           (view.GetWrtShell().GetSelectionType() & SelectionType.NumberList) !== 0 ? (
@@ -798,11 +805,6 @@ export function WriterWorkbench({
           />
         }
       >
-        <WriterFormulaToolbar
-          commandSource={commandSource}
-          view={view}
-          focusDocument={focusDocument}
-        />
         <WriterPlainTextEditor
           {...(onContextPopup === undefined ? {} : { onContextPopup })}
           onNumLabelMouseDown={

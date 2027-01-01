@@ -2261,3 +2261,69 @@ for (const [label, candidate] of [
     }
   });
 }
+
+test("Writer reveals the late formula cell on typing, apply and history", /** Checks preview and saved formula coordinates independently of the toolbar input. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { canvas, body } = await laterTable(page);
+  const cell = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await page.keyboard.press("F2");
+  const entry = page.getByRole("textbox", { name: "Formula Text" });
+  const preview = page.locator("[data-writer-formula-preview]");
+  await expect(entry).toBeFocused({ timeout: 3000 });
+  await expect(entry).toBeInViewport();
+  await expect(preview).toBeInViewport({ timeout: 2000 });
+  for (const action of ["preview", "apply", "Undo", "Redo"]) {
+    await canvas.evaluate(
+      /** Leaves the active cell offscreen. @param el - Canvas. @returns Nothing. */ (el) => {
+        el.scrollTop = 0;
+      },
+    );
+    const editing = action === "preview" || action === "apply";
+    await expect(editing ? preview : cell).not.toBeInViewport();
+    if (editing) await expect(entry).toBeInViewport();
+    if (action === "preview") {
+      await entry.fill("=2+4");
+      await expect(preview).toHaveText("=2+4");
+      await expect(entry).toBeFocused();
+      await expect(preview, action).toBeInViewport({ timeout: 1500 });
+    } else {
+      if (action === "apply") await entry.press("Enter");
+      else await page.getByRole("button", { name: action, exact: true }).click();
+      await expect(body).toBeFocused({ timeout: 2500 });
+      await expect(cell, action).toHaveText(action === "Undo" ? "Anchor" : "6", { timeout: 2500 });
+      await expect(cell, action).toBeInViewport({ timeout: 1500 });
+    }
+  }
+});
+
+test("Writer keeps the formula reference visible until typing resumes", /** Checks that picking a remote operand does not pull the viewport back. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 480 });
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table" }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+  await page.keyboard.insertText("Tall cell ".repeat(145));
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText("4");
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText("Later row");
+  await page.keyboard.press("F2");
+  const entry = page.getByRole("textbox", { name: "Formula Text" });
+  const preview = page.locator("[data-writer-formula-preview]");
+  await expect(preview).toBeInViewport({ timeout: 2500 });
+  const operand = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await operand.click();
+  await expect(entry).toHaveValue("=<B1>", { timeout: 2000 });
+  await expect(entry).toBeFocused({ timeout: 2000 });
+  await expect(entry).toBeInViewport();
+  await expect(operand).toBeInViewport({ timeout: 2000 });
+  await expect(preview).not.toBeInViewport();
+  await page.keyboard.type("+1");
+  await expect(preview).toHaveText("=<B1>+1");
+  await expect(preview).toBeInViewport({ timeout: 2000 });
+  await entry.press("Escape");
+  await expect(page.getByText("Later row", { exact: true })).toBeInViewport({ timeout: 2500 });
+});
