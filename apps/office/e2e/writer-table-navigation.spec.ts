@@ -1463,3 +1463,56 @@ for (const reverse of [false, true]) {
     });
   }
 }
+
+for (const [anchorValue, targetValue] of [
+  ["", ""],
+  ["3", ""],
+  ["", "5"],
+] as const) {
+  test(`Writer sparse formula selection anchor=${anchorValue} target=${targetValue}`, /** Distinguishes a cell format change from replacing deleted target text. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    const anchor = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const target = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+    const source = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+    for (const [cell, value] of [
+      [anchor, anchorValue],
+      [target, targetValue],
+      [source, "9"],
+    ] as const) {
+      if (!value) continue;
+      await cell.click();
+      await page.keyboard.insertText(value);
+    }
+    await anchor.hover();
+    await page.mouse.down();
+    await target.hover();
+    await page.mouse.up();
+    await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(2);
+    await page.keyboard.press("F2");
+    const entry = page.getByRole("textbox", { name: "Formula Text" });
+    await expect(entry).toBeFocused({ timeout: 2000 });
+    await source.click();
+    await expect(entry).toHaveValue("=<A2>", { timeout: 2000 });
+    await page.keyboard.press("Enter");
+    await expect(anchor).toHaveText("", { timeout: 1500 });
+    await expect(target).toHaveText("9", { timeout: 1500 });
+    await page.keyboard.press("Control+z");
+    await expect(anchor).toHaveText(anchorValue, { timeout: 1500 });
+    // SwUndoTableNumFormat retains the expansion when no target text was deleted.
+    await expect.soft(target).toHaveText(targetValue || "9", { timeout: 1500 });
+    await expect(source).toHaveText("9");
+    await target.click();
+    await page.keyboard.press("F2");
+    await expect(entry).toHaveValue("=", { timeout: 1500 });
+    await page.keyboard.press("Escape");
+    await expect(entry).toBeHidden();
+    await page.keyboard.press("Control+y");
+    await expect(anchor).toHaveText("", { timeout: 1500 });
+    await expect(target).toHaveText("9", { timeout: 1500 });
+    await target.click();
+    await page.keyboard.press("F2");
+    await expect(entry).toHaveValue("=<A2>", { timeout: 1500 });
+  });
+}

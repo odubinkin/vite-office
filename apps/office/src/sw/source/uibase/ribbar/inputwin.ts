@@ -307,6 +307,17 @@ export class SwInputWindow {
             if (updated) doc.GetDocumentStateManager().SetModified();
             return updated;
           }
+          // DelRight also succeeds when it only collapses a table selection.
+          // Only text deleted from the formula target will be reinserted there by undo.
+          const selection = shell.GetTableCrs();
+          const pointBox = selection?.GetPoint().GetNode().GetTableBox();
+          const target = pointBox && selection?.SelectedBoxMaster(pointBox);
+          const replacesText =
+            !selection ||
+            target?.GetParagraphs().some(
+              /** Checks text owned by the target, excluding nested tables. @param paragraph - Candidate node. @returns Whether undo will restore content. */
+              (paragraph) => paragraph.GetTableBox() === target && paragraph.Len() > 0,
+            );
           const deleted = selected && shell.DelRight();
           if (!formula) return deleted;
           const table = shell.IsCursorInTable()?.GetTable();
@@ -316,7 +327,7 @@ export class SwInputWindow {
             ]);
             try {
               items.Put(new SwTableBoxFormula(formula));
-              const changed = shell.SetTableBoxFormulaAttrs(items, deleted);
+              const changed = shell.SetTableBoxFormulaAttrs(items, deleted && replacesText);
               if (changed) fields.UpdateTableFields(table);
               return changed || deleted;
             } finally {
