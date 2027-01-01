@@ -810,8 +810,12 @@ export function writerArrowTarget(
     const end = getWriterDomPosition(edgeCaret.node, edgeCaret.offset);
     return end ? { point: end, x: undefined, rowSpanOffset: span.rowSpanOffset } : null;
   }
-  // Native DOM travel at a logical edge would enter the preceding page's body.
-  if (!frame) return repeated || point.inFrontOfLabel ? null : undefined;
+  // SwCursor::LeftRight cannot leave the story. A browser step at an outer
+  // table edge can place the caret on the table wrapper outside any text node.
+  if (!frame)
+    return source.closest("[data-writer-table-box]") || repeated || point.inFrontOfLabel
+      ? null
+      : undefined;
   const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
   const position = getWriterDomPosition(caret.node, caret.offset);
   if (position) return { point: position, x: undefined };

@@ -3816,3 +3816,54 @@ for (const mode of ["row", "cells", "missed release", "separator"]) {
     expect(await page.pageErrors()).toEqual([]);
   });
 }
+
+test("Writer holds the outer cell boundary at the start of the document", /** Checks repeated travel and typing without a preceding body paragraph. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const body = doc.paragraphs[0];
+  if (!body) throw Error("Missing body");
+  body.SetText("Body");
+  const table = doc.nodes.MakeTableNodeBefore(body, "Boundary", { width: 4000 });
+  table.AddColumnWidth(4000);
+  doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Cell");
+  await openTables(page, doc);
+  await page.getByText("Cell", { exact: true }).click();
+  await page.keyboard.press("Home");
+  for (const input of ["ArrowLeft", "Shift+ArrowLeft", "ArrowLeft"]) {
+    await travel(page, input, "Cell");
+    expect(await caretIndex(page)).toBe(0);
+    expect(
+      await page.evaluate(
+        /** Reads native selection state. @returns Whether the caret is collapsed. */ () =>
+          getSelection()?.isCollapsed,
+      ),
+    ).toBe(true);
+  }
+  await page.keyboard.type("X");
+  await expect(page.getByText("XCell", { exact: true })).toBeVisible({ timeout: 2000 });
+  await page.keyboard.press("End");
+  await travel(page, "ArrowRight", "Body");
+  expect(await caretIndex(page)).toBe(0);
+  await travel(page, "ArrowLeft", "XCell");
+  expect(await caretIndex(page)).toBe(5);
+});
+
+test("Writer moves from the final cell into a trailing empty paragraph", /** Preserves a real adjacent text position in both directions. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Trailing", { width: 4000 });
+  table.AddColumnWidth(4000);
+  doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Cell");
+  doc.nodes.MakeTextNode("");
+  await openTables(page, doc);
+  await page.getByText("Cell", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "ArrowRight", "");
+  await travel(page, "ArrowLeft", "Cell");
+  expect(await caretIndex(page)).toBe(4);
+  await travel(page, "ArrowRight", "");
+  await page.keyboard.type("X");
+  await expect(page.getByText("X", { exact: true })).toBeVisible({ timeout: 2000 });
+});

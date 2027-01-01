@@ -448,3 +448,25 @@ it("reaches the first page of a split whitespace paragraph when no earlier word 
     }),
   ).toMatchObject({ point: { paragraphId: "blank", offset: 0 } });
 });
+
+it("consumes horizontal arrows at either outer table boundary without blocking inline movement", /** Covers a story containing just a table. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  host.innerHTML =
+    '<div data-writer-table-node><div data-writer-table-box><p data-writer-paragraph-id="cell" data-writer-fragment-start="0" data-writer-fragment-end="2">ab</p></div></div>';
+  const frame = host.querySelector("p");
+  if (!frame) throw Error("Missing cell paragraph");
+  for (const selection of [false, "extendText"] as const) {
+    for (const [offset, key] of [
+      [0, "ArrowLeft"],
+      [2, "ArrowRight"],
+    ] as const) {
+      expect(
+        writerArrowTarget(frame, { paragraphId: "cell", offset }, key, undefined, selection),
+      ).toBeNull();
+      expect(
+        writerArrowTarget(frame, { paragraphId: "cell", offset: 1 }, key, undefined, selection),
+      ).toBeUndefined();
+    }
+  }
+});
