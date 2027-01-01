@@ -76,6 +76,7 @@ import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflv
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import { setPageDescriptor } from "./wrtsh1-page";
 import { SwUndoTableNumFormat } from "../../core/undo/untbl.numformat";
+import { SwUndoJoinParagraphs } from "../../core/undo/undel";
 import { SwUndoAttrTable } from "../../core/undo/untbl";
 import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwUndoNumOrNoNum } from "../../core/undo/unnum";
@@ -90,15 +91,17 @@ import type { SwRootFrame } from "../../core/layout/newfrm";
 import { SwTextCursor } from "../../core/text/itrtxt";
 import { MoveShellMargin } from "./move";
 export type { WriterParagraphIndentValue } from "./wrtsh-editing";
-/** Finds formatting commands that end with SCROLLWIN even when the caret and text stay fixed. Table border drags keep the view locked. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
-function formattingRevealsCursor(action: SfxUndoAction<SwUndoRedoContext>): boolean {
+/** Finds commands that end with SCROLLWIN even when the caret and text stay fixed. Table border drags keep the view locked. @param action - Applied or replayed Writer action. @returns Whether the command requests cursor scrolling. */
+function actionRevealsCursor(action: SfxUndoAction<SwUndoRedoContext>): boolean {
+  // Joining an empty paragraph can leave both the point and text unchanged.
+  if (action instanceof SwUndoJoinParagraphs) return true;
   // A hyperlink can change only the hints, preserving text, point and mark.
   if (action instanceof SwUndoAttr || action instanceof SwUndoParagraphItem) return true;
   if (action instanceof SwUndoAttrTable) return action.frameCommand;
   if (action instanceof SwUndoTableNumFormat) return action.explicitFormat;
   if (action instanceof SfxListUndoAction) {
     for (let index = 0; index < action.GetActionCount(); ++index)
-      if (formattingRevealsCursor(action.GetUndoAction(index))) return true;
+      if (actionRevealsCursor(action.GetUndoAction(index))) return true;
   }
   return false;
 }
@@ -683,15 +686,26 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Deletes the preceding grapheme or the current selection. @returns Whether content changed. */
   public DelLeft(): boolean {
-    return this.GetSelectedFlyFrame()
-      ? DeleteSelectedFly(this)
-      : !this.HasReadonlySel() && DeleteAtCursor(this, "backspace");
+    return this.DeleteCharacter("backspace");
   }
   /** Deletes the following grapheme or the current selection. @returns Whether content changed. */
   public DelRight(): boolean {
-    return this.GetSelectedFlyFrame()
-      ? DeleteSelectedFly(this)
-      : !this.HasReadonlySel() && DeleteAtCursor(this, "delete");
+    return this.DeleteCharacter("delete");
+  }
+  /** Completes the non-idle action at a paragraph edge even when the join is blocked. @param direction - Native deletion direction. @returns Whether content changed. */
+  private DeleteCharacter(direction: "backspace" | "delete"): boolean {
+    if (this.GetSelectedFlyFrame()) return DeleteSelectedFly(this);
+    if (this.HasReadonlySel()) return false;
+    if (DeleteAtCursor(this, direction)) return true;
+    // DelLeft and DelRight restore the cursor before UnoActionContext ends.
+    // EndAllAction requests SCROLLWIN even across a table cell boundary.
+    const cursor = this.GetCursor();
+    if (!cursor.HasMark() && !cursor.IsMultiSelection() && !this.IsTableMode()) {
+      const point = cursor.GetPoint();
+      const edge = direction === "backspace" ? 0 : point.GetNode().GetTextNode()?.Len();
+      if (point.GetContentIndex() === edge) this.NotifySelectionChanged(true);
+    }
+    return false;
   }
   /** Deletes to the native word boundary while publishing only the final cursor. @param forward - Logical direction. @returns Whether content or selection changed. */
   public DeleteWord(forward: boolean): boolean {
@@ -1024,7 +1038,7 @@ export class SwWrtShell extends SwFEShell {
             : /** Runs initial native work with the shell-owned history context. @returns Nothing. */ () =>
                 execute(this.undoContext),
         );
-        if (formattingRevealsCursor(action)) ++this.cursorRevealRevision;
+        if (actionRevealsCursor(action)) ++this.cursorRevealRevision;
         this.NotifySelection();
         return true;
       },
@@ -1061,7 +1075,7 @@ export class SwWrtShell extends SwFEShell {
         if (changed) {
           // SwWrtShell::Do ends the action even when replaying word formatting
           // leaves the character position unchanged and has no mark to reveal.
-          if (formattingRevealsCursor(action)) ++this.cursorRevealRevision;
+          if (actionRevealsCursor(action)) ++this.cursorRevealRevision;
           ++this.historyRevision;
           this.NotifySelection();
         }

@@ -151,18 +151,30 @@ describe("native table cell editing owners", /** Registers real-owner table edit
       owner.shell.Close();
     },
   );
-  it("does not join across table/cell section sentinels", /** Checks body and adjacent cells remain separate. @returns Nothing. */ () => {
-    const owner = fixture();
-    select(owner, 0);
-    expect(owner.edit.DeleteLeft()).toBe(false);
-    select(owner, 4);
-    expect(owner.edit.DeleteRight()).toBe(false);
-    expect(owner.box.GetParagraphs()).toEqual([owner.node]);
-    expect(owner.neighborBox.GetParagraphs()).toEqual([owner.neighbor]);
-    expect(owner.body.GetText()).toBe("body");
-    expect(owner.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
-    owner.shell.Close();
-  });
+  for (const tracking of [false, true]) {
+    it(`reveals blocked deletion across table/cell boundaries with tracking=${tracking}`, /** Checks body and adjacent cells remain separate. @returns Nothing. */ () => {
+      const owner = fixture();
+      try {
+        const access = owner.doc.GetIDocumentRedlineAccess();
+        if (tracking) access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
+        select(owner, 0);
+        const before = owner.shell.GetCursorRevealRevision();
+        expect(owner.edit.DeleteLeft()).toBe(false);
+        expect(owner.shell.GetCursorRevealRevision()).toBe(before + 1);
+        select(owner, 4);
+        const next = owner.shell.GetCursorRevealRevision();
+        expect(owner.edit.DeleteRight()).toBe(false);
+        expect(owner.shell.GetCursorRevealRevision()).toBe(next + 1);
+        expect(owner.box.GetParagraphs()).toEqual([owner.node]);
+        expect(owner.neighborBox.GetParagraphs()).toEqual([owner.neighbor]);
+        expect(owner.body.GetText()).toBe("body");
+        expect(access.GetRedlineTable().entries()).toHaveLength(0);
+        expect(owner.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+      } finally {
+        owner.shell.Close();
+      }
+    });
+  }
   it("projects the actual active cell without inserting it in the body layout list", /** Checks immutable presentation identity and formatting ownership. @returns Nothing. */ () => {
     const owner = fixture();
     select(owner, 3);

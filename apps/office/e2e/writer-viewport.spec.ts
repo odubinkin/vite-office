@@ -1845,10 +1845,11 @@ test("Table Properties keeps keyboard focus and manual scrolling through cancell
   await expect(page.getByText("Anchor!", { exact: true })).toBeVisible();
 });
 
-for (const forward of [true, false]) {
-  test(`Writer reveals the cell after blocked word deletion with ${forward ? "Delete" : "Backspace"}`, /** Checks a non-idle action at an interior table boundary after passive scrolling. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+for (const key of ["Delete", "Backspace", "Control+Delete", "Control+Backspace"]) {
+  test(`Writer reveals the cell after blocked ${key.startsWith("Control") ? "word" : "character"} deletion with ${key}`, /** Checks a non-idle action at an interior table boundary after passive scrolling. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
     page,
   }) => {
+    const forward = key.endsWith("Delete");
     const { canvas, anchor } = await laterTable(page);
     await page.keyboard.press("Tab");
     await page.keyboard.insertText("Neighbor");
@@ -1863,7 +1864,7 @@ for (const forward of [true, false]) {
       },
     );
     await expect(active).not.toBeInViewport({ timeout: 2000 });
-    await page.keyboard.press(forward ? "Control+Delete" : "Control+Backspace");
+    await page.keyboard.press(key);
     await expect(active).toBeInViewport({ timeout: 2500 });
     await expect(anchor).toHaveText("Anchor");
     await expect(neighbor).toHaveText("Neighbor");
@@ -1871,3 +1872,27 @@ for (const forward of [true, false]) {
     await expect(page.getByText(forward ? "AnchorX" : "XNeighbor", { exact: true })).toBeVisible();
   });
 }
+
+test("Writer reveals a stationary cell caret after deletion of an empty paragraph and history", /** Checks a join that changes neither the retained text nor the caret offset. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { canvas, anchor } = await laterTable(page);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  const empty = page.getByLabel("Row 1 column 1 paragraph 2", { exact: true });
+  await expect(empty).toHaveCount(1, { timeout: 2000 });
+  await page.keyboard.press("ArrowLeft");
+  for (const key of ["Delete", "Control+z", "Control+y"]) {
+    await canvas.evaluate(
+      /** Leaves the cursor on the last page. @param el - Document canvas. */ (el) => {
+        el.scrollTop = 0;
+      },
+    );
+    await expect(anchor).not.toBeInViewport({ timeout: 2000 });
+    await page.keyboard.press(key);
+    await expect(empty).toHaveCount(key === "Control+z" ? 1 : 0, { timeout: 2000 });
+    await expect(anchor).toBeInViewport({ timeout: 2500 });
+  }
+  await page.keyboard.insertText("X");
+  await expect(page.getByText("AnchorX", { exact: true })).toBeVisible();
+});
