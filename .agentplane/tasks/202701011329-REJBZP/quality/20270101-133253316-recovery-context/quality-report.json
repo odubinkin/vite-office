@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011329-REJBZP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T13:32:53.316Z",
+  "verdict": "pass",
+  "summary": "return focus to Writer formula input after non-reference picks",
+  "evaluated_sha": "5973dc6cd98a6e077f31424d40e7ec01bb904c64",
+  "blueprint_digest": "660b2a487a44b51ea7285e045d27441a060c9950fa5e40006bcfe06bf2501e84",
+  "findings": [
+    "Passed 44 focused Writer units and 21 distinct Chrome scenarios across runs, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011329-REJBZP/README.md",
+    "5973dc6cd98a6e077f31424d40e7ec01bb904c64"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
