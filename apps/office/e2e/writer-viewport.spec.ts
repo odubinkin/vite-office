@@ -317,6 +317,39 @@ test("Navigator returns to the start of a tall table from a later cell", /** Kee
     .toBe(true);
 });
 
+test("Writer screen travel preserves the selection when the entire document fits", /** Checks SwView's lower page limit. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 1313 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("First paragraph\n" + "A\n".repeat(43) + "Last");
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("Shift+ArrowRight");
+  const height = await body.evaluate(
+    /** Measures the page grid without the canvas padding. @param host - Editor. @returns Height. */ (
+      host,
+    ) => host.getBoundingClientRect().height,
+  );
+  expect(
+    await canvas.evaluate(
+      /** Reads the visible document height. @param node - Canvas. @returns Height. */ (node) =>
+        node.clientHeight,
+    ),
+  ).toBeGreaterThan(height);
+  const selected = /** Reads the active range. @returns Selected text. */ () =>
+    page.evaluate(
+      /** Reads the selection. @returns Text. */ () => window.getSelection()?.toString(),
+    );
+  expect(await selected()).toBe("F");
+  await page.keyboard.press("Shift+PageDown");
+  expect(await selected()).toBe("F");
+  await page.keyboard.press("PageDown");
+  expect(await selected()).toBe("F");
+});
+
 test("Writer screen travel follows the native page step and returns to the saved caret", /** Checks the projected content coordinate and selection anchor. @param fixtures - Browser. @returns Completion. */ async ({
   page,
 }) => {

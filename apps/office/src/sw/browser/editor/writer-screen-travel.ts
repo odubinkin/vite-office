@@ -13,7 +13,7 @@ interface SavedCursor {
   readonly x: number;
   readonly y: number;
   readonly width: number;
-  readonly height: number;
+  readonly windowHeight: number;
   readonly offset: number;
   readonly generation: number;
 }
@@ -177,11 +177,14 @@ export class WriterScreenTravel {
       width = canvas.clientWidth,
       right = left + width;
     // SwView::OuterResizePixel invalidates the whole page cursor stack on resize.
+    // Entering a table can show a contextual toolbar and shorten the canvas
+    // during the move itself. Keep the return position across that transition.
+    const windowHeight = canvas.ownerDocument.defaultView?.innerHeight ?? height;
     let saved = this.stack.at(-1);
     if (
       saved &&
       (saved.width !== width ||
-        saved.height !== height ||
+        saved.windowHeight !== windowHeight ||
         saved.generation !== generation ||
         !samePoint(point, saved.after))
     ) {
@@ -191,6 +194,12 @@ export class WriterScreenTravel {
     // SwView halves its 30 percent scroll allowance in integer twips.
     const margin = Math.floor(height * 15 * 0.15) / 15;
     const step = height - margin;
+    if (down) {
+      // SwView::GetPageScrollDownOffset compares against the document, excluding
+      // the canvas border. A step beyond it leaves no positive scroll distance.
+      const documentHeight = host.getBoundingClientRect().height;
+      if (height > documentHeight || canvas.scrollTop + step > documentHeight) return null;
+    }
     const offset = down
       ? step - (caret.bottom > bottom - margin ? margin : 0)
       : -step + (caret.top < top + margin ? margin : 0);
@@ -233,7 +242,7 @@ export class WriterScreenTravel {
       x: x - left + canvas.scrollLeft,
       y: center - top + canvas.scrollTop,
       width,
-      height,
+      windowHeight,
       offset,
       generation,
     });
