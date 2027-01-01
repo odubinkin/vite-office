@@ -9,7 +9,7 @@ import {
   writerWordRange,
   writerWordStop,
 } from "../../source/uibase/wrtsh/wrtsh-word";
-import { writerEmptyCaretRect, writerTextCaretRect } from "./writer-empty-caret";
+import { writerEmptyCaretRect, writerFieldEdges, writerTextCaretRect } from "./writer-empty-caret";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "./writer-selection";
@@ -503,6 +503,19 @@ export function writerLineTarget(
     if (limit === line.start) return getWriterDomPosition(anchor.node, anchor.offset);
     range.setStart(anchor.node, anchor.offset);
     range.setEnd(end.node, end.offset - Number(skip));
+    // SwTextCursor only advances past a field within half a portion height
+    // of its trailing edge. Browser hit testing can enter the painted text.
+    for (const field of frame.querySelectorAll<HTMLElement>("[data-writer-field]")) {
+      if (!range.intersectsNode(field) || !field.parentNode) continue;
+      const edges = writerFieldEdges(field);
+      const width = Math.abs(edges.end - edges.start);
+      const distance = Math.abs(inline - edges.end);
+      if (distance > width || Math.abs(inline - edges.start) > width) continue;
+      const height = edges.vertical ? edges.rect.width : edges.rect.height;
+      const after = distance <= Math.min(height || width, width) / 2;
+      const index = Array.from(field.parentNode.childNodes).indexOf(field);
+      return getWriterDomPosition(field.parentNode, index + Number(after));
+    }
     const rect = browserTextLineRect(
       range,
       anchor.node instanceof Text ? anchor.node.data[anchor.offset - 1] : undefined,
@@ -519,7 +532,8 @@ export function writerLineTarget(
     }
     // Outside the viewport the browser cannot hit-test. Compare actual grapheme boundaries.
     let distance = Infinity;
-    for (const part of graphemes.segment(range.toString() + " ")) {
+    const text = fragmentText(frame).slice(offset, limit - start);
+    for (const part of graphemes.segment(text + " ")) {
       const candidate = line.start - start + part.index;
       const delta = Math.abs(
         inlineCaret(
@@ -543,14 +557,19 @@ export function writerLineTarget(
   return getWriterDomPosition(target.node, target.offset);
 }
 
-/** Moves by one grapheme when vertical text or a selection requires logical movement. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */
-function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forward: boolean) {
-  const start = Number(source.dataset.writerFragmentStart ?? 0);
-  const text = Array.from(
+/** Extracts model text without counting field expansions or fly contents. @param source - Text fragment. @returns Writer text units. */
+function fragmentText(source: HTMLElement): string {
+  return Array.from(
     getWriterParagraphTextNodes(source),
     /** Preserves only the model text, excluding painted expansions. @param node - Text portion. @returns Native units. */
     (node) => node.data,
   ).join("");
+}
+
+/** Moves by one grapheme when vertical text or a selection requires logical movement. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */
+function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forward: boolean) {
+  const start = Number(source.dataset.writerFragmentStart ?? 0);
+  const text = fragmentText(source);
   const segment = graphemes.segment(text).containing(point.offset - start - (forward ? 0 : 1));
   if (!segment) return;
   const offset = start + segment.index + (forward ? segment.segment.length : 0);

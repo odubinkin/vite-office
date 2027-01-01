@@ -1,4 +1,5 @@
 /** @fileoverview Checks the connected Writer table bar and cursor travel against mounted browser frames. */
+import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 import { expectCommandImages, expectOverflowImages } from "./shared/command-images";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -1642,3 +1643,88 @@ for (const wrapped of [false, true]) {
     expect(await lower.textContent()).toBe(first + (wrapped ? " ! " + last : "  !"));
   });
 }
+
+/** Inserts an inline field into the second row and supplies a scroll-only action. @param page - Writer. @param label - Field menu item. @param hidden - Move the table outside the viewport before each arrow. @returns Mounted cells and field. */
+async function fieldTable(
+  page: Page,
+  label: "Page Number Field" | "Date (fixed)",
+  hidden: boolean,
+) {
+  await page.setViewportSize({ width: 1200, height: 460 });
+  await insertTable(page);
+  const upper = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const lower = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+  if (label === "Page Number Field") {
+    await upper.click();
+    await page.keyboard.insertText("11111");
+  }
+  await lower.click();
+  if (label === "Page Number Field") await page.keyboard.insertText("1111");
+  await openBrowserMenu(page, "Insert");
+  await hoverBrowserMenuItem(page, page.getByRole("menuitem", { name: "Field", exact: true }));
+  await page.getByRole("menuitem", { name: label, exact: true }).click({ timeout: 3500 });
+  const field = lower.locator("[data-writer-field-expansion]");
+  await expect(field).toBeVisible({ timeout: 2000 });
+  const scrollAway =
+    /** Moves the viewport independently of the cursor. @returns Completion. */ async () => {
+      if (!hidden) return;
+      await page.getByRole("region", { name: "Writer document canvas" }).evaluate(
+        /** Scrolls to the bottom. @param canvas - Page area. */ (canvas) => {
+          canvas.scrollTop = canvas.scrollHeight;
+        },
+      );
+      await expect(lower).not.toBeInViewport({ timeout: 1500 });
+    };
+  return { upper, lower, field, scrollAway };
+}
+
+for (const hidden of [false, true]) {
+  test(`Writer field caret crosses a table row at the end of a page number scrolled=${hidden}`, /** Checks field geometry in both directions. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { upper, lower, field, scrollAway } = await fieldTable(page, "Page Number Field", hidden);
+    await page.keyboard.press("End");
+    await scrollAway();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.insertText("!");
+    await expect.soft(upper).toHaveText("11111!", { timeout: 1200 });
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowLeft");
+    await scrollAway();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.insertText("?");
+    await expect(field).toHaveText("1", { timeout: 1200 });
+    expect(await lower.textContent()).toMatch(/1\?$/);
+  });
+}
+
+for (const hidden of [false, true]) {
+  test(`Writer field caret inside a wide date honors the trailing hit area scrolled=${hidden}`, /** Checks SwFieldPortion hit testing with a multi-digit expansion. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { upper, lower, field, scrollAway } = await fieldTable(page, "Date (fixed)", hidden);
+    const date = await field.innerText();
+    expect(date.length).toBeGreaterThan(5);
+    await upper.click();
+    await page.keyboard.insertText(date.slice(0, -2));
+    await scrollAway();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.insertText("!");
+    await expect(field).toHaveText(date, { timeout: 1200 });
+    expect(await lower.textContent()).toBe("!\u0001" + date);
+  });
+}
+
+test("Writer field caret stops before the manual break after an offscreen date", /** Checks the model length of a displayed field. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { lower, field, scrollAway } = await fieldTable(page, "Date (fixed)", true);
+  const date = await field.innerText();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.insertText("WWWWWWWW");
+  await scrollAway();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.insertText("!");
+  expect(await lower.textContent()).toBe("\u0001" + date + "!\nWWWWWWWW");
+});
