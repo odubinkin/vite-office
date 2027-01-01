@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011420-3SCCWB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:24:02.256Z",
+  "verdict": "pass",
+  "summary": "retain partial scroll offsets during Calc header selection",
+  "evaluated_sha": "f30e81615d67b07f81d9b9ff6eaa7d91ec8e92e0",
+  "blueprint_digest": "03334f0bfd9ce69a0f8375115e98d4a06e6fbb0d7e7350e6d65c79abae74c85e",
+  "findings": [
+    "Passed 48 targeted Calc units, 26 distinct Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011420-3SCCWB/README.md",
+    "f30e81615d67b07f81d9b9ff6eaa7d91ec8e92e0"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
