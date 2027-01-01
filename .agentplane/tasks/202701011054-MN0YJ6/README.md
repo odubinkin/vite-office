@@ -1,10 +1,11 @@
 ---
 id: "202701011054-MN0YJ6"
 title: "Restore Calc Navigator local range name precedence"
-status: "DOING"
+result_summary: "Resolve Calc Navigator range names in the active sheet before global scope"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "da7c033c0d2a9697b06bbaa6df651e0a34a416cf"
   findings:
     - "Passed 41 targeted Calc tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "da7c033c0d2a9697b06bbaa6df651e0a34a416cf"
+  message: "🐛 MN0YJ6 code: Resolve Calc Navigator range names in the active sheet before global scope"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce same-name scope collision through Navigator and Name Box, align existing Navigator dispatch with native SID_CURRENTCELL, verify local-first behavior and adjacent flows and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 41 targeted Calc tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 41 targeted Calc tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:57:53.591Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 41 targeted Calc tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:56:46.692Z"
+doc_updated_at: "2027-01-01T10:57:53.591Z"
 doc_updated_by: "CODER"
 description: "Use the existing SID_CURRENTCELL navigation semantics for Navigator entries, including local-first resolution, while preserving Name Box forced global resolution and link selection behavior."
 sections:
