@@ -1,10 +1,11 @@
 ---
 id: "202701010936-EG3SMS"
 title: "Match Calc list prefixes across character widths and case"
-status: "DOING"
+result_summary: "Match Calc validation prefixes across case and character widths"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "f2dd6f8b119b81d126c8a7ff69a4ecc40a6bde06"
   findings:
     - "Passed 6 focused Calc tests, 7 shared comparison tests and 7 Chrome list cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "f2dd6f8b119b81d126c8a7ff69a4ecc40a6bde06"
+  message: "🐛 EG3SMS code: Match Calc validation prefixes across case and character widths"
 comments:
   -
     author: "CODER"
     body: "Start: Apply existing native case and width comparison to Calc selection list search, verify VCL matching and original label preservation with focused regression tests."
+  -
+    author: "CODER"
+    body: "Verified: Passed 6 focused Calc tests, 7 shared comparison tests and 7 Chrome list cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 6 focused Calc tests, 7 shared comparison tests and 7 Chrome list cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:40:22.599Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 6 focused Calc tests, 7 shared comparison tests and 7 Chrome list cases, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:39:16.919Z"
+doc_updated_at: "2027-01-01T09:40:22.599Z"
 doc_updated_by: "CODER"
 description: "Use VCL MatchString semantics in existing Calc selection list typeahead with native width and case folding and verify typed labels, history and cursor cycling."
 sections:
