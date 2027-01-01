@@ -1,10 +1,11 @@
 ---
 id: "202701011344-CCK7FG"
 title: "Verify Writer formula replacement at empty selection endpoints"
-status: "DOING"
+result_summary: "distinguish empty Writer formula targets from deleted text on undo"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2ae9524da0a4585bee34849ea1816306e80fc80e"
   findings:
     - "Passed 14 targeted Writer units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "2ae9524da0a4585bee34849ea1816306e80fc80e"
+  message: "🐛 CCK7FG code: distinguish empty Writer formula targets from deleted text on undo"
 comments:
   -
     author: "CODER"
     body: "Start: Test selection replacement with no deleted target text versus an actual replacement, address proven history or targeting differences, verify focused interactions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 targeted Writer units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 targeted Writer units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:47:38.978Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 targeted Writer units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:46:46.660Z"
+doc_updated_at: "2027-01-01T13:47:38.979Z"
 doc_updated_by: "CODER"
 description: "Audit F2 acceptance and undo/redo for empty and partially populated selected tables. Match native selection collapse and protect neighboring content."
 sections:
