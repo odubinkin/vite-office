@@ -1,4 +1,5 @@
 /** @fileoverview Shared browser palette for suite color commands. */
+import { ToolboxColorImage } from "../../../vcl/browser/ToolboxColorImage";
 import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { type ReactNode, useState } from "react";
 import { addRecentColor, getRecentColors, getPaletteName, setPaletteName } from "./palette-manager";
@@ -99,13 +100,9 @@ export function ColorControl({
         {...buttons.main}
         type="button"
       >
-        <span>{icon ?? <Marker />}</span>
-        <span
-          className="h-1 w-5"
-          style={{
-            backgroundColor: applyColor ?? currentColor,
-          }}
-        />
+        <ToolboxColorImage color={applyColor ?? currentColor}>
+          {icon ?? <Marker />}
+        </ToolboxColorImage>
       </button>
       <details className="relative" ref={paletteRef}>
         <summary

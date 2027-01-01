@@ -1,4 +1,5 @@
 /** @fileoverview VCL ToolBox::UpdateCustomMenu for mounted horizontal command rows. */
+import { ToolboxColorImage } from "../../../vcl/browser/ToolboxColorImage";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useMenuDragRelease } from "./use-menu-drag-release";
 import { CommandMenuPopup } from "./CommandMenuBar";
@@ -195,9 +196,11 @@ export function ToolbarOverflow({
         >
           {popup.items.map((item, index) => {
             const checked = item.getAttribute("aria-pressed"),
+              color = item.querySelector<HTMLElement>("[data-office-color]")?.dataset.officeColor,
               icon =
                 item.dataset.officeCommandImage ??
                 item.querySelector("svg image")?.getAttribute("href");
+            const image = icon && <img src={icon} alt="" width="16" height="16" />;
             return (
               <button
                 type="button"
@@ -234,15 +237,15 @@ export function ToolbarOverflow({
                 <span
                   aria-hidden="true"
                   className={
-                    "grid size-5 shrink-0 place-items-center rounded " +
+                    "flex size-5 shrink-0 flex-col items-center justify-center rounded " +
                     (checked === "true" ? "bg-indigo-100 ring-1 ring-inset ring-indigo-500" : "")
                   }
                 >
-                  {icon ? (
-                    <img src={icon} alt="" width="16" height="16" />
-                  ) : checked === "true" ? (
-                    "✓"
-                  ) : null}
+                  {image && color ? (
+                    <ToolboxColorImage color={color}>{image}</ToolboxColorImage>
+                  ) : (
+                    image || (checked === "true" ? "✓" : null)
+                  )}
                 </span>
                 {item.getAttribute("aria-label")}
               </button>

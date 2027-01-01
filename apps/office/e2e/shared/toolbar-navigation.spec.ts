@@ -790,3 +790,45 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["writer", "calc"]) {
+  test(
+    suite + " retains the selected paint color in the toolbar and More Commands",
+    /** Checks the live Colibre image after resizing. @param fixtures - Browser fixtures. @param fixtures.page - Document. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1920, height: 800 });
+      await page.goto("/" + suite);
+      const bar = page.getByRole("toolbar", { name: /formatting toolbar$/i });
+      if (suite === "writer") {
+        await page
+          .getByLabel("Writer document body", { exact: true })
+          .click({ position: { x: 220, y: 130 } });
+        await page.keyboard.insertText("abc");
+        await page.keyboard.press("Shift+ArrowLeft");
+      } else await page.getByRole("gridcell", { name: "B2", exact: true }).click();
+      await bar.locator('summary[aria-label="Font Color palette"]').click();
+      await bar.getByRole("button", { name: "Font Color #ff0000", exact: true }).click();
+      const font = bar.getByRole("button", { name: "Font Color", exact: true });
+      /** Checks the lower quarter of a square tool image. @param item - Button or overflow command. @returns Completion. */
+      async function expectPaint(item: Locator) {
+        const rect = await item.locator("svg image, img").first().boundingBox();
+        if (!rect) throw new Error("Missing font color glyph");
+        const stripe = item.locator('span[style*="background-color"]');
+        await expect(stripe).toHaveCSS("background-color", "rgb(255, 0, 0)", { timeout: 1800 });
+        expect.soft(await stripe.boundingBox()).toEqual({
+          x: rect.x,
+          y: rect.y + 12,
+          width: 16,
+          height: 4,
+        });
+      }
+      await expectPaint(font);
+      await page.setViewportSize({ width: 320, height: 660 });
+      await bar.getByRole("button", { name: "More Commands" }).click();
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      await expectPaint(menu.locator('[data-menu-label="Font Color"]'));
+      await expectOverflowImages(menu);
+    },
+  );
+}
