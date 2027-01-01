@@ -9,7 +9,7 @@ import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
 import { SwPosition } from "../src/sw/source/core/crsr/pam";
 import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
 import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
 for (const width of [1280, 390])
@@ -118,9 +118,8 @@ for (const width of [1280, 390])
     });
   }
 
-test("Writer continues a floating table on physical pages and joins it when Split is disabled", /** Ports the represented enable/disable and three-page floating table regressions. @param fixtures - Browser fixtures. @param fixtures.page - Actual Chromium page. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens a floating Writer table with a variable heading size. @param page - Browser page. @param headingHeight - Minimum heading height in twips. @returns Frame name. */
+async function openFloatingTable(page: Page, headingHeight: number): Promise<string> {
   const doc = new SwDoc();
   const anchor = doc.paragraphs[0];
   if (!anchor) throw Error("Missing native anchor.");
@@ -149,7 +148,7 @@ test("Writer continues a floating table on physical pages and joins it when Spli
     repeatHeaderRows: true,
   });
   table.AddColumnWidth(4800);
-  for (const [row, height] of [250, 760, 760, 760].entries()) {
+  for (const [row, height] of [headingHeight, 760, 760, 760].entries()) {
     const cell = doc
       .GetNodes()
       .AppendTableRow(
@@ -178,6 +177,23 @@ test("Writer continues a floating table on physical pages and joins it when Spli
     mimeType: "application/vnd.oasis.opendocument.text",
     name: "floating-split.odt",
   });
+  return flyName;
+}
+
+test("Writer retains an oversized floating table heading without repeating it on every page", /** Checks original heading ownership during overflow. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openFloatingTable(page, 1800);
+  const frames = page.locator("[data-writer-page] [data-writer-fly-frame]");
+  await expect(frames.last()).toContainText("Cell3");
+  await expect(frames.first().locator("th")).toHaveText("Header", { timeout: 2500 });
+  await expect(frames.locator('[data-writer-repeated-headline="true"]')).toHaveCount(0);
+});
+
+test("Writer continues a floating table on physical pages and joins it when Split is disabled", /** Ports the represented enable/disable and three-page floating table regressions. @param fixtures - Browser fixtures. @param fixtures.page - Actual Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  const flyName = await openFloatingTable(page, 250);
   const visible = page.locator("[data-writer-page] [data-writer-fly-frame]");
   const follows = visible.and(page.locator("[data-writer-fly-follow]"));
   await expect(visible).toHaveCount(3);

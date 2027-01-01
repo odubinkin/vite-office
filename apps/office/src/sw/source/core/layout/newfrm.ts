@@ -747,11 +747,14 @@ export function createSwPageFrames(
         ] as WriterPageDescriptorValue;
         const initialBodyHeight =
           initialPage.height - initialPage.topMargin - initialPage.bottomMargin;
-        if (repeat > 0 && headlineHeight > initialBodyHeight) {
-          input.table.SetRowsToRepeat(0);
+        /** Stops copying oversized headlines while preserving the split fly's original row owners as in SwTabFrame::Split. @param bodyHeight - Available page body in twips. @returns Nothing. */
+        function checkHeadlineHeight(bodyHeight: number): void {
+          if (repeat === 0 || headlineHeight <= bodyHeight) return;
+          if (!fly?.GetFlySplit().GetValue()) input.table.SetRowsToRepeat(0);
           repeat = 0;
           headlineHeight = 0;
         }
+        checkHeadlineHeight(initialBodyHeight);
         if (
           repeat > 0 &&
           hasContent() &&
@@ -768,15 +771,9 @@ export function createSwPageFrames(
         const tableStartPage = pageDescriptors[
           pageDescriptors.length - 1
         ] as WriterPageDescriptorValue;
-        if (
-          repeat > 0 &&
-          headlineHeight >
-            tableStartPage.height - tableStartPage.topMargin - tableStartPage.bottomMargin
-        ) {
-          input.table.SetRowsToRepeat(0);
-          repeat = 0;
-          headlineHeight = 0;
-        }
+        checkHeadlineHeight(
+          tableStartPage.height - tableStartPage.topMargin - tableStartPage.bottomMargin,
+        );
         for (let row = 0; row < input.rowHeights.length; row += 1) {
           if (input.visibleRows && !input.visibleRows.has(row)) continue;
           const height = input.rowHeights[row] as number;
@@ -792,14 +789,7 @@ export function createSwPageFrames(
           ) {
             startFollowPage();
             const follow = pageDescriptors[pageDescriptors.length - 1] as WriterPageDescriptorValue;
-            if (
-              repeat > 0 &&
-              headlineHeight > follow.height - follow.topMargin - follow.bottomMargin
-            ) {
-              input.table.SetRowsToRepeat(0);
-              repeat = 0;
-              headlineHeight = 0;
-            }
+            checkHeadlineHeight(follow.height - follow.topMargin - follow.bottomMargin);
             if (row > firstRow) used += flyTop + headlineHeight;
           }
           const frames = pageTables[pageTables.length - 1] as SwTableFrame[];

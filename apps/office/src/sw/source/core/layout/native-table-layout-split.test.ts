@@ -182,21 +182,23 @@ it("places continuation rows and repeated headlines of a split fly on their phys
     doc.GetNodes().RemoveNode(seed.GetIndex(), 1, true);
     const before = [...doc.GetNodes().entries()];
     const info = new SwLineNumberInfo().QueryValue();
-    /** Formats with literal original device line and row heights. @returns Real root snapshot. */
-    function layout() {
+    /** Formats with literal original device line and row heights. @param headerHeight - Measured first row in twips. @returns Real root snapshot. */
+    function layout(headerHeight = 200) {
       return root.Format(
         [{ id: "anchor", lines: [{ start: 0, end: 5, height: 100 }] }],
         { ...page, height: 1300 },
         undefined,
         info,
         0,
-        [{ tableName: "Floating", rowHeights: [200, 430, 430, 430] }],
+        [{ tableName: "Floating", rowHeights: [headerHeight, 430, 430, 430] }],
       );
     }
     expect(ranges(layout().pages)).toEqual([[]]);
     attributes.ClearItem();
     attributes.Put(new SwFormatFlySplit(true), true);
     expect(SetFlyFrameAttr(fly, attributes)).toBe(true);
+    expect(ranges(layout(1200).pages)).toEqual([[[0, 0, 0]], [[1, 2, 0]], [[3, 3, 0]]]);
+    expect(table.GetRowsToRepeat()).toBe(1);
     const placed = layout();
     expect(ranges(placed.pages)).toEqual([[[0, 1, 0]], [[2, 2, 1]], [[3, 3, 1]]]);
     const fragments = placed.pages.flatMap(
