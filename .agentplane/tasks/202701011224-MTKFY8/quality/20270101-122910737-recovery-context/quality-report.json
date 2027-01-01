@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011224-MTKFY8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:29:10.737Z",
+  "verdict": "pass",
+  "summary": "Keep IME keys in font controls and verify Writer table formatting scroll",
+  "evaluated_sha": "63caa6400c470cf55f10031e729467c723291dfb",
+  "blueprint_digest": "d87617efda350701efd79b385ac2fbcf50c93429bad5c8be41539999fcf9fe5a",
+  "findings": [
+    "Passed 21 focused unit checks, 15 Chrome Writer and Calc scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011224-MTKFY8/README.md",
+    "63caa6400c470cf55f10031e729467c723291dfb"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
