@@ -275,6 +275,30 @@ for (const horizontal of [true, false]) {
   });
 }
 
+/** Samples actual paint in a CSS-pixel screenshot. @param page - Browser. @param image - PNG. @param points - Coordinates within the image. @returns RGB samples. */
+async function sampleColors(page: Page, image: Buffer, points: { x: number; y: number }[]) {
+  return page.evaluate(
+    /** Reads painted pixels. @param data - PNG and samples. @returns RGB values. */ async (
+      data,
+    ) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + data.encoded;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Missing canvas");
+      context.drawImage(img, 0, 0);
+      return data.points.map(
+        /** Reads one pixel. @param p - Point. @returns RGB. */ (p) =>
+          Array.from(context.getImageData(p.x, p.y, 1, 1).data.slice(0, 3)),
+      );
+    },
+    { encoded: image.toString("base64"), points },
+  );
+}
+
 for (const divider of ["E5", "A5"]) {
   test(`Calc paints a frozen merge and edits its lower half after scrolling at ${divider}`, /** Verifies the rendered fill across later sticky rows. @param fixtures - Browser fixtures. @param fixtures.page - Calc. @returns Completion. */ async ({
     page,
@@ -301,28 +325,15 @@ for (const divider of ["E5", "A5"]) {
     );
     await expect(start).toHaveCount(0, { timeout: 2500 });
     expect(await merged.boundingBox()).toEqual(before);
-    const image = await merged.screenshot();
-    const colors = await page.evaluate(
-      /** Samples the top and bottom rows from actual painted pixels. @param encoded - PNG. @returns RGB values. */ async (
-        encoded,
-      ) => {
-        const img = new Image();
-        img.src = "data:image/png;base64," + encoded;
-        await img.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("Missing canvas");
-        context.drawImage(img, 0, 0);
-        return [0.15, 0.85].map(
-          /** Reads the interior fill. @param y - Height fraction. @returns RGB. */ (y) =>
-            Array.from(
-              context.getImageData(img.width * 0.75, img.height * y, 1, 1).data.slice(0, 3),
-            ),
-        );
-      },
-      image.toString("base64"),
+    const colors = await sampleColors(
+      page,
+      await merged.screenshot({ scale: "css" }),
+      [0.15, 0.85].map(
+        /** Samples upper and lower rows. @param y - Height fraction. @returns Point. */ (y) => ({
+          x: before.width * 0.75,
+          y: before.height * y,
+        }),
+      ),
     );
     expect.soft(colors).toEqual([
       [255, 255, 0],
@@ -341,3 +352,86 @@ for (const divider of ["E5", "A5"]) {
     });
   });
 }
+
+test("Calc crossing merge maps all four pane fragments to its origin", /** Checks pane clipping and physical hit targets. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const divider = grid.getByRole("gridcell", { name: "C3", exact: true });
+  await divider.click();
+  await page.getByRole("button", { name: "Freeze Panes", exact: true }).click();
+  const seam = await divider.boundingBox();
+  if (!seam) throw new Error("Missing pane boundary");
+  await name.fill("B2:E6");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  const pieces = grid.locator('[data-calc-column="1"][data-calc-row="1"]');
+  await expect(pieces).toHaveCount(4, { timeout: 2000 });
+  await page.getByRole("button", { name: "Background Color", exact: true }).click();
+  /** Locates a cell center relative to the freeze divider. @param dx - Column shift. @param dy - Row shift. @returns Page coordinates. */
+  const center = (dx: number, dy: number) => ({
+    x: seam.x + (dx + 0.5) * seam.width,
+    y: seam.y + (dy + 0.5) * seam.height,
+  });
+  for (const offset of [0, 1]) {
+    if (offset) {
+      await page.mouse.move(seam.x + seam.width * 5, seam.y + seam.height * 6);
+      await page.mouse.wheel(seam.width, seam.height);
+      await expect
+        .poll(
+          /** Reads the first scrolling row and column. @returns Pane offsets. */ async () => [
+            (
+              await grid
+                .getByRole("gridcell", { name: "D1", exact: true })
+                .boundingBox({ timeout: 1500 })
+            )?.x,
+            (
+              await grid
+                .getByRole("gridcell", { name: "A4", exact: true })
+                .boundingBox({ timeout: 1500 })
+            )?.y,
+          ],
+          { timeout: 2500 },
+        )
+        .toEqual([seam.x, seam.y]);
+    }
+    const right = 2 - offset,
+      bottom = 3 - offset;
+    const points = [center(-1, -1), center(right, -1), center(-1, bottom), center(right, bottom)];
+    const colors = await sampleColors(page, await page.screenshot({ scale: "css" }), [
+      ...points,
+      center(right + 1, bottom),
+      center(right, bottom + 1),
+    ]);
+    const yellow = [255, 255, 0],
+      white = [255, 255, 255];
+    expect.soft(colors).toEqual([yellow, yellow, yellow, yellow, white, white]);
+    for (const [index, point] of points.entries()) {
+      const hit = await page.evaluate(
+        /** Returns the visible owner at the sampled coordinate. @param p - Point. @returns Cell id. */ (
+          p,
+        ) => document.elementFromPoint(p.x, p.y)?.closest('[role="gridcell"]')?.id,
+        point,
+      );
+      expect.soft(hit, `offset ${offset} pane ${index}`).toBe(`calc-0-1-1-${index}`);
+      await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+      await page.mouse.click(point.x, point.y);
+      await expect
+        .soft(grid)
+        .toHaveAttribute("aria-activedescendant", /^calc-0-1-1-/, { timeout: 1000 });
+    }
+  }
+  await page.keyboard.press("ArrowRight");
+  await expect(name).toHaveValue("F2", { timeout: 1500 });
+  await page.keyboard.press("ArrowLeft");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /^calc-0-1-1-/, { timeout: 1500 });
+  await page.mouse.move(seam.x + seam.width * 5, seam.y + seam.height * 6);
+  await page.mouse.wheel(seam.width * 6, seam.height * 8);
+  await expect(pieces).toHaveCount(1, { timeout: 2000 });
+  const corner = center(-1, -1);
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  await page.mouse.click(corner.x, corner.y);
+  await expect(grid).toHaveAttribute("aria-activedescendant", "calc-0-1-1-0");
+});
