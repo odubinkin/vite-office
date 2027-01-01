@@ -59,6 +59,9 @@ export function GoToAddress(this: CalcViewController, report?: (message: string)
     !ScRangeUtil.MakeRangeFromName(label, doc, origin, range, action.scope, true)
   )
     return false;
+  // ScPosWnd converts typed addresses to absolute Calc A1 before SID_CURRENTCELL.
+  // Formatting collapses equal endpoints and parsing orders each axis independently.
+  if (action.kind === "range") range.PutInOrder();
   const start = range.aStart;
   if (start.Tab() !== origin.Tab()) {
     this.SelectTab(start.Tab());
@@ -67,7 +70,10 @@ export function GoToAddress(this: CalcViewController, report?: (message: string)
   // SID_CURRENTCELL resolves the cursor to the merge origin independently
   // of the requested rectangle. Arrow travel starts at that origin.
   const [column, row] = doc.SkipOverlapped(start.Col(), start.Row(), start.Tab());
-  const mark = action.kind === "name" || action.kind === "database" || action.kind === "range";
+  const mark =
+    action.kind === "name" ||
+    action.kind === "database" ||
+    (action.kind === "range" && !start.equals(range.aEnd));
   const marks = this.viewData.GetMarkData();
   // SID_CURRENTCELL compares ordered ranges before replacing the block.
   // A repeated jump reveals its start but keeps the active cell and Shift anchor.

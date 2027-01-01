@@ -558,3 +558,26 @@ it("keeps the moving end of a reversed selection when the Name Box repeats its r
     c.Close();
   }
 });
+
+for (const [grammar, block, cell] of [
+  [FormulaGrammar.Grammar.GRAM_NATIVE, "D2:B5", "C3:C3"],
+  [FormulaGrammar.Grammar.GRAM_NATIVE_XL_A1, "D2:B5", "C3:C3"],
+  [FormulaGrammar.Grammar.GRAM_NATIVE_XL_R1C1, "R2C4:R5C2", "R3C3:R3C3"],
+] as const) {
+  it(`orders Name Box coordinates and collapses singleton jumps in grammar ${grammar}`, /** Tests dispatch after conversion to a Calc A1 address. @returns Nothing. */ () => {
+    const c = new CalcViewController();
+    try {
+      c.shell.GetDocument().SetGrammar(grammar);
+      c.ChangeAddress(block);
+      expect(c.GoToAddress()).toBe(true);
+      expect(c.Position().GetVars()).toEqual([1, 1, 0]);
+      expect(c.viewData.GetMarkData().IsCellMarked(3, 4)).toBe(true);
+      c.ChangeAddress(cell);
+      expect(c.GoToAddress()).toBe(true);
+      expect(c.Position().GetVars()).toEqual([2, 2, 0]);
+      expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
+    } finally {
+      c.Close();
+    }
+  });
+}

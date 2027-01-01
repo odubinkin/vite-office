@@ -229,3 +229,25 @@ test("Name Box reports disjoint marks before defining a range", /** Checks the r
   await expect(first).toHaveAttribute("aria-selected", "true");
   await expect(second).toHaveAttribute("aria-selected", "true");
 });
+
+test("Name Box starts a reversed Excel range at its top left", /** Checks cursor and subsequent keyboard travel after conversion from R1C1. @param fixtures - Browser. @param fixtures.page - Worksheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Options/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Options" });
+  await dialog.getByRole("treeitem", { name: "Formula", exact: true }).click();
+  await dialog
+    .getByRole("combobox", { name: /Formula syntax/ })
+    .selectOption({ label: "Excel R1C1" });
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  const field = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const grid = page.getByRole("grid");
+  await field.fill("R5C4:R2C2");
+  await field.press("Enter");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/, { timeout: 3000 });
+  await expect(field).toHaveValue("R2C2:R5C4");
+  await grid.press("ArrowRight");
+  await expect(field).toHaveValue("R2C3");
+});
