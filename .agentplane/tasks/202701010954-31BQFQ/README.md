@@ -1,10 +1,11 @@
 ---
 id: "202701010954-31BQFQ"
 title: "Respect the Writer document height for PageDown"
-status: "DOING"
+result_summary: "Respect Writer page bounds and retain table return points across contextual toolbar changes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "6a150372cf0c1968c544756b89e0370bda2e0334"
   findings:
     - "Passed 16 focused Chrome scenarios plus 4 repeated vertical cell cases, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "6a150372cf0c1968c544756b89e0370bda2e0334"
+  message: "🐛 31BQFQ code: Respect Writer page bounds and retain table return points across contextual toolbar changes"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce an unwanted PageDown movement when all content fits, compare SwView limits, correct Writer screen travel and verify focused scenarios."
+  -
+    author: "CODER"
+    body: "Verified: Passed 16 focused Chrome scenarios plus 4 repeated vertical cell cases, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 16 focused Chrome scenarios plus 4 repeated vertical cell cases, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T10:00:59.029Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 16 focused Chrome scenarios plus 4 repeated vertical cell cases, 24 Writer unit tests, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T10:00:06.712Z"
+doc_updated_at: "2027-01-01T10:00:59.030Z"
 doc_updated_by: "CODER"
 description: "Check screen travel and selection when the entire document is visible and match SwView page movement limits."
 sections:
