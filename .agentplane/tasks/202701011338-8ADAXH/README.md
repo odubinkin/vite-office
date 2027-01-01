@@ -1,10 +1,11 @@
 ---
 id: "202701011338-8ADAXH"
 title: "Audit Writer formula entry with preselected table cells"
-status: "DOING"
+result_summary: "preserve selected Writer cells through formula entry and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "66afbaf4c8bd826c63d0d672a6b06112e5804860"
   findings:
     - "Passed 14 targeted Writer units and 23 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "66afbaf4c8bd826c63d0d672a6b06112e5804860"
+  message: "🐛 8ADAXH code: preserve selected Writer cells through formula entry and history"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce selection-dependent address and edit behavior, match proven native semantics and validate both drag directions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 14 targeted Writer units and 23 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 14 targeted Writer units and 23 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:44:07.727Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 14 targeted Writer units and 23 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:42:59.438Z"
+doc_updated_at: "2027-01-01T13:44:07.729Z"
 doc_updated_by: "CODER"
 description: "Check the existing F2 command with a table selection against native target, cancel and accept handling. Correct proven discrepancies with focused tests."
 sections:
