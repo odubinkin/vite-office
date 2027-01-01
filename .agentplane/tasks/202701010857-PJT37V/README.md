@@ -1,10 +1,11 @@
 ---
 id: "202701010857-PJT37V"
 title: "Respect VCL toolbar modifiers on Writer and Calc buttons"
-status: "DOING"
+result_summary: "Route modified Space and endpoint keys on Writer and Calc toolbars"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "d131f5791b6aba285bf7db7f7155e003cd043aa6"
   findings:
     - "Passed 13 shared tests and 17 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "d131f5791b6aba285bf7db7f7155e003cd043aa6"
+  message: "🐛 PJT37V code: Route modified Space and endpoint keys on Writer and Calc toolbars"
 comments:
   -
     author: "CODER"
     body: "Start: Compare native ToolBox key dispatch, reproduce unintended modified button activation and endpoint travel, align existing controls, verify by targeted tests and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 13 shared tests and 17 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 13 shared tests and 17 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:01:04.201Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 13 shared tests and 17 targeted Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T08:59:51.462Z"
+doc_updated_at: "2027-01-01T09:01:04.203Z"
 doc_updated_by: "CODER"
 description: "Align modified Space and endpoint key behavior of existing docked toolbar commands and split menus with ToolBox::KeyInput. Preserve input and popup ownership and prevent unintended browser activation. Targeted checks only."
 sections:
