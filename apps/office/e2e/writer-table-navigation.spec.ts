@@ -1,5 +1,5 @@
 /** @fileoverview Checks the connected Writer table bar and cursor travel against mounted browser frames. */
-import { expectCommandImages } from "./shared/command-images";
+import { expectCommandImages, expectOverflowImages } from "./shared/command-images";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Creates a default two-by-two table. @param page - Browser fixture. @returns Completion. */
@@ -1202,4 +1202,27 @@ test("Writer searches back from the table end after Find All at a cell edge", /*
   await page.keyboard.press("Escape");
   await expect.poll(() => caret(page), { timeout: 1800 }).toBe("Row 2 column 2 paragraph 1");
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("needle");
+});
+
+test("Writer table overflow mirrors the clipped command images and selection state", /** Exercises the contextual toolbar in both scroll positions. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 800 });
+  const bar = page.getByRole("toolbar", { name: "Writer table toolbar" });
+  const strip = bar.locator("[data-toolbar-strip]");
+  const more = bar.getByRole("button", { name: "More Commands" });
+  const menu = bar.getByRole("menu", { name: "More Commands" });
+  await more.click();
+  await expectOverflowImages(menu);
+  await page.keyboard.press("Escape");
+  await strip.evaluate(
+    /** Reveals the final commands. @param row - Toolbar strip. @returns Nothing. */ (row) => {
+      row.scrollLeft = row.scrollWidth;
+    },
+  );
+  await expect.poll(() => strip.evaluate((row) => row.scrollLeft)).toBeGreaterThan(200);
+  await more.click();
+  await expectOverflowImages(menu);
 });

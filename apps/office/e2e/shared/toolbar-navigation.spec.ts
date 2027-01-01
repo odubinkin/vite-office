@@ -1,34 +1,6 @@
 /** @fileoverview Real horizontal toolbox navigation in both document windows. */
-import { expectCommandImages } from "./command-images";
+import { expectCommandImages, expectOverflowImages } from "./command-images";
 import { expect, test, type Locator } from "@playwright/test";
-
-/** Checks the image slot of every clipped placement. @param menu - Open overflow list. @returns Completion. */
-async function expectOverflowImages(menu: Locator): Promise<void> {
-  await expect(menu).toBeVisible();
-  const entries = menu.locator("button[data-menu-label]");
-  await expect(entries.first()).toBeVisible();
-  const missing = await entries.evaluateAll(
-    /** Finds missing, empty or broken command images. @param buttons - Clipped commands. @returns Failed accessible names. */
-    async (buttons) => {
-      const failures = [];
-      for (const button of buttons) {
-        const image = button.querySelector("img");
-        if (image) await image.decode();
-        if (
-          !image ||
-          button.querySelectorAll("img").length !== 1 ||
-          !image.naturalWidth ||
-          image.width !== 16 ||
-          image.height !== 16 ||
-          image.alt !== ""
-        )
-          failures.push(button.textContent);
-      }
-      return failures;
-    },
-  );
-  expect(missing).toEqual([]);
-}
 
 for (const suite of ["Writer", "Calc"]) {
   test(
