@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011230-S44BCQ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T12:35:57.958Z",
+  "verdict": "pass",
+  "summary": "Stop Writer table tracking and selection scrolling on pointer cancellation",
+  "evaluated_sha": "0f48f9e6b271946e0a2a4b5ebd86ef540c44f58f",
+  "blueprint_digest": "0cdc5cf32a4ac7a63745fab420f236c689fb1cdf074c80a5683f48da3f241bab",
+  "findings": [
+    "Passed 114 targeted Writer unit tests, 14 Chrome drag scenarios including four interrupted gestures, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011230-S44BCQ/README.md",
+    "0f48f9e6b271946e0a2a4b5ebd86ef540c44f58f"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
