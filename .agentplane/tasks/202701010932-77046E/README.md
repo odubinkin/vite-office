@@ -1,10 +1,11 @@
 ---
 id: "202701010932-77046E"
 title: "Match Calc selection list keyboard travel to VCL"
-status: "DOING"
+result_summary: "Preserve Calc selection list state on Alt and boundary keys"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "a9400a02d13cc52216ab81718f27ac232dff4b0a"
   findings:
     - "Passed 5 focused Calc tests and 7 Chrome selection list scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "a9400a02d13cc52216ab81718f27ac232dff4b0a"
+  message: "🐛 77046E code: Preserve Calc selection list state on Alt and boundary keys"
 comments:
   -
     author: "CODER"
     body: "Start: Compare Calc popup keys with ScFilterListBox and SvImpLBox, fix unchanged boundary and modifier handling, and verify selection, input and grid focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 5 focused Calc tests and 7 Chrome selection list scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 5 focused Calc tests and 7 Chrome selection list scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T09:35:35.497Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 5 focused Calc tests and 7 Chrome selection list scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T09:34:42.534Z"
+doc_updated_at: "2027-01-01T09:35:35.497Z"
 doc_updated_by: "CODER"
 description: "Keep the cursor independent of selection on unchanged Home, End and page edges. Ignore Alt-modified activation and list navigation while preserving the Calc grid and popup state."
 sections:
