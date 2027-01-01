@@ -1,10 +1,11 @@
 ---
 id: "202701011224-MTKFY8"
 title: "Audit Writer table formatting focus and viewport through clipped controls"
-status: "DOING"
+result_summary: "Keep IME keys in font controls and verify Writer table formatting scroll"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "63caa6400c470cf55f10031e729467c723291dfb"
   findings:
     - "Passed 21 focused unit checks, 15 Chrome Writer and Calc scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "63caa6400c470cf55f10031e729467c723291dfb"
+  message: "🐛 MTKFY8 code: Keep IME keys in font controls and verify Writer table formatting scroll"
 comments:
   -
     author: "CODER"
     body: "Start: Verify later-page Writer selection and viewport across toolbar actions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 21 focused unit checks, 15 Chrome Writer and Calc scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 21 focused unit checks, 15 Chrome Writer and Calc scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T12:30:16.850Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 21 focused unit checks, 15 Chrome Writer and Calc scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T12:29:10.255Z"
+doc_updated_at: "2027-01-01T12:30:16.851Z"
 doc_updated_by: "CODER"
 description: "Verify selection and viewport during existing Writer table text formatting on later pages from toolbar and More Commands. Correct observed browser discrepancies with native editing."
 sections:
