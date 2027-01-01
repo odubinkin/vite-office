@@ -19,7 +19,8 @@ import type { SwWrtShell } from "../wrtsh/wrtsh1";
 export interface SwInputWindowSnapshot {
   readonly initial: string;
   readonly position: string;
-  readonly range?: string;
+  readonly range?: { readonly name: string };
+  readonly targetPage?: number;
   readonly draft?: string;
   readonly fromRange?: boolean;
   readonly box?: SwTableBox;
@@ -55,6 +56,7 @@ export class SwInputWindow {
   private point: SwPosition | undefined;
   private mark: SwPosition | undefined;
   private tableName: string | undefined;
+  private repeatedHeadline = false;
   private lastRange: string | undefined;
   private selectionSubscription: (() => void) | undefined;
 
@@ -108,6 +110,7 @@ export class SwInputWindow {
     if (!this.CanInsert()) return false;
     this.shell.EndAllTableBoxEdit();
     const cursor = this.shell.GetCursor();
+    this.repeatedHeadline = this.shell.IsInRepeatedHeadline();
     this.point = new SwPosition(cursor.GetPoint());
     if (cursor.HasMark()) this.mark = new SwPosition(cursor.GetMark());
     const box = cursor.GetPoint().GetNode().GetTableBox();
@@ -124,7 +127,9 @@ export class SwInputWindow {
     this.snapshot = {
       initial,
       position: box ? box.GetName() : "Text formula",
-      ...(box && !(field instanceof SwGetExpField) ? { box } : {}),
+      ...(box && !(field instanceof SwGetExpField)
+        ? { box, targetPage: this.shell.GetPhyPageNum() }
+        : {}),
     };
     const view = this.shell.GetView();
     view.GetHRuler().SetActive(false);
@@ -160,6 +165,7 @@ export class SwInputWindow {
       initial,
       position: this.snapshot.position,
       ...(this.snapshot.box && { box: this.snapshot.box }),
+      ...(this.snapshot.targetPage && { targetPage: this.snapshot.targetPage }),
     };
     this.Notify();
   }
@@ -192,7 +198,7 @@ export class SwInputWindow {
     this.snapshot = undefined;
     try {
       if (restore && this.point?.GetNode().GetDoc() === this.shell.GetDoc())
-        this.shell.UpdateCursor(this.point, this.mark);
+        this.shell.UpdateCursor(this.point, this.mark, this.repeatedHeadline);
     } finally {
       this.point?.Dispose();
       this.mark?.Dispose();
@@ -205,13 +211,16 @@ export class SwInputWindow {
     }
   }
 
-  /** Publishes the popup's document cell reference whenever its selection changes. @returns Nothing. */
-  private SelectRange(): void {
+  /** Publishes a formula operand on selection change or explicit completion.
+   * @param picked - A mouse pick can reuse the same address after an operator.
+   * @returns Nothing.
+   */
+  public SelectRange(picked = false): void {
     if (!this.snapshot || this.tableName === undefined) return;
     const range = this.GetBoxRange();
-    if (!range || range === this.lastRange) return;
+    if (!range || (!picked && range === this.lastRange)) return;
     this.lastRange = range;
-    this.snapshot = { ...this.snapshot, range };
+    this.snapshot = { ...this.snapshot, range: { name: range } };
     this.Notify();
   }
 

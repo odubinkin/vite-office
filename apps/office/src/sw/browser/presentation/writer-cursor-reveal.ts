@@ -352,29 +352,15 @@ function revealWriterRect(canvas: HTMLElement, caret: DOMRect, node?: Node): voi
 }
 
 /** Reveals the formula preview while the docked entry owns focus.
- * @param host - Current document surface.
+ * @param preview - Painted copy of the original formula target.
  * @returns Nothing.
  */
-export function revealWriterFormula(host: HTMLElement): void {
-  const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+export function revealWriterFormula(preview: HTMLElement): void {
+  const canvas = preview.closest<HTMLElement>('[data-layout-mode="paged"]');
   if (!canvas) return;
-  // Repeated table headings can paint the same formula on several pages.
-  const bounds = canvas.getBoundingClientRect();
-  let nearest: HTMLElement | undefined;
-  let distance = Infinity;
-  for (const preview of host.querySelectorAll<HTMLElement>("[data-writer-formula-preview]")) {
-    const rect = preview.getBoundingClientRect();
-    if (!rect.height) continue;
-    const gap = Math.max(0, bounds.top - rect.bottom, rect.top - bounds.bottom);
-    if (gap < distance) {
-      nearest = preview;
-      distance = gap;
-    }
-  }
-  if (!nearest) return;
-  const lines = nearest.getClientRects();
+  const lines = preview.getClientRects();
   const end = lines[lines.length - 1];
-  if (end) revealWriterRect(canvas, end, nearest);
+  if (end) revealWriterRect(canvas, end, preview);
 }
 
 /** Follows the projected focus after a keyboard move or edit has reached the DOM.

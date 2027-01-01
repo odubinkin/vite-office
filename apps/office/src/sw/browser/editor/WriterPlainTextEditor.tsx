@@ -153,6 +153,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const shell = props.editWindow.GetView().GetWrtShell(),
     formula = props.editWindow.GetView().GetInputWindow();
   const projectedHistory = useRef(shell.GetHistoryRevision());
+  const formulaPage = useRef<number | undefined>(undefined);
   const cropFly = shell.GetCropFly();
   const cropMode =
     cropFly && GetGraphicReplacementTarget(shell, true)
@@ -181,10 +182,24 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   useLayoutEffect(
     /** SwInputWindow::ModifyHdl updates the saved target, while range picking follows the reference. @returns Nothing. */
     () => {
-      if (formulaPreview?.box && !formulaPreview.fromRange && rootElement.current)
-        revealWriterFormula(rootElement.current);
+      if (!formulaPreview?.box || formulaPreview.fromRange || !rootElement.current) return;
+      const previews = Array.from(
+        rootElement.current.querySelectorAll<HTMLElement>("[data-writer-formula-preview]"),
+      );
+      const target =
+        formulaPreview.targetPage && previews.length > 1
+          ? survivingHeadline(previews, String(formulaPreview.targetPage))
+          : undefined;
+      const preview = target ?? previews[0];
+      if (preview) revealWriterFormula(preview);
     },
-    [rootElement, formulaPreview?.box, formulaPreview?.draft, formulaPreview?.fromRange],
+    [
+      rootElement,
+      formulaPreview?.targetPage,
+      formulaPreview?.box,
+      formulaPreview?.draft,
+      formulaPreview?.fromRange,
+    ],
   );
   useLayoutEffect(
     /** Supplies original caret and painted object positions for native navigation. @returns Device cleanup. */
@@ -716,7 +731,17 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       // UpdateCursor resolves history endpoints against the previous physical
       // position, even when the restored model node belongs to another box.
       const history = shell.GetHistoryRevision();
-      if (controller.RestoreSelection(props.cursorSelection, projectedHistory.current !== history))
+      // Picking a reference can move the browser cursor onto a different page.
+      // Restore the saved table occurrence when the input window pops its cursor.
+      const targetPage = formulaPreview?.targetPage === undefined ? formulaPage.current : undefined;
+      formulaPage.current = formulaPreview?.targetPage;
+      if (
+        controller.RestoreSelection(
+          props.cursorSelection,
+          projectedHistory.current !== history,
+          targetPage,
+        )
+      )
         projectedHistory.current = history;
       // Selection APIs may focus the contenteditable host. Keep toolbar navigation
       // intact while still projecting commands such as Select All into the DOM.
@@ -728,6 +753,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [
       controller,
+      formulaPreview?.targetPage,
       measuredFrames,
       props.cursorSelection,
       props.editWindow,
@@ -888,8 +914,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             ) => {
               controller.HandleClick(event);
               // InputEdit::UpdateRange returns focus to the formula entry after a pick.
-              if (formulaPreview?.box) return;
               const target = event.target as HTMLElement;
+              if (formulaPreview?.box) {
+                if (target.closest("[data-writer-table-cell]")) formula.SelectRange(true);
+                return;
+              }
               if (target.closest("[data-writer-covered-cell]")) return;
               target
                 .closest<HTMLElement>("[data-writer-table-cell]")

@@ -106,7 +106,7 @@ export function WriterFormulaToolbar({
         input.value,
         input.selectionStart ?? 0,
         input.selectionEnd ?? 0,
-        range,
+        range.name,
       );
       input.value = value;
       owner.SetDraft(value, true);

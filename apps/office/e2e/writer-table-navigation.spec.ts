@@ -1226,3 +1226,25 @@ test("Writer table overflow mirrors the clipped command images and selection sta
   await more.click();
   await expectOverflowImages(menu);
 });
+
+test("Writer accepts the same formula operand again after an operator", /** Reuses a cell without crossing a different box. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const a = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const b = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await a.click();
+  await page.keyboard.insertText("4");
+  await b.click();
+  await page.keyboard.press("F2");
+  const entry = page.getByRole("textbox", { name: "Formula Text" });
+  await expect(entry).toBeFocused({ timeout: 2000 });
+  await a.click();
+  await expect(entry).toHaveValue("=<A1>", { timeout: 2000 });
+  await page.keyboard.type("+");
+  await a.click();
+  await expect(entry).toHaveValue("=<A1>+<A1>", { timeout: 2000 });
+  await expect(entry).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("Enter");
+  await expect(b).toHaveText("8", { timeout: 2500 });
+});

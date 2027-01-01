@@ -351,8 +351,13 @@ export class BrowserWriterEditWindow {
     }
   }
 
-  /** Restores shell-owned cursor state into the DOM projection. @param selection - Current cursor projection. @param history - Reconcile the physical heading after history replay. @returns Whether restoration succeeded. */
-  public RestoreSelection(selection: WriterCursorSelection, history = false): boolean {
+  /** Restores shell-owned cursor state into the DOM projection. @param selection - Current cursor projection. @param history - Reconcile the physical heading after history replay. @param targetPage - Saved page when returning from formula reference selection. @returns Whether restoration succeeded. */
+  public RestoreSelection(
+    selection: WriterCursorSelection,
+    history = false,
+    targetPage?: number,
+  ): boolean {
+    if (targetPage) this.selectionPage = String(targetPage);
     const previous = this.restoringSelection;
     this.restoringSelection = history ? "history" : "selection";
     try {
@@ -373,6 +378,8 @@ export class BrowserWriterEditWindow {
               paragraph.closest('[data-writer-repeated-headline="true"]') !== null,
             );
       }
+      // SwCursorShell::Pop updates the visible cursor even on cancellation.
+      if (targetPage) this.RevealTravel();
       return true;
     } finally {
       this.restoringSelection = previous;

@@ -3867,3 +3867,46 @@ test("Writer moves from the final cell into a trailing empty paragraph", /** Pre
   await page.keyboard.type("X");
   await expect(page.getByText("X", { exact: true })).toBeVisible({ timeout: 2000 });
 });
+
+for (const key of ["Escape", "Enter"]) {
+  test(`Writer follow heading formula returns to its physical page with ${key}`, /** Checks saved target after manual scrolling. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { heading } = await focusFollowHeadline(page, false);
+    const cell = heading.locator("[data-writer-table-box]").first();
+    await page.keyboard.press("F2");
+    const entry = page.getByRole("textbox", { name: "Formula Text" });
+    await expect(entry).toBeFocused({ timeout: 2200 });
+    const preview = cell.locator("[data-writer-formula-preview]");
+    await expect(preview).toBeInViewport({ timeout: 2200 });
+    await page.getByRole("region", { name: "Writer document canvas" }).evaluate(
+      /** Looks back at the original table. @param canvas - Scroll port. @returns Nothing. */ (
+        canvas,
+      ) => {
+        canvas.scrollTop = 0;
+      },
+    );
+    await expect(preview).not.toBeInViewport();
+    if (key === "Escape") {
+      await page.getByText("R1C1", { exact: true }).click();
+      await expect(entry).toHaveValue("=<B2>", { timeout: 2000 });
+      await expect(preview).not.toBeInViewport();
+    }
+    await entry.fill("=2+4");
+    await expect(preview).toHaveText("=2+4", { timeout: 2000 });
+    await expect(preview).toBeInViewport({ timeout: 2000 });
+    if (key === "Escape") {
+      await page.getByText("R2C1", { exact: true }).click();
+      await expect(entry).toHaveValue("=2+4<B3>", { timeout: 2000 });
+      await expect(preview).not.toBeInViewport();
+    }
+    await entry.press(key);
+    await expect(cell).toHaveText(key === "Enter" ? "6" : "R0C0", { timeout: 2500 });
+    await expect(cell).toBeInViewport({ timeout: 2200 });
+    await expect
+      .poll(() => cell.evaluate((el) => el.contains(getSelection()?.focusNode ?? null)), {
+        timeout: 2000,
+      })
+      .toBe(true);
+  });
+}
