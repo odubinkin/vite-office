@@ -1,10 +1,11 @@
 ---
 id: "202701011347-74NXJS"
 title: "Audit Writer arrow travel after rectangular cell selection"
-status: "DOING"
+result_summary: "verify Writer arrow travel after dragging across cells"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "4a2a7cc8952914cdc12fa1bf91c0087e5079122d"
   findings:
     - "Passed 29 focused Writer units and 16 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
-commit: null
+commit:
+  hash: "4a2a7cc8952914cdc12fa1bf91c0087e5079122d"
+  message: "🧪 74NXJS code: verify Writer arrow travel after dragging across cells"
 comments:
   -
     author: "CODER"
     body: "Start: Verify release at the active endpoint and subsequent typing after four arrow directions, correct demonstrated differences and guard against selection loss."
+  -
+    author: "CODER"
+    body: "Verified: Passed 29 focused Writer units and 16 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 29 focused Writer units and 16 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T13:51:51.405Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 29 focused Writer units and 16 Chrome cases, Vite, scoped TypeScript, ESLint, Prettier and diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:51:21.944Z"
+doc_updated_at: "2027-01-01T13:51:51.406Z"
 doc_updated_by: "CODER"
 description: "Compare existing unmodified arrow key behavior after drag selection with pinned Writer and fix verified discrepancies. Check cursor and subsequent typing in focused tests."
 sections:
