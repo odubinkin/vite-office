@@ -99,10 +99,10 @@ body:has([aria-label="Writer workspace"]) {
     0 0 0 100vmax rgb(2 6 23 / 50%);
 }
 
-/* Writer search is modeless. While a toolbar dropdown is open, keep its
-   palette (header layer 50) and floating controls (layer 40) clickable. */
+/* Keep open toolbar palettes (header layer 50) and floating controls (layer 40)
+   above Writer's modeless child windows. Restore their order on dismissal. */
 [data-writer-view]:has(header [role="toolbar"] :is(details[open], [aria-expanded="true"]))
-  > [data-writer-search-dialog] {
+  > .office-dialog-panel.fixed[role="dialog"]:not([aria-modal="true"]) {
   z-index: 39;
 }
 

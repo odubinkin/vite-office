@@ -1,29 +1,60 @@
 /** @fileoverview Checks modeless Writer panels over the live document at compact sizes. */
 import { expectCommandImages } from "./shared/command-images";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
+
+/** Opens an existing modeless Writer child through its own command. @param page - Writer window. @param title - Panel name. @returns Open panel. */
+async function openPanel(page: Page, title: string) {
+  await page.goto("/writer");
+  if (title === "Fields") await page.keyboard.press("Control+F2");
+  else if (title === "Word Count") {
+    await page
+      .getByRole("status", { name: "Writer status bar" })
+      .getByRole("button", { name: /characters/ })
+      .click();
+  } else {
+    await openBrowserMenu(page, "Edit");
+    await hoverBrowserMenuItem(
+      page,
+      page
+        .getByRole("menu", { name: "Edit menu" })
+        .getByRole("menuitem", { name: "Track Changes", exact: true }),
+    );
+    await page.getByRole("menuitemcheckbox", { name: /^Manage/ }).click({ timeout: 3000 });
+  }
+  return page.getByRole("dialog", { name: title, exact: true });
+}
+
+for (const title of ["Word Count", "Manage Changes", "Fields"]) {
+  test(`Writer keeps toolbar choices above the open ${title} panel`, /** Checks the palette in the header and the line spacing popup mounted outside the toolbar. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    const panel = await openPanel(page, title);
+    await expect(panel).toBeVisible();
+    const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    await toolbar.getByLabel("Font Color palette", { exact: true }).click({ timeout: 3000 });
+    const red = toolbar.getByRole("button", { name: "Font Color #ff0000", exact: true });
+    await red.click({ timeout: 2500 });
+    await expect(red).toBeHidden();
+    await expect(panel).toBeVisible();
+    await toolbar
+      .getByRole("button", { name: "Line Spacing", exact: true })
+      .click({ timeout: 3000 });
+    const spacing = page.getByRole("dialog", { name: "Line Spacing", exact: true });
+    await spacing
+      .getByRole("button", { name: "Spacing: 1.5", exact: true })
+      .click({ timeout: 2500 });
+    await expect(spacing).toBeHidden();
+    await panel.getByRole("button", { name: "Close", exact: true }).last().click({ timeout: 3000 });
+    await expect(panel).toBeHidden();
+  });
+}
 
 for (const title of ["Word Count", "Manage Changes"]) {
   test(`Writer keeps ${title} reachable on compact screens`, /** Resizes an open panel and checks the controls at both ends. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
     page,
   }) => {
-    await page.goto("/writer");
-    if (title === "Word Count") {
-      await page
-        .getByRole("status", { name: "Writer status bar" })
-        .getByRole("button", { name: /characters/ })
-        .click();
-    } else {
-      await openBrowserMenu(page, "Edit");
-      await hoverBrowserMenuItem(
-        page,
-        page
-          .getByRole("menu", { name: "Edit menu" })
-          .getByRole("menuitem", { name: "Track Changes", exact: true }),
-      );
-      await page.getByRole("menuitemcheckbox", { name: /^Manage/ }).click({ timeout: 3000 });
-    }
-    const panel = page.getByRole("dialog", { name: title });
+    const panel = await openPanel(page, title);
     await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
     const close = panel.getByRole("button", { name: "Close", exact: true }).last();
     const content = panel.locator(".writer-dialog-content");
