@@ -1,10 +1,11 @@
 ---
 id: "202701011120-4E4HG1"
 title: "Protect Writer table contents during browser IME editing"
-status: "DOING"
+result_summary: "Reconcile native Writer IME edits and preserve protected table selections"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "b842236c89ba1218e0ab526860c2395231597879"
   findings:
     - "Passed 106 targeted Writer tests and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "b842236c89ba1218e0ab526860c2395231597879"
+  message: "🐛 4E4HG1 code: Reconcile native Writer IME edits and preserve protected table selections"
 comments:
   -
     author: "CODER"
     body: "Start: Exercise Chromium IME updates, cancellation and commit in editable and protected table cells, fix observed inconsistencies with Writer input and verify history and selection before commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 106 targeted Writer tests and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 106 targeted Writer tests and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T11:29:55.027Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 106 targeted Writer tests and 9 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T11:28:48.394Z"
+doc_updated_at: "2027-01-01T11:29:55.028Z"
 doc_updated_by: "CODER"
 description: "Verify Chromium composition events on editable and protected cells and selections. Prevent stale browser edits, damaged selection or duplicate commits while preserving Writer history and editing controls."
 sections:
