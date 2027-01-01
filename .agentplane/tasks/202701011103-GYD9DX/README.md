@@ -1,10 +1,11 @@
 ---
 id: "202701011103-GYD9DX"
 title: "Follow stationary Writer caret on blocked character deletion"
-status: "DOING"
+result_summary: "Follow the Writer caret at blocked deletion boundaries and paragraph joins"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "fb3eb1cc093dd2bae9532a846f19be6151127ca7"
   findings:
     - "Passed 38 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
-commit: null
+commit:
+  hash: "fb3eb1cc093dd2bae9532a846f19be6151127ca7"
+  message: "🐛 GYD9DX code: Follow the Writer caret at blocked deletion boundaries and paragraph joins"
 comments:
   -
     author: "CODER"
     body: "Start: Reproduce blocked character deletion after manual scrolling, follow native DelLeft and DelRight action completion, test tracking, selection and history, verify and commit."
+  -
+    author: "CODER"
+    body: "Verified: Passed 38 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 38 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  -
+    type: "status"
+    at: "2027-01-01T11:07:53.864Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 38 targeted Writer tests and 15 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
 doc_version: 3
-doc_updated_at: "2027-01-01T11:06:47.459Z"
+doc_updated_at: "2027-01-01T11:07:53.865Z"
 doc_updated_by: "CODER"
 description: "Match SwWrtShell DelLeft and DelRight non-idle paragraph boundary actions in editable text and tables, including tracking, while preserving document and undo state."
 sections:
