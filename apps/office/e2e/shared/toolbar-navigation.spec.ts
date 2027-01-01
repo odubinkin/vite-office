@@ -51,6 +51,12 @@ for (const suite of ["Writer", "Calc"]) {
       await expect(palette).toBeVisible({ timeout: 1800 });
       await page.keyboard.press("Escape");
       await expect(color).toBeFocused();
+      await color.press("Shift+Escape");
+      const editor =
+        suite === "Writer"
+          ? page.locator("[data-writer-editing-host]").first()
+          : page.getByRole("grid");
+      await expect(editor).toBeFocused({ timeout: 1500 });
       await page.setViewportSize({ width: 390, height: 820 });
       const standard = page.getByRole("toolbar", { name: suite + " standard toolbar" });
       const more = standard.getByRole("button", { name: "More Commands", exact: true });
@@ -61,6 +67,8 @@ for (const suite of ["Writer", "Calc"]) {
       await expect(first).toBeFocused({ timeout: 1500 });
       await first.press("Control+End");
       await expect(more).toBeFocused({ timeout: 1500 });
+      await more.press("Shift+Escape");
+      await expect(editor).toBeFocused({ timeout: 1500 });
     },
   );
 

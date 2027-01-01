@@ -81,7 +81,8 @@ it("traverses only live toolbox items and respects editor and popup key ownershi
     expect(command).toHaveBeenCalledOnce();
     for (const modifier of ["shiftKey", "ctrlKey", "altKey", "metaKey"]) {
       expect(fireEvent.keyDown(menu, { key: " ", [modifier]: true })).toBe(false);
-      fireEvent.keyDown(menu, { key: "ArrowUp", [modifier]: true });
+      for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"])
+        expect(fireEvent.keyDown(menu, { key, [modifier]: true })).toBe(false);
       fireEvent.keyDown(menu, { key: "End", [modifier]: true });
       expect(last).toHaveFocus();
       fireEvent.keyDown(last, { key: "Home", [modifier]: true });
@@ -108,6 +109,13 @@ it("traverses only live toolbox items and respects editor and popup key ownershi
     first.focus();
     fireEvent.keyDown(first, { key: "Escape" });
     expect(focusDocument).toHaveBeenCalledOnce();
+    for (const key of ["PageUp", "PageDown"]) expect(fireEvent.keyDown(first, { key })).toBe(false);
+    for (const modifier of ["shiftKey", "ctrlKey", "altKey", "metaKey"]) {
+      expect(fireEvent.keyDown(input, { key: "Escape", [modifier]: true })).toBe(true);
+      expect(fireEvent.keyDown(inside, { key: "Escape", [modifier]: true })).toBe(true);
+      expect(fireEvent.keyDown(first, { key: "Escape", [modifier]: true })).toBe(false);
+    }
+    expect(focusDocument).toHaveBeenCalledTimes(5);
   } finally {
     unmount();
   }

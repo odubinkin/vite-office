@@ -52,13 +52,18 @@ export function OfficeToolbar({
     if (!item || !ownsToolbarItem(item, bar)) return;
     if (item.tagName === "INPUT" && event.key !== "Tab") return;
     if (item.matches("[aria-expanded=true]") || item.closest("details[open]")) return;
-    // ToolBox::KeyInput only requires unmodified arrows. Space opens a
-    // dropdown even with modifiers, and Home/End always travel to an endpoint.
+    // ToolBox consumes page travel on a single line and ignores modified
+    // arrows. Neither should scroll the browser's toolbar strip.
+    const modified = event.altKey || event.ctrlKey || event.metaKey;
     if (
-      ![" ", "Home", "End"].includes(event.key) &&
-      (event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== "Tab"))
-    )
+      event.key === "PageUp" ||
+      event.key === "PageDown" ||
+      (event.key.startsWith("Arrow") && (modified || event.shiftKey))
+    ) {
+      event.preventDefault();
       return;
+    }
+    if (event.key === "Tab" && modified) return;
     if (event.key === "Escape") {
       if (focusDocument) {
         event.preventDefault();
