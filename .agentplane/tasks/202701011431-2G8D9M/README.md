@@ -1,10 +1,11 @@
 ---
 id: "202701011431-2G8D9M"
 title: "Audit Calc formula reference dragging across headers and panes"
-status: "DOING"
+result_summary: "track Calc formula references within the captured header pane"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "2ced9ea5d04c7e1a52a25a44fe741527857857fb"
   findings:
     - "Passed 41 focused Calc unit tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "2ced9ea5d04c7e1a52a25a44fe741527857857fb"
+  message: "🐛 2G8D9M code: track Calc formula references within the captured header pane"
 comments:
   -
     author: "CODER"
     body: "Start: Compare header drag hit testing with native reference tracking, reproduce divergence, correct the browser projection and verify both axes."
+  -
+    author: "CODER"
+    body: "Verified: Passed 41 focused Calc unit tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 41 focused Calc unit tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:36:58.655Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 41 focused Calc unit tests and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T14:35:28.443Z"
+doc_updated_at: "2027-01-01T14:36:58.655Z"
 doc_updated_by: "CODER"
 description: "Verify existing Calc formula header tracking, range direction and pane behavior against pinned upstream and repair observed discrepancies."
 sections:
