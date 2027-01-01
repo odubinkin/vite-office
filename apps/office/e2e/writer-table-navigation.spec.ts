@@ -1728,3 +1728,87 @@ test("Writer field caret stops before the manual break after an offscreen date",
   await page.keyboard.insertText("!");
   expect(await lower.textContent()).toBe("\u0001" + date + "!\nWWWWWWWW");
 });
+
+for (const trailing of [false, true]) {
+  test(`Writer inline date click returns to the field start trailing=${trailing}`, /** Checks the non-input field correction after a press. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { lower, field } = await fieldTable(page, "Date (fixed)", false);
+    const date = await field.innerText();
+    const box = await field.boundingBox();
+    if (!box) throw Error("Missing date field");
+    expect(box.width).toBeGreaterThan(box.height * 2);
+    await page.mouse.click(
+      box.x + box.width - (trailing ? box.height / 4 : box.height * 0.8),
+      box.y + box.height / 2,
+    );
+    await page.keyboard.insertText("!");
+    await expect(field).toHaveText(date, { timeout: 1200 });
+    expect(await lower.textContent()).toBe("!\u0001" + date);
+  });
+}
+
+for (const forward of [true, false]) {
+  test(`Writer inline date is a single horizontal step forward=${forward}`, /** Checks ordinary and selected traversal of an atomic field. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { lower, field } = await fieldTable(page, "Date (fixed)", false);
+    const date = await field.innerText();
+    const key = page.keyboard;
+    await key.press("Home");
+    await key.insertText("L");
+    await key.press("End");
+    await key.insertText("R");
+    await expect(lower).toHaveText("L\u0001" + date + "R", { timeout: 1500 });
+    await key.press(forward ? "Home" : "End");
+    const step = forward ? "ArrowRight" : "ArrowLeft";
+    await key.press(step);
+    await key.press(step);
+    await key.insertText("!");
+    expect
+      .soft(await lower.textContent())
+      .toBe(forward ? "L\u0001" + date + "!R" : "L!\u0001" + date + "R");
+    await key.press(forward ? "Home" : "End");
+    await key.press(step);
+    await key.press("Shift+" + step);
+    await key.insertText("X");
+    expect(await lower.textContent()).toBe(forward ? "LX!R" : "L!XR");
+  });
+}
+
+for (const trailing of [false, true])
+  test(`Writer inline date drag tracks the moving endpoint trailing=${trailing}`, /** Checks the moving selection endpoint at a field. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { lower, field } = await fieldTable(page, "Date (fixed)", false);
+    const date = await field.innerText();
+    await page.keyboard.press("Home");
+    await page.keyboard.insertText("ABCD");
+    const box = await field.boundingBox(),
+      paragraph = await lower.boundingBox();
+    if (!box || !paragraph) throw Error("Missing date field or paragraph");
+    const y = box.y + box.height / 2;
+    await page.mouse.move(paragraph.x + 1, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - (trailing ? box.height / 4 : box.height * 0.8), y, {
+      steps: 6,
+    });
+    await page.mouse.up();
+    await page.keyboard.insertText("!");
+    expect(await lower.textContent()).toBe(trailing ? "!" : "!\u0001" + date);
+  });
+
+test("Writer inline date Shift click extends from the existing selection anchor", /** Checks SwWrtShell::SttSelect before the field press correction. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { lower, field } = await fieldTable(page, "Date (fixed)", false);
+  const date = await field.innerText();
+  await page.keyboard.press("Home");
+  await page.keyboard.insertText("ABCD");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  await field.click({ modifiers: ["Shift"] });
+  await page.keyboard.insertText("!");
+  expect(await lower.textContent()).toBe("A!\u0001" + date);
+});

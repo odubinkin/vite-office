@@ -1138,10 +1138,19 @@ export class BrowserWriterEditWindow {
         return;
       }
       /* istanbul ignore start -- Native text caret geometry retains its isolated adapter and Chromium checks. */
-      if (this.pointerSelection.Start(event.button, event.clientX, event.clientY)) {
+      // SwEditWin calls SttSelect before placing the pointer on Shift-click.
+      const selection =
+        event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey
+          ? this.environment.getSelection()
+          : null;
+      const base =
+        selection?.anchorNode && event.currentTarget.contains(selection.anchorNode)
+          ? selection
+          : null;
+      if (this.pointerSelection.Start(event.button, event.clientX, event.clientY, base)) {
         this.SynchronizeSelection();
         if (
-          !event.shiftKey &&
+          (!event.shiftKey || base) &&
           !event.ctrlKey &&
           !event.metaKey &&
           !event.altKey &&

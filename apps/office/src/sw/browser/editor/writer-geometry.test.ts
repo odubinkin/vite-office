@@ -107,6 +107,16 @@ describe("browser Writer geometry" /** Groups injected geometry behavior. @retur
     expect(controller.Place(0, 0)).toBe(true);
     expect(selection.isCollapsed).toBe(true);
 
+    // Shift-click must retain a reversed selection's anchor, not its ordered start.
+    selection.setBaseAndExtent(second.startContainer, 3, second.startContainer, 1);
+    expect(controller.Start(0, 0, 0, selection)).toBe(true);
+    expect(selection.anchorNode).toBe(second.startContainer);
+    expect(selection.anchorOffset).toBe(3);
+    expect(selection.focusNode).toBe(first.startContainer);
+    expect(selection.focusOffset).toBe(2);
+    expect(controller.End()).toBe(true);
+    expect(selection.toString()).toBe("rstSec");
+
     activeRange = first;
     const unavailable = new BrowserWriterPointerSelectionController(
       {

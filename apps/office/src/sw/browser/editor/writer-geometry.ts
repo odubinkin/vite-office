@@ -28,14 +28,43 @@ export interface BrowserWriterCaretGeometry {
   readonly elementFromPoint?: (x: number, y: number) => Element | null;
 }
 
-/** Resolves viewport coordinates into a Writer paragraph caret when native range APIs are needed. @param geometry - Injected browser range API. @param x - Viewport x coordinate. @param y - Viewport y coordinate. @returns Writer caret or undefined outside the document projection. */
+/** Maps a click or line traversal to the SwFieldPortion endpoint. @param field - Rendered field. @param x - Client x, logical inline coordinate or a direct field press. @param y - Client y for physical pointer hits. @returns Paragraph caret for hits within the field. */
+function fieldCaret(
+  field: HTMLElement,
+  x: number | "press",
+  y?: number,
+): BrowserWriterCaretPoint | undefined {
+  const paragraph = field.closest<HTMLElement>("[data-writer-paragraph-id]");
+  if (!paragraph || !field.parentNode) return;
+  const index = Array.from(field.parentNode.childNodes).indexOf(field);
+  // SwEditWin::MouseButtonDown resets a direct hit on a non-input field to its start.
+  if (x === "press") return { node: field.parentNode, offset: index, paragraph };
+  const edges = writerFieldEdges(field);
+  const inline = edges.vertical && y !== undefined ? y : x;
+  const width = Math.abs(edges.end - edges.start);
+  const distance = Math.abs(inline - edges.end);
+  if (distance > width || Math.abs(inline - edges.start) > width) return;
+  // SwTextCursor advances only in the last half-height of the portion.
+  const height = edges.vertical ? edges.rect.width : edges.rect.height;
+  const after = distance <= Math.min(height || width, width) / 2;
+  return { node: field.parentNode, offset: index + Number(after), paragraph };
+}
+
+/** Resolves viewport coordinates into a Writer paragraph caret when native range APIs are needed. @param geometry - Injected browser range API. @param x - Viewport x coordinate. @param y - Viewport y coordinate. @param press - Initial mouse press on an atomic field. @returns Writer caret or undefined outside the document projection. */
 export function getBrowserWriterCaretFromPoint(
   geometry: BrowserWriterCaretGeometry,
   x: number,
   y: number,
+  press = false,
 ): BrowserWriterCaretPoint | undefined {
+  const hit = geometry.elementFromPoint?.(x, y);
+  const field = hit?.closest<HTMLElement>("[data-writer-field]");
+  if (field) {
+    const caret = fieldCaret(field, press ? "press" : x, y);
+    if (caret) return caret;
+  }
   const range = geometry.caretRangeFromPoint?.(x, y);
-  const cell = geometry.elementFromPoint?.(x, y)?.closest("[data-writer-table-box]");
+  const cell = hit?.closest("[data-writer-table-box]");
   const point = range === null || range === undefined ? undefined : getParagraphCaret(range);
   if (cell === null || cell === undefined) return point;
   // A split merge paints a continuation box without an independent text
@@ -91,7 +120,9 @@ export function getBrowserWriterCaretFromPoint(
 }
 
 /** Resolves a browser range only through an actual projected paragraph. @param range - Native range. @returns Projected paragraph caret, or undefined. */
-function getParagraphCaret(range: Range): BrowserWriterCaretPoint | undefined {
+function getParagraphCaret(
+  range: Pick<Range, "startContainer" | "startOffset">,
+): BrowserWriterCaretPoint | undefined {
   const element =
     range.startContainer instanceof HTMLElement
       ? range.startContainer
@@ -118,18 +149,18 @@ export class BrowserWriterPointerSelectionController {
     ) => boolean,
   ) {}
 
-  /** Captures a primary-button pointer anchor and places its initial collapsed selection. @param button - Mouse button. @param x - Viewport x. @param y - Viewport y. @returns Whether an initial Writer caret was placed. */
-  public Start(button: number, x: number, y: number): boolean {
-    this.anchor = button === 0 ? getBrowserWriterCaretFromPoint(this.geometry, x, y) : undefined;
-    this.focus = undefined;
-    if (this.anchor !== undefined)
-      return this.setBaseAndExtent(
-        this.anchor.node,
-        this.anchor.offset,
-        this.anchor.node,
-        this.anchor.offset,
-      );
-    return false;
+  /** Places the initial pointer endpoint, retaining the fixed endpoint on Shift. @param button - Mouse button. @param x - Client x. @param y - Client y. @param base - Existing Writer selection to extend. @returns Whether the caret was placed. */
+  public Start(button: number, x: number, y: number, base?: Selection | null): boolean {
+    const hit =
+      button === 0 ? getBrowserWriterCaretFromPoint(this.geometry, x, y, true) : undefined;
+    const anchor =
+      hit && base?.anchorNode
+        ? getParagraphCaret({ startContainer: base.anchorNode, startOffset: base.anchorOffset })
+        : undefined;
+    this.anchor = anchor ?? hit;
+    this.focus = anchor ? hit : undefined;
+    if (!hit || !this.anchor) return false;
+    return this.setBaseAndExtent(this.anchor.node, this.anchor.offset, hit.node, hit.offset);
   }
 
   /** Extends a range across paragraph projections. @param x - Viewport x. @param y - Viewport y. @param captured - The gesture owns same-paragraph hits as well. @returns Whether native selection was stabilized. */
@@ -503,18 +534,11 @@ export function writerLineTarget(
     if (limit === line.start) return getWriterDomPosition(anchor.node, anchor.offset);
     range.setStart(anchor.node, anchor.offset);
     range.setEnd(end.node, end.offset - Number(skip));
-    // SwTextCursor only advances past a field within half a portion height
-    // of its trailing edge. Browser hit testing can enter the painted text.
+    // Browser hit testing can enter the painted expansion.
     for (const field of frame.querySelectorAll<HTMLElement>("[data-writer-field]")) {
-      if (!range.intersectsNode(field) || !field.parentNode) continue;
-      const edges = writerFieldEdges(field);
-      const width = Math.abs(edges.end - edges.start);
-      const distance = Math.abs(inline - edges.end);
-      if (distance > width || Math.abs(inline - edges.start) > width) continue;
-      const height = edges.vertical ? edges.rect.width : edges.rect.height;
-      const after = distance <= Math.min(height || width, width) / 2;
-      const index = Array.from(field.parentNode.childNodes).indexOf(field);
-      return getWriterDomPosition(field.parentNode, index + Number(after));
+      if (!range.intersectsNode(field)) continue;
+      const caret = fieldCaret(field, inline);
+      if (caret?.paragraph === frame) return getWriterDomPosition(caret.node, caret.offset);
     }
     const rect = browserTextLineRect(
       range,
