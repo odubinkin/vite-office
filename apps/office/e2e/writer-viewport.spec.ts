@@ -1844,3 +1844,30 @@ test("Table Properties keeps keyboard focus and manual scrolling through cancell
   await page.keyboard.type("!");
   await expect(page.getByText("Anchor!", { exact: true })).toBeVisible();
 });
+
+for (const forward of [true, false]) {
+  test(`Writer reveals the cell after blocked word deletion with ${forward ? "Delete" : "Backspace"}`, /** Checks a non-idle action at an interior table boundary after passive scrolling. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { canvas, anchor } = await laterTable(page);
+    await page.keyboard.press("Tab");
+    await page.keyboard.insertText("Neighbor");
+    const neighbor = page.getByText("Neighbor", { exact: true });
+    if (forward) await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press(forward ? "End" : "Home");
+    const active = forward ? anchor : neighbor;
+    await expect(active).toBeInViewport();
+    await canvas.evaluate(
+      /** Scrolls independently of the insertion point. @param el - Document canvas. */ (el) => {
+        el.scrollTop = 0;
+      },
+    );
+    await expect(active).not.toBeInViewport({ timeout: 2000 });
+    await page.keyboard.press(forward ? "Control+Delete" : "Control+Backspace");
+    await expect(active).toBeInViewport({ timeout: 2500 });
+    await expect(anchor).toHaveText("Anchor");
+    await expect(neighbor).toHaveText("Neighbor");
+    await page.keyboard.insertText("X");
+    await expect(page.getByText(forward ? "AnchorX" : "XNeighbor", { exact: true })).toBeVisible();
+  });
+}

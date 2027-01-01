@@ -393,8 +393,12 @@ it("clears a blocked word selection between cells but retains it at document bou
           mark: { nodeIndex: node.GetIndex(), contentIndex: 2 },
         }),
       ).toBe(true);
+      const revision = owner.shell.GetCursorRevealRevision();
       expect(owner.edit.DeleteWord(forward)).toBe(true);
+      expect(owner.shell.GetCursorRevealRevision()).toBe(revision + 1);
       expect(owner.shell.getShellCursor().HasMark()).toBe(false);
+      expect(owner.edit.DeleteWord(forward)).toBe(false);
+      expect(owner.shell.GetCursorRevealRevision()).toBe(revision + 2);
       expect(owner.shell.getShellCursor().GetPoint().GetContentIndex()).toBe(offset);
       const boundary = forward ? owner.neighbor : owner.body;
       expect(
@@ -403,7 +407,9 @@ it("clears a blocked word selection between cells but retains it at document bou
           mark: { nodeIndex: boundary.GetIndex(), contentIndex: 2 },
         }),
       ).toBe(true);
+      const before = owner.shell.GetCursorRevealRevision();
       expect(owner.edit.DeleteWord(forward)).toBe(false);
+      expect(owner.shell.GetCursorRevealRevision()).toBe(before);
       expect(owner.shell.getShellCursor().HasMark()).toBe(true);
     }
     expect(owner.doc.GetUndoManager().GetUndoActionCount()).toBe(0);

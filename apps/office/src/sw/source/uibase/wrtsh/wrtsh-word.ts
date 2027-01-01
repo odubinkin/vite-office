@@ -194,7 +194,6 @@ export function deleteWriterWord(shell: SwWrtShell, forward: boolean): boolean {
   const target = wordEndpoint(node, point.GetContentIndex(), forward);
   const selected = cursor.HasMark() || cursor.IsMultiSelection() || shell.IsTableMode();
   if (!target) {
-    if (!selected) return false;
     // DelNxtWord and DelPrvWord return before EnterStdMode only at the
     // document boundary. A blocked step between cells still drops the mark.
     const end = node.GetNodes().GetEndOfContent();
@@ -205,9 +204,11 @@ export function deleteWriterWord(shell: SwWrtShell, forward: boolean): boolean {
     } finally {
       probe.Dispose();
     }
-    shell.EnterStdMode();
-    shell.NotifySelectionChanged();
-    return true;
+    if (selected) shell.EnterStdMode();
+    // Non-idle SwActContext ends with SCROLLWIN even when a cell boundary
+    // prevents deletion. A reveal alone does not count as an edit.
+    shell.NotifySelectionChanged(true);
+    return selected;
   }
   const anchor = new SwPosition(node, point.GetContentIndex());
   try {

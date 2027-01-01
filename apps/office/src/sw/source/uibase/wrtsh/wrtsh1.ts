@@ -383,8 +383,9 @@ export class SwWrtShell extends SwFEShell {
   public GetCursorRevealRevision(): number {
     return this.cursorRevealRevision;
   }
-  /** Publishes a cursor/attribute state change owned by a child context shell. @returns Nothing. */
-  public NotifySelectionChanged(): void {
+  /** Publishes a cursor/attribute state change owned by a child context shell. @param reveal - Request SCROLLWIN even for a stationary cursor. @returns Nothing. */
+  public NotifySelectionChanged(reveal = false): void {
+    if (reveal) ++this.cursorRevealRevision;
     this.NotifySelection();
   }
   /** Returns the locale/device-resolved Western text default. @returns Font family. */
