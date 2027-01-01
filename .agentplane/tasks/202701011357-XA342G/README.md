@@ -1,10 +1,11 @@
 ---
 id: "202701011357-XA342G"
 title: "Audit Calc merged cell paint and editing inside frozen rows"
-status: "DOING"
+result_summary: "keep merged Calc cells visible across frozen rows"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "cc3927f361beeb4ff71a454b500d86572d1a9b5f"
   findings:
     - "Passed 69 focused Calc units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "cc3927f361beeb4ff71a454b500d86572d1a9b5f"
+  message: "🐛 XA342G code: keep merged Calc cells visible across frozen rows"
 comments:
   -
     author: "CODER"
     body: "Start: Measure painted merge coverage after freezing and scrolling, verify editing at covered positions, fix confirmed problems and test related pane interactions."
+  -
+    author: "CODER"
+    body: "Verified: Passed 69 focused Calc units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 69 focused Calc units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T14:00:52.206Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 69 focused Calc units and 12 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T13:59:59.779Z"
+doc_updated_at: "2027-01-01T14:00:52.207Z"
 doc_updated_by: "CODER"
 description: "Check vertical merges in frozen panes after scrolling, including visible content, hit testing and double-click editing. Match native pane behavior and cover proven differences."
 sections:
