@@ -313,7 +313,6 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                   {...(retainParagraphElement === undefined
                                     ? {}
                                     : { retainParagraphElement })}
-                                  measureNaturalRows={measureNaturalRows}
                                   retainElement={retainElement}
                                 />
                               );

@@ -145,13 +145,47 @@ export function measureWriterTableRows(
   tables: ReadonlyMap<string, HTMLTableElement>,
 ): ReadonlyMap<string, readonly number[]> {
   const rows = new Map<string, readonly number[]>();
-  for (const [name, element] of tables) {
-    const heights: number[] = [];
-    for (const row of element.rows)
-      heights[Number(row.dataset.writerTableRow)] = Math.round(
-        row.getBoundingClientRect().height * 15,
-      );
-    rows.set(name, heights);
+  // A parent consumes the laid-out child, including its authored heights. Only
+  // release constraints for the level being measured, batching layout reads.
+  const levels: [string, HTMLTableElement][][] = [];
+  for (const entry of tables) {
+    let depth = 0;
+    let parent = entry[1].parentElement?.closest("table[data-writer-table-node]");
+    while (parent) {
+      depth++;
+      parent = parent.parentElement?.closest("table[data-writer-table-node]");
+    }
+    (levels[depth] ??= []).push(entry);
+  }
+  for (const level of levels) {
+    if (!level) continue;
+    const saved = new Map<HTMLElement, string>();
+    try {
+      for (const [, table] of level) {
+        for (const row of table.rows) {
+          if (!row.style.height) continue;
+          saved.set(row, row.style.cssText);
+          row.style.height = "auto";
+          for (const clip of row.querySelectorAll<HTMLElement>(
+            ":scope > td > [data-writer-fixed-row-content]",
+          )) {
+            saved.set(clip, clip.style.cssText);
+            clip.style.position = "static";
+            clip.style.height = "auto";
+          }
+        }
+      }
+      for (const [name, element] of level) {
+        const heights: number[] = [];
+        for (const row of element.rows)
+          heights[Number(row.dataset.writerTableRow)] = Math.round(
+            row.getBoundingClientRect().height * 15,
+          );
+        rows.set(name, heights);
+      }
+    } finally {
+      for (const [element, style] of saved) element.style.cssText = style;
+    }
   }
   return rows;
 }

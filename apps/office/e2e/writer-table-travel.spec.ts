@@ -17,6 +17,7 @@ import { SvxFrameDirection } from "../src/editeng/inc/frmdir";
 import { SvxBrushItem } from "../src/editeng/source/items/frmitems.brush";
 import { Color } from "../src/tools/inc/color";
 import { RES_BACKGROUND, RES_PRINT, RES_FRAMEDIR } from "../src/sw/inc/hintids";
+import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { createDocument } from "../src/sfx2/source/doc/objsh";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
@@ -86,8 +87,12 @@ test("vertical travel keeps the column between adjacent Writer tables", /** Chec
   await expect(page.getByText("Second1!", { exact: true })).toBeVisible();
 });
 
-/** Opens a single nested row surrounded by text. @param page - Writer. @param extraParagraph - Optional second paragraph in the inner cell. @returns Completion. */
-async function openNestedRow(page: Page, extraParagraph?: string): Promise<void> {
+/** Opens a single nested row surrounded by text. @param page - Writer. @param extraParagraph - Optional second paragraph in the inner cell. @param frameSize - Authored inner size. @returns Completion. */
+async function openNestedRow(
+  page: Page,
+  extraParagraph?: string,
+  frameSize?: SwFormatFrameSize,
+): Promise<void> {
   const doc = new SwDoc();
   const outer = doc.nodes.MakeTableNode("Outer", { width: 4500 });
   outer.AddColumnWidth(4500);
@@ -98,7 +103,7 @@ async function openNestedRow(page: Page, extraParagraph?: string): Promise<void>
     width: 3600,
   });
   inner.AddColumnWidth(3600);
-  const cell = doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0];
+  const cell = doc.nodes.AppendTableRow(inner, 1, frameSize ? { frameSize } : {}).GetTabBoxes()[0];
   if (!cell) throw new Error("Missing inner box");
   cell.GetParagraphs()[0]?.SetText("Inside");
   if (extraParagraph) doc.nodes.AppendTableCellParagraph(cell).SetText(extraParagraph);
@@ -121,6 +126,88 @@ test("Writer keyboard resizing uses the natural height of a nested table row", /
   expect(await height()).toBeLessThan(before + 21);
   await page.keyboard.press("Control+z");
   await expect.poll(height, { timeout: 2500 }).toBe(before);
+});
+
+test("Writer grows the enclosing row from the resized nested table height", /** Checks independent inner and outer keyboard steps and undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedRow(page, "Next line");
+  const inner = page.getByText("Inside", { exact: true });
+  const outer = page.getByText("Before", { exact: true });
+  const row = outer.locator("xpath=ancestor::tr[1]");
+  const height = async () => Math.round((await row.boundingBox())?.height ?? 0);
+  const grow = { key: "ArrowDown", altKey: true, modifierCapsLock: true };
+  await inner.click();
+  const before = await height();
+  await inner.dispatchEvent("keydown", grow);
+  await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  await outer.click();
+  const resized = await height();
+  await outer.dispatchEvent("keydown", grow);
+  await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(resized + 17);
+  expect(await height()).toBeLessThan(resized + 21);
+  await page.keyboard.press("Control+z");
+  await expect.poll(height, { timeout: 2500 }).toBe(resized);
+  await page.keyboard.press("Control+z");
+  await expect.poll(height, { timeout: 2500 }).toBe(before);
+});
+
+test("Writer measures the enclosing row with fixed nested content clipped", /** Checks a fixed row shorter than two lines of text. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedRow(page, "Next line", new SwFormatFrameSize(SwFrameSize.Fixed, 0, 300));
+  const outer = page.getByText("Before", { exact: true });
+  await outer.click();
+  const row = outer.locator("xpath=ancestor::tr[1]");
+  const height = async () => Math.round((await row.boundingBox())?.height ?? 0);
+  const before = await height();
+  await outer.dispatchEvent("keydown", { key: "ArrowDown", altKey: true, modifierCapsLock: true });
+  await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(before + 17);
+  expect(await height()).toBeLessThan(before + 21);
+  await page.keyboard.press("Control+z");
+  await expect.poll(height, { timeout: 2500 }).toBe(before);
+});
+
+test("Writer paginates outer rows using the nested tables' displayed heights", /** Checks that each inner table fits on its own page. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  doc.GetPageDesc().SetValue({
+    ...doc.GetPageDesc().GetValue(),
+    height: 5400,
+    topMargin: 450,
+    bottomMargin: 450,
+  });
+  const outer = doc.nodes.MakeTableNode(
+    "Outer",
+    { width: 4500, layoutSplit: true },
+    doc.paragraphs[0],
+  );
+  outer.SetRowsToRepeat(0);
+  outer.AddColumnWidth(4500);
+  for (const [index, type] of [SwFrameSize.Minimum, SwFrameSize.Fixed].entries()) {
+    const box = doc.nodes.AppendTableRow(outer, 1).GetTabBoxes()[0];
+    if (!box) throw new Error("Missing outer box");
+    const inner = doc.nodes.MakeTableNodeBefore(
+      box.GetStartNode().EndOfSectionNode(),
+      "Inner" + index,
+      {
+        width: 3600,
+      },
+    );
+    inner.AddColumnWidth(3600);
+    const row = doc.nodes.AppendTableRow(inner, 1, {
+      frameSize: new SwFormatFrameSize(type, 0, 2600),
+    });
+    row
+      .GetTabBoxes()[0]
+      ?.GetParagraphs()[0]
+      ?.SetText("Inside" + index);
+  }
+  await openTables(page, doc);
+  const pages = page.locator("[data-writer-page]");
+  await expect(pages.nth(0).getByText("Inside0", { exact: true })).toBeVisible();
+  await expect(pages.nth(1).getByText("Inside1", { exact: true })).toBeVisible();
 });
 
 test("vertical travel enters and exits the nested table in text order", /** Checks the table in its parent box. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
