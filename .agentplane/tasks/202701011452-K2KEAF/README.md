@@ -1,10 +1,11 @@
 ---
 id: "202701011452-K2KEAF"
 title: "Audit Writer horizontal and pointer travel across inline fields"
-status: "DOING"
+result_summary: "preserve Writer selection anchors and resolve field press boundaries"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "454544f91b2685f737d732c5ee1455e65607c60b"
   findings:
     - "Passed 46 focused Writer unit tests, 12 final Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
-commit: null
+commit:
+  hash: "454544f91b2685f737d732c5ee1455e65607c60b"
+  message: "🐛 K2KEAF code: preserve Writer selection anchors and resolve field press boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: Trace field pointer admission and horizontal travel. Exercise physical clicks and shifted arrows, fix observed discrepancies and verify model positions and editing."
+  -
+    author: "CODER"
+    body: "Verified: Passed 46 focused Writer unit tests, 12 final Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 46 focused Writer unit tests, 12 final Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  -
+    type: "status"
+    at: "2027-01-01T15:03:22.203Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 46 focused Writer unit tests, 12 final Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
 doc_version: 3
-doc_updated_at: "2027-01-01T15:00:10.821Z"
+doc_updated_at: "2027-01-01T15:03:22.206Z"
 doc_updated_by: "CODER"
 description: "Compare wired Writer cursor and selection handling at inline fields with pinned native behavior, including mouse hits, horizontal arrows and Shift extension in table cells. Repair confirmed discrepancies only."
 sections:
