@@ -102,16 +102,18 @@ export function WriterFormulaToolbar({
     /** Replaces the current angle-bracket reference as table selection changes. @returns Nothing. */ () => {
       const input = entry.current;
       if (!input || range === undefined) return;
-      const { value, caret } = UpdateFormulaRange(
+      const update = UpdateFormulaRange(
         input.value,
         input.selectionStart ?? 0,
         input.selectionEnd ?? 0,
         range.name,
       );
-      input.value = value;
-      owner.SetDraft(value, true);
+      if (update) {
+        input.value = update.value;
+        owner.SetDraft(update.value, true);
+      }
       input.focus();
-      input.setSelectionRange(caret, caret);
+      if (update) input.setSelectionRange(update.caret, update.caret);
     },
     [owner, range],
   );

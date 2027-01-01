@@ -1248,3 +1248,64 @@ test("Writer accepts the same formula operand again after an operator", /** Reus
   await page.keyboard.press("Enter");
   await expect(b).toHaveText("8", { timeout: 2500 });
 });
+
+for (const [draft, start, end, expected, pos, limit] of [
+  ["<B1>+5", 0, 0, "<A1><B1>+5", 4, 4],
+  ["=<A1>+5", 3, 3, "=<A1>+5", 3, 3],
+  ["=<A1>+5", 4, 5, "=<A1>+5", 4, 5],
+  ["=<B1>+5", 4, 5, "=<A1>+5", 5, 5],
+  ["=<B1>+5", 1, 5, "=<A1>+5", 5, 5],
+] as const) {
+  test(`Writer formula range pick in ${draft} at ${start}-${end}`, /** Verifies reference replacement and selection after refocusing. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await insertTable(page);
+    await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+    await page.keyboard.press("F2");
+    const entry = page.getByRole("textbox", { name: "Formula Text" });
+    await entry.fill(draft);
+    await entry.evaluate(
+      /** Places the selection. @param input - Formula. @param bounds - Offsets. */ (
+        input: HTMLInputElement,
+        bounds: { start: number; end: number },
+      ) => input.setSelectionRange(bounds.start, bounds.end),
+      { start, end },
+    );
+    await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+    await expect(entry).toBeFocused({ timeout: 2000 });
+    await expect(entry).toHaveValue(expected, { timeout: 2000 });
+    expect(
+      await entry.evaluate(
+        /** Reads selection. @param input - Formula. @returns Offsets. */ (
+          input: HTMLInputElement,
+        ) => [input.selectionStart, input.selectionEnd],
+      ),
+    ).toEqual([pos, limit]);
+  });
+}
+
+test("Writer formula drag pick replaces the reference and accepts the sum", /** Checks live range replacement. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const a = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const b = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  const target = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true });
+  await a.click();
+  await page.keyboard.insertText("2");
+  await b.click();
+  await page.keyboard.insertText("4");
+  await target.click();
+  await page.keyboard.press("F2");
+  const entry = page.getByRole("textbox", { name: "Formula Text" });
+  await entry.fill("=sum <B2>");
+  await page.keyboard.press("ArrowLeft");
+  await a.hover();
+  await page.mouse.down();
+  await b.hover();
+  await page.mouse.up();
+  await expect(entry).toHaveValue("=sum <A1:B1>", { timeout: 2000 });
+  await expect(entry).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("Enter");
+  await expect(target).toHaveText("6", { timeout: 2500 });
+});

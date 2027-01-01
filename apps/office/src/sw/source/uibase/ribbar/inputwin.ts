@@ -26,22 +26,26 @@ export interface SwInputWindowSnapshot {
   readonly box?: SwTableBox;
 }
 
-/** Updates the reference at the entry selection using InputEdit::UpdateRange. @param value - Formula entry. @param start - Selection start. @param end - Selection end. @param range - External box name or range. @returns New entry and caret. */
+/** Updates the reference at the entry selection using InputEdit::UpdateRange. @param value - Formula entry. @param start - Selection start. @param end - Selection end. @param range - External box name or range. @returns New entry and caret, or undefined to keep the existing selection. */
 export function UpdateFormulaRange(
   value: string,
   start: number,
   end: number,
   range: string,
-): { value: string; caret: number } {
+): { value: string; caret: number } | undefined {
   const preserve = end === start + 1 && value[start] === ">";
   const rest = value.slice(0, start) + value.slice(preserve ? start : end);
-  const open = rest.lastIndexOf("<", start - 1);
+  const prefix = rest.slice(0, start);
+  const open = prefix.lastIndexOf("<");
   const close = open < 0 ? -1 : rest.indexOf(">", open + 1);
-  if (open >= 0 && open > rest.lastIndexOf("(", start - 1) && close >= 0 && start <= close + 1)
+  if (open > prefix.lastIndexOf("(") && close >= 0 && (preserve ? start : end) <= close + 1) {
+    const updated = rest.slice(0, open + 1) + range + rest.slice(close);
+    if (updated === rest && rest === value) return undefined;
     return {
-      value: rest.slice(0, open + 1) + range + rest.slice(close),
+      value: updated,
       caret: open + range.length + 2,
     };
+  }
   const reference = "<" + range + ">";
   return {
     value: rest.slice(0, start) + reference + rest.slice(start),

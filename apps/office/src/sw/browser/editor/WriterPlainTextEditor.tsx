@@ -913,12 +913,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               event,
             ) => {
               controller.HandleClick(event);
-              // InputEdit::UpdateRange returns focus to the formula entry after a pick.
               const target = event.target as HTMLElement;
-              if (formulaPreview?.box) {
-                if (target.closest("[data-writer-table-cell]")) formula.SelectRange(true);
-                return;
-              }
+              if (formulaPreview?.box) return;
               if (target.closest("[data-writer-covered-cell]")) return;
               target
                 .closest<HTMLElement>("[data-writer-table-cell]")
@@ -969,7 +965,19 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             }
           }
           onMouseMove={controller.HandlePointerMove}
-          onMouseUp={controller.HandlePointerUp}
+          onMouseUp={
+            /** Finishes a formula pick on release because a cross-cell drag clicks the common table ancestor. @param event - Browser release. @returns Nothing. */ (
+              event,
+            ) => {
+              controller.HandlePointerUp(event);
+              if (
+                event.button === 0 &&
+                formulaPreview?.box &&
+                (event.target as HTMLElement).closest("[data-writer-table-cell]")
+              )
+                formula.SelectRange(true);
+            }
+          }
           onPaste={controller.HandlePaste}
           ref={rootElement}
           suppressContentEditableWarning
