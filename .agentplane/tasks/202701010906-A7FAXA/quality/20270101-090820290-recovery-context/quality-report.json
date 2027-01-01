@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701010906-A7FAXA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T09:08:20.290Z",
+  "verdict": "pass",
+  "summary": "Resolve covered Writer paragraph destinations from body text",
+  "evaluated_sha": "737c43587a79d5fe296b620577246ec419991bb7",
+  "blueprint_digest": "cc034ff0177a16c651aaa5dd01df45b790aa607bde97ee2f8b198dcb6bb733a0",
+  "findings": [
+    "Passed 46 targeted Writer tests and 8 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff --check."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701010906-A7FAXA/README.md",
+    "737c43587a79d5fe296b620577246ec419991bb7"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
