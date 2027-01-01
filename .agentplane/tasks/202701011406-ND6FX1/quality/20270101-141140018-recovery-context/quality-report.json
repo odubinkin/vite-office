@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202701011406-ND6FX1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2027-01-01T14:11:40.018Z",
+  "verdict": "pass",
+  "summary": "commit Calc edits before marked-cell menus and expose frozen editors",
+  "evaluated_sha": "a250d21857b99cbb97e9e93fdc75fcc4c1f46a91",
+  "blueprint_digest": "07235fb83196272d18df5b57b023a658ea686580362deed1b17836d82ce560cc",
+  "findings": [
+    "Passed 38 targeted Calc units and 10 Chrome scenarios, Vite build, scoped TypeScript, ESLint, Prettier and git diff checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202701011406-ND6FX1/README.md",
+    "a250d21857b99cbb97e9e93fdc75fcc4c1f46a91"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
