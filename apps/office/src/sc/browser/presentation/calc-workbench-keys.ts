@@ -1,4 +1,5 @@
 /** @fileoverview Dispatches source Calc shortcuts shared by the workspace and its input surfaces. */
+import { isInputMethodKey } from "../../../vcl/browser/input-method";
 import { useMemo, type ClipboardEvent, type KeyboardEvent } from "react";
 import { KEY_MOD1 } from "../../../vcl/keycodes";
 import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
@@ -23,7 +24,7 @@ export function HandleWorkspaceShortcut(
   source: BrowserCommandSource,
   modal: boolean,
 ): void {
-  if (event.defaultPrevented || event.nativeEvent.isComposing || modal) return;
+  if (event.defaultPrevented || isInputMethodKey(event.nativeEvent) || modal) return;
   if (event.key === "Escape" && frame.GetActiveView()?.CancelFormatPaintbrush()) {
     event.preventDefault();
     return;

@@ -1,4 +1,5 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
+import { isInputMethodKey } from "../../../vcl/browser/input-method";
 import { useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
 import type { ScTable } from "../../inc/table";
@@ -339,7 +340,7 @@ export function CalcWorkbench({
   }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
-    if (event.nativeEvent.isComposing || isCalcInputModifier(event.key)) return;
+    if (isInputMethodKey(event.nativeEvent) || isCalcInputModifier(event.key)) return;
     if (sizeKey(event)) return;
     if (HandleAutoInputKey(controller, event) || InsertCalcInputParagraph(controller, event))
       return;
@@ -416,7 +417,7 @@ export function CalcWorkbench({
   /** Routes document keys to native-shaped input/view operations or the shared dispatcher. @param event - Grid key. @returns Nothing. */
   function key(event: KeyboardEvent<HTMLDivElement>): void {
     if (referenceOpen) return;
-    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (event.defaultPrevented || isInputMethodKey(event.nativeEvent)) return;
     if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
     if (HandleKeepSelectionKey(event, frame, dispatchGridKey)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {

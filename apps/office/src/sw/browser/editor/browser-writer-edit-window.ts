@@ -1,5 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import { isInputMethodKey } from "../../../vcl/browser/input-method";
 import { visibleTableEndpoint } from "./writer-table-endpoint";
 import { WriterScreenTravel } from "./writer-screen-travel";
 import { SwTextCursor } from "../../source/core/text/itrtxt";
@@ -45,12 +46,6 @@ import {
 } from "../../source/core/layout/tabfrm";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { KEY_SHIFT, KEY_MOD1, KEY_MOD2, KEY_MOD3 } from "../../../vcl/keycodes";
-
-/** Checks for an IME-owned key, including composition boundaries. @param event - Native key. @returns Whether to defer to the input method. */
-function isInputMethodKey(event: KeyboardEvent): boolean {
-  // VK_PROCESSKEY can precede compositionstart or follow compositionend.
-  return event.isComposing || event.key === "Process" || event.keyCode === 229;
-}
 
 /** Mounted paragraph lookup retained by the browser edit window. */
 export type BrowserWriterParagraphResolver = (

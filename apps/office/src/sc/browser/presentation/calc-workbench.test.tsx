@@ -370,3 +370,27 @@ it("inserts the native filtered subtotal from the mounted shared formula bar", /
   cleanup();
   session.Close();
 });
+
+it("leaves IME boundary keys to the grid, cell and input line text services", /** Checks both local key handlers and bubbling workspace shortcuts. @returns Nothing. */ () => {
+  render(createCalcModuleFactory().createWorkspace());
+  const grid = screen.getByRole("grid");
+  const line = screen.getByRole("textbox", { name: "Input line" });
+  expect(fireEvent.keyDown(grid, { key: "ArrowRight", keyCode: 229 })).toBe(true);
+  expect(fireEvent.keyDown(grid, { key: "F2", keyCode: 229 })).toBe(true);
+  expect(screen.queryByRole("textbox", { name: "Edit cell A1" })).toBeNull();
+  fireEvent.keyDown(grid, { key: "a" });
+  const input = screen.getByRole("textbox", { name: "Edit cell A1" });
+  fireEvent.change(input, { target: { value: "あ" } });
+  expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(true);
+  expect(fireEvent.keyDown(input, { key: "ArrowDown", keyCode: 229 })).toBe(true);
+  expect(input).toHaveValue("あ");
+  fireEvent.keyDown(input, { key: "Tab" });
+  expect(screen.getByRole("gridcell", { name: "A1 あ" })).toHaveTextContent("あ");
+  fireEvent.focus(line);
+  fireEvent.change(line, { target: { value: "=1+2" } });
+  expect(fireEvent.keyDown(line, { key: "Escape", keyCode: 229 })).toBe(true);
+  expect(fireEvent.keyDown(line, { key: "Enter", keyCode: 229 })).toBe(true);
+  expect(line).toHaveValue("=1+2");
+  fireEvent.keyDown(line, { key: "Enter" });
+  expect(screen.getByRole("gridcell", { name: "B1 3" })).toHaveTextContent("3");
+});

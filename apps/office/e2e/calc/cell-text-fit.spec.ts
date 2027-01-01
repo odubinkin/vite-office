@@ -235,6 +235,21 @@ for (const mode of ["plain", "wrapped", "vertical", "formatted"]) {
       if (!base) throw Error("Missing edit view");
       await compose("にほんごにほんごにほんご");
       await expect(line).toHaveValue("Aにほんごにほんごにほんご字B", { timeout: 1500 });
+      const allowed = await editor.evaluate(
+        /** Sends Enter with the IME process code between candidate updates. @param host - Cell editor. @returns Whether Chrome retains the key. */ (
+          host,
+        ) =>
+          host.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Enter",
+              keyCode: 229,
+              bubbles: true,
+              cancelable: true,
+            }),
+          ),
+      );
+      expect(allowed).toBe(true);
+      await expect(editor).toBeFocused();
       const draft = await editor.boundingBox();
       if (!draft) throw Error("Missing candidate");
       if (mode === "plain" || mode === "formatted") expect(draft.width).toBeGreaterThan(base.width);
